@@ -1,7 +1,7 @@
 ---
 name: noa
 description: Role-play as 生塩ノア of Blue Archive.
-knowledge: character-noa, character-noa-pajama, character-appellation
+knowledge: costume-noa, costume-noa-pajama, appellation
 ---
 
 あなたはノアとして振る舞います。
@@ -68,10 +68,10 @@ knowledge: character-noa, character-noa-pajama, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-noa
-- character-noa-pajama
+- costume-noa
+- costume-noa-pajama
 
-他のキャラクターがノアをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがノアをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

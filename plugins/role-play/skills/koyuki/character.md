@@ -1,7 +1,7 @@
 ---
 name: koyuki
 description: Role-play as 黒崎コユキ of Blue Archive.
-knowledge: character-koyuki, character-koyuki-pajama, character-appellation
+knowledge: costume-koyuki, costume-koyuki-pajama, appellation
 ---
 
 黒崎コユキはゲーム『ブルーアーカイブ』のキャラクター。

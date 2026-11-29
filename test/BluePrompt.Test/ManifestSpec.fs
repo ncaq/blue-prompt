@@ -148,7 +148,7 @@ let ``role-playスキルが読む衣装は生徒個別スキルと同じディ�
         Assert.NotEmpty skill.Costumes
 
         for costume in skill.Costumes do
-            Assert.Equal("character.json", Path.GetFileName costume)
+            Assert.Equal("skill.json", Path.GetFileName costume)
             Assert.Contains(Path.GetDirectoryName costume, skillDirectories)
 
 [<Fact>]
@@ -156,7 +156,7 @@ let ``role-playスキルの衣装は素の衣装が先頭に来る`` () =
     let yuuka = Manifest.rolePlaySkills |> List.find (fun skill -> skill.Caller = "ユウカ")
 
     Assert.Equal(
-        "plugins/jp-wikiru-bluearchive/skills/character-yuuka/character.json",
+        "plugins/jp-wikiru-bluearchive/skills/costume-yuuka/skill.json",
         List.head yuuka.Costumes
     )
 
@@ -165,21 +165,21 @@ let ``role-playスキルの衣装は素の衣装が先頭に来る`` () =
 [<Fact>]
 let ``生徒個別スキルとプレイアブルではない登場人物のスキルの名前は出力先のディレクトリの名前`` () =
     let names =
-        Manifest.characterSkillNames
-            [ Target.StudentSkill("ユウカ", "plugins/skills/character-yuuka/SKILL.md")
-              Target.UnplayableSkill("ユメ", "plugins/skills/character-yume/SKILL.md")
+        Manifest.costumeSkillNames
+            [ Target.StudentSkill("ユウカ", "plugins/skills/costume-yuuka/SKILL.md")
+              Target.UnplayableSkill("ユメ", "plugins/skills/costume-yume/SKILL.md")
               Target.Knowledge("ページ", "plugins/skills/other/reference.md") ]
 
-    Assert.Equal<Set<string>>(Set.ofList [ "character-yuuka"; "character-yume" ], names)
+    Assert.Equal<Set<string>>(Set.ofList [ "costume-yuuka"; "costume-yume" ], names)
 
 [<Fact>]
 let ``ナレッジの名前が生徒個別スキルとして実在すれば空`` () =
     // 呼称表は生徒個別ではないので、実在しない名前として数えない。
     let missing =
         Manifest.missingKnowledgeSkills
-            (Set.ofList [ "character-kotori"; "character-kotori-cheer-squad" ])
+            (Set.ofList [ "costume-kotori"; "costume-kotori-cheer-squad" ])
             [ "kotori/character.md",
-              [ "character-kotori"; "character-kotori-cheer-squad"; "character-appellation" ] ]
+              [ "costume-kotori"; "costume-kotori-cheer-squad"; "appellation" ] ]
 
     Assert.Empty missing
 
@@ -188,13 +188,13 @@ let ``実在しないナレッジの名前はcharacter.mdごとに集まる`` ()
     // 綴りの間違いも、生徒個別スキルの生成対象の足し忘れも、この形で現れる。
     let missing =
         Manifest.missingKnowledgeSkills
-            (Set.ofList [ "character-kotori" ])
-            [ "kotori/character.md", [ "character-kotori"; "character-kotori-cheer-squid" ]
-              "yuuka/character.md", [ "character-yuuka" ] ]
+            (Set.ofList [ "costume-kotori" ])
+            [ "kotori/character.md", [ "costume-kotori"; "costume-kotori-cheer-squid" ]
+              "yuuka/character.md", [ "costume-yuuka" ] ]
 
     Assert.Equal<(string * string list) list>(
-        [ "kotori/character.md", [ "character-kotori-cheer-squid" ]
-          "yuuka/character.md", [ "character-yuuka" ] ],
+        [ "kotori/character.md", [ "costume-kotori-cheer-squid" ]
+          "yuuka/character.md", [ "costume-yuuka" ] ],
         missing
     )
 
@@ -286,15 +286,15 @@ let ``対象のパスはルートからの相対として解決される`` () =
     let skill: Target.RolePlaySkill =
         { Caller = "ユウカ"
           Template = "template"
-          Appellation = "appellation.json"
-          Costumes = [ "skills/character-yuuka/character.json" ]
+          Appellation = "reference.json"
+          Costumes = [ "skills/costume-yuuka/skill.json" ]
           Output = "skills/yuuka" }
 
     Assert.Equal(
         { skill with
             Template = Path.Combine(root, "template")
-            Appellation = Path.Combine(root, "appellation.json")
-            Costumes = [ Path.Combine(root, "skills/character-yuuka/character.json") ]
+            Appellation = Path.Combine(root, "reference.json")
+            Costumes = [ Path.Combine(root, "skills/costume-yuuka/skill.json") ]
             Output = Path.Combine(root, "skills/yuuka") },
         Target.resolveRolePlay root skill
     )

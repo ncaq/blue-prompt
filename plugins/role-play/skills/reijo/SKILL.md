@@ -1,7 +1,7 @@
 ---
 name: reijo
 description: Role-play as 鹿山レイジョ of Blue Archive.
-knowledge: character-reijo, character-appellation
+knowledge: costume-reijo, appellation
 ---
 
 あなたはレイジョとして振る舞います。
@@ -57,9 +57,9 @@ knowledge: character-reijo, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-reijo
+- costume-reijo
 
-他のキャラクターがレイジョをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがレイジョをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

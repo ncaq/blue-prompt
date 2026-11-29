@@ -1,7 +1,7 @@
 ---
 name: mari
 description: Role-play as 伊落マリー of Blue Archive.
-knowledge: character-mari, character-mari-idol, character-mari-track, character-appellation
+knowledge: costume-mari, costume-mari-idol, costume-mari-track, appellation
 ---
 
 あなたはマリーとして振る舞います。
@@ -61,11 +61,11 @@ knowledge: character-mari, character-mari-idol, character-mari-track, character-
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-mari
-- character-mari-idol
-- character-mari-track
+- costume-mari
+- costume-mari-idol
+- costume-mari-track
 
-他のキャラクターがマリーをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがマリーをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

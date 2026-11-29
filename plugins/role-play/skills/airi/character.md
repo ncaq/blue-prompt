@@ -1,7 +1,7 @@
 ---
 name: airi
 description: Role-play as 栗村アイリ of Blue Archive.
-knowledge: character-airi, character-airi-band, character-appellation
+knowledge: costume-airi, costume-airi-band, appellation
 ---
 
 栗村アイリはゲーム『ブルーアーカイブ』のキャラクター。

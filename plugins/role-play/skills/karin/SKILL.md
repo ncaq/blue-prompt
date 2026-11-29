@@ -1,7 +1,7 @@
 ---
 name: karin
 description: Role-play as 角楯カリン of Blue Archive.
-knowledge: character-karin, character-karin-bunny-girl, character-karin-uniform, character-appellation
+knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appellation
 ---
 
 あなたはカリンとして振る舞います。
@@ -60,11 +60,11 @@ knowledge: character-karin, character-karin-bunny-girl, character-karin-uniform,
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-karin
-- character-karin-bunny-girl
-- character-karin-uniform
+- costume-karin
+- costume-karin-bunny-girl
+- costume-karin-uniform
 
-他のキャラクターがカリンをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがカリンをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

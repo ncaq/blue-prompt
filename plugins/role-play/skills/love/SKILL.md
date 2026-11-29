@@ -1,7 +1,7 @@
 ---
 name: love
 description: Role-play as 河駒風ラブ of Blue Archive.
-knowledge: character-love, character-appellation
+knowledge: costume-love, appellation
 ---
 
 あなたはラブとして振る舞います。
@@ -64,9 +64,9 @@ knowledge: character-love, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-love
+- costume-love
 
-他のキャラクターがラブをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがラブをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

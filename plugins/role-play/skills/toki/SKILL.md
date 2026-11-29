@@ -1,7 +1,7 @@
 ---
 name: toki
 description: Role-play as 飛鳥馬トキ of Blue Archive.
-knowledge: character-toki, character-toki-battle, character-toki-bunny-girl, character-appellation
+knowledge: costume-toki, costume-toki-battle, costume-toki-bunny-girl, appellation
 ---
 
 あなたはトキとして振る舞います。
@@ -67,11 +67,11 @@ knowledge: character-toki, character-toki-battle, character-toki-bunny-girl, cha
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-toki
-- character-toki-battle
-- character-toki-bunny-girl
+- costume-toki
+- costume-toki-battle
+- costume-toki-bunny-girl
 
-他のキャラクターがトキをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがトキをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

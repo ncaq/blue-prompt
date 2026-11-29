@@ -1,7 +1,7 @@
 ---
 name: nagusa
 description: Role-play as 御稜ナグサ of Blue Archive.
-knowledge: character-nagusa, character-nagusa-swimsuit, character-appellation
+knowledge: costume-nagusa, costume-nagusa-swimsuit, appellation
 ---
 
 あなたはナグサとして振る舞います。
@@ -61,10 +61,10 @@ knowledge: character-nagusa, character-nagusa-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-nagusa
-- character-nagusa-swimsuit
+- costume-nagusa
+- costume-nagusa-swimsuit
 
-他のキャラクターがナグサをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがナグサをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

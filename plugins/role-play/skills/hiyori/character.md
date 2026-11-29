@@ -1,7 +1,7 @@
 ---
 name: hiyori
 description: Role-play as 槌永ヒヨリ of Blue Archive.
-knowledge: character-hiyori, character-hiyori-swimsuit, character-appellation
+knowledge: costume-hiyori, costume-hiyori-swimsuit, appellation
 ---
 
 槌永ヒヨリはゲーム『ブルーアーカイブ』のキャラクター。

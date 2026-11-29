@@ -17,33 +17,13 @@ open System.Threading.Tasks
 open Microsoft.FSharp.Reflection
 open BluePrompt.Article
 
-/// 衣装1つ。演じる生徒の衣装違いのページそれぞれが1つになる。
-/// 衣装別のボイスを持たせるのは場面ごとに衣装を再現させるためではなく、
-/// 口調を安定させる材料を増やすためなので、
-/// 場面に合う衣装を選ばせずに、演じ始める前に全ての衣装へ目を通させる。
-/// その前提なので、別ファイルとして開かせても読ませる量は変わらず、
-/// 開くかどうかの判断とファイルを開く往復だけが増えるため、中身は本文へ直接入れる。
-type Costume =
-    {
-        /// 出典のwikiruのページ名。衣装の区別はこの名前が担う。
-        PageName: string
-        /// 出典のURL。
-        Source: Uri
-        /// 生徒個別スキルが読んだページの型。role-play向けの切り出しは書き出す時に掛ける。
-        Character: Character.Character
-    }
-
-/// 生徒個別スキルが書き出したJSONから衣装を作る。
-let ofCharacterDocument (document: Wikiru.CharacterDocument) : Costume =
-    { PageName = document.PageName
-      Source = Uri document.Source
-      Character = document.Character }
-
-/// 生徒個別スキルのディレクトリに置いた型のJSONから衣装を読む。
-let readCostume (path: string) : Task<Costume> =
+/// 生徒個別スキルのディレクトリに置いたskill.jsonから衣装を読む。
+/// 衣装は演じる生徒の衣装違いのページそれぞれが1つになる。
+/// role-play向けの切り出しは読む時ではなく書き出す時に掛ける。
+let readCostume (path: string) : Task<Costume.Costume> =
     task {
         let! json = File.ReadAllTextAsync path
-        return ofCharacterDocument (Wikiru.ofCharacterJson json)
+        return Wikiru.ofSkillJson json
     }
 
 /// 衣装の参照データが一段目の見出しを含んでいた時の、衣装のページ名。
@@ -62,8 +42,8 @@ let private costumeHeadingPrefix: string = "衣装: "
 /// 以降の内容が別の衣装の兄弟として並ぶ。
 /// ページの読み方を変えた時にしか起きないが、生成物を目で追わない限り気付けない壊れ方なので、
 /// 組み立てた時点で止める。
-let costumeArticle (costume: Costume) : Article =
-    let body = Wikiru.rolePlayArticle costume.Character
+let costumeArticle (costume: Costume.Costume) : Article =
+    let body = Wikiru.rolePlayArticle costume
 
     if
         body.Blocks
@@ -83,7 +63,13 @@ let costumeArticle (costume: Costume) : Article =
 /// 衣装ごとの参照データを節として組み立てる。
 /// 衣装はそれぞれ別のページから読んだ記事なので、
 /// 脚注のラベルはconcatArticlesが繋ぐ時に全体で一意になるよう振り直す。
-let costumesMarkdown (costumes: Costume list) : string =
+///
+/// 衣装別のボイスを持たせるのは場面ごとに衣装を再現させるためではなく、
+/// 口調を安定させる材料を増やすためなので、
+/// 場面に合う衣装を選ばせずに、演じ始める前に全ての衣装へ目を通させる。
+/// その前提なので、別ファイルとして開かせても読ませる量は変わらず、
+/// 開くかどうかの判断とファイルを開く往復だけが増えるため、中身は本文へ直接入れる。
+let costumesMarkdown (costumes: Costume.Costume list) : string =
     costumes
     |> List.map costumeArticle
     |> concatArticles
@@ -157,7 +143,7 @@ let playingRules: string =
 
 /// 全てのrole-playスキルが参照する、生徒個別ではないナレッジのスキル。
 /// 本文では役割が違うので別の文で扱っており、生徒のナレッジの一覧からは除く。
-let private sharedKnowledgeNames = Set.ofList [ "character-appellation" ]
+let private sharedKnowledgeNames = Set.ofList [ "appellation" ]
 
 /// フロントマターに生徒のナレッジのスキルが1つも無かった時のcharacter.mdのパス。
 exception KnowledgeSkillNotFound of path: string
@@ -238,7 +224,7 @@ type RolePlay =
         /// character.mdのフロントマターと、生徒に固有の手書きの本文。
         Character: OpenWebui.Frontmatter
         /// 衣装。通常衣装を先頭に置く。
-        Costumes: Costume list
+        Costumes: Costume.Costume list
         /// 代表的な発言。用意していない生徒では空になる。
         Quotes: string list
         /// キャラ呼称表。

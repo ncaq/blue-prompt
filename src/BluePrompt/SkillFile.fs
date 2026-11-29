@@ -19,11 +19,11 @@ let character: string = "character.md"
 /// 本文を生成するための入力で、生徒ごとに0個以上を手で書く。
 let quote: string = "quote"
 
-/// 生徒個別スキルのディレクトリに置く、読んだページの型(Character)のJSON。
+/// 生徒個別スキルのディレクトリに置く、読んだページの型(Costume)のJSON。
+/// 同じ1回の取得からSKILL.mdと並べて書く、SKILL.mdのJSON版にあたる。
 /// role-playスキルの本文を、wikiruへアクセスせずに型から組み立てるための入力で、
 /// Markdownへ書き出した後の文字列を読み直さずに済むようにする。
-/// SKILL.mdのcharacter.mdと名前の幹が同じだが、こちらは生徒個別スキルの側に置くので衝突しない。
-let characterJson: string = "character.json"
+let skillJson: string = "skill.json"
 
 /// スキル本体の骨格になる、全生徒で共通のテンプレート。
 let skillTemplate: string = "SKILL.template.md"

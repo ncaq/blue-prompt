@@ -53,7 +53,7 @@ let articleNoise: string list =
       "table.toc"
       // 折りたたみUI。ページ内ジャンプの五十音索引やコメント欄ルールに使われていて、
       // ジャンプできないMarkdownではどちらも要らない。
-      // 折りたたみに本文が入っている生徒個別ページはcharacterNoiseで扱う。
+      // 折りたたみに本文が入っている生徒個別ページはcostumeNoiseで扱う。
       collapsibleSelector
       // includeプラグインが差し込むinclude元ページへのリンク。
       // リンクを外した後にページ名だけの行が残り、直前の表の一部と誤読される。
@@ -64,7 +64,7 @@ let articleNoise: string list =
 /// 生徒ページでは絆ランクボーナスや絆ストーリー一覧やボイスといった本文が
 /// 折りたたみ(rgn)の中に入っているため、折りたたみ全体は除去せず、
 /// 開閉ボタンと「クリックで展開」のラベルだけを取り除いて中身を残す。
-let characterNoise: string list =
+let costumeNoise: string list =
     [ ".rgn-button"; ".rgn-description" ]
     @ List.filter (fun selector -> selector <> collapsibleSelector) articleNoise
 

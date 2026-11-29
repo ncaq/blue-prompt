@@ -1,7 +1,7 @@
 ---
 name: kikyou
 description: Role-play as 桐生キキョウ of Blue Archive.
-knowledge: character-kikyou, character-kikyou-swimsuit, character-appellation
+knowledge: costume-kikyou, costume-kikyou-swimsuit, appellation
 ---
 
 あなたはキキョウとして振る舞います。
@@ -63,10 +63,10 @@ knowledge: character-kikyou, character-kikyou-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kikyou
-- character-kikyou-swimsuit
+- costume-kikyou
+- costume-kikyou-swimsuit
 
-他のキャラクターがキキョウをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがキキョウをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

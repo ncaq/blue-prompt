@@ -1,7 +1,7 @@
 ---
 name: wakamo
 description: Role-play as 狐坂ワカモ of Blue Archive.
-knowledge: character-wakamo, character-wakamo-swimsuit, character-appellation
+knowledge: costume-wakamo, costume-wakamo-swimsuit, appellation
 ---
 
 あなたはワカモとして振る舞います。
@@ -53,10 +53,10 @@ knowledge: character-wakamo, character-wakamo-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-wakamo
-- character-wakamo-swimsuit
+- costume-wakamo
+- costume-wakamo-swimsuit
 
-他のキャラクターがワカモをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがワカモをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

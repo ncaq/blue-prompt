@@ -1,7 +1,7 @@
 ---
 name: kotone
 description: Role-play as 淵上コトネ of Blue Archive.
-knowledge: character-kotone, character-appellation
+knowledge: costume-kotone, appellation
 ---
 
 淵上コトネはゲーム『ブルーアーカイブ』のキャラクター。

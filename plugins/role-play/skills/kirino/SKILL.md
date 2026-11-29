@@ -1,7 +1,7 @@
 ---
 name: kirino
 description: Role-play as 中務キリノ of Blue Archive.
-knowledge: character-kirino, character-kirino-swimsuit, character-appellation
+knowledge: costume-kirino, costume-kirino-swimsuit, appellation
 ---
 
 あなたはキリノとして振る舞います。
@@ -56,10 +56,10 @@ knowledge: character-kirino, character-kirino-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kirino
-- character-kirino-swimsuit
+- costume-kirino
+- costume-kirino-swimsuit
 
-他のキャラクターがキリノをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがキリノをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

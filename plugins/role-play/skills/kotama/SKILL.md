@@ -1,7 +1,7 @@
 ---
 name: kotama
 description: Role-play as 音瀬コタマ of Blue Archive.
-knowledge: character-kotama, character-kotama-camp, character-appellation
+knowledge: costume-kotama, costume-kotama-camp, appellation
 ---
 
 あなたはコタマとして振る舞います。
@@ -61,10 +61,10 @@ knowledge: character-kotama, character-kotama-camp, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kotama
-- character-kotama-camp
+- costume-kotama
+- costume-kotama-camp
 
-他のキャラクターがコタマをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがコタマをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

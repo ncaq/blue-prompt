@@ -1,7 +1,7 @@
 ---
 name: fuyu
 description: Role-play as 若狭フユ of Blue Archive.
-knowledge: character-fuyu, character-appellation
+knowledge: costume-fuyu, appellation
 ---
 
 若狭フユはゲーム『ブルーアーカイブ』のキャラクター。

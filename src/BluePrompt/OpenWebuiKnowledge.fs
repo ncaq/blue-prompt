@@ -182,7 +182,7 @@ let private stripFrontmatter (content: string) : string =
 ///
 /// SKILL.mdの本文と、そこからリンクされたMarkdownの参照ファイルを対象にする。
 /// Markdown以外の参照ファイルは、
-/// appellation.jsonのようにスクリプトで引くためのもので、
+/// reference.jsonのようにスクリプトで引くためのもので、
 /// Open WebUIにはそれを実行する主体がいないため対象にしない。
 /// 同じ内容がMarkdown側にもあるため、埋め込みを作っても検索の役に立たない。
 ///

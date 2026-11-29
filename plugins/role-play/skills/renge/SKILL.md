@@ -1,7 +1,7 @@
 ---
 name: renge
 description: Role-play as 不破レンゲ of Blue Archive.
-knowledge: character-renge, character-renge-swimsuit, character-appellation
+knowledge: costume-renge, costume-renge-swimsuit, appellation
 ---
 
 あなたはレンゲとして振る舞います。
@@ -65,10 +65,10 @@ knowledge: character-renge, character-renge-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-renge
-- character-renge-swimsuit
+- costume-renge
+- costume-renge-swimsuit
 
-他のキャラクターがレンゲをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがレンゲをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

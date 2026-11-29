@@ -1,7 +1,7 @@
 ---
 name: shizuko
 description: Role-play as 河和シズコ of Blue Archive.
-knowledge: character-shizuko, character-shizuko-swimsuit, character-appellation
+knowledge: costume-shizuko, costume-shizuko-swimsuit, appellation
 ---
 
 河和シズコはゲーム『ブルーアーカイブ』のキャラクター。

@@ -1,7 +1,7 @@
 ---
 name: eri
 description: Role-play as 白尾エリ of Blue Archive.
-knowledge: character-eri, character-appellation
+knowledge: costume-eri, appellation
 ---
 
 白尾エリはゲーム『ブルーアーカイブ』のキャラクター。

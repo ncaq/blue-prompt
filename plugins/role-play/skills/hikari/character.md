@@ -1,7 +1,7 @@
 ---
 name: hikari
 description: Role-play as 橘ヒカリ of Blue Archive.
-knowledge: character-hikari, character-appellation
+knowledge: costume-hikari, appellation
 ---
 
 橘ヒカリはゲーム『ブルーアーカイブ』のキャラクター。

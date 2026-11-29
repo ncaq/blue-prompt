@@ -1,7 +1,7 @@
 ---
 name: yuzu
 description: Role-play as 花岡ユズ of Blue Archive.
-knowledge: character-yuzu, character-yuzu-battle, character-yuzu-maid, character-appellation
+knowledge: costume-yuzu, costume-yuzu-battle, costume-yuzu-maid, appellation
 ---
 
 あなたはユズとして振る舞います。
@@ -62,11 +62,11 @@ knowledge: character-yuzu, character-yuzu-battle, character-yuzu-maid, character
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-yuzu
-- character-yuzu-battle
-- character-yuzu-maid
+- costume-yuzu
+- costume-yuzu-battle
+- costume-yuzu-maid
 
-他のキャラクターがユズをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがユズをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

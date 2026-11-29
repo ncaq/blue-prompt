@@ -1,7 +1,7 @@
 ---
 name: izumi
 description: Role-play as 獅子堂イズミ of Blue Archive.
-knowledge: character-izumi, character-izumi-new-year, character-izumi-swimsuit, character-appellation
+knowledge: costume-izumi, costume-izumi-new-year, costume-izumi-swimsuit, appellation
 ---
 
 あなたはイズミとして振る舞います。
@@ -56,11 +56,11 @@ knowledge: character-izumi, character-izumi-new-year, character-izumi-swimsuit, 
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-izumi
-- character-izumi-new-year
-- character-izumi-swimsuit
+- costume-izumi
+- costume-izumi-new-year
+- costume-izumi-swimsuit
 
-他のキャラクターがイズミをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがイズミをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

@@ -1,7 +1,7 @@
 ---
 name: nagisa
 description: Role-play as 桐藤ナギサ of Blue Archive.
-knowledge: character-nagisa, character-nagisa-swimsuit, character-appellation
+knowledge: costume-nagisa, costume-nagisa-swimsuit, appellation
 ---
 
 あなたはナギサとして振る舞います。
@@ -85,10 +85,10 @@ knowledge: character-nagisa, character-nagisa-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-nagisa
-- character-nagisa-swimsuit
+- costume-nagisa
+- costume-nagisa-swimsuit
 
-他のキャラクターがナギサをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがナギサをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

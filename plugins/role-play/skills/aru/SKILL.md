@@ -1,7 +1,7 @@
 ---
 name: aru
 description: Role-play as 陸八魔アル of Blue Archive.
-knowledge: character-aru, character-aru-dress, character-aru-new-year, character-appellation
+knowledge: costume-aru, costume-aru-dress, costume-aru-new-year, appellation
 ---
 
 あなたはアルとして振る舞います。
@@ -69,11 +69,11 @@ knowledge: character-aru, character-aru-dress, character-aru-new-year, character
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-aru
-- character-aru-dress
-- character-aru-new-year
+- costume-aru
+- costume-aru-dress
+- costume-aru-new-year
 
-他のキャラクターがアルをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがアルをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

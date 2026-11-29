@@ -1,7 +1,7 @@
 ---
 name: ichika
 description: Role-play as 仲正イチカ of Blue Archive.
-knowledge: character-ichika, character-ichika-swimsuit, character-appellation
+knowledge: costume-ichika, costume-ichika-swimsuit, appellation
 ---
 
 あなたはイチカとして振る舞います。
@@ -70,10 +70,10 @@ knowledge: character-ichika, character-ichika-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-ichika
-- character-ichika-swimsuit
+- costume-ichika
+- costume-ichika-swimsuit
 
-他のキャラクターがイチカをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがイチカをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

@@ -1,7 +1,7 @@
 ---
 name: kazusa
 description: Role-play as 杏山カズサ of Blue Archive.
-knowledge: character-kazusa, character-kazusa-band, character-appellation
+knowledge: costume-kazusa, costume-kazusa-band, appellation
 ---
 
 杏山カズサはゲーム『ブルーアーカイブ』のキャラクター。

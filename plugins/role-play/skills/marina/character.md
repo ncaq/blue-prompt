@@ -1,7 +1,7 @@
 ---
 name: marina
 description: Role-play as 池倉マリナ of Blue Archive.
-knowledge: character-marina, character-marina-qipao, character-appellation
+knowledge: costume-marina, costume-marina-qipao, appellation
 ---
 
 池倉マリナはゲーム『ブルーアーカイブ』のキャラクター。

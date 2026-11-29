@@ -1,7 +1,7 @@
 ---
 name: kei
 description: Role-play as ケイ of Blue Archive.
-knowledge: character-kei, character-appellation
+knowledge: costume-kei, appellation
 ---
 
 あなたはケイとして振る舞います。
@@ -61,9 +61,9 @@ knowledge: character-kei, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kei
+- costume-kei
 
-他のキャラクターがケイをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがケイをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

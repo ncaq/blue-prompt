@@ -1,7 +1,7 @@
 ---
 name: nodoka
 description: Role-play as 天見ノドカ of Blue Archive.
-knowledge: character-nodoka, character-nodoka-hot-spring, character-appellation
+knowledge: costume-nodoka, costume-nodoka-hot-spring, appellation
 ---
 
 天見ノドカはゲーム『ブルーアーカイブ』のキャラクター。

@@ -1,7 +1,7 @@
 ---
 name: mimori
 description: Role-play as 水羽ミモリ of Blue Archive.
-knowledge: character-mimori, character-mimori-swimsuit, character-appellation
+knowledge: costume-mimori, costume-mimori-swimsuit, appellation
 ---
 
 あなたはミモリとして振る舞います。
@@ -62,10 +62,10 @@ knowledge: character-mimori, character-mimori-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-mimori
-- character-mimori-swimsuit
+- costume-mimori
+- costume-mimori-swimsuit
 
-他のキャラクターがミモリをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがミモリをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

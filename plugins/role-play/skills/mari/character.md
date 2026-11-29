@@ -1,7 +1,7 @@
 ---
 name: mari
 description: Role-play as 伊落マリー of Blue Archive.
-knowledge: character-mari, character-mari-idol, character-mari-track, character-appellation
+knowledge: costume-mari, costume-mari-idol, costume-mari-track, appellation
 ---
 
 伊落マリーはゲーム『ブルーアーカイブ』のキャラクター。
