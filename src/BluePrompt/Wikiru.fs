@@ -272,10 +272,6 @@ let prepare (article: Article) : Article =
                 { Preamble = if List.isEmpty read.Sections then read.Preamble else []
                   Sections = kept } }
 
-/// 節を分けている見出しの深さ。wikiruの記事はh2で節を分ける。
-[<Literal>]
-let private sectionLevel = 2
-
 /// h2見出しのホワイトリストで節を選別する。
 /// h2の見出しがtitlesに載っている節だけを、h3以下の小見出しごと残す。
 let selectSections (titles: string list) (article: Article) : Article =
@@ -288,7 +284,7 @@ let selectSections (titles: string list) (article: Article) : Article =
                     Sections =
                         read.Sections
                         |> filterSections (fun section ->
-                            section.Level <> sectionLevel
+                            section.Level <> Costume.sectionLevel
                             || List.contains (titleText section) titles) } }
 
 /// 基本情報の節の「入手方法」の小見出し以降(入手方法・ステータス・装備)を切り落とす。
@@ -306,7 +302,7 @@ let private trimGameplayBlocks (blocks: Block list) : Block list =
 
     let isSectionHeading (block: Block) : bool =
         match block with
-        | Heading(level, _) -> level <= sectionLevel
+        | Heading(level, _) -> level <= Costume.sectionLevel
         | _ -> false
 
     let rec trim (blocks: Block list) : Block list =
@@ -594,7 +590,7 @@ let unplayableDisplayName (pageName: string) (fullName: string option) : string 
 /// これは何が載っているかを述べるための一覧なので、重複は現れる順を保ったまま潰す。
 let sectionTitles (article: Article) : string list =
     let rec titles (section: Section) : string list =
-        (if section.Level = sectionLevel then
+        (if section.Level = Costume.sectionLevel then
              [ titleText section ]
          else
              [])

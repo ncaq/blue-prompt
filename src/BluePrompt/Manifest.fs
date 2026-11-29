@@ -1205,18 +1205,21 @@ let missingKnowledgeSkills
 /// 書き出しの中で起きた時と同じく、対象の名前を添えたGenerationFailedを送出する。
 let private checkKnowledgeSkills (root: IAbsoluteDirectoryPath) : Task<unit> =
     task {
-        let declared = ResizeArray()
+        let! declared =
+            rolePlaySkills
+            |> List.map (fun skill ->
+                task {
+                    let path = root + skill.Output + SkillFile.character
 
-        for skill in rolePlaySkills do
-            let path = root + skill.Output + SkillFile.character
+                    try
+                        let! content = File.ReadAllTextAsync path.PathExport
+                        return path, (Frontmatter.parse path content).Knowledge
+                    with error ->
+                        return raise (GenerationFailed(Target.rolePlayName skill, error))
+                })
+            |> Task.WhenAll
 
-            try
-                let! content = File.ReadAllTextAsync path.PathExport
-                declared.Add(path, (Frontmatter.parse path content).Knowledge)
-            with error ->
-                return raise (GenerationFailed(Target.rolePlayName skill, error))
-
-        match missingKnowledgeSkills (costumeSkillNames wikiruTargets) (List.ofSeq declared) with
+        match missingKnowledgeSkills (costumeSkillNames wikiruTargets) (List.ofArray declared) with
         | [] -> ()
         | failures -> return raise (KnowledgeSkillMissing failures)
     }
