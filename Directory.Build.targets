@@ -17,7 +17,15 @@
       configurationフラグが無いとDebug固定で解析してしまう。
       解析対象の構成をmsbuild側の指定へ追従させるために明示的に引き渡す。
     -->
-    <FSharpAnalyzersOtherFlags>--analyzers-path "$(PkgG-Research_FSharp_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(PkgIonide_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(MSBuildThisFileDirectory)src/BluePrompt.Analyzers/bin/$(Configuration)/$(BluePromptAnalyzersTargetFramework)" --exclude-files "**/obj/**" --configuration $(Configuration)</FSharpAnalyzersOtherFlags>
+    <!--
+      アナライザーの診断は重大度を問わず全てエラーとして扱う。
+      HintやInfoはCLIの出力がMSBuildの警告の書式にならず、
+      `-warnaserror`を付けても失敗へ昇格されないため、
+      付けたままでは統合チェックを素通りしてしまう。
+      CLIは全てのファイルを解析して全ての診断を出し終えてから非0で終わるので、
+      違反は1回の実行でまとめて分かる。
+    -->
+    <FSharpAnalyzersOtherFlags>--analyzers-path "$(PkgG-Research_FSharp_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(PkgIonide_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(MSBuildThisFileDirectory)src/BluePrompt.Analyzers/bin/$(Configuration)/$(BluePromptAnalyzersTargetFramework)" --exclude-files "**/obj/**" --treat-as-error "*" --configuration $(Configuration)</FSharpAnalyzersOtherFlags>
   </PropertyGroup>
 
   <!--
