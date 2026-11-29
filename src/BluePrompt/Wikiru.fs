@@ -423,13 +423,6 @@ let fetchArticle (noise: string list) (pageName: string) : Task<Article> =
         return prepare article
     }
 
-/// wikiruの記事ページをナレッジ用Markdownへ変換する。
-let fetchMarkdown (pageName: string) : Task<string> =
-    task {
-        let! article = fetchArticle WikiruDom.articleNoise pageName
-        return render article
-    }
-
 /// wikiruの記事をMarkdown化し、出典ヘッダ付きのナレッジファイルとして書き出す。
 /// スキルが参照するリファレンスファイルの生成の入口。
 /// 整形は掛けず、書き出したパスを返す。
@@ -440,8 +433,8 @@ let writeKnowledge
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
-        let! markdown = fetchMarkdown pageName
-        do! writeFile outputPath (knowledgeHeader pageName + markdown)
+        let! article = fetchArticle WikiruDom.articleNoise pageName
+        do! writeFile outputPath (knowledgeHeader pageName + render article)
         return [ outputPath ]
     }
 
@@ -474,14 +467,6 @@ let fetchCostume
             eprintfn $"専用の型で読めなかった節があります: %s{pageName}の%s{section}: %s{reason}"
 
         return costume
-    }
-
-/// wikiruのプレイアブルではない登場人物のページを読む。
-/// 生徒個別ページと同じ読み方で、事実を載せているセクションだけへ選別する。
-let fetchUnplayableArticle (pageName: string) : Task<Article> =
-    task {
-        let! costume = fetchCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
-        return CostumeWriter.toArticle costume
     }
 
 /// wikiruの生徒個別ページを生徒個別ページの型として読み、その構造をJSONで書き出す。
@@ -649,18 +634,36 @@ user-invocable: false
 
 %s{knowledgeHeader pageName}%s{body}"""
 
-/// 生徒スキルのSKILL.md全体を組み立てる。説明には姓を補った名前を載せる。
+/// 生徒個別ページと同じ形のページから、SKILL.md全体を組み立てる。
 /// 節の有無を名前より先に確かめるため、節が無ければ名前を作らずに止まる。
-let studentSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
+let private pageSkillMarkdown
+    (englishNoun: string)
+    (japaneseNoun: string)
+    (displayNameOf: string -> string option -> string)
+    (skillName: string)
+    (pageName: string)
+    (article: Article)
+    : string =
     let sections = sectionTitles article
 
     let displayName =
         if List.isEmpty sections then
             pageName
         else
-            familyNamedPageName pageName (fullName article)
+            displayNameOf pageName (fullName article)
 
-    costumeSkillMarkdown "student" "生徒" skillName pageName displayName sections (render article)
+    costumeSkillMarkdown
+        englishNoun
+        japaneseNoun
+        skillName
+        pageName
+        displayName
+        sections
+        (render article)
+
+/// 生徒スキルのSKILL.md全体を組み立てる。説明には姓を補った名前を載せる。
+let studentSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
+    pageSkillMarkdown "student" "生徒" familyNamedPageName skillName pageName article
 
 /// プレイアブルではない登場人物のスキルのSKILL.md全体を組み立てる。
 /// ロールプレイの対象にせず、生徒の会話で話題に上った時に設定を引くためのナレッジだけを持つ。
@@ -668,36 +671,14 @@ let studentSkillMarkdown (skillName: string) (pageName: string) (article: Articl
 /// 未実装の生徒も生徒なので、wikiruのレアリティの表記のNPCとは呼ばない。
 /// アロナのように生徒ではない人物も含むため、説明と本文ではcharacterと登場人物と呼ぶ。
 let unplayableSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
-    let sections = sectionTitles article
-
-    let displayName =
-        if List.isEmpty sections then
-            pageName
-        else
-            unplayableDisplayName pageName (fullName article)
-
-    costumeSkillMarkdown "character" "登場人物" skillName pageName displayName sections (render article)
-
-/// 生徒個別ページと同じ形のページを読み、組み立てたSKILL.mdとして書き出す。
-/// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
-/// 整形は掛けず、書き出したパスを返す。
-let private writeCostumeSkill
-    (fetch: string -> Task<Article>)
-    (build: string -> string -> Article -> string)
-    (pageName: string)
-    (outputPath: IAbsoluteFilePath)
-    : Task<IAbsoluteFilePath list> =
-    task {
-        let skillName = outputPath.ParentDirectory.Name
-        let! article = fetch pageName
-        do! writeFile outputPath (build skillName pageName article)
-        return [ outputPath ]
-    }
+    pageSkillMarkdown "character" "登場人物" unplayableDisplayName skillName pageName article
 
 /// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONのskill.jsonとして書き出す。
+/// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
 /// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
 /// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
 /// SKILL.mdと同じ1回の取得から書くので、2つの生成物が別の版のページから作られることは無い。
+/// 整形は掛けず、書き出したパスを返す。
 let writeStudentSkill
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
@@ -710,7 +691,6 @@ let writeStudentSkill
         let article = CostumeWriter.toArticle costume
 
         do! writeFile outputPath (studentSkillMarkdown skillDirectory.Name pageName article)
-
         do! writeFile jsonPath (JsonCodec.serialize costume)
         return [ outputPath; jsonPath ]
     }
@@ -720,11 +700,21 @@ let ofSkillJson (json: string) : Costume.Costume =
     JsonCodec.deserialize<Costume.Costume> json
 
 /// wikiruのプレイアブルではない登場人物のページを読み、SKILL.mdとして書き出す。
+/// 生徒個別ページと同じ読み方で、事実を載せているセクションだけへ選別する。
+/// role-playの対象ではないので、skill.jsonは書かない。
+/// 整形は掛けず、書き出したパスを返す。
 let writeUnplayableSkill
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
-    writeCostumeSkill fetchUnplayableArticle unplayableSkillMarkdown pageName outputPath
+    task {
+        let! costume = fetchCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
+        let article = CostumeWriter.toArticle costume
+        let skillName = outputPath.ParentDirectory.Name
+
+        do! writeFile outputPath (unplayableSkillMarkdown skillName pageName article)
+        return [ outputPath ]
+    }
 
 /// wikiruのキャラ呼称表ページを構造化データへパースし、
 /// LLM参照用のreference.mdと機械読み出し用のJSONを一度の取得から書き出す。
