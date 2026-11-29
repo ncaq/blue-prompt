@@ -274,7 +274,8 @@
             nativeCheckInputs = [ fsharp-analyzers ];
             # F#アナライザーによるリントもテストに続けて実行する。
             # nix-fast-buildの統合チェックにリンターを含めるため。
-            # -warnaserrorで警告も失敗へ昇格して違反を検出する。
+            # アナライザーの違反はDirectory.Build.targetsが渡す`--treat-as-error "*"`が重大度を問わず失敗にする。
+            # -warnaserrorは自作アナライザーのビルドのようなMSBuild自身の警告を失敗へ昇格する。
             # Configurationにはビルドと同じ構成(既定はRelease)を指定し、
             # Directory.Build.targetsがCLIのconfigurationフラグへ引き渡すことで、
             # 解析対象を実際に配布・テストされる構成へ揃える。

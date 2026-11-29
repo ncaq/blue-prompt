@@ -242,9 +242,11 @@ let private splitParagraphs (blocks: Block list) : Block list =
         match block with
         | Paragraph inlines ->
             split inlines
-            |> List.filter (fun line ->
-                not (isBlank line) || not (Set.isEmpty (footnoteLabels [ Paragraph line ])))
-            |> List.map Paragraph
+            |> List.choose (fun line ->
+                if isBlank line && Set.isEmpty (footnoteLabels [ Paragraph line ]) then
+                    None
+                else
+                    Some(Paragraph line))
         | _ -> [ block ])
 
 /// 節の見出しの文字。
@@ -355,26 +357,30 @@ let trimGameplayDetails (article: Article) : Article =
 /// 生徒個別スキルと同じ読み方の型から作るので、
 /// role-playのためにページを読み直す必要は無い。
 let rolePlayCostume (costume: Costume.Costume) : Costume.Costume =
+    let trimSection (section: Costume.Section) : Costume.Section =
+        match section.Content with
+        | Costume.Basic basic ->
+            { section with
+                Content =
+                    Costume.Basic
+                        { basic with
+                            Acquisition = []
+                            Status = []
+                            Equipment = []
+                            Supplement = [] } }
+        | Costume.Other(blocks, reason) ->
+            { section with
+                Content = Costume.Other(trimGameplayBlocks blocks, reason) }
+        | _ -> section
+
     { costume with
         Sections =
             costume.Sections
-            |> List.filter (fun section ->
-                List.contains ((plainText section.Title).Trim()) rolePlaySectionTitles)
-            |> List.map (fun section ->
-                match section.Content with
-                | Costume.Basic basic ->
-                    { section with
-                        Content =
-                            Costume.Basic
-                                { basic with
-                                    Acquisition = []
-                                    Status = []
-                                    Equipment = []
-                                    Supplement = [] } }
-                | Costume.Other(blocks, reason) ->
-                    { section with
-                        Content = Costume.Other(trimGameplayBlocks blocks, reason) }
-                | _ -> section) }
+            |> List.choose (fun section ->
+                if List.contains ((plainText section.Title).Trim()) rolePlaySectionTitles then
+                    Some(trimSection section)
+                else
+                    None) }
 
 /// 生徒個別ページの型から、role-playの参照として書き出す記事の木を作る。
 /// 中身はrolePlayCostumeで残した部分で、落とした節だけが参照していた脚注は残さない。

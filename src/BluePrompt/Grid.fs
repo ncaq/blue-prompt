@@ -323,8 +323,8 @@ let private dropEmptyColumns (rows: GridCell array list) : GridCell array list =
         |> List.map (fun row ->
             row
             |> Array.indexed
-            |> Array.filter (fun (index, _) -> not (dropped.Contains index))
-            |> Array.map snd)
+            |> Array.choose (fun (index, cell) ->
+                if dropped.Contains index then None else Some cell))
     | _ -> rows
 
 /// キーと値のペアを横に繰り返すレイアウトの行(th,td,th,td,...)を1行1ペアの2列へ正規化する。
