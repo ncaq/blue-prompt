@@ -24,9 +24,9 @@ Grepで`#### キャラクター名`を検索して該当セクションの周辺
 - 1つのセルに複数の呼称がある場合は「、」で区切られています
 - 呼称や相手の直後の半角括弧()には「初対面時」「変装中」など、その呼称を使う条件や補足が書いてあります
 
-# appellation.json
+# reference.json
 
-同じディレクトリのappellation.jsonは、
+同じディレクトリのreference.jsonは、
 reference.mdと同じ内容の機械読み出し用のレコード集です。
 スクリプトで機械的に抽出したい時はこちらを使ってください。
 JSONを扱う手段は環境によって違うので、
@@ -56,4 +56,4 @@ JSONでは呼称ごとに1レコードへ分かれます。
 # 参照ファイル
 
 - [reference.md](./reference.md): 呼称一覧のLLM参照用Markdown
-- [appellation.json](./appellation.json): 同じ内容の機械読み出し用JSON
+- [reference.json](./reference.json): 同じ内容の機械読み出し用JSON

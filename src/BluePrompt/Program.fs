@@ -86,7 +86,7 @@ module RolePlaySkill =
                 match this with
                 | Character _ -> "演じる生徒の呼び名。"
                 | Template _ -> "SKILL.template.mdを置いたディレクトリ。"
-                | Appellation _ -> "生成済みのappellation.jsonのパス。"
+                | Appellation _ -> "生成済みの呼称表のreference.jsonのパス。"
                 | Costume _ -> "衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並べた順が本文の衣装の順になる。"
                 | Output _ -> "SKILL.mdを書き出すスキルのディレクトリ。"
 

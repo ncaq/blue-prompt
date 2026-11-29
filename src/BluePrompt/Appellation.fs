@@ -301,5 +301,5 @@ let toCallerMarkdown (caller: string) (entries: Entry list) : string option =
 let toJson (document: Document) : string = JsonCodec.serialize document
 
 /// JSON文字列をDocumentへ読み戻す。toJsonの逆変換。
-/// 生成済みのappellation.jsonからwikiruへアクセスせずに呼称を読み出す用途で使う。
+/// 生成済みの呼称表のreference.jsonからwikiruへアクセスせずに呼称を読み出す用途で使う。
 let ofJson (json: string) : Document = JsonCodec.deserialize<Document> json

@@ -60,7 +60,7 @@ Open WebUIでは紐付けから自動で渡されますが、
   演じ方の補正のような生徒固有の指示もここへ足します
 - `{{playing}}`: 全生徒に共通する演じ方の指示。
   会話相手のプレイヤーが先生であることと、口調をボイスの書き起こしから読み取ることを伝えます
-- `{{appellation}}`: jp-wikiru-bluearchiveプラグインに同梱の生成済みappellation.jsonから抜き出した呼称表。
+- `{{appellation}}`: jp-wikiru-bluearchiveプラグインのappellationスキルに同梱の生成済みreference.jsonから抜き出した呼称表。
   誰をどう呼ぶかは没入感を大きく左右するため、別ファイルへ分けずスキル本体へ直接埋め込みます
 - `{{costumes}}`: 衣装ごとの参照データ。
   生徒個別スキルの型から、基本情報のプロフィールと紹介文とボイスと小ネタだけを残したものです。
@@ -113,7 +113,7 @@ wikiruへはアクセスしません。
 ```console
 blue-prompt roleplay skill --character 'ユウカ' \
   --template plugins/role-play \
-  --appellation plugins/jp-wikiru-bluearchive/skills/appellation/appellation.json \
+  --appellation plugins/jp-wikiru-bluearchive/skills/appellation/reference.json \
   --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka/skill.json \
   --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka-pajama/skill.json \
   --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka-track/skill.json \

@@ -19,7 +19,7 @@ let private commands =
          "--markdown-output"
          "reference.md"
          "--json-output"
-         "appellation.json" |]
+         "reference.json" |]
       "wikiru knowledge", [| "wikiru"; "knowledge"; "--page"; "ページ"; "--output"; "out.md" |]
       "wikiru school",
       [| "wikiru"
@@ -29,7 +29,7 @@ let private commands =
          "--markdown-output"
          "reference.md"
          "--json-output"
-         "school.json" |]
+         "reference.json" |]
       "wikiru student-skill",
       [| "wikiru"; "student-skill"; "--page"; "ページ"; "--output"; "SKILL.md" |]
       "wikiru unplayable-skill",
@@ -46,7 +46,7 @@ let private commands =
          "--template"
          "plugins/role-play"
          "--appellation"
-         "appellation.json"
+         "reference.json"
          "--costume"
          "costume-yuuka/skill.json"
          "--output"

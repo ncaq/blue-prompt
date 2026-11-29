@@ -84,26 +84,27 @@ blue-prompt wikiru all --root .
 
 キャラ呼称表のスキルは、
 テーブルを「誰が誰をどう呼ぶか」のレコードへ構造化した上で、
-LLM参照用の`reference.md`と機械読み出し用の`appellation.json`を、
+LLM参照用の`reference.md`と機械読み出し用の`reference.json`を、
 どちらもスキルの一部として同時に生成します。
+同じ内容を形式だけ変えて持つので、名前を揃えて拡張子だけを変えています。
 JSONをリポジトリへ置くことで、
 後段の生成処理が呼称を読み出すたびにwikiruへアクセスせずに済みます。
 
 ```console
 blue-prompt wikiru appellation --page 'キャラ呼称表' \
   --markdown-output plugins/jp-wikiru-bluearchive/skills/appellation/reference.md \
-  --json-output plugins/jp-wikiru-bluearchive/skills/appellation/appellation.json
+  --json-output plugins/jp-wikiru-bluearchive/skills/appellation/reference.json
 ```
 
 学校別キャラクター一覧のスキルは、
 生徒1人を1つのテーブルにしたカードの敷き詰めから所属をレコードへ構造化して、
 学校ごとの1つのテーブルへまとめた`reference.md`と、
-同じレコードを機械読み出し用にした`school.json`を同時に生成します。
+同じレコードを機械読み出し用にした`reference.json`を同時に生成します。
 
 ```console
 blue-prompt wikiru school --page '学校別' \
   --markdown-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.md \
-  --json-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/school.json
+  --json-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.json
 ```
 
 生徒個別のスキルは1人分の量が少ないため、

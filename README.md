@@ -533,21 +533,22 @@ blue-prompt wikiru knowledge --page '<ページ名>' --output <出力ファイ�
 ```
 
 キャラ呼称表のスキルは、
-LLM参照用の`reference.md`と機械読み出し用の`appellation.json`を以下で同時に生成します。
+LLM参照用の`reference.md`と機械読み出し用の`reference.json`を以下で同時に生成します。
+同じ内容を形式だけ変えて持つので、名前を揃えて拡張子だけを変えています。
 
 ```console
 blue-prompt wikiru appellation --page 'キャラ呼称表' \
   --markdown-output plugins/jp-wikiru-bluearchive/skills/appellation/reference.md \
-  --json-output plugins/jp-wikiru-bluearchive/skills/appellation/appellation.json
+  --json-output plugins/jp-wikiru-bluearchive/skills/appellation/reference.json
 ```
 
 学校別キャラクター一覧のスキルは、
-学校ごとの表にまとめた`reference.md`と機械読み出し用の`school.json`を以下で同時に生成します。
+学校ごとの表にまとめた`reference.md`と機械読み出し用の`reference.json`を以下で同時に生成します。
 
 ```console
 blue-prompt wikiru school --page '学校別' \
   --markdown-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.md \
-  --json-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/school.json
+  --json-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.json
 ```
 
 生徒個別のスキルはナレッジを埋め込んだ`SKILL.md`全体を以下で生成します。
@@ -574,7 +575,7 @@ wikiruへはアクセスせず、リポジトリへ併置した生成物だけ�
 ```console
 blue-prompt roleplay skill --character '<キャラクター名>' \
   --template plugins/role-play \
-  --appellation plugins/jp-wikiru-bluearchive/skills/appellation/appellation.json \
+  --appellation plugins/jp-wikiru-bluearchive/skills/appellation/reference.json \
   --costume plugins/jp-wikiru-bluearchive/skills/<生徒個別スキル>/skill.json \
   --output <スキルのディレクトリ>
 ```

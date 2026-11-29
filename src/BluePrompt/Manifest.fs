@@ -14,7 +14,7 @@ exception GenerationFailed of name: string * error: exn
 
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson =
-    "plugins/jp-wikiru-bluearchive/skills/appellation/appellation.json"
+    "plugins/jp-wikiru-bluearchive/skills/appellation/reference.json"
 
 /// 生徒1人の衣装1つ分のwikiruのページと、生成物の置き場所を決める名前。
 /// 生徒個別のナレッジのスキルと、role-playスキルが読む衣装は全てこの1行から導出するので、
@@ -991,7 +991,7 @@ let wikiruTargets: Target.WikiruTarget list =
       Target.School(
           schoolPage,
           "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.md",
-          "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/school.json"
+          "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.json"
       ) ]
     @ (students
        |> List.map (fun student ->

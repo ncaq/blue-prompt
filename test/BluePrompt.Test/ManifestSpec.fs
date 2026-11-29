@@ -286,14 +286,14 @@ let ``対象のパスはルートからの相対として解決される`` () =
     let skill: Target.RolePlaySkill =
         { Caller = "ユウカ"
           Template = "template"
-          Appellation = "appellation.json"
+          Appellation = "reference.json"
           Costumes = [ "skills/costume-yuuka/skill.json" ]
           Output = "skills/yuuka" }
 
     Assert.Equal(
         { skill with
             Template = Path.Combine(root, "template")
-            Appellation = Path.Combine(root, "appellation.json")
+            Appellation = Path.Combine(root, "reference.json")
             Costumes = [ Path.Combine(root, "skills/costume-yuuka/skill.json") ]
             Output = Path.Combine(root, "skills/yuuka") },
         Target.resolveRolePlay root skill

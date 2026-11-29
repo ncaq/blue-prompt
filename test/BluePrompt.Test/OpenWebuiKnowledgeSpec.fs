@@ -24,7 +24,7 @@ description: 呼称の一覧を引くスキル。
 呼び方を調べるためのスキルです。
 
 - [reference.md](./reference.md): 呼称一覧
-- [appellation.json](./appellation.json): 機械読み出し用JSON
+- [reference.json](./reference.json): 機械読み出し用JSON
 """
 
 [<Fact>]
@@ -33,7 +33,7 @@ let ``フロントマターがKnowledgeFormへ対応付く`` () =
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", "## 学校\n\n中身。\n"
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let knowledge = buildKnowledge directory
 
@@ -46,7 +46,7 @@ let ``SKILL_mdとMarkdownの参照ファイルがファイルになる`` () =
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", "## 学校\n\n中身。\n"
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
@@ -58,7 +58,7 @@ let ``Markdown以外の参照ファイルはKnowledgeへ含めない`` () =
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", "## 学校\n\n中身。\n"
-              "appellation.json", """{"entries":[]}""" ]
+              "reference.json", """{"entries":[]}""" ]
 
     let contents = (buildKnowledge directory).Files |> List.map _.Content
 
@@ -71,7 +71,7 @@ let ``フロントマターはKnowledgeのファイルへ持ち込まない`` ()
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", "## 学校\n\n中身。\n"
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let skill =
         (buildKnowledge directory).Files
@@ -95,7 +95,7 @@ let ``大きな参照ファイルは見出しの単位のファイルへ分か�
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", section "学校A" + section "学校B"
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
@@ -112,7 +112,7 @@ let ``同じ見出しが繰り返されてもファイル名は衝突しない``
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", section "同じ名前" + section "同じ名前"
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
@@ -129,7 +129,7 @@ let ``ファイル名に使えない文字は見出しから落とされる`` ()
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", section "対策委員会/補習" + section "普通"
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
@@ -173,7 +173,7 @@ let ``長い見出しのファイル名は文字を壊さずに詰められる``
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", headings |> List.map section |> String.concat ""
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
@@ -195,7 +195,7 @@ let ``切り詰めで同じ名前になる見出しには連番が付く`` () =
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", section (shared + "前半") + section (shared + "後半")
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let fileNames =
         (buildKnowledge directory).Files
@@ -223,7 +223,7 @@ let ``出典の行は全ての断片へ配られる`` () =
         makeSkillDirectory
             [ "SKILL.md", skillMd
               "reference.md", $"%s{source}\n\n" + section "学校A" + section "学校B"
-              "appellation.json", "{}" ]
+              "reference.json", "{}" ]
 
     let fragments =
         (buildKnowledge directory).Files
