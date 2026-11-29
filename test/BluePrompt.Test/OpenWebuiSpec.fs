@@ -145,9 +145,9 @@ let ``途中で遡って中へ戻る参照もSkillFormatErrorになる`` () =
 
 [<Fact>]
 let ``絶対パスの参照はSkillFormatErrorになる`` () =
-    // Path.Combineは絶対パスを渡されると連結せずそれ自体を返すため、
-    // `..`を含むかどうかだけを見る検査ではスキルディレクトリの外へ抜けられる。
-    // 内容はKnowledgeとして外部へ送られる。
+    // 絶対パスは`.`と`..`を持たない相対パスとして読めないので、
+    // スキルディレクトリへ足す前に止まる。
+    // 内容はKnowledgeとして外部へ送られるため、外のファイルを読ませない。
     Assert.Throws<SkillFormatError>(fun () -> resolve [] "[passwd](/etc/passwd)" |> ignore)
     |> ignore
 
