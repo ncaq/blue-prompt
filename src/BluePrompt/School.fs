@@ -64,13 +64,12 @@ let private parseCell (cell: IElement) : string * string =
         | :? IElement as element -> element.LocalName = "br"
         | _ -> false
 
-    let nodes = List.ofSeq cell.ChildNodes
+    let beforeBreak, fromBreak =
+        Lists.span (isBreak >> not) (List.ofSeq cell.ChildNodes)
 
-    let rarity, name =
-        match nodes |> List.skipWhile (isBreak >> not) with
-        | [] -> nodesText nodes, ""
-        | _ :: afterBreak ->
-            nodesText (nodes |> List.takeWhile (isBreak >> not)), nodesText afterBreak
+    let rarity = nodesText beforeBreak
+    // brは文字を持たないので、区切りのbrを含めたまま繋いでも名前は変わらない。
+    let name = nodesText fromBreak
 
     if String.IsNullOrEmpty rarity || String.IsNullOrEmpty name then
         raise (CellShapeError(text = cell.TextContent.Trim()))

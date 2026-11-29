@@ -6,6 +6,7 @@ module BluePrompt.Html
 open System
 open AngleSharp.Dom
 open AngleSharp.Html.Dom
+open XParsec
 open BluePrompt.Article
 
 /// 呼び出し側が決める読み方。
@@ -133,16 +134,7 @@ let private isCollapsible (c: char) : bool =
 
 /// 空白の連なりを1つの空白へ潰す。
 let private collapseSpaces (text: string) : string =
-    let builder = Text.StringBuilder()
-
-    for c in text do
-        if isCollapsible c then
-            if builder.Length = 0 || builder[builder.Length - 1] <> ' ' then
-                builder.Append ' ' |> ignore
-        else
-            builder.Append c |> ignore
-
-    builder.ToString()
+    Parse.replace (skipMany1Satisfies isCollapsible >>% " ") text
 
 /// 隣り合う文字を1つへまとめ、まとめた後に重なった空白を潰す。空の文字は落とす。
 let private mergeText (inlines: Inline list) : Inline list =
@@ -162,36 +154,34 @@ let private mergeText (inlines: Inline list) : Inline list =
 
 /// 並びの両端の空白と改行を落とす。改行の前後の空白も落とす。
 let private trimEdges (inlines: Inline list) : Inline list =
-    /// 先頭の空白と改行を落とす。
-    let rec trimStart (inlines: Inline list) : Inline list =
+    /// 先頭の空白と改行を落とす。trimは文字の、並びの先頭を向いた側の空白を落とす。
+    let rec trimHead (trim: string -> string) (inlines: Inline list) : Inline list =
         match inlines with
-        | LineBreak :: rest -> trimStart rest
+        | LineBreak :: rest -> trimHead trim rest
         | Text text :: rest ->
-            match text.TrimStart ' ' with
-            | Str.NullOrEmpty -> trimStart rest
+            match trim text with
+            | Str.NullOrEmpty -> trimHead trim rest
             | Str.NonEmpty trimmed -> Text trimmed :: rest
         | _ -> inlines
 
     /// 改行の直後の空白を落とす。
-    let rec afterBreaks (inlines: Inline list) : Inline list =
+    let rec afterBreaks (trim: string -> string) (inlines: Inline list) : Inline list =
         match inlines with
         | LineBreak :: Text text :: rest ->
-            match text.TrimStart ' ' with
-            | Str.NullOrEmpty -> afterBreaks (LineBreak :: rest)
-            | Str.NonEmpty trimmed -> LineBreak :: afterBreaks (Text trimmed :: rest)
-        | head :: rest -> head :: afterBreaks rest
+            match trim text with
+            | Str.NullOrEmpty -> afterBreaks trim (LineBreak :: rest)
+            | Str.NonEmpty trimmed -> LineBreak :: afterBreaks trim (Text trimmed :: rest)
+        | head :: rest -> head :: afterBreaks trim rest
         | [] -> []
 
-    /// 向きを変えて同じ規則を掛けるために、文字の空白の落とす側を入れ替える。
-    let flip (inlines: Inline list) : Inline list =
-        inlines
-        |> List.rev
-        |> List.map (fun inlineNode ->
-            match inlineNode with
-            | Text text -> Text(String(Array.rev (text.ToCharArray())))
-            | _ -> inlineNode)
-
-    inlines |> trimStart |> afterBreaks |> flip |> trimStart |> afterBreaks |> flip
+    // 末尾の側は、並びを逆順にして同じ規則を掛ける。逆順では文字の末尾が並びの先頭を向く。
+    inlines
+    |> trimHead _.TrimStart(' ')
+    |> afterBreaks _.TrimStart(' ')
+    |> List.rev
+    |> trimHead _.TrimEnd(' ')
+    |> afterBreaks _.TrimEnd(' ')
+    |> List.rev
 
 /// 並びの空白を整える。
 /// 強調やリンクの端の空白は外へ出す。

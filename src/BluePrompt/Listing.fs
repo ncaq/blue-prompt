@@ -169,10 +169,9 @@ let rec private segments
     match rows with
     | [] -> []
     | _ ->
-        let headerRows = List.takeWhile (isHeaderRow keys) rows
-        let rest = List.skip headerRows.Length rows
-        let dataRows = rest |> List.takeWhile (isHeaderRow keys >> not)
-        (headerRows, dataRows) :: segments keys (List.skip dataRows.Length rest)
+        let headerRows, rest = Lists.span (isHeaderRow keys) rows
+        let dataRows, following = Lists.span (isHeaderRow keys >> not) rest
+        (headerRows, dataRows) :: segments keys following
 
 /// 1つの区間を、題名ごとの項目の組にする。
 /// 見出し行のうち最後を列名の行、それより上を題名の行として読む。

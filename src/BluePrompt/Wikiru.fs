@@ -198,56 +198,41 @@ let private fullImageCaption = "クリックで全体画像"
 /// 本文ではない行を落とす。行は改行で区切る。
 /// 表を読み解く前に掛けることで、落とした行を繋いだ読点が跡として残らないようにする。
 let private dropNoiseLines (inlines: Inline list) : Inline list =
-    let lines, last =
-        inlines
-        |> List.fold
-            (fun (lines, current) inlineNode ->
-                match inlineNode with
-                | LineBreak -> List.rev current :: lines, []
-                | _ -> lines, inlineNode :: current)
-            ([], [])
-
     let isNoise (line: Inline list) : bool =
         let text = (plainText line).Trim()
 
         not (hasImage line)
         && (text = fullImageCaption || isEditorNotice text || isSeparatorRemnant text)
 
-    match List.rev (List.rev last :: lines) |> List.filter (isNoise >> not) with
-    | [] -> []
-    | kept -> List.reduce (fun upper lower -> upper @ LineBreak :: lower) kept
+    splitAtBreaks inlines |> List.filter (isNoise >> not) |> joinWithBreaks
 
 /// 段落を、2つ以上続いた改行の所で分ける。
 /// wikiruの本文は段落の要素を使わず、改行1つで行を、改行2つで段落を区切って書かれている。
 /// 1つだけの改行は行の区切りとして段落の中へ残す。
 /// 表のセルの中の改行は表示幅のための折り返しなので、ここへ来る前に読点の規則で繋がれている。
 let private splitParagraphs (blocks: Block list) : Block list =
-    /// 改行の連なりで区切った行のまとまり。それぞれが1つの段落になる。
-    let split (inlines: Inline list) : Inline list list =
-        let paragraphs, current, _ =
-            inlines
-            |> List.fold
-                (fun (paragraphs, current, breaks) inlineNode ->
-                    match inlineNode with
-                    | LineBreak -> paragraphs, current, breaks + 1
-                    | _ when breaks >= 2 -> List.rev current :: paragraphs, [ inlineNode ], 0
-                    | _ when breaks = 1 && not (List.isEmpty current) ->
-                        paragraphs, inlineNode :: LineBreak :: current, 0
-                    | _ -> paragraphs, inlineNode :: current, 0)
-                ([], [], 0)
-
-        List.rev (List.rev current :: paragraphs)
+    /// 空の行で区切った行のまとまり。それぞれが1つの段落になる。
+    /// 改行が2つ以上続いた所は、行へ分けると間に空の行が挟まる。
+    let rec paragraphs (lines: Inline list list) : Inline list list list =
+        match List.skipWhile List.isEmpty lines with
+        | [] -> []
+        | rest ->
+            let paragraph, following = Lists.span (List.isEmpty >> not) rest
+            paragraph :: paragraphs following
 
     blocks
     |> collectBlocks (fun block ->
         match block with
         | Paragraph inlines ->
-            split inlines
-            |> List.choose (fun line ->
-                if isBlank line && Set.isEmpty (footnoteLabels [ Paragraph line ]) then
+            splitAtBreaks inlines
+            |> paragraphs
+            |> List.choose (fun lines ->
+                let paragraph = joinWithBreaks lines
+
+                if isBlank paragraph && List.isEmpty (footnoteReferences paragraph) then
                     None
                 else
-                    Some(Paragraph line))
+                    Some(Paragraph paragraph))
         | _ -> [ block ])
 
 /// 節の見出しの文字。
