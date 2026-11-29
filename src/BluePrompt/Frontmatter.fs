@@ -1,6 +1,5 @@
 /// SKILL.mdとcharacter.mdのYAMLフロントマターの読み取り。
-/// Modelを組み立てるOpenWebuiと、Knowledgeを組み立てるOpenWebuiKnowledgeと、
-/// 本文を生成するRolePlayが同じ解釈を必要とするため、それらより前に置く。
+/// スキルのファイルを読むモジュールが同じ解釈を共有するための部品。
 module BluePrompt.Frontmatter
 
 open Singulink.IO
