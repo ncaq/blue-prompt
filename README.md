@@ -621,7 +621,7 @@ nix build .#open-webui-model
 nix build .#open-webui-knowledge
 ```
 
-スキル1つ分を単体で変換したい時は以下を使います。
+個別のスキルを変換したい時は以下を使います。
 
 ```console
 blue-prompt open-webui model --skill <スキルディレクトリ> --output <出力ファイル>
