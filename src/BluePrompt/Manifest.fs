@@ -55,853 +55,181 @@ let studentSkillName (student: Student) : string =
 let private studentSkillDirectory (student: Student) : IRelativeDirectoryPath =
     knowledgeSkillDirectory (studentSkillName student)
 
-/// 実装済みの全生徒。衣装違いもwikiruのページが分かれているため1行ずつ持つ。
+/// ベースの生徒1人分の行を、素の衣装を先頭にして衣装違いを続けた並びにする。
+/// 衣装違いは、wikiruのページ名の括弧の中の衣装名と、それを英語へ訳したスラッグの組で書く。
+/// 衣装違いのページ名は全て「生徒名（衣装名）」の形なので、生徒名を繰り返さずに済む。
+let private student
+    (name: string)
+    (slug: string)
+    (costumes: (string * string) list)
+    : Student list =
+    { Page = name
+      Base = slug
+      Costume = None }
+    :: (costumes
+        |> List.map (fun (costumeName, costumeSlug) ->
+            { Page = $"%s{name}（%s{costumeName}）"
+              Base = slug
+              Costume = Some costumeSlug }))
+
+/// 実装済みの全生徒。ベースの生徒1人を1行で書く。
+/// 衣装違いもwikiruのページが分かれているため、展開した後は衣装ごとに1つの要素になる。
 /// 並びはベースの生徒の五十音順で、素の衣装を先頭に衣装違いが続く。
 /// 出典はwikiruのキャラクター一覧で、プレイアブルではない登場人物は含めずunplayablesへ置く。
 let students: Student list =
-    [ { Page = "アイリ"
-        Base = "airi"
-        Costume = None }
-      { Page = "アイリ（バンド）"
-        Base = "airi"
-        Costume = Some "band" }
-      { Page = "アオバ"
-        Base = "aoba"
-        Costume = None }
-      { Page = "アカネ"
-        Base = "akane"
-        Costume = None }
-      { Page = "アカネ（バニーガール）"
-        Base = "akane"
-        Costume = Some "bunny-girl" }
-      { Page = "アカネ（制服）"
-        Base = "akane"
-        Costume = Some "uniform" }
-      { Page = "アカリ"
-        Base = "akari"
-        Costume = None }
-      { Page = "アカリ（正月）"
-        Base = "akari"
-        Costume = Some "new-year" }
-      { Page = "アコ"
-        Base = "ako"
-        Costume = None }
-      { Page = "アコ（ドレス）"
-        Base = "ako"
-        Costume = Some "dress" }
-      { Page = "アスナ"
-        Base = "asuna"
-        Costume = None }
-      { Page = "アスナ（バニーガール）"
-        Base = "asuna"
-        Costume = Some "bunny-girl" }
-      { Page = "アスナ（制服）"
-        Base = "asuna"
-        Costume = Some "uniform" }
-      { Page = "アズサ"
-        Base = "azusa"
-        Costume = None }
-      { Page = "アズサ（レーシング）"
-        Base = "azusa"
-        Costume = Some "racing" }
-      { Page = "アズサ（水着）"
-        Base = "azusa"
-        Costume = Some "swimsuit" }
-      { Page = "アツコ"
-        Base = "atsuko"
-        Costume = None }
-      { Page = "アツコ（水着）"
-        Base = "atsuko"
-        Costume = Some "swimsuit" }
-      { Page = "アヤネ"
-        Base = "ayane"
-        Costume = None }
-      { Page = "アヤネ（水着）"
-        Base = "ayane"
-        Costume = Some "swimsuit" }
-      { Page = "アリス"
-        Base = "aris"
-        Costume = None }
-      { Page = "アリス（メイド）"
-        Base = "aris"
-        Costume = Some "maid" }
-      { Page = "アリス（臨戦）"
-        Base = "aris"
-        Costume = Some "battle" }
-      { Page = "アル"
-        Base = "aru"
-        Costume = None }
-      { Page = "アル（ドレス）"
-        Base = "aru"
-        Costume = Some "dress" }
-      { Page = "アル（正月）"
-        Base = "aru"
-        Costume = Some "new-year" }
-      { Page = "アンナ"
-        Base = "anna"
-        Costume = None }
-      { Page = "イオリ"
-        Base = "iori"
-        Costume = None }
-      { Page = "イオリ（水着）"
-        Base = "iori"
-        Costume = Some "swimsuit" }
-      { Page = "イズナ"
-        Base = "izuna"
-        Costume = None }
-      { Page = "イズナ（水着）"
-        Base = "izuna"
-        Costume = Some "swimsuit" }
-      { Page = "イズミ"
-        Base = "izumi"
-        Costume = None }
-      { Page = "イズミ（正月）"
-        Base = "izumi"
-        Costume = Some "new-year" }
-      { Page = "イズミ（水着）"
-        Base = "izumi"
-        Costume = Some "swimsuit" }
-      { Page = "イチカ"
-        Base = "ichika"
-        Costume = None }
-      { Page = "イチカ（水着）"
-        Base = "ichika"
-        Costume = Some "swimsuit" }
-      { Page = "イブキ"
-        Base = "ibuki"
-        Costume = None }
-      { Page = "イブキ（水着）"
-        Base = "ibuki"
-        Costume = Some "swimsuit" }
-      { Page = "イロハ"
-        Base = "iroha"
-        Costume = None }
-      { Page = "イロハ（水着）"
-        Base = "iroha"
-        Costume = Some "swimsuit" }
-      { Page = "ウイ"
-        Base = "ui"
-        Costume = None }
-      { Page = "ウイ（水着）"
-        Base = "ui"
-        Costume = Some "swimsuit" }
-      { Page = "ウタハ"
-        Base = "utaha"
-        Costume = None }
-      { Page = "ウタハ（応援団）"
-        Base = "utaha"
-        Costume = Some "cheer-squad" }
-      { Page = "ウミカ"
-        Base = "umika"
-        Costume = None }
-      { Page = "ウララ"
-        Base = "urara"
-        Costume = None }
-      { Page = "エイミ"
-        Base = "eimi"
-        Costume = None }
-      { Page = "エイミ（水着）"
-        Base = "eimi"
-        Costume = Some "swimsuit" }
-      { Page = "エイミ（臨戦）"
-        Base = "eimi"
-        Costume = Some "battle" }
-      { Page = "エリ"
-        Base = "eri"
-        Costume = None }
-      { Page = "エリカ"
-        Base = "erika"
-        Costume = None }
-      { Page = "エリナ"
-        Base = "erina"
-        Costume = None }
-      { Page = "オトギ"
-        Base = "otogi"
-        Costume = None }
-      { Page = "カエデ"
-        Base = "kaede"
-        Costume = None }
-      { Page = "カスミ"
-        Base = "kasumi"
-        Costume = None }
-      { Page = "カスミ（水着）"
-        Base = "kasumi"
-        Costume = Some "swimsuit" }
-      { Page = "カズサ"
-        Base = "kazusa"
-        Costume = None }
-      { Page = "カズサ（バンド）"
-        Base = "kazusa"
-        Costume = Some "band" }
-      { Page = "カノエ"
-        Base = "kanoe"
-        Costume = None }
-      { Page = "カホ"
-        Base = "kaho"
-        Costume = None }
-      { Page = "カヨコ"
-        Base = "kayoko"
-        Costume = None }
-      { Page = "カヨコ（ドレス）"
-        Base = "kayoko"
-        Costume = Some "dress" }
-      { Page = "カヨコ（正月）"
-        Base = "kayoko"
-        Costume = Some "new-year" }
-      { Page = "カリン"
-        Base = "karin"
-        Costume = None }
-      { Page = "カリン（バニーガール）"
-        Base = "karin"
-        Costume = Some "bunny-girl" }
-      { Page = "カリン（制服）"
-        Base = "karin"
-        Costume = Some "uniform" }
-      { Page = "カンナ"
-        Base = "kanna"
-        Costume = None }
-      { Page = "カンナ（水着）"
-        Base = "kanna"
-        Costume = Some "swimsuit" }
-      { Page = "キキョウ"
-        Base = "kikyou"
-        Costume = None }
-      { Page = "キキョウ（水着）"
-        Base = "kikyou"
-        Costume = Some "swimsuit" }
-      { Page = "キサキ"
-        Base = "kisaki"
-        Costume = None }
-      { Page = "キサキ（水着）"
-        Base = "kisaki"
-        Costume = Some "swimsuit" }
-      { Page = "キララ"
-        Base = "kirara"
-        Costume = None }
-      { Page = "キリノ"
-        Base = "kirino"
-        Costume = None }
-      { Page = "キリノ（水着）"
-        Base = "kirino"
-        Costume = Some "swimsuit" }
-      { Page = "クルミ"
-        Base = "kurumi"
-        Costume = None }
-      { Page = "ケイ"
-        Base = "kei"
-        Costume = None }
-      { Page = "ココナ"
-        Base = "kokona"
-        Costume = None }
-      { Page = "ココロ"
-        Base = "kokoro"
-        Costume = None }
-      { Page = "コタマ"
-        Base = "kotama"
-        Costume = None }
-      { Page = "コタマ（キャンプ）"
-        Base = "kotama"
-        Costume = Some "camp" }
-      { Page = "コトネ"
-        Base = "kotone"
-        Costume = None }
-      { Page = "コトリ"
-        Base = "kotori"
-        Costume = None }
-      { Page = "コトリ（応援団）"
-        Base = "kotori"
-        Costume = Some "cheer-squad" }
-      { Page = "コノカ"
-        Base = "konoka"
-        Costume = None }
-      { Page = "コハル"
-        Base = "koharu"
-        Costume = None }
-      { Page = "コハル（水着）"
-        Base = "koharu"
-        Costume = Some "swimsuit" }
-      { Page = "コユキ"
-        Base = "koyuki"
-        Costume = None }
-      { Page = "コユキ（パジャマ）"
-        Base = "koyuki"
-        Costume = Some "pajama" }
-      { Page = "サオリ"
-        Base = "saori"
-        Costume = None }
-      { Page = "サオリ（ドレス）"
-        Base = "saori"
-        Costume = Some "dress" }
-      { Page = "サオリ（水着）"
-        Base = "saori"
-        Costume = Some "swimsuit" }
-      { Page = "サキ"
-        Base = "saki"
-        Costume = None }
-      { Page = "サキ（水着）"
-        Base = "saki"
-        Costume = Some "swimsuit" }
-      { Page = "サクラコ"
-        Base = "sakurako"
-        Costume = None }
-      { Page = "サクラコ（アイドル）"
-        Base = "sakurako"
-        Costume = Some "idol" }
-      { Page = "サツキ"
-        Base = "satsuki"
-        Costume = None }
-      { Page = "サツキ（水着）"
-        Base = "satsuki"
-        Costume = Some "swimsuit" }
-      { Page = "サヤ"
-        Base = "saya"
-        Costume = None }
-      { Page = "サヤ（私服）"
-        Base = "saya"
-        Costume = Some "casual" }
-      { Page = "シグレ"
-        Base = "shigure"
-        Costume = None }
-      { Page = "シグレ（温泉）"
-        Base = "shigure"
-        Costume = Some "hot-spring" }
-      { Page = "シズコ"
-        Base = "shizuko"
-        Costume = None }
-      { Page = "シズコ（水着）"
-        Base = "shizuko"
-        Costume = Some "swimsuit" }
-      { Page = "シミコ"
-        Base = "shimiko"
-        Costume = None }
-      { Page = "シュン"
-        Base = "shun"
-        Costume = None }
-      { Page = "シュン（幼女）"
-        Base = "shun"
-        Costume = Some "small" }
-      { Page = "シュン（水着）"
-        Base = "shun"
-        Costume = Some "swimsuit" }
-      { Page = "シロコ"
-        Base = "shiroko"
-        Costume = None }
-      { Page = "シロコ（ライディング）"
-        Base = "shiroko"
-        Costume = Some "riding" }
-      { Page = "シロコ（水着）"
-        Base = "shiroko"
-        Costume = Some "swimsuit" }
-      { Page = "シロコ＊テラー"
-        Base = "shiroko-terror"
-        Costume = None }
-      { Page = "ジュリ"
-        Base = "juri"
-        Costume = None }
-      { Page = "ジュリ（アルバイト）"
-        Base = "juri"
-        Costume = Some "part-timer" }
-      { Page = "ジュンコ"
-        Base = "junko"
-        Costume = None }
-      { Page = "ジュンコ（正月）"
-        Base = "junko"
-        Costume = Some "new-year" }
-      { Page = "スズミ"
-        Base = "suzumi"
-        Costume = None }
-      { Page = "スズミ（マジカル）"
-        Base = "suzumi"
-        Costume = Some "magical" }
-      { Page = "スバル"
-        Base = "subaru"
-        Costume = None }
-      { Page = "スミレ"
-        Base = "sumire"
-        Costume = None }
-      { Page = "スミレ（アルバイト）"
-        Base = "sumire"
-        Costume = Some "part-timer" }
-      { Page = "セイア"
-        Base = "seia"
-        Costume = None }
-      { Page = "セイア（水着）"
-        Base = "seia"
-        Costume = Some "swimsuit" }
-      { Page = "セナ"
-        Base = "sena"
-        Costume = None }
-      { Page = "セナ（私服）"
-        Base = "sena"
-        Costume = Some "casual" }
-      { Page = "セリカ"
-        Base = "serika"
-        Costume = None }
-      { Page = "セリカ（正月）"
-        Base = "serika"
-        Costume = Some "new-year" }
-      { Page = "セリカ（水着）"
-        Base = "serika"
-        Costume = Some "swimsuit" }
-      { Page = "セリナ"
-        Base = "serina"
-        Costume = None }
-      { Page = "セリナ（クリスマス）"
-        Base = "serina"
-        Costume = Some "christmas" }
-      { Page = "タカネ"
-        Base = "takane"
-        Costume = None }
-      { Page = "チアキ"
-        Base = "chiaki"
-        Costume = None }
-      { Page = "チアキ（水着）"
-        Base = "chiaki"
-        Costume = Some "swimsuit" }
-      { Page = "チェリノ"
-        Base = "cherino"
-        Costume = None }
-      { Page = "チェリノ（温泉）"
-        Base = "cherino"
-        Costume = Some "hot-spring" }
-      { Page = "チセ"
-        Base = "chise"
-        Costume = None }
-      { Page = "チセ（水着）"
-        Base = "chise"
-        Costume = Some "swimsuit" }
-      { Page = "チナツ"
-        Base = "chinatsu"
-        Costume = None }
-      { Page = "チナツ（温泉）"
-        Base = "chinatsu"
-        Costume = Some "hot-spring" }
-      { Page = "チヒロ"
-        Base = "chihiro"
-        Costume = None }
-      { Page = "ツクヨ"
-        Base = "tsukuyo"
-        Costume = None }
-      { Page = "ツクヨ（ドレス）"
-        Base = "tsukuyo"
-        Costume = Some "dress" }
-      { Page = "ツバキ"
-        Base = "tsubaki"
-        Costume = None }
-      { Page = "ツバキ（ガイド）"
-        Base = "tsubaki"
-        Costume = Some "guide" }
-      { Page = "ツムギ"
-        Base = "tsumugi"
-        Costume = None }
-      { Page = "ツルギ"
-        Base = "tsurugi"
-        Costume = None }
-      { Page = "ツルギ（水着）"
-        Base = "tsurugi"
-        Costume = Some "swimsuit" }
-      { Page = "トキ"
-        Base = "toki"
-        Costume = None }
-      { Page = "トキ（バニーガール）"
-        Base = "toki"
-        Costume = Some "bunny-girl" }
-      { Page = "トキ（臨戦）"
-        Base = "toki"
-        Costume = Some "battle" }
-      { Page = "トモエ"
-        Base = "tomoe"
-        Costume = None }
-      { Page = "トモエ（チーパオ）"
-        Base = "tomoe"
-        Costume = Some "qipao" }
-      { Page = "ナギサ"
-        Base = "nagisa"
-        Costume = None }
-      { Page = "ナギサ（水着）"
-        Base = "nagisa"
-        Costume = Some "swimsuit" }
-      { Page = "ナグサ"
-        Base = "nagusa"
-        Costume = None }
-      { Page = "ナグサ（水着）"
-        Base = "nagusa"
-        Costume = Some "swimsuit" }
-      { Page = "ナツ"
-        Base = "natsu"
-        Costume = None }
-      { Page = "ナツ（バンド）"
-        Base = "natsu"
-        Costume = Some "band" }
-      { Page = "ニコ"
-        Base = "niko"
-        Costume = None }
-      { Page = "ニヤ"
-        Base = "niya"
-        Costume = None }
-      { Page = "ネル"
-        Base = "neru"
-        Costume = None }
-      { Page = "ネル（バニーガール）"
-        Base = "neru"
-        Costume = Some "bunny-girl" }
-      { Page = "ネル（制服）"
-        Base = "neru"
-        Costume = Some "uniform" }
-      { Page = "ノア"
-        Base = "noa"
-        Costume = None }
-      { Page = "ノア（パジャマ）"
-        Base = "noa"
-        Costume = Some "pajama" }
-      { Page = "ノゾミ"
-        Base = "nozomi"
-        Costume = None }
-      { Page = "ノドカ"
-        Base = "nodoka"
-        Costume = None }
-      { Page = "ノドカ（温泉）"
-        Base = "nodoka"
-        Costume = Some "hot-spring" }
-      { Page = "ノノミ"
-        Base = "nonomi"
-        Costume = None }
-      { Page = "ノノミ（水着）"
-        Base = "nonomi"
-        Costume = Some "swimsuit" }
-      { Page = "ハスミ"
-        Base = "hasumi"
-        Costume = None }
-      { Page = "ハスミ（体操服）"
-        Base = "hasumi"
-        Costume = Some "track" }
-      { Page = "ハスミ（水着）"
-        Base = "hasumi"
-        Costume = Some "swimsuit" }
-      { Page = "ハナエ"
-        Base = "hanae"
-        Costume = None }
-      { Page = "ハナエ（クリスマス）"
-        Base = "hanae"
-        Costume = Some "christmas" }
-      { Page = "ハナコ"
-        Base = "hanako"
-        Costume = None }
-      { Page = "ハナコ（水着）"
-        Base = "hanako"
-        Costume = Some "swimsuit" }
-      { Page = "ハルカ"
-        Base = "haruka"
-        Costume = None }
-      { Page = "ハルカ（ドレス）"
-        Base = "haruka"
-        Costume = Some "dress" }
-      { Page = "ハルカ（正月）"
-        Base = "haruka"
-        Costume = Some "new-year" }
-      { Page = "ハルナ"
-        Base = "haruna"
-        Costume = None }
-      { Page = "ハルナ（体操服）"
-        Base = "haruna"
-        Costume = Some "track" }
-      { Page = "ハルナ（正月）"
-        Base = "haruna"
-        Costume = Some "new-year" }
-      { Page = "ハレ"
-        Base = "hare"
-        Costume = None }
-      { Page = "ハレ（キャンプ）"
-        Base = "hare"
-        Costume = Some "camp" }
-      { Page = "ヒカリ"
-        Base = "hikari"
-        Costume = None }
-      { Page = "ヒナ"
-        Base = "hina"
-        Costume = None }
-      { Page = "ヒナ（ドレス）"
-        Base = "hina"
-        Costume = Some "dress" }
-      { Page = "ヒナ（水着）"
-        Base = "hina"
-        Costume = Some "swimsuit" }
-      { Page = "ヒナタ"
-        Base = "hinata"
-        Costume = None }
-      { Page = "ヒナタ（水着）"
-        Base = "hinata"
-        Costume = Some "swimsuit" }
-      { Page = "ヒビキ"
-        Base = "hibiki"
-        Costume = None }
-      { Page = "ヒビキ（応援団）"
-        Base = "hibiki"
-        Costume = Some "cheer-squad" }
-      { Page = "ヒフミ"
-        Base = "hifumi"
-        Costume = None }
-      { Page = "ヒフミ（レーシング）"
-        Base = "hifumi"
-        Costume = Some "racing" }
-      { Page = "ヒフミ（水着）"
-        Base = "hifumi"
-        Costume = Some "swimsuit" }
-      { Page = "ヒマリ"
-        Base = "himari"
-        Costume = None }
-      { Page = "ヒマリ（臨戦）"
-        Base = "himari"
-        Costume = Some "battle" }
-      { Page = "ヒヨリ"
-        Base = "hiyori"
-        Costume = None }
-      { Page = "ヒヨリ（水着）"
-        Base = "hiyori"
-        Costume = Some "swimsuit" }
-      { Page = "フィーナ"
-        Base = "fina"
-        Costume = None }
-      { Page = "フィーナ（ガイド）"
-        Base = "fina"
-        Costume = Some "guide" }
-      { Page = "フウカ"
-        Base = "fuuka"
-        Costume = None }
-      { Page = "フウカ（正月）"
-        Base = "fuuka"
-        Costume = Some "new-year" }
-      { Page = "フブキ"
-        Base = "fubuki"
-        Costume = None }
-      { Page = "フブキ（水着）"
-        Base = "fubuki"
-        Costume = Some "swimsuit" }
-      { Page = "フユ"
-        Base = "fuyu"
-        Costume = None }
-      { Page = "ホシノ"
-        Base = "hoshino"
-        Costume = None }
-      { Page = "ホシノ（水着）"
-        Base = "hoshino"
-        Costume = Some "swimsuit" }
-      { Page = "ホシノ（臨戦）"
-        Base = "hoshino"
-        Costume = Some "battle" }
-      { Page = "マキ"
-        Base = "maki"
-        Costume = None }
-      { Page = "マキ（キャンプ）"
-        Base = "maki"
-        Costume = Some "camp" }
-      { Page = "マコト"
-        Base = "makoto"
-        Costume = None }
-      { Page = "マコト（水着）"
-        Base = "makoto"
-        Costume = Some "swimsuit" }
-      { Page = "マシロ"
-        Base = "mashiro"
-        Costume = None }
-      { Page = "マシロ（水着）"
-        Base = "mashiro"
-        Costume = Some "swimsuit" }
-      { Page = "マナミ"
-        Base = "manami"
-        Costume = None }
-      { Page = "マリー"
-        Base = "mari"
-        Costume = None }
-      { Page = "マリー（アイドル）"
-        Base = "mari"
-        Costume = Some "idol" }
-      { Page = "マリー（体操服）"
-        Base = "mari"
-        Costume = Some "track" }
-      { Page = "マリナ"
-        Base = "marina"
-        Costume = None }
-      { Page = "マリナ（チーパオ）"
-        Base = "marina"
-        Costume = Some "qipao" }
-      { Page = "ミカ"
-        Base = "mika"
-        Costume = None }
-      { Page = "ミカ（水着）"
-        Base = "mika"
-        Costume = Some "swimsuit" }
-      { Page = "ミサキ"
-        Base = "misaki"
-        Costume = None }
-      { Page = "ミサキ（水着）"
-        Base = "misaki"
-        Costume = Some "swimsuit" }
-      { Page = "ミチル"
-        Base = "michiru"
-        Costume = None }
-      { Page = "ミチル（ドレス）"
-        Base = "michiru"
-        Costume = Some "dress" }
-      { Page = "ミドリ"
-        Base = "midori"
-        Costume = None }
-      { Page = "ミドリ（メイド）"
-        Base = "midori"
-        Costume = Some "maid" }
-      { Page = "ミナ"
-        Base = "mina"
-        Costume = None }
-      { Page = "ミネ"
-        Base = "mine"
-        Costume = None }
-      { Page = "ミネ（アイドル）"
-        Base = "mine"
-        Costume = Some "idol" }
-      { Page = "ミノリ"
-        Base = "minori"
-        Costume = None }
-      { Page = "ミモリ"
-        Base = "mimori"
-        Costume = None }
-      { Page = "ミモリ（水着）"
-        Base = "mimori"
-        Costume = Some "swimsuit" }
-      { Page = "ミヤコ"
-        Base = "miyako"
-        Costume = None }
-      { Page = "ミヤコ（水着）"
-        Base = "miyako"
-        Costume = Some "swimsuit" }
-      { Page = "ミユ"
-        Base = "miyu"
-        Costume = None }
-      { Page = "ミユ（水着）"
-        Base = "miyu"
-        Costume = Some "swimsuit" }
-      { Page = "ミヨ"
-        Base = "miyo"
-        Costume = None }
-      { Page = "ムツキ"
-        Base = "mutsuki"
-        Costume = None }
-      { Page = "ムツキ（ドレス）"
-        Base = "mutsuki"
-        Costume = Some "dress" }
-      { Page = "ムツキ（正月）"
-        Base = "mutsuki"
-        Costume = Some "new-year" }
-      { Page = "メグ"
-        Base = "megu"
-        Costume = None }
-      { Page = "メル"
-        Base = "meru"
-        Costume = None }
-      { Page = "モエ"
-        Base = "moe"
-        Costume = None }
-      { Page = "モエ（水着）"
-        Base = "moe"
-        Costume = Some "swimsuit" }
-      { Page = "モミジ"
-        Base = "momiji"
-        Costume = None }
-      { Page = "モモイ"
-        Base = "momoi"
-        Costume = None }
-      { Page = "モモイ（メイド）"
-        Base = "momoi"
-        Costume = Some "maid" }
-      { Page = "ヤクモ"
-        Base = "yakumo"
-        Costume = None }
-      { Page = "ユウカ"
-        Base = "yuuka"
-        Costume = None }
-      { Page = "ユウカ（パジャマ）"
-        Base = "yuuka"
-        Costume = Some "pajama" }
-      { Page = "ユウカ（体操服）"
-        Base = "yuuka"
-        Costume = Some "track" }
-      { Page = "ユカリ"
-        Base = "yukari"
-        Costume = None }
-      { Page = "ユカリ（水着）"
-        Base = "yukari"
-        Costume = Some "swimsuit" }
-      { Page = "ユズ"
-        Base = "yuzu"
-        Costume = None }
-      { Page = "ユズ（メイド）"
-        Base = "yuzu"
-        Costume = Some "maid" }
-      { Page = "ユズ（臨戦）"
-        Base = "yuzu"
-        Costume = Some "battle" }
-      { Page = "ヨシミ"
-        Base = "yoshimi"
-        Costume = None }
-      { Page = "ヨシミ（バンド）"
-        Base = "yoshimi"
-        Costume = Some "band" }
-      { Page = "ラナ"
-        Base = "rana"
-        Costume = None }
-      { Page = "ラブ"
-        Base = "love"
-        Costume = None }
-      { Page = "リオ"
-        Base = "rio"
-        Costume = None }
-      { Page = "リオ（臨戦）"
-        Base = "rio"
-        Costume = Some "battle" }
-      { Page = "リツ"
-        Base = "ritsu"
-        Costume = None }
-      { Page = "ルミ"
-        Base = "rumi"
-        Costume = None }
-      { Page = "レイ"
-        Base = "rei"
-        Costume = None }
-      { Page = "レイサ"
-        Base = "reisa"
-        Costume = None }
-      { Page = "レイサ（マジカル）"
-        Base = "reisa"
-        Costume = Some "magical" }
-      { Page = "レイジョ"
-        Base = "reijo"
-        Costume = None }
-      { Page = "レナ"
-        Base = "rena"
-        Costume = None }
-      { Page = "レンゲ"
-        Base = "renge"
-        Costume = None }
-      { Page = "レンゲ（水着）"
-        Base = "renge"
-        Costume = Some "swimsuit" }
-      { Page = "ワカモ"
-        Base = "wakamo"
-        Costume = None }
-      { Page = "ワカモ（水着）"
-        Base = "wakamo"
-        Costume = Some "swimsuit" }
-      { Page = "御坂美琴"
-        Base = "misaka-mikoto"
-        Costume = None }
-      { Page = "佐天涙子"
-        Base = "saten-ruiko"
-        Costume = None }
-      { Page = "初音ミク"
-        Base = "hatsune-miku"
-        Costume = None }
-      { Page = "食蜂操祈"
-        Base = "shokuhou-misaki"
-        Costume = None } ]
+    List.concat
+        [ student "アイリ" "airi" [ "バンド", "band" ]
+          student "アオバ" "aoba" []
+          student "アカネ" "akane" [ "バニーガール", "bunny-girl"; "制服", "uniform" ]
+          student "アカリ" "akari" [ "正月", "new-year" ]
+          student "アコ" "ako" [ "ドレス", "dress" ]
+          student "アスナ" "asuna" [ "バニーガール", "bunny-girl"; "制服", "uniform" ]
+          student "アズサ" "azusa" [ "レーシング", "racing"; "水着", "swimsuit" ]
+          student "アツコ" "atsuko" [ "水着", "swimsuit" ]
+          student "アヤネ" "ayane" [ "水着", "swimsuit" ]
+          student "アリス" "aris" [ "メイド", "maid"; "臨戦", "battle" ]
+          student "アル" "aru" [ "ドレス", "dress"; "正月", "new-year" ]
+          student "アンナ" "anna" []
+          student "イオリ" "iori" [ "水着", "swimsuit" ]
+          student "イズナ" "izuna" [ "水着", "swimsuit" ]
+          student "イズミ" "izumi" [ "正月", "new-year"; "水着", "swimsuit" ]
+          student "イチカ" "ichika" [ "水着", "swimsuit" ]
+          student "イブキ" "ibuki" [ "水着", "swimsuit" ]
+          student "イロハ" "iroha" [ "水着", "swimsuit" ]
+          student "ウイ" "ui" [ "水着", "swimsuit" ]
+          student "ウタハ" "utaha" [ "応援団", "cheer-squad" ]
+          student "ウミカ" "umika" []
+          student "ウララ" "urara" []
+          student "エイミ" "eimi" [ "水着", "swimsuit"; "臨戦", "battle" ]
+          student "エリ" "eri" []
+          student "エリカ" "erika" []
+          student "エリナ" "erina" []
+          student "オトギ" "otogi" []
+          student "カエデ" "kaede" []
+          student "カスミ" "kasumi" [ "水着", "swimsuit" ]
+          student "カズサ" "kazusa" [ "バンド", "band" ]
+          student "カノエ" "kanoe" []
+          student "カホ" "kaho" []
+          student "カヨコ" "kayoko" [ "ドレス", "dress"; "正月", "new-year" ]
+          student "カリン" "karin" [ "バニーガール", "bunny-girl"; "制服", "uniform" ]
+          student "カンナ" "kanna" [ "水着", "swimsuit" ]
+          student "キキョウ" "kikyou" [ "水着", "swimsuit" ]
+          student "キサキ" "kisaki" [ "水着", "swimsuit" ]
+          student "キララ" "kirara" []
+          student "キリノ" "kirino" [ "水着", "swimsuit" ]
+          student "クルミ" "kurumi" []
+          student "ケイ" "kei" []
+          student "ココナ" "kokona" []
+          student "ココロ" "kokoro" []
+          student "コタマ" "kotama" [ "キャンプ", "camp" ]
+          student "コトネ" "kotone" []
+          student "コトリ" "kotori" [ "応援団", "cheer-squad" ]
+          student "コノカ" "konoka" []
+          student "コハル" "koharu" [ "水着", "swimsuit" ]
+          student "コユキ" "koyuki" [ "パジャマ", "pajama" ]
+          student "サオリ" "saori" [ "ドレス", "dress"; "水着", "swimsuit" ]
+          student "サキ" "saki" [ "水着", "swimsuit" ]
+          student "サクラコ" "sakurako" [ "アイドル", "idol" ]
+          student "サツキ" "satsuki" [ "水着", "swimsuit" ]
+          student "サヤ" "saya" [ "私服", "casual" ]
+          student "シグレ" "shigure" [ "温泉", "hot-spring" ]
+          student "シズコ" "shizuko" [ "水着", "swimsuit" ]
+          student "シミコ" "shimiko" []
+          student "シュン" "shun" [ "幼女", "small"; "水着", "swimsuit" ]
+          student "シロコ" "shiroko" [ "ライディング", "riding"; "水着", "swimsuit" ]
+          student "シロコ＊テラー" "shiroko-terror" []
+          student "ジュリ" "juri" [ "アルバイト", "part-timer" ]
+          student "ジュンコ" "junko" [ "正月", "new-year" ]
+          student "スズミ" "suzumi" [ "マジカル", "magical" ]
+          student "スバル" "subaru" []
+          student "スミレ" "sumire" [ "アルバイト", "part-timer" ]
+          student "セイア" "seia" [ "水着", "swimsuit" ]
+          student "セナ" "sena" [ "私服", "casual" ]
+          student "セリカ" "serika" [ "正月", "new-year"; "水着", "swimsuit" ]
+          student "セリナ" "serina" [ "クリスマス", "christmas" ]
+          student "タカネ" "takane" []
+          student "チアキ" "chiaki" [ "水着", "swimsuit" ]
+          student "チェリノ" "cherino" [ "温泉", "hot-spring" ]
+          student "チセ" "chise" [ "水着", "swimsuit" ]
+          student "チナツ" "chinatsu" [ "温泉", "hot-spring" ]
+          student "チヒロ" "chihiro" []
+          student "ツクヨ" "tsukuyo" [ "ドレス", "dress" ]
+          student "ツバキ" "tsubaki" [ "ガイド", "guide" ]
+          student "ツムギ" "tsumugi" []
+          student "ツルギ" "tsurugi" [ "水着", "swimsuit" ]
+          student "トキ" "toki" [ "バニーガール", "bunny-girl"; "臨戦", "battle" ]
+          student "トモエ" "tomoe" [ "チーパオ", "qipao" ]
+          student "ナギサ" "nagisa" [ "水着", "swimsuit" ]
+          student "ナグサ" "nagusa" [ "水着", "swimsuit" ]
+          student "ナツ" "natsu" [ "バンド", "band" ]
+          student "ニコ" "niko" []
+          student "ニヤ" "niya" []
+          student "ネル" "neru" [ "バニーガール", "bunny-girl"; "制服", "uniform" ]
+          student "ノア" "noa" [ "パジャマ", "pajama" ]
+          student "ノゾミ" "nozomi" []
+          student "ノドカ" "nodoka" [ "温泉", "hot-spring" ]
+          student "ノノミ" "nonomi" [ "水着", "swimsuit" ]
+          student "ハスミ" "hasumi" [ "体操服", "track"; "水着", "swimsuit" ]
+          student "ハナエ" "hanae" [ "クリスマス", "christmas" ]
+          student "ハナコ" "hanako" [ "水着", "swimsuit" ]
+          student "ハルカ" "haruka" [ "ドレス", "dress"; "正月", "new-year" ]
+          student "ハルナ" "haruna" [ "体操服", "track"; "正月", "new-year" ]
+          student "ハレ" "hare" [ "キャンプ", "camp" ]
+          student "ヒカリ" "hikari" []
+          student "ヒナ" "hina" [ "ドレス", "dress"; "水着", "swimsuit" ]
+          student "ヒナタ" "hinata" [ "水着", "swimsuit" ]
+          student "ヒビキ" "hibiki" [ "応援団", "cheer-squad" ]
+          student "ヒフミ" "hifumi" [ "レーシング", "racing"; "水着", "swimsuit" ]
+          student "ヒマリ" "himari" [ "臨戦", "battle" ]
+          student "ヒヨリ" "hiyori" [ "水着", "swimsuit" ]
+          student "フィーナ" "fina" [ "ガイド", "guide" ]
+          student "フウカ" "fuuka" [ "正月", "new-year" ]
+          student "フブキ" "fubuki" [ "水着", "swimsuit" ]
+          student "フユ" "fuyu" []
+          student "ホシノ" "hoshino" [ "水着", "swimsuit"; "臨戦", "battle" ]
+          student "マキ" "maki" [ "キャンプ", "camp" ]
+          student "マコト" "makoto" [ "水着", "swimsuit" ]
+          student "マシロ" "mashiro" [ "水着", "swimsuit" ]
+          student "マナミ" "manami" []
+          student "マリー" "mari" [ "アイドル", "idol"; "体操服", "track" ]
+          student "マリナ" "marina" [ "チーパオ", "qipao" ]
+          student "ミカ" "mika" [ "水着", "swimsuit" ]
+          student "ミサキ" "misaki" [ "水着", "swimsuit" ]
+          student "ミチル" "michiru" [ "ドレス", "dress" ]
+          student "ミドリ" "midori" [ "メイド", "maid" ]
+          student "ミナ" "mina" []
+          student "ミネ" "mine" [ "アイドル", "idol" ]
+          student "ミノリ" "minori" []
+          student "ミモリ" "mimori" [ "水着", "swimsuit" ]
+          student "ミヤコ" "miyako" [ "水着", "swimsuit" ]
+          student "ミユ" "miyu" [ "水着", "swimsuit" ]
+          student "ミヨ" "miyo" []
+          student "ムツキ" "mutsuki" [ "ドレス", "dress"; "正月", "new-year" ]
+          student "メグ" "megu" []
+          student "メル" "meru" []
+          student "モエ" "moe" [ "水着", "swimsuit" ]
+          student "モミジ" "momiji" []
+          student "モモイ" "momoi" [ "メイド", "maid" ]
+          student "ヤクモ" "yakumo" []
+          student "ユウカ" "yuuka" [ "パジャマ", "pajama"; "体操服", "track" ]
+          student "ユカリ" "yukari" [ "水着", "swimsuit" ]
+          student "ユズ" "yuzu" [ "メイド", "maid"; "臨戦", "battle" ]
+          student "ヨシミ" "yoshimi" [ "バンド", "band" ]
+          student "ラナ" "rana" []
+          student "ラブ" "love" []
+          student "リオ" "rio" [ "臨戦", "battle" ]
+          student "リツ" "ritsu" []
+          student "ルミ" "rumi" []
+          student "レイ" "rei" []
+          student "レイサ" "reisa" [ "マジカル", "magical" ]
+          student "レイジョ" "reijo" []
+          student "レナ" "rena" []
+          student "レンゲ" "renge" [ "水着", "swimsuit" ]
+          student "ワカモ" "wakamo" [ "水着", "swimsuit" ]
+          student "御坂美琴" "misaka-mikoto" []
+          student "佐天涙子" "saten-ruiko" []
+          student "初音ミク" "hatsune-miku" []
+          student "食蜂操祈" "shokuhou-misaki" [] ]
 
 /// プレイアブルではない登場人物。
 /// 未実装の生徒と、アロナのように生徒ではない人物の両方を含む。
