@@ -180,7 +180,13 @@ let parseSections (markdown: string) : Section =
 /// 子孫の節のうちkeepが偽を返したものを、その子孫ごと落とす。
 let rec filterDescendants (keep: Section -> bool) (section: Section) : Section =
     { section with
-        Children = section.Children |> List.filter keep |> List.map (filterDescendants keep) }
+        Children =
+            section.Children
+            |> List.choose (fun child ->
+                if keep child then
+                    Some(filterDescendants keep child)
+                else
+                    None) }
 
 /// 節の見出し行を組み立てる。ルートは見出しを持たないため空になる。
 let private headingLines (section: Section) : string list =

@@ -1014,9 +1014,7 @@ let wikiruTargets: Target.WikiruTarget list =
 /// 衣装は同じベースの生徒の全ての行で、生徒個別スキルが置いたskill.jsonから読む。
 /// 素の衣装を先頭に、衣装違いは衣装のスラッグの順に並べる。
 let rolePlaySkills: Target.RolePlaySkill list =
-    students
-    |> List.filter (fun student -> Option.isNone student.Costume)
-    |> List.map (fun student ->
+    let skillOf (student: Student) : Target.RolePlaySkill =
         { Caller = student.Page
           Template = "plugins/role-play"
           Appellation = appellationJson
@@ -1026,7 +1024,13 @@ let rolePlaySkills: Target.RolePlaySkill list =
             |> List.sortBy _.Costume
             |> List.map (fun costume ->
                 $"%s{studentSkillDirectory costume}/%s{SkillFile.skillJson}")
-          Output = $"plugins/role-play/skills/%s{student.Base}" })
+          Output = $"plugins/role-play/skills/%s{student.Base}" }
+
+    students
+    |> List.choose (fun student ->
+        match student.Costume with
+        | None -> Some(skillOf student)
+        | Some _ -> None)
 
 /// wikiruの一覧とマニフェストを突き合わせた結果。どれもwikiruのページ名の列。
 /// 前の4つはマニフェストを直すべき食い違いで、Upcomingだけは知らせるだけの情報。
@@ -1071,7 +1075,13 @@ let coverageOf
 
     // カイテンジャーの5人は同じページを指すため、ページ名にすると重複する。
     let pagesWhere (predicate: School.Entry -> bool) =
-        school |> List.filter predicate |> List.map School.entryPage |> List.distinct
+        school
+        |> List.choose (fun entry ->
+            if predicate entry then
+                Some(School.entryPage entry)
+            else
+                None)
+        |> List.distinct
 
     let listed = List.distinct characterList
     let schoolUnplayables = pagesWhere isUnplayable

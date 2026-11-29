@@ -132,7 +132,7 @@ type Content =
     /// 汎用の木のままの節。
     /// 理由を持つのは、専用の型で読もうとして読めなかった節である。
     /// タブで中身を切り替える節と、専用の型を用意していない節は、理由を持たない。
-    | Other of Block list * reason: string option
+    | Other of blocks: Block list * reason: string option
 
 /// h2で分けた1つの節。
 type Section =

@@ -61,7 +61,7 @@ and ItemGroup =
 /// 項目を組み立てる部品。行の見出しのセルはキーで、それ以外は列名を添えた値。
 and Part =
     | Key of CellContent
-    | Value of label: string * CellContent
+    | Value of label: string * content: CellContent
 
 /// セルの中身。1行へ繋いだ文字と、1行へは繋げない入れ子のブロック。
 and CellContent =
@@ -355,19 +355,25 @@ let ofOutline (outline: Outline) : Block list =
 /// 子孫の節のうちkeepが偽を返したものを、その子孫ごと落とす。
 let rec filterSections (keep: Section -> bool) (sections: Section list) : Section list =
     sections
-    |> List.filter keep
-    |> List.map (fun section ->
-        { section with
-            Children = filterSections keep section.Children })
+    |> List.choose (fun section ->
+        if keep section then
+            Some
+                { section with
+                    Children = filterSections keep section.Children }
+        else
+            None)
 
 /// 中身を持たない節を落とす。
 /// 節の中身がノイズの除去や節の選別で全て落ちると、見出しだけが残る。
 /// 小見出しが全て落ちて空になった上位の節も落ちるように、深い方から先に見る。
 let rec dropEmptySections (sections: Section list) : Section list =
     sections
-    |> List.map (fun section ->
-        { section with
-            Children = dropEmptySections section.Children })
-    |> List.filter (fun section ->
-        not (List.forall isBlankBlock section.Body)
-        || not (List.isEmpty section.Children))
+    |> List.choose (fun section ->
+        let pruned =
+            { section with
+                Children = dropEmptySections section.Children }
+
+        if List.forall isBlankBlock pruned.Body && List.isEmpty pruned.Children then
+            None
+        else
+            Some pruned)

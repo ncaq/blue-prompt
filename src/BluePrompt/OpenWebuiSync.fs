@@ -451,10 +451,10 @@ let private syncRagTemplate (client: HttpClient) (url: string) (template: string
         let! (config: RagConfig) = getJson client $"%s{url}/api/v1/retrieval/config"
 
         if config.RagTemplate = template then
-            printfn "RAGテンプレート: 変更なし"
+            stdout.WriteLine "RAGテンプレート: 変更なし"
         else
             do! postOnly client $"%s{url}/api/v1/retrieval/config/update" { RagTemplate = template }
-            printfn "RAGテンプレート: 更新"
+            stdout.WriteLine "RAGテンプレート: 更新"
     }
 
 /// ModelForm1件を同期する。

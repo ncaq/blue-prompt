@@ -206,13 +206,13 @@ let private scheme: Parse.TextParser<char> =
 /// 表記ゆれの`./`は落として`./`有りと無しが同じファイルへまとまるようにする。
 let localLinkTargets (body: string) : string list =
     Markdown.linkUrls body
-    |> Seq.filter (fun target ->
-        not (target.StartsWith '#') && not (Parse.startsWith scheme target))
-    |> Seq.map (fun target ->
-        if target.StartsWith("./", StringComparison.Ordinal) then
-            target.Substring 2
+    |> Seq.choose (fun target ->
+        if target.StartsWith '#' || Parse.startsWith scheme target then
+            None
+        elif target.StartsWith("./", StringComparison.Ordinal) then
+            Some(target.Substring 2)
         else
-            target)
+            Some target)
     |> Seq.distinct
     |> Seq.toList
 

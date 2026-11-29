@@ -256,10 +256,12 @@ let private rowsBlocks (rows: GridCell array list) : Block list =
         | _ -> dataSegments
 
     segmentsToRead
-    |> List.map (segmentGroups columnCount)
-    |> List.map (List.filter (fun group -> not (List.isEmpty group.Items) || group.Title.IsSome))
-    |> List.filter (List.isEmpty >> not)
-    |> List.map Items
+    |> List.choose (fun segment ->
+        segmentGroups columnCount segment
+        |> List.filter (fun group -> not (List.isEmpty group.Items) || group.Title.IsSome)
+        |> function
+            | [] -> None
+            | groups -> Some(Items groups))
 
 /// ブロックの並びの中の表を全て、小見出しと項目の並びへ読み解く。
 /// 表のセルや自由記述の中の入れ子の表も読み解く。

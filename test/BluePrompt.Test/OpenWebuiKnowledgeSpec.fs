@@ -201,8 +201,11 @@ let ``切り詰めで同じ名前になる見出しには連番が付く`` () =
 
     let fileNames =
         (buildKnowledge directory).Files
-        |> List.map _.FileName
-        |> List.filter (fun fileName -> fileName.Contains "reference")
+        |> List.choose (fun file ->
+            if file.FileName.Contains "reference" then
+                Some file.FileName
+            else
+                None)
 
     // 切り詰めた時点で同じ名前になるため、先着以外へ連番が足される。
     Assert.Equal(2, List.length fileNames)

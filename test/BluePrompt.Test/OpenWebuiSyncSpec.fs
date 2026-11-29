@@ -263,8 +263,11 @@ let ``APIキーのファイルを指定するとBearerヘッダとして送ら�
 
             let authorizations =
                 server.Received()
-                |> List.filter (fun request -> request.Path <> "/health")
-                |> List.map _.Authorization
+                |> List.choose (fun request ->
+                    if request.Path = "/health" then
+                        None
+                    else
+                        Some request.Authorization)
                 |> List.distinct
 
             Assert.Equal<string option list>([ Some "Bearer secret-key" ], authorizations)

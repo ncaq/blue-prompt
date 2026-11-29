@@ -194,8 +194,10 @@ and private blockLines (headingLevel: int option) (block: Block) : string list =
         [ String.replicate (min level maxHeadingLevel) "#" + " " + singleLine content ]
     | Paragraph content ->
         (inlineText content).Split '\n'
-        |> Array.map (fun line -> escapeLineStart (line.Trim ' '))
-        |> Array.filter (String.IsNullOrEmpty >> not)
+        |> Array.choose (fun line ->
+            match escapeLineStart (line.Trim ' ') with
+            | Str.NullOrEmpty -> None
+            | Str.NonEmpty text -> Some text)
         |> Array.toList
     | BulletList items -> items |> List.collect (blocksLines None >> prefixLines "- ")
     | OrderedList items -> items |> List.collect (blocksLines None >> prefixLines "1. ")

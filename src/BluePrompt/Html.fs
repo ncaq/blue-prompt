@@ -313,8 +313,8 @@ and private readInline (options: Options) (node: INode) : Inline list =
 
                 let text =
                     element.ChildNodes
-                    |> Seq.filter (isReading >> not)
-                    |> Seq.map _.TextContent
+                    |> Seq.choose (fun node ->
+                        if isReading node then None else Some node.TextContent)
                     |> String.concat ""
 
                 let reading =
@@ -382,9 +382,13 @@ and private readBlock (options: Options) (element: IElement) : Block list =
     | "ol" ->
         let items =
             element.Children
-            |> Seq.filter (fun child -> child.LocalName = "li")
-            |> Seq.map (fun item -> readBlocks options (Seq.toList item.ChildNodes))
-            |> Seq.filter (List.forall isBlankBlock >> not)
+            |> Seq.choose (fun child ->
+                if child.LocalName = "li" then
+                    match readBlocks options (Seq.toList child.ChildNodes) with
+                    | blocks when List.forall isBlankBlock blocks -> None
+                    | blocks -> Some blocks
+                else
+                    None)
             |> Seq.toList
 
         match items with

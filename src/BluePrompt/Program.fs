@@ -24,10 +24,17 @@ open Argu
 // RequireQualifiedAccessでも隠れなくなるが、
 // FCSのSimplifyNamesがこの属性を見ておらず、
 // 省略するとコンパイルが通らない修飾まで冗長と報告するためリントが通らない。
+//
+// 引数の判別共用体は、IONIDE-012の指摘に従ってなるべく構造体にする。
+// ただし複数のケースを持つ構造体の判別共用体は、ケースの間でフィールド名が重複できない。
+// Arguはフィールド名を`--output <path>`のようにヘルプの値の名前として出すため、
+// 重複を避けて名前を変えるとヘルプの表記が崩れる。
+// 同じ名前を複数のケースで使う型は構造体にせず、指摘を無視する。
 
 /// マニフェストの対象をまとめて扱うコマンドの引数。
 /// マニフェストの対象はリポジトリのルートからの相対パスなので、その基準だけを取る。
 module Root =
+    [<Struct>]
     type Args =
         | [<ExactlyOnce>] Root of directory: string
 
@@ -38,6 +45,7 @@ module Root =
 
 /// wikiruのページ名と単一の出力先だけを取るコマンドの引数。
 module PageOutput =
+    [<Struct>]
     type Args =
         | [<ExactlyOnce>] Page of name: string
         | [<ExactlyOnce>] Output of path: string
@@ -51,6 +59,7 @@ module PageOutput =
 /// キャラ呼称表や学校別一覧のように、
 /// 構造化したテーブルから参照用と機械読み出し用の2つを書き出すコマンドの引数。
 module MarkdownJsonOutput =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
     type Args =
         | [<ExactlyOnce>] Page of name: string
         | [<ExactlyOnce>] Markdown_Output of path: string
@@ -70,6 +79,7 @@ module MarkdownJsonOutput =
 /// 全スキル分を生成するビルドがスキルごとに起動し直すと、スキルの数に比例して遅くなる。
 /// 1回の起動でまとめて変換できるように、組を何度でも受け取る。
 module SkillOutput =
+    [<Struct>]
     type Args =
         | [<Mandatory>] Skill of directory: string
         | [<Mandatory>] Output of path: string
@@ -81,6 +91,7 @@ module SkillOutput =
                 | Output _ -> "書き出す先のパス。渡した順に--skillと対応する。"
 
 module RolePlaySkill =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
     type Args =
         | [<ExactlyOnce>] Character of name: string
         | [<ExactlyOnce>] Template of directory: string
@@ -98,6 +109,7 @@ module RolePlaySkill =
                 | Output _ -> "SKILL.mdを書き出すスキルのディレクトリ。"
 
 module Sync =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
     type Args =
         | [<ExactlyOnce>] Model of directory: string
         | [<ExactlyOnce>] Base_Url of url: string
@@ -224,7 +236,7 @@ let private runCheckManifest () : int =
     if Manifest.hasGap coverage then
         1
     else
-        printfn "マニフェストに漏れはありません"
+        stdout.WriteLine "マニフェストに漏れはありません"
         0
 
 let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =

@@ -121,11 +121,13 @@ let ``展開した使い方には全ての末端のサブコマンドが宣言�
     // 使い方の見出しで探すこの検査からは外す。
     let positions =
         commands
-        |> List.filter (fun (_, argv) -> 2 < argv.Length)
-        |> List.map (fun (name, _) ->
-            let index = usage.IndexOf($"blue-prompt %s{name}", StringComparison.Ordinal)
-            Assert.True(0 <= index, $"%s{name}が使い方に出ていません")
-            index)
+        |> List.choose (fun (name, argv) ->
+            if 2 < argv.Length then
+                let index = usage.IndexOf($"blue-prompt %s{name}", StringComparison.Ordinal)
+                Assert.True(0 <= index, $"%s{name}が使い方に出ていません")
+                Some index
+            else
+                None)
 
     // 宣言順に並んでいることを、出現位置が単調増加することで確かめる。
     Assert.Equal<int list>(List.sort positions, positions)
