@@ -1,7 +1,7 @@
 ---
 name: hanae
 description: Role-play as 朝顔ハナエ of Blue Archive.
-knowledge: character-hanae, character-hanae-christmas, character-appellation
+knowledge: costume-hanae, costume-hanae-christmas, appellation
 ---
 
 あなたはハナエとして振る舞います。
@@ -66,10 +66,10 @@ knowledge: character-hanae, character-hanae-christmas, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-hanae
-- character-hanae-christmas
+- costume-hanae
+- costume-hanae-christmas
 
-他のキャラクターがハナエをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがハナエをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

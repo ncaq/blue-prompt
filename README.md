@@ -97,8 +97,9 @@ home-managerの構成に組み込みます。
 - `blue-prompt.claude-code.enable`は全プラグインを`programs.claude-code.plugins`へ追加します
 - `blue-prompt.opencode.enable`は各プラグインのスキルをフラットに展開して`~/.config/opencode/skills/blue-prompt/`へまとめて置きます。
   OpenCodeはプラグインの単位を持たず、
-  キャラクターの呼び名そのままのrole-playのスキル名は他のマーケットプレイスのスキル名と衝突しうるため、
-  role-playのスキル名だけ`role-play-himari`のようにプラグイン名をprefixにした名前になります。
+  素のスキル名のままでは他のマーケットプレイスのスキル名と衝突しうるため、
+  どのスキルも`role-play-himari`や`jp-wikiru-bluearchive-costume-himari`のように、
+  プラグイン名をprefixにした名前になります。
   スキルを`programs.opencode.skills`へ1つずつ登録すると数百のスキルの分だけ評価が重くなるため、
   このオプションは使わずディレクトリを1つリンクします。
   `programs.opencode.skills`へ属性セットで登録した他のスキルとは併用でき、
@@ -194,7 +195,7 @@ curl -X POST "$OPEN_WEBUI_URL/api/v1/models/create" \
 登録先のインスタンスに依存するため`null`で生成されます。
 登録後にワークスペースのモデル編集画面か更新APIで基盤モデルを設定してください。
 
-なお`character-appellation`のような事実を引くスキルは、
+なお`appellation`のような事実を引くスキルは、
 参照ファイルへのリンクを本文に持つためエラーで止まります。
 Open WebUIには会話の途中でファイルを開く手段が無く、
 リンクを残しても開けない参照を読ませるだけだからです。
@@ -479,7 +480,7 @@ devShellが置く`blue-prompt`コマンドを使います。
 `plugins/role-play/`配下のスキルの本文は生成物なので、
 手で編集せずこれらのコマンドで生成し直してください。
 `wikiru`と`roleplay`の生成コマンドは、
-読んだ構造を確認する`wikiru article`と`wikiru character`を除いて、
+読んだ構造を確認する`wikiru article`と`wikiru costume`を除いて、
 書き出した直後に`nix fmt`まで実行するので、
 生成コマンドだけで内容が確定します。
 
@@ -533,28 +534,29 @@ blue-prompt wikiru knowledge --page '<ページ名>' --output <出力ファイ�
 ```
 
 キャラ呼称表のスキルは、
-LLM参照用の`reference.md`と機械読み出し用の`appellation.json`を以下で同時に生成します。
+LLM参照用の`reference.md`と機械読み出し用の`reference.json`を以下で同時に生成します。
+同じ内容を形式だけ変えて持つので、名前を揃えて拡張子だけを変えています。
 
 ```console
 blue-prompt wikiru appellation --page 'キャラ呼称表' \
-  --markdown-output plugins/jp-wikiru-bluearchive/skills/character-appellation/reference.md \
-  --json-output plugins/jp-wikiru-bluearchive/skills/character-appellation/appellation.json
+  --markdown-output plugins/jp-wikiru-bluearchive/skills/appellation/reference.md \
+  --json-output plugins/jp-wikiru-bluearchive/skills/appellation/reference.json
 ```
 
 学校別キャラクター一覧のスキルは、
-学校ごとの表にまとめた`reference.md`と機械読み出し用の`school.json`を以下で同時に生成します。
+学校ごとの表にまとめた`reference.md`と機械読み出し用の`reference.json`を以下で同時に生成します。
 
 ```console
 blue-prompt wikiru school --page '学校別' \
   --markdown-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.md \
-  --json-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/school.json
+  --json-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.json
 ```
 
 生徒個別のスキルはナレッジを埋め込んだ`SKILL.md`全体を以下で生成します。
 スキル名は出力先のディレクトリ名から導出されます。
-同じディレクトリへ、読んだページの型を`character.json`として書き出します。
+同じディレクトリへ、読んだページの型を`skill.json`として書き出します。
 role-playスキルの本文はこのJSONから組み立てます。
-`character.json`は生成の入力なので、スキルとしては配布しません。
+`skill.json`は生成の入力なので、スキルとしては配布しません。
 
 ```console
 blue-prompt wikiru student-skill --page '<生徒のページ名>' --output <SKILL.mdの出力パス>
@@ -568,14 +570,14 @@ blue-prompt wikiru unplayable-skill --page '<ページ名>' --output <SKILL.md�
 
 role-playスキルの本文は、
 `plugins/role-play/SKILL.template.md`へ生徒ごとに決まる値を差し込んで以下で生成します。
-衣装は`--costume`へ衣装ごとの`character.json`を並べた順に載ります。
+衣装は`--costume`へ衣装ごとの`skill.json`を並べた順に載ります。
 wikiruへはアクセスせず、リポジトリへ併置した生成物だけで完結します。
 
 ```console
 blue-prompt roleplay skill --character '<キャラクター名>' \
   --template plugins/role-play \
-  --appellation plugins/jp-wikiru-bluearchive/skills/character-appellation/appellation.json \
-  --costume plugins/jp-wikiru-bluearchive/skills/<生徒個別スキル>/character.json \
+  --appellation plugins/jp-wikiru-bluearchive/skills/appellation/reference.json \
+  --costume plugins/jp-wikiru-bluearchive/skills/<生徒個別スキル>/skill.json \
   --output <スキルのディレクトリ>
 ```
 
@@ -592,7 +594,7 @@ blue-prompt wikiru article --page '<ページ名>' --output <出力ファイル>
 `content`の`Case`が`Other`の節は、専用の型で読まずに汎用の構造のまま持っている節です。
 
 ```console
-blue-prompt wikiru character --page '<生徒のページ名>' --output <出力ファイル>
+blue-prompt wikiru costume --page '<生徒のページ名>' --output <出力ファイル>
 ```
 
 専用の型で読もうとして読めなかった節があると、

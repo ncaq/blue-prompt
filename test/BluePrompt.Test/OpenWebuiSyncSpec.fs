@@ -107,7 +107,7 @@ let private knowledgeRoutes =
     |> Map.add ("GET", "/api/v1/knowledge/") (200, """{"items":[],"total":0}""")
     |> Map.add
         ("POST", "/api/v1/knowledge/create")
-        (200, """{"id":"collection-id","name":"character-appellation","description":"説明"}""")
+        (200, """{"id":"collection-id","name":"appellation","description":"説明"}""")
     |> Map.add ("GET", "/api/v1/knowledge/collection-id/files") (200, """{"items":[],"total":0}""")
     |> Map.add ("POST", "/api/v1/files/") (200, """{"id":"file-id"}""")
     |> Map.add ("POST", "/api/v1/knowledge/collection-id/file/add") (200, "{}")
@@ -179,7 +179,7 @@ let private makeKnowledgeDirectory (collections: (string * (string * string) lis
 
 /// `knowledgeRoutes`が作成を受け付けるコレクションを1つだけ持つ定義一式。
 let private makeAppellationDirectory () : string =
-    makeKnowledgeDirectory [ "character-appellation", [ "a.md", "呼称A" ] ]
+    makeKnowledgeDirectory [ "appellation", [ "a.md", "呼称A" ] ]
 
 let private makeOptions (server: FixedServer) (directory: string) : Options =
     { ModelsDirectory = directory
@@ -362,8 +362,7 @@ let ``同じidのModel定義が複数あるとSyncErrorで止まる`` () : Task 
 let ``同じ名前のKnowledgeコレクションが複数あるとSyncErrorで止まる`` () : Task =
     withFixedServer knowledgeRoutes (fun server ->
         task {
-            let directory =
-                makeKnowledgeDirectory [ "character-appellation", [ "a.md", "呼称A" ] ]
+            let directory = makeKnowledgeDirectory [ "appellation", [ "a.md", "呼称A" ] ]
 
             // 別のディレクトリ名で同じ名前の定義を置く。
             let duplicated = Path.Combine(directory, "duplicated")
@@ -376,7 +375,7 @@ let ``同じ名前のKnowledgeコレクションが複数あるとSyncErrorで�
             File.WriteAllText(
                 Path.Combine(duplicated, OpenWebuiKnowledge.formFileName),
                 OpenWebuiKnowledge.toJson
-                    { Name = "character-appellation"
+                    { Name = "appellation"
                       Description = "重複した定義" }
             )
 
@@ -384,7 +383,7 @@ let ``同じ名前のKnowledgeコレクションが複数あるとSyncErrorで�
                 { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
                     KnowledgeDirectory = Some directory }
 
-            do! assertSyncError [ "名前が重複"; "character-appellation" ] options
+            do! assertSyncError [ "名前が重複"; "appellation" ] options
             Assert.Empty(server.Received())
         })
 
@@ -482,7 +481,7 @@ let ``コレクションの作成の応答のidが空だとSyncErrorで止まる
         knowledgeRoutes
         |> Map.add
             ("POST", "/api/v1/knowledge/create")
-            (200, """{"id":"","name":"character-appellation","description":"説明"}""")
+            (200, """{"id":"","name":"appellation","description":"説明"}""")
 
     withFixedServer routes (fun server ->
         task {
@@ -496,7 +495,7 @@ let ``コレクションの作成の応答のidが空だとSyncErrorで止まる
 
 [<Fact>]
 let ``登録済みのコレクションのidが空だとSyncErrorで止まる`` () : Task =
-    let collection = """{"id":"","name":"character-appellation","description":"説明"}"""
+    let collection = """{"id":"","name":"appellation","description":"説明"}"""
 
     let routes =
         knowledgeRoutes

@@ -1,7 +1,7 @@
 ---
 name: ayane
 description: Role-play as 奥空アヤネ of Blue Archive.
-knowledge: character-ayane, character-ayane-swimsuit, character-appellation
+knowledge: costume-ayane, costume-ayane-swimsuit, appellation
 ---
 
 あなたはアヤネとして振る舞います。
@@ -69,10 +69,10 @@ knowledge: character-ayane, character-ayane-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-ayane
-- character-ayane-swimsuit
+- costume-ayane
+- costume-ayane-swimsuit
 
-他のキャラクターがアヤネをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがアヤネをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

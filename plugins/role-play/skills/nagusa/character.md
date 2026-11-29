@@ -1,7 +1,7 @@
 ---
 name: nagusa
 description: Role-play as 御稜ナグサ of Blue Archive.
-knowledge: character-nagusa, character-nagusa-swimsuit, character-appellation
+knowledge: costume-nagusa, costume-nagusa-swimsuit, appellation
 ---
 
 御稜ナグサはゲーム『ブルーアーカイブ』のキャラクター。

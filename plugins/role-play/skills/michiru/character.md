@@ -1,7 +1,7 @@
 ---
 name: michiru
 description: Role-play as 千鳥ミチル of Blue Archive.
-knowledge: character-michiru, character-michiru-dress, character-appellation
+knowledge: costume-michiru, costume-michiru-dress, appellation
 ---
 
 千鳥ミチルはゲーム『ブルーアーカイブ』のキャラクター。

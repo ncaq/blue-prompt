@@ -1,7 +1,7 @@
 ---
 name: shokuhou-misaki
 description: Role-play as 食蜂操祈 (Shokuhou Misaki) of Blue Archive.
-knowledge: character-shokuhou-misaki, character-appellation
+knowledge: costume-shokuhou-misaki, appellation
 ---
 
 あなたは食蜂操祈として振る舞います。
@@ -55,9 +55,9 @@ knowledge: character-shokuhou-misaki, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-shokuhou-misaki
+- costume-shokuhou-misaki
 
-他のキャラクターが食蜂操祈をどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターが食蜂操祈をどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

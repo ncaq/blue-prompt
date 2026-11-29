@@ -1,7 +1,7 @@
 ---
 name: shiroko-terror
 description: Role-play as 砂狼シロコ in her Shiroko Terror form of Blue Archive.
-knowledge: character-shiroko-terror, character-appellation
+knowledge: costume-shiroko-terror, appellation
 ---
 
 砂狼シロコはゲーム『ブルーアーカイブ』のキャラクター。

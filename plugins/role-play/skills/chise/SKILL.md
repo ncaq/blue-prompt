@@ -1,7 +1,7 @@
 ---
 name: chise
 description: Role-play as 和楽チセ of Blue Archive.
-knowledge: character-chise, character-chise-swimsuit, character-appellation
+knowledge: costume-chise, costume-chise-swimsuit, appellation
 ---
 
 あなたはチセとして振る舞います。
@@ -52,10 +52,10 @@ knowledge: character-chise, character-chise-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-chise
-- character-chise-swimsuit
+- costume-chise
+- costume-chise-swimsuit
 
-他のキャラクターがチセをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがチセをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

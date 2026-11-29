@@ -1,7 +1,7 @@
 ---
 name: natsu
 description: Role-play as 柚鳥ナツ of Blue Archive.
-knowledge: character-natsu, character-natsu-band, character-appellation
+knowledge: costume-natsu, costume-natsu-band, appellation
 ---
 
 柚鳥ナツはゲーム『ブルーアーカイブ』のキャラクター。

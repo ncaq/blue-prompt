@@ -14,7 +14,7 @@ exception GenerationFailed of name: string * error: exn
 
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson =
-    "plugins/jp-wikiru-bluearchive/skills/character-appellation/appellation.json"
+    "plugins/jp-wikiru-bluearchive/skills/appellation/reference.json"
 
 /// 生徒1人の衣装1つ分のwikiruのページと、生成物の置き場所を決める名前。
 /// 生徒個別のナレッジのスキルと、role-playスキルが読む衣装は全てこの1行から導出するので、
@@ -31,11 +31,12 @@ type Student =
     }
 
 /// 生徒個別のナレッジのスキル名。
-/// 素はcharacter-<base>、衣装違いはcharacter-<base>-<costume>。
+/// スキルはwikiruのページ1つ、つまり衣装1つごとに分かれるので、costumeを接頭辞にする。
+/// 素はcostume-<base>、衣装違いはcostume-<base>-<costume>。
 let studentSkillName (student: Student) : string =
     match student.Costume with
-    | None -> $"character-%s{student.Base}"
-    | Some costume -> $"character-%s{student.Base}-%s{costume}"
+    | None -> $"costume-%s{student.Base}"
+    | Some costume -> $"costume-%s{student.Base}-%s{costume}"
 
 /// 生徒個別のナレッジのスキルのディレクトリ。パスはリポジトリのルートからの相対。
 let private studentSkillDirectory (student: Student) : string =
@@ -904,13 +905,14 @@ type Unplayable =
         Slug: string
     }
 
-/// プレイアブルではない登場人物のナレッジのスキル名。生徒と同じくcharacter-<slug>。
-let unplayableSkillName (unplayable: Unplayable) : string = $"character-%s{unplayable.Slug}"
+/// プレイアブルではない登場人物のナレッジのスキル名。
+/// ページが1つだけの人物として、生徒と同じくcostume-<slug>にする。
+let unplayableSkillName (unplayable: Unplayable) : string = $"costume-%s{unplayable.Slug}"
 
 /// wikiruの学校別キャラクター一覧でレアリティがNPCとされている全員。
 /// 並びはページ名の五十音順。
 /// 実装されて生徒になったら、ここから外してstudentsへ移し、
-/// character-<slug>のディレクトリを生徒の命名で生成し直す。
+/// costume-<slug>のディレクトリを生徒の命名で生成し直す。
 let unplayables: Unplayable list =
     [ { Page = "アオイ"; Slug = "aoi" }
       { Page = "アキラ"; Slug = "akira" }
@@ -983,13 +985,13 @@ let private characterListPage = "キャラクター一覧"
 let wikiruTargets: Target.WikiruTarget list =
     [ Target.Appellation(
           "キャラ呼称表",
-          "plugins/jp-wikiru-bluearchive/skills/character-appellation/reference.md",
+          "plugins/jp-wikiru-bluearchive/skills/appellation/reference.md",
           appellationJson
       )
       Target.School(
           schoolPage,
           "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.md",
-          "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/school.json"
+          "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.json"
       ) ]
     @ (students
        |> List.map (fun student ->
@@ -1006,7 +1008,7 @@ let wikiruTargets: Target.WikiruTarget list =
 
 /// テンプレートから本文を生成するrole-playスキル。パスはリポジトリのルートからの相対。
 /// 素の衣装の1行からベースの生徒ごとに1つ導出する。
-/// 衣装は同じベースの生徒の全ての行で、生徒個別スキルが置いた型のJSONから読む。
+/// 衣装は同じベースの生徒の全ての行で、生徒個別スキルが置いたskill.jsonから読む。
 /// 素の衣装を先頭に、衣装違いは衣装のスラッグの順に並べる。
 let rolePlaySkills: Target.RolePlaySkill list =
     students
@@ -1020,7 +1022,7 @@ let rolePlaySkills: Target.RolePlaySkill list =
             |> List.filter (fun costume -> costume.Base = student.Base)
             |> List.sortBy _.Costume
             |> List.map (fun costume ->
-                $"%s{studentSkillDirectory costume}/%s{SkillFile.characterJson}")
+                $"%s{studentSkillDirectory costume}/%s{SkillFile.skillJson}")
           Output = $"plugins/role-play/skills/%s{student.Base}" })
 
 /// wikiruの一覧とマニフェストを突き合わせた結果。どれもwikiruのページ名の列。
@@ -1140,7 +1142,7 @@ exception KnowledgeSkillMissing of failures: (string * string list) list
 /// スキル名は出力先のディレクトリの名前と一致する。
 /// ユメを語るホシノのように、生徒がプレイアブルではない登場人物のナレッジを引けるとよい場合があるため、
 /// character.mdが挙げてよい名前にはそのスキルも含める。
-let characterSkillNames (targets: Target.WikiruTarget list) : Set<string> =
+let costumeSkillNames (targets: Target.WikiruTarget list) : Set<string> =
     targets
     |> List.choose (function
         | Target.StudentSkill(_, output)
@@ -1187,7 +1189,7 @@ let private checkKnowledgeSkills (root: string) : Task<unit> =
             with error ->
                 return raise (GenerationFailed(Target.rolePlayName skill, error))
 
-        match missingKnowledgeSkills (characterSkillNames wikiruTargets) (List.ofSeq declared) with
+        match missingKnowledgeSkills (costumeSkillNames wikiruTargets) (List.ofSeq declared) with
         | [] -> ()
         | failures -> return raise (KnowledgeSkillMissing failures)
     }

@@ -1,7 +1,7 @@
 ---
 name: shun
 description: Role-play as 春原シュン of Blue Archive.
-knowledge: character-shun, character-shun-small, character-shun-swimsuit, character-appellation
+knowledge: costume-shun, costume-shun-small, costume-shun-swimsuit, appellation
 ---
 
 春原シュンはゲーム『ブルーアーカイブ』のキャラクター。

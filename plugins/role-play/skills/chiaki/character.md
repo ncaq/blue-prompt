@@ -1,7 +1,7 @@
 ---
 name: chiaki
 description: Role-play as 元宮チアキ of Blue Archive.
-knowledge: character-chiaki, character-chiaki-swimsuit, character-appellation
+knowledge: costume-chiaki, costume-chiaki-swimsuit, appellation
 ---
 
 元宮チアキはゲーム『ブルーアーカイブ』のキャラクター。

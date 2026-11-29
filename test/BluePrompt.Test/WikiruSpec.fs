@@ -124,8 +124,7 @@ let ``タブはラベルを小見出しにして中身を順に並べる`` () =
 
     Assert.Equal(
         "## スキル\n\n**防御型**\n\n#### EXスキル\n\n守る\n\n**攻撃型**\n\n#### EXスキル\n\n攻める\n\n## 小ネタ\n\n本文\n",
-        articleOf BluePrompt.WikiruDom.characterNoise content
-        |> BluePrompt.Wikiru.render
+        articleOf BluePrompt.WikiruDom.costumeNoise content |> BluePrompt.Wikiru.render
     )
 
 [<Fact>]
@@ -284,8 +283,7 @@ let ``生徒ページの組は折りたたみの中身を残し開閉UIだけ取
 
     Assert.Equal(
         "## ボイス\n\n折りたたみの本文\n",
-        articleOf BluePrompt.WikiruDom.characterNoise content
-        |> BluePrompt.Wikiru.render
+        articleOf BluePrompt.WikiruDom.costumeNoise content |> BluePrompt.Wikiru.render
     )
 
     // 記事用の組では折りたたみごと落ちて、節も中身を失う。
@@ -295,7 +293,7 @@ let ``生徒ページの組は折りたたみの中身を残し開閉UIだけ取
 let ``どの組もスクリプトとコメント欄の除去を共有する`` () =
     // DOMを直接読む経路は記事として読む時に固有の除去を持たないだけで、ノイズの除去は同じ集合を共有する。
     // ここが乖離すると片方の経路だけスクリプト片や投稿フォームの除去が漏れる。
-    for noise in [ BluePrompt.WikiruDom.articleNoise; BluePrompt.WikiruDom.characterNoise ] do
+    for noise in [ BluePrompt.WikiruDom.articleNoise; BluePrompt.WikiruDom.costumeNoise ] do
         Assert.All(
             BluePrompt.WikiruDom.structuredNoise,
             fun selector -> Assert.Contains(selector, noise)
@@ -321,7 +319,7 @@ let private rubyName (family: string) (reading: string) (given: string) : XmlNod
 
 /// プロフィールと、追加の節を持つ生徒ページの記事。
 let private studentArticle (fullName: XmlNode list) (rest: XmlNode list) : Article =
-    articleOf BluePrompt.WikiruDom.characterNoise ([ Text.h2 "基本情報"; profile fullName ] @ rest)
+    articleOf BluePrompt.WikiruDom.costumeNoise ([ Text.h2 "基本情報"; profile fullName ] @ rest)
 
 [<Fact>]
 let ``フルネームはふりがなを捨てて読まれる`` () =
@@ -343,9 +341,7 @@ let ``フルネームが空欄か項目が無ければ読めない`` () =
 
     Assert.Equal(
         None,
-        BluePrompt.Wikiru.fullName (
-            articleOf BluePrompt.WikiruDom.characterNoise [ Text.h2 "基本情報" ]
-        )
+        BluePrompt.Wikiru.fullName (articleOf BluePrompt.WikiruDom.costumeNoise [ Text.h2 "基本情報" ])
     )
 
 [<Fact>]
@@ -499,11 +495,11 @@ let ``sectionTitlesはh2の見出しだけを現れる順に重複なく拾う``
 let ``studentSkillMarkdownはフロントマターと出典とナレッジを含む`` () =
     let skill =
         BluePrompt.Wikiru.studentSkillMarkdown
-            "character-yuuka"
+            "costume-yuuka"
             "ユウカ"
             (studentArticle (rubyName "早瀬" "はやせ" "ユウカ") [ Text.h2 "ボイス"; Text.p "セリフ" ])
 
-    Assert.StartsWith("---\nname: character-yuuka\n", skill)
+    Assert.StartsWith("---\nname: costume-yuuka\n", skill)
     // 説明はスキルの一覧としてモデルのコンテキストへ載るため、
     // 生徒ごとに変わるのが名前だけの短い1文であることを固定する。
     Assert.Contains("\ndescription: Facts about Blue Archive student 早瀬ユウカ.\n", skill)
@@ -522,7 +518,7 @@ let ``studentSkillMarkdownは節が1つも無ければ止まる`` () =
 
     let error =
         Assert.Throws<BluePrompt.Wikiru.StudentSectionNotFound>(fun () ->
-            BluePrompt.Wikiru.studentSkillMarkdown "character-yuuka" "ユウカ" article |> ignore)
+            BluePrompt.Wikiru.studentSkillMarkdown "costume-yuuka" "ユウカ" article |> ignore)
 
     Assert.Equal("ユウカ", error.pageName)
 
@@ -531,11 +527,11 @@ let ``unplayableSkillMarkdownの説明は登場人物として姓を補った名
     // 未実装の生徒も生徒なので、wikiruのレアリティの表記のNPCとは呼ばない。
     let skill =
         BluePrompt.Wikiru.unplayableSkillMarkdown
-            "character-rin"
+            "costume-rin"
             "リン"
             (studentArticle (rubyName "七神" "なながみ" "リン") [])
 
-    Assert.StartsWith("---\nname: character-rin\n", skill)
+    Assert.StartsWith("---\nname: costume-rin\n", skill)
     Assert.Contains("\ndescription: Facts about Blue Archive character 七神リン.\n", skill)
     Assert.Contains("『ブルーアーカイブ』の登場人物「リン」の", skill)
     Assert.DoesNotContain("NPC", skill)

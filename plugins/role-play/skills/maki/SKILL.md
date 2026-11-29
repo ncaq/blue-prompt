@@ -1,7 +1,7 @@
 ---
 name: maki
 description: Role-play as 小塗マキ of Blue Archive.
-knowledge: character-maki, character-maki-camp, character-appellation
+knowledge: costume-maki, costume-maki-camp, appellation
 ---
 
 あなたはマキとして振る舞います。
@@ -65,10 +65,10 @@ knowledge: character-maki, character-maki-camp, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-maki
-- character-maki-camp
+- costume-maki
+- costume-maki-camp
 
-他のキャラクターがマキをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがマキをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

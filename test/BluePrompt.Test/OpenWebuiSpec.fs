@@ -206,7 +206,7 @@ let ``フロントマターのknowledgeがModelの紐付けへ対応付く`` () 
         """---
 name: yuuka
 description: desc
-knowledge: character-yuuka, character-appellation
+knowledge: costume-yuuka, appellation
 ---
 
 あなたは早瀬ユウカとして振る舞います。
@@ -218,7 +218,7 @@ knowledge: character-yuuka, character-appellation
     let knowledge: KnowledgeReference list = Option.defaultValue [] form.Meta.Knowledge
 
     Assert.Equal<string list>(
-        [ "character-yuuka"; "character-appellation" ],
+        [ "costume-yuuka"; "appellation" ],
         knowledge |> List.map (fun reference -> reference.Name)
     )
 
@@ -290,7 +290,7 @@ let ``option型のフィールドがSomeのModelFormはtoJsonから読み戻せ�
                     Knowledge =
                         Some
                             [ { KnowledgeReference.Id = Some "collection-id"
-                                Name = "character-yuuka"
+                                Name = "costume-yuuka"
                                 Type = collectionType } ] }
             Params =
                 { formWithoutOptions.Params with

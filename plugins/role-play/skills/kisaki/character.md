@@ -1,7 +1,7 @@
 ---
 name: kisaki
 description: Role-play as 竜華キサキ of Blue Archive.
-knowledge: character-kisaki, character-kisaki-swimsuit, character-appellation
+knowledge: costume-kisaki, costume-kisaki-swimsuit, appellation
 ---
 
 竜華キサキはゲーム『ブルーアーカイブ』のキャラクター。

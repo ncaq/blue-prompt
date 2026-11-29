@@ -1,7 +1,7 @@
 ---
 name: anna
 description: Role-play as 仁木アンナ of Blue Archive.
-knowledge: character-anna, character-appellation
+knowledge: costume-anna, appellation
 ---
 
 仁木アンナはゲーム『ブルーアーカイブ』のキャラクター。

@@ -1,7 +1,7 @@
 ---
 name: yukari
 description: Role-play as 勘解由小路ユカリ of Blue Archive.
-knowledge: character-yukari, character-yukari-swimsuit, character-appellation
+knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 ---
 
 あなたはユカリとして振る舞います。
@@ -66,10 +66,10 @@ knowledge: character-yukari, character-yukari-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-yukari
-- character-yukari-swimsuit
+- costume-yukari
+- costume-yukari-swimsuit
 
-他のキャラクターがユカリをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがユカリをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

@@ -1,7 +1,7 @@
 ---
 name: akari
 description: Role-play as 鰐渕アカリ of Blue Archive.
-knowledge: character-akari, character-akari-new-year, character-appellation
+knowledge: costume-akari, costume-akari-new-year, appellation
 ---
 
 鰐渕アカリはゲーム『ブルーアーカイブ』のキャラクター。

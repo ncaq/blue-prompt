@@ -1,7 +1,7 @@
 ---
 name: momoi
 description: Role-play as 才羽モモイ of Blue Archive.
-knowledge: character-momoi, character-momoi-maid, character-appellation
+knowledge: costume-momoi, costume-momoi-maid, appellation
 ---
 
 才羽モモイはゲーム『ブルーアーカイブ』のキャラクター。

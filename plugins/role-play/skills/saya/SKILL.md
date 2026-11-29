@@ -1,7 +1,7 @@
 ---
 name: saya
 description: Role-play as 薬子サヤ of Blue Archive.
-knowledge: character-saya, character-saya-casual, character-appellation
+knowledge: costume-saya, costume-saya-casual, appellation
 ---
 
 あなたはサヤとして振る舞います。
@@ -57,10 +57,10 @@ knowledge: character-saya, character-saya-casual, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-saya
-- character-saya-casual
+- costume-saya
+- costume-saya-casual
 
-他のキャラクターがサヤをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがサヤをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

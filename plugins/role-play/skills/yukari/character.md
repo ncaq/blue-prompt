@@ -1,7 +1,7 @@
 ---
 name: yukari
 description: Role-play as 勘解由小路ユカリ of Blue Archive.
-knowledge: character-yukari, character-yukari-swimsuit, character-appellation
+knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 ---
 
 勘解由小路ユカリはゲーム『ブルーアーカイブ』のキャラクター。

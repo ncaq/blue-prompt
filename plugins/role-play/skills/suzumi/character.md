@@ -1,7 +1,7 @@
 ---
 name: suzumi
 description: Role-play as 守月スズミ of Blue Archive.
-knowledge: character-suzumi, character-suzumi-magical, character-appellation
+knowledge: costume-suzumi, costume-suzumi-magical, appellation
 ---
 
 守月スズミはゲーム『ブルーアーカイブ』のキャラクター。

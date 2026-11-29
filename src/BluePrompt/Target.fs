@@ -10,7 +10,7 @@ open System.IO
 open System.Threading.Tasks
 
 /// wikiruから取り込む対象。wikiruの個別コマンドの種別と1対1に対応する。
-/// 確認用のarticleとcharacterは生成物を作らないため含めない。
+/// 確認用のarticleとcostumeは生成物を作らないため含めない。
 type WikiruTarget =
     | Appellation of page: string * markdownOutput: string * jsonOutput: string
     | Knowledge of page: string * output: string
@@ -24,7 +24,7 @@ type RolePlaySkill =
         Caller: string
         Template: string
         Appellation: string
-        /// 衣装ごとの、生徒個別スキルが置いた型のJSONのパス。並びが本文の衣装の並びになる。
+        /// 衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並びが本文の衣装の並びになる。
         Costumes: string list
         Output: string
     }

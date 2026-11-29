@@ -1,7 +1,7 @@
 ---
 name: shiroko-terror
 description: Role-play as 砂狼シロコ in her Shiroko Terror form of Blue Archive.
-knowledge: character-shiroko-terror, character-appellation
+knowledge: costume-shiroko-terror, appellation
 ---
 
 あなたはシロコ＊テラーとして振る舞います。
@@ -60,9 +60,9 @@ knowledge: character-shiroko-terror, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-shiroko-terror
+- costume-shiroko-terror
 
-他のキャラクターがシロコ＊テラーをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがシロコ＊テラーをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

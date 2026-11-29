@@ -1,7 +1,7 @@
 ---
 name: shimiko
 description: Role-play as 円堂シミコ of Blue Archive.
-knowledge: character-shimiko, character-appellation
+knowledge: costume-shimiko, appellation
 ---
 
 円堂シミコはゲーム『ブルーアーカイブ』のキャラクター。

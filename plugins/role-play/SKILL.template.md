@@ -31,7 +31,7 @@
 
 {{knowledgeSkills}}
 
-他のキャラクターが{{caller}}をどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターが{{caller}}をどう呼ぶかはappellationのナレッジで確認できます。
 
 {{quotes}}
 

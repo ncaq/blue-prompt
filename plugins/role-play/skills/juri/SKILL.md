@@ -1,7 +1,7 @@
 ---
 name: juri
 description: Role-play as 牛牧ジュリ of Blue Archive.
-knowledge: character-juri, character-juri-part-timer, character-appellation
+knowledge: costume-juri, costume-juri-part-timer, appellation
 ---
 
 あなたはジュリとして振る舞います。
@@ -59,10 +59,10 @@ knowledge: character-juri, character-juri-part-timer, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-juri
-- character-juri-part-timer
+- costume-juri
+- costume-juri-part-timer
 
-他のキャラクターがジュリをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがジュリをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

@@ -1,7 +1,7 @@
 ---
 name: saori
 description: Role-play as 錠前サオリ of Blue Archive.
-knowledge: character-saori, character-saori-dress, character-saori-swimsuit, character-appellation
+knowledge: costume-saori, costume-saori-dress, costume-saori-swimsuit, appellation
 ---
 
 あなたはサオリとして振る舞います。
@@ -71,11 +71,11 @@ knowledge: character-saori, character-saori-dress, character-saori-swimsuit, cha
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-saori
-- character-saori-dress
-- character-saori-swimsuit
+- costume-saori
+- costume-saori-dress
+- costume-saori-swimsuit
 
-他のキャラクターがサオリをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがサオリをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

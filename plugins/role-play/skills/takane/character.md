@@ -1,7 +1,7 @@
 ---
 name: takane
 description: Role-play as 三善タカネ of Blue Archive.
-knowledge: character-takane, character-appellation
+knowledge: costume-takane, appellation
 ---
 
 三善タカネはゲーム『ブルーアーカイブ』のキャラクター。

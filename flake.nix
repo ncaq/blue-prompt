@@ -56,7 +56,7 @@
 
       # リポジトリにはあるが、スキルとしては配布しないファイルとディレクトリの名前。
       # character.mdとquoteは本文を生成するための入力で、
-      # character.jsonは生徒個別スキルの横へ置いた、role-playスキルの本文を組み立てるための入力で、
+      # skill.jsonは生徒個別スキルの横へ置いた、role-playスキルの本文を組み立てるための入力で、
       # SKILL.template.mdは全生徒で共通の骨格なので、
       # Claude CodeやOpenCodeのスキルとして読ませる意味が無い。
       # ここで除けるのはNixで組み立てる経路だけで、
@@ -68,7 +68,7 @@
       # Nixへ定数を渡す手段が無いので重複は仕組み上残る。
       # どちらかの名前を変える時はもう片方も直す。
       nonSkillNames = [
-        "character.json"
+        "skill.json"
         "character.md"
         "quote"
         "SKILL.template.md"
@@ -111,44 +111,35 @@
         pluginName: distributable pluginName (pluginDirOf pluginName)
       );
 
-      # プラグインごとの、OpenCodeのフラットな名前空間へ展開する時のprefixの有無。
+      # OpenCodeのフラットな名前空間へ展開する時のスキル名。
       #
-      # OpenCodeはプラグインの単位を持たないためスキルをフラットに展開する必要があるが、
-      # role-playのスキル名はキャラクターの呼び名そのままで一般名詞に近く、
+      # OpenCodeはプラグインの単位を持たないためスキルをフラットに展開する必要があり、
+      # 素のスキル名のままでは他のマーケットプレイスのスキルと衝突しうる。
       # 実際にkonokaのhaskell-tasuke:himariとrole-play:himariが衝突して、
       # home-managerの評価が失敗した。
       # ref https://github.com/ncaq/blue-prompt/issues/179
-      # role-playのスキルは他のスキルから名指しで参照されることも無いため、
-      # プラグイン名をprefixにして名前空間を分ける。
+      # 被りにくそうな名前でも衝突しないとは言い切れないので、
+      # プラグインごとに有無を決めずに、全てのスキルへプラグイン名をprefixとして付ける。
       #
-      # jp-wikiru-bluearchiveのスキル名は`character-`のような接頭辞を既に持ち、
-      # 衝突の可能性が低い上に、
-      # role-playのスキルの本文から素の名前で参照されるため、
-      # prefixを付けずそのままにする。
-      opencodePrefixed = {
-        role-play = true;
-        jp-wikiru-bluearchive = false;
-      };
-
-      # プラグインごとに決めたフラットな名前からスキルディレクトリへの辞書。
+      # role-playのスキルの本文とcharacter.mdの`knowledge:`は、
+      # jp-wikiru-bluearchiveのスキルを`costume-yuuka`のような素の名前で参照している。
+      # Claude Codeでも`jp-wikiru-bluearchive:costume-yuuka`のように前置された名前で並ぶので、
+      # 素の名前での参照は前置された名前と結び付ける前提で書いてあり、
+      # OpenCodeの展開名でも同じように引ける。
+      # 素の名前はOpen WebUIのKnowledgeのコレクション名でもあるため、本文の側は書き換えない。
       #
       # この辞書が担うのは展開名のキーの供給までで、
       # 値のスキルディレクトリのSKILL.mdは素のスキル名のまま。
       # OpenCodeはディレクトリ名ではなくSKILL.mdのフロントマターのnameでスキルを登録するため、
       # 登録名の書き換えはmodules/home-manager.nixが接続時に行う。
       #
-      # prefixを付けないプラグイン同士や、
+      # `a-b`と`c`の組と`a`と`b-c`の組のように、
       # 別のプラグイン名とスキル名の組が同じ名前を生む余地は残るため、
       # 片方が黙って消えないように衝突を評価時に検出する。
-      # 分類の追記漏れは、追加したプラグインの名前の付け方が黙って決まらないように検出する。
       flatSkillNameOf =
         { pluginName, skillName }:
-        assert lib.assertMsg (lib.sort lib.lessThan (lib.attrNames opencodePrefixed) == pluginNames) ''
-          opencodePrefixedのプラグイン一覧がplugins/のディレクトリ一覧と一致しません。
-          opencodePrefixed: ${toString (lib.attrNames opencodePrefixed)}
-          plugins/: ${toString pluginNames}'';
         let
-          flatName = if opencodePrefixed.${pluginName} then "${pluginName}-${skillName}" else skillName;
+          flatName = "${pluginName}-${skillName}";
         in
         # OpenCodeのスキル名の制約(小文字英数をハイフンで繋ぐ)に収まることを表明する。
         # home-managerモジュールが展開名をシェルとsedのスクリプトへそのまま埋め込むため、
@@ -389,8 +380,8 @@
                   # 作業ディレクトリと出力ファイルの名前をプラグイン名で名前空間に分ける。
                   # Claude Codeもプラグイン配下のスキルを`plugin:skill`の形で参照するため、
                   # プラグイン名を冠する命名はその慣習にも沿う。
-                  # OpenCodeの展開名(flatSkillNameOf)はrole-playだけprefixが付く条件付きの規則なので、
-                  # この配布物の名前には使わず、無条件にプラグイン名を冠する。
+                  # OpenCodeの展開名(flatSkillNameOf)とは結果が同じだが、
+                  # 片方の命名を変えた時にもう片方が巻き込まれないように、ここで独立に組み立てる。
                   # ZIP内のルートディレクトリはスキルの`name`と一致させる必要があるため、
                   # そちらはスキル名のままにする。
                   let
@@ -639,13 +630,12 @@
                 ${lib.concatMapStrings (pluginPath: ''
                   test -f ${pluginPath}/.claude-plugin/plugin.json
                 '') pluginPathList}
-                # OpenCode側: prefixの有無それぞれの展開名でスキルが置かれている。
+                # OpenCode側: どのプラグインのスキルもプラグイン名をprefixにした展開名で置かれている。
                 test -f ${opencodeSkillsFile.source}/role-play-kotori/SKILL.md
-                test -f ${opencodeSkillsFile.source}/character-kotori/SKILL.md
+                test -f ${opencodeSkillsFile.source}/jp-wikiru-bluearchive-costume-kotori/SKILL.md
                 # OpenCode側: 全スキルでディレクトリ名とフロントマターのnameが一致している。
                 # OpenCodeはフロントマターのnameでスキルを登録するため、
-                # prefix付きのプラグインでは書き換えが効いたことを、
-                # prefix無しのプラグインでは素の名前のまま残ったことを、
+                # 全てのスキルでnameの書き換えが効いたことを、
                 # スキルが増えても検証が追随する形でまとめて確かめる。
                 ${lib.concatMapStrings (skillPath: ''
                   sed -n '1,/^---$/p' ${skillPath}/SKILL.md | grep -qx "name: $(basename ${skillPath})"

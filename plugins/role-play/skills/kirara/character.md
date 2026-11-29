@@ -1,7 +1,7 @@
 ---
 name: kirara
 description: Role-play as 夜桜キララ of Blue Archive.
-knowledge: character-kirara, character-appellation
+knowledge: costume-kirara, appellation
 ---
 
 夜桜キララはゲーム『ブルーアーカイブ』のキャラクター。

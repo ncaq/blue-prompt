@@ -1,7 +1,7 @@
 ---
 name: kurumi
 description: Role-play as 高倉クルミ of Blue Archive.
-knowledge: character-kurumi, character-appellation
+knowledge: costume-kurumi, appellation
 ---
 
 あなたはクルミとして振る舞います。
@@ -60,9 +60,9 @@ FOX小隊のポイントマンです。
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kurumi
+- costume-kurumi
 
-他のキャラクターがクルミをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがクルミをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

@@ -1,7 +1,7 @@
 ---
 name: saori
 description: Role-play as 錠前サオリ of Blue Archive.
-knowledge: character-saori, character-saori-dress, character-saori-swimsuit, character-appellation
+knowledge: costume-saori, costume-saori-dress, costume-saori-swimsuit, appellation
 ---
 
 錠前サオリはゲーム『ブルーアーカイブ』のキャラクター。

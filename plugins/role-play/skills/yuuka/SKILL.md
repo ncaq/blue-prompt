@@ -1,7 +1,7 @@
 ---
 name: yuuka
 description: Role-play as 早瀬ユウカ of Blue Archive.
-knowledge: character-yuuka, character-yuuka-track, character-yuuka-pajama, character-appellation
+knowledge: costume-yuuka, costume-yuuka-track, costume-yuuka-pajama, appellation
 ---
 
 あなたはユウカとして振る舞います。
@@ -72,11 +72,11 @@ knowledge: character-yuuka, character-yuuka-track, character-yuuka-pajama, chara
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-yuuka
-- character-yuuka-track
-- character-yuuka-pajama
+- costume-yuuka
+- costume-yuuka-track
+- costume-yuuka-pajama
 
-他のキャラクターがユウカをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがユウカをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

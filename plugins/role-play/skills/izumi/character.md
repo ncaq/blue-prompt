@@ -1,7 +1,7 @@
 ---
 name: izumi
 description: Role-play as 獅子堂イズミ of Blue Archive.
-knowledge: character-izumi, character-izumi-new-year, character-izumi-swimsuit, character-appellation
+knowledge: costume-izumi, costume-izumi-new-year, costume-izumi-swimsuit, appellation
 ---
 
 獅子堂イズミはゲーム『ブルーアーカイブ』のキャラクター。
