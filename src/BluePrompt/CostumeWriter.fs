@@ -46,6 +46,7 @@ let private captioned (title: string) (blocks: Block list) : Block list =
     | _ -> Caption [ Text title ] :: blocks
 
 /// 節の直下の見出しの深さ。
+[<Literal>]
 let private subsectionLevel = 3
 
 let private basic (value: BasicInformation) : Block list =
@@ -114,6 +115,7 @@ let contentBlocks (content: Content) : Block list =
     | Other(blocks, _) -> blocks
 
 /// 節を分けている見出しの深さ。
+[<Literal>]
 let private sectionLevel = 2
 
 /// 生徒個別ページを記事の木へ戻す。

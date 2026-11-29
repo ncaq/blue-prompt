@@ -76,6 +76,7 @@ type Settings =
 /// 取得の合間にwikiが編集されて、差分が変換の違いなのか内容の違いなのか見分けられなくなる。
 /// キャッシュを指定すると、取得したHTMLの原文をそこへ置いて、以後はそこから読む。
 /// 生成物をwikiの今の内容へ更新する時には指定しない。
+[<Literal>]
 let cacheDirectoryVariable = "BLUE_PROMPT_HTML_CACHE"
 
 /// 既定の取得のしかた。

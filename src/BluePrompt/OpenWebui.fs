@@ -38,10 +38,12 @@ type KnowledgeReference =
 
 /// KnowledgeReferenceのtypeへ入れる、コレクション全体を指す種別。
 /// 単体ファイルを指す`file`と区別される。
+[<Literal>]
 let collectionType = "collection"
 
 /// meta.knowledgeを毎リクエスト自動でRAG検索させるツール呼び出しの方式。
 /// UIの表記では「Default」で、内部の値はこの`legacy`。
+[<Literal>]
 let legacyFunctionCalling = "legacy"
 
 /// Open WebUIのModelFormのmetaフィールド。
@@ -97,6 +99,7 @@ type Frontmatter =
     }
 
 /// フロントマターの区切り行。
+[<Literal>]
 let private delimiter = "---"
 
 /// フロントマターの区切りだけの行。

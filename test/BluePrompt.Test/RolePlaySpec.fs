@@ -183,6 +183,7 @@ let ``生徒のナレッジが無いとKnowledgeSkillNotFoundになる`` () =
 /// テンプレートの全てのプレースホルダを、
 /// 差し込まれた値だけが並ぶ形で書き出すテンプレート。
 /// 配線の取り違えがそのまま出力の順序の違いとして現れる。
+[<Literal>]
 let private template =
     "{{caller}}\n{{character}}\n{{playing}}\n{{appellation}}\n"
     + "{{costumes}}\n{{quotes}}\n{{knowledgeSkills}}\n"

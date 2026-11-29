@@ -82,6 +82,7 @@ let private pageName (cell: IElement) : string option =
     cell.QuerySelectorAll "a" |> Seq.tryPick WikiruDom.linkedPageName
 
 /// プレイアブルではない生徒を表すレアリティ。
+[<Literal>]
 let unplayableRarity = "NPC"
 
 /// 個別ページを引く時のページ名。名前と食い違うページ名があればそちらを採る。

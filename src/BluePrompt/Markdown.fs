@@ -77,6 +77,7 @@ type Fragment =
     }
 
 /// Markdownの見出しの最も深いレベル。
+[<Literal>]
 let private maxHeadingDepth: int = 6
 
 /// ATX見出しの先頭の`#`の並び。数を見出しの深さとして返す。

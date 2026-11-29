@@ -13,6 +13,7 @@ open System.Threading.Tasks
 exception GenerationFailed of name: string * error: exn
 
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
+[<Literal>]
 let private appellationJson =
     "plugins/jp-wikiru-bluearchive/skills/appellation/reference.json"
 
@@ -976,9 +977,11 @@ let unplayables: Unplayable list =
 
 /// 学校別キャラクター一覧のページ名。
 /// 生成の対象であり、プレイアブルではない登場人物の漏れを調べる出典でもあるため共有する。
+[<Literal>]
 let private schoolPage = "学校別"
 
 /// キャラクター一覧のページ名。生徒の漏れを調べる出典。
+[<Literal>]
 let private characterListPage = "キャラクター一覧"
 
 /// wikiruから取り込む対象。パスはリポジトリのルートからの相対。
@@ -1103,6 +1106,7 @@ let checkCoverage () : Task<Coverage> =
 /// 同時に進める対象の数。
 /// wikiru側の負荷は1台のPCから送る量では誤差だが、
 /// 無駄に並べても利益が無いため、常識的な数に収める。
+[<Literal>]
 let degreeOfParallelism: int = 16
 
 /// 名前付きの処理を同時実行数を絞って並列に走らせ、結果を入力の並びで返す。

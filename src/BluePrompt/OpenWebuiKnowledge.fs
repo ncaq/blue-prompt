@@ -36,6 +36,7 @@ type Knowledge =
 /// この大きさなら1ファイルが数チャンクに収まり、
 /// 検索で当たったチャンクの周辺だけを読んでも節として意味を保てる。
 /// 呼称表であれば学校や部活の単位に落ち着く。
+[<Literal>]
 let maxFragmentBytes = 8192
 
 /// ファイル名に使えない文字と、階層の区切りに使うため名前の中では避けたい文字の並び。
@@ -62,6 +63,7 @@ let private toFileNameBase (stem: string) (headings: string list) : string =
 /// ファイル名の本体に許す最大のバイト数。
 /// 多くのファイルシステムの上限が255バイトなので、
 /// この後に足す拡張子と重複回避の連番の分を余裕を持って残した値にする。
+[<Literal>]
 let private maxFileNameBytes = 200
 
 /// 上限を超える名前を、UTF-8の文字の途中で切らずに詰める。
@@ -236,9 +238,11 @@ let ofJson (json: string) : KnowledgeForm =
     OpenWebuiJson.deserialize<KnowledgeForm> json
 
 /// コレクションの定義を置くディレクトリの中で、フォームのJSONに使う名前。
+[<Literal>]
 let formFileName = "knowledge.json"
 
 /// コレクションへ登録するファイルを置くディレクトリの名前。
+[<Literal>]
 let filesDirectoryName = "files"
 
 /// スキルディレクトリからKnowledgeコレクションの定義一式を書き出す。
