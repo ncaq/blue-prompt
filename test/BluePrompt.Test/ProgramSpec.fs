@@ -269,6 +269,125 @@ let ``character.mdを読めない対象は呼び名と理由を表示して非0�
     Assert.Contains(SkillFile.character, message)
 
 [<Fact>]
+let ``スキルと出力先の組は渡した順に対応する`` () =
+    let parser = ArgumentParser.Create<Program.SkillOutput.Args>()
+
+    let pairs =
+        Program.skillOutputs (
+            parser.Parse
+                [| "--skill"
+                   "skills/yuuka"
+                   "--output"
+                   "yuuka.json"
+                   "--skill"
+                   "skills/noa"
+                   "--output"
+                   "noa.json" |]
+        )
+
+    Assert.Equal<(string * string) list>(
+        [ "skills/yuuka", "yuuka.json"; "skills/noa", "noa.json" ],
+        pairs
+    )
+
+/// 一時ディレクトリの下に、変換できる最小のスキルと出力先の置き場を用意して検査を走らせる。
+/// 検査へは、名前からスキルのディレクトリを作る関数と、名前から出力先のパスを作る関数を渡す。
+let private withSkills (check: (string -> string) -> (string -> string) -> unit) : unit =
+    let root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+
+    let skill (name: string) =
+        let directory = Path.Combine(root, "skills", name)
+        Directory.CreateDirectory directory |> ignore
+
+        File.WriteAllText(
+            Path.Combine(directory, SkillFile.skill),
+            $"---\nname: %s{name}\ndescription: 説明\n---\n\n本文\n"
+        )
+
+        directory
+
+    let output (name: string) = Path.Combine(root, "out", name)
+
+    try
+        check skill output
+    finally
+        Directory.Delete(root, true)
+
+[<Fact>]
+let ``スキルと出力先の数が揃わないopen-webui modelは何も書き出さずに非0を返す`` () =
+    // 黙って短い方に合わせると、出力されないスキルがあってもビルドが通ってしまう。
+    // スキルは実在させて、変換の失敗ではなく数の検査で止まったことを確かめる。
+    withSkills (fun skill output ->
+        Assert.Equal(
+            1,
+            Program.main
+                [| "open-webui"
+                   "model"
+                   "--skill"
+                   skill "yuuka"
+                   "--skill"
+                   skill "noa"
+                   "--output"
+                   output "yuuka" |]
+        )
+
+        // 数の検査が書き出しより後ろにあると、1組目だけが書き出されて残る。
+        Assert.False(File.Exists(output "yuuka")))
+
+[<Fact>]
+let ``open-webui modelは1回の起動で渡した組を対応する出力先へ書き出す`` () =
+    withSkills (fun skill output ->
+        Assert.Equal(
+            0,
+            Program.main
+                [| "open-webui"
+                   "model"
+                   "--skill"
+                   skill "yuuka"
+                   "--output"
+                   output "yuuka"
+                   "--skill"
+                   skill "noa"
+                   "--output"
+                   output "noa" |]
+        )
+
+        // 出力があるだけでなく、それぞれの出力先に組にしたスキルの中身が入っている。
+        for name, other in [ "yuuka", "noa"; "noa", "yuuka" ] do
+            let json = File.ReadAllText(output name)
+            Assert.Contains($"\"%s{name}\"", json)
+            Assert.DoesNotContain($"\"%s{other}\"", json))
+
+[<Fact>]
+let ``open-webui knowledgeは1回の起動で渡した組を対応する出力先へ書き出す`` () =
+    withSkills (fun skill output ->
+        Assert.Equal(
+            0,
+            Program.main
+                [| "open-webui"
+                   "knowledge"
+                   "--skill"
+                   skill "yuuka"
+                   "--output"
+                   output "yuuka"
+                   "--skill"
+                   skill "noa"
+                   "--output"
+                   output "noa" |]
+        )
+
+        for name, other in [ "yuuka", "noa"; "noa", "yuuka" ] do
+            let form =
+                File.ReadAllText(Path.Combine(output name, OpenWebuiKnowledge.formFileName))
+
+            Assert.Contains($"\"%s{name}\"", form)
+            Assert.DoesNotContain($"\"%s{other}\"", form)
+
+            Assert.True(
+                Directory.Exists(Path.Combine(output name, OpenWebuiKnowledge.filesDirectoryName))
+            ))
+
+[<Fact>]
 let ``コマンドライン引数から接続情報を組み立てられる`` () =
     let parser = ArgumentParser.Create<Program.Sync.Args>()
 

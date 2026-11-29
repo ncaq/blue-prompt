@@ -15,6 +15,8 @@ open Argu
 //
 // 引数は位置引数を使わず全て名前付きのオプションにする。
 // 必須のものはExactlyOnceで縛り、渡し忘れも重複もArguに弾かせる。
+// 繰り返して受け取る引数だけはMandatoryにして、渡し忘れだけをArguに弾かせる。
+// 複数の引数が組になるといったArguでは縛れない約束は、取り出す所で自分で確かめる。
 //
 // 同じケース名が複数の階層に現れるため、判別共用体は1つずつモジュールへ入れる。
 // F#は後から宣言したケースが前のものを隠すので、
@@ -61,17 +63,22 @@ module MarkdownJsonOutput =
                 | Markdown_Output _ -> "LLM参照用のreference.mdの出力パス。"
                 | Json_Output _ -> "機械読み出し用のJSONの出力パス。"
 
-/// スキルのディレクトリを読んで単一の出力先へ書き出すコマンドの引数。
+/// スキルのディレクトリを読んで出力先へ書き出すコマンドの引数。
+///
+/// スキルと出力先の組は繰り返して渡せる。
+/// 1件の変換は数ミリ秒で終わるのに、起動のたびにランタイムの立ち上げとJITで0.2秒ほど掛かるため、
+/// 全スキル分を生成するビルドがスキルごとに起動し直すと、スキルの数に比例して遅くなる。
+/// 1回の起動でまとめて変換できるように、組を何度でも受け取る。
 module SkillOutput =
     type Args =
-        | [<ExactlyOnce>] Skill of directory: string
-        | [<ExactlyOnce>] Output of path: string
+        | [<Mandatory>] Skill of directory: string
+        | [<Mandatory>] Output of path: string
 
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Skill _ -> "変換元のスキルのディレクトリ。"
-                | Output _ -> "書き出す先のパス。"
+                | Skill _ -> "変換元のスキルのディレクトリ。--outputと組にして繰り返せる。"
+                | Output _ -> "書き出す先のパス。渡した順に--skillと対応する。"
 
 module RolePlaySkill =
     type Args =
@@ -267,13 +274,34 @@ let syncOptions (args: ParseResults<Sync.Args>) : OpenWebuiSync.Options =
       KnowledgeDirectory = args.TryGetResult Sync.Knowledge
       RagTemplateFile = args.TryGetResult Sync.Rag_Template_File }
 
+/// スキルと出力先を、渡された順に対応させた組にする。
+/// 数が揃っていないとどれとどれが組なのかが決まらないので、使い方の誤りとして止める。
+let skillOutputs (args: ParseResults<SkillOutput.Args>) : (string * string) list =
+    let skills = args.GetResults SkillOutput.Skill
+    let outputs = args.GetResults SkillOutput.Output
+
+    if List.length skills = List.length outputs then
+        List.zip skills outputs
+    else
+        args.Raise
+            $"--skillが%d{List.length skills}個で--outputが%d{List.length outputs}個なので、組になっていません。"
+
 let private runOpenWebui (args: ParseResults<OpenWebuiCommand.Args>) : int =
-    let skillOutput (sub: ParseResults<SkillOutput.Args>) =
-        sub.GetResult SkillOutput.Skill, sub.GetResult SkillOutput.Output
+    /// 組を渡された順に1つずつ書き出す。
+    /// 何も書き出さないうちに使い方の誤りで止まれるように、組は書き出しを始める前に揃える。
+    let writeEach (write: string -> string -> Task<unit>) (sub: ParseResults<SkillOutput.Args>) =
+        let pairs = skillOutputs sub
+
+        run (
+            task {
+                for skill, output in pairs do
+                    do! write skill output
+            }
+        )
 
     match args.GetSubCommand() with
-    | OpenWebuiCommand.Knowledge sub -> run (skillOutput sub ||> OpenWebuiKnowledge.writeKnowledge)
-    | OpenWebuiCommand.Model sub -> run (skillOutput sub ||> OpenWebui.writeModel)
+    | OpenWebuiCommand.Knowledge sub -> writeEach OpenWebuiKnowledge.writeKnowledge sub
+    | OpenWebuiCommand.Model sub -> writeEach OpenWebui.writeModel sub
     | OpenWebuiCommand.Sync sub -> run (OpenWebuiSync.sync (syncOptions sub))
 
 [<EntryPoint>]

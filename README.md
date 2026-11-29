@@ -621,12 +621,16 @@ nix build .#open-webui-model
 nix build .#open-webui-knowledge
 ```
 
-スキル1つ分を単体で変換したい時は以下を使います。
+個別のスキルを変換したい時は以下を使います。
 
 ```console
 blue-prompt open-webui model --skill <スキルディレクトリ> --output <出力ファイル>
 blue-prompt open-webui knowledge --skill <スキルディレクトリ> --output <出力ディレクトリ>
 ```
+
+`--skill`と`--output`の組は繰り返して渡せて、渡した順に対応します。
+全スキル分の生成は、起動のたびに掛かるランタイムの立ち上げを1回で済ませるために、
+この形で全ての組を1回の起動へ渡しています。
 
 生成したModelとKnowledgeは以下で対象インスタンスへ同期できます。
 
