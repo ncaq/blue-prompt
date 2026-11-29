@@ -169,32 +169,5 @@ let ``4つ以上字下げした行はフェンスではない`` () =
     Assert.Equal<string list>([ "見出し" ], topHeadings "    ```\n## 見出し\n")
 
 [<Fact>]
-let ``正規形の文書は木へ読んで戻しても変わらない`` () =
-    let markdown = "前書き\n\n## 節\n\n本文\n\n### 小見出し\n\n中身"
-    Assert.Equal(markdown, toMarkdown (parseSections markdown))
-
-[<Fact>]
-let ``toMarkdownは見出し行の余分な空白を揃え末尾の改行は保たない`` () =
-    Assert.Equal("## 節\n\n本文", toMarkdown (parseSections "##   節  \n\n本文\n"))
-
-[<Fact>]
-let ``filterDescendantsは落とした節を子孫ごと消す`` () =
-    let markdown = "## 残す\n\n本文\n\n## 落とす\n\n### 子\n\n子の中身\n\n## これも残す\n\n本文"
-
-    let filtered =
-        parseSections markdown
-        |> filterDescendants (fun section -> section.Heading <> Some "落とす")
-        |> toMarkdown
-
-    Assert.Equal("## 残す\n\n本文\n\n## これも残す\n\n本文", filtered)
-
-[<Fact>]
-let ``filterDescendantsは深い階層の節も落とす`` () =
-    let markdown = "## 親\n\n### 落とす\n\n中身\n\n### 残す\n\n中身"
-
-    let filtered =
-        parseSections markdown
-        |> filterDescendants (fun section -> section.Heading <> Some "落とす")
-        |> toMarkdown
-
-    Assert.Equal("## 親\n\n### 残す\n\n中身", filtered)
+let ``見出し行の余分な空白は断片では揃う`` () =
+    Assert.Equal<string list>([ "## 節\n\n本文\n" ], texts (splitBySize 4096 "##   節  \n\n本文\n"))

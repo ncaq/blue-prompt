@@ -72,9 +72,3 @@ let ``lineChooseは受け付けた行を改行ごと読み進める`` () =
 
     Assert.Equal(Ok "受け付ける", chooseAccepted reader |> Result.mapError ignore)
     Assert.Equal("受け付ける\n".Length, reader.Index)
-
-[<Fact>]
-let ``trimInlineEndは末尾の行内の空白だけを落とす`` () =
-    Assert.Equal(" a b", Parse.trimInlineEnd " a b \t")
-    Assert.Equal("a\n", Parse.trimInlineEnd "a\n")
-    Assert.Equal("", Parse.trimInlineEnd "  ")

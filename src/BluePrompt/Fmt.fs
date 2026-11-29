@@ -64,6 +64,3 @@ let formatFiles (paths: IAbsoluteFilePath list) : Task<unit> =
     match paths with
     | [] -> Task.FromResult()
     | paths -> runFormat paths
-
-/// 単一のファイルをnix fmtで整形する。挙動と失敗条件はformatFilesと同じ。
-let formatFile (path: IAbsoluteFilePath) : Task<unit> = formatFiles [ path ]
