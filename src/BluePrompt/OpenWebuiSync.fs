@@ -19,15 +19,16 @@ open System.Threading.Tasks
 open Polly
 open Polly.Retry
 open Polly.Timeout
+open Singulink.IO
 
 /// 同期先のインスタンスに依存していてこちらからは知り得ない接続情報。
 type Options =
-    { ModelsDirectory: string
+    { ModelsDirectory: IAbsoluteDirectoryPath
       Url: string
       BaseModelId: string option
-      ApiKeyFile: string option
-      KnowledgeDirectory: string option
-      RagTemplateFile: string option }
+      ApiKeyFile: IAbsoluteFilePath option
+      KnowledgeDirectory: IAbsoluteDirectoryPath option
+      RagTemplateFile: IAbsoluteFilePath option }
 
 /// 同期の前提が崩れて止めた時の理由。
 /// 生成物の欠けやidの重複、紐付け先の欠落、応答の空のid、
@@ -192,27 +193,29 @@ type private DesiredKnowledge =
         Files: (string * byte array) list
     }
 
+/// 1つのディレクトリにある項目を、名前の順の一覧にする。
+/// ファイルシステムが返す順は決まっていないため、同期の順序と出力が実行ごとにぶれないように並べる。
+let private sortedByName (paths: 'Path seq when 'Path :> IPath) : 'Path list =
+    paths
+    |> Seq.sortWith (fun x y -> String.CompareOrdinal(x.Name, y.Name))
+    |> List.ofSeq
+
 /// open-webui knowledgeの生成物を読み込む。
 /// 出力ディレクトリの直下にコレクションごとのディレクトリが並ぶ。
-let private readKnowledgeDirectory (directory: string) : DesiredKnowledge list =
-    Directory.GetDirectories directory
-    |> Array.sort
-    |> Array.toList
+let private readKnowledgeDirectory (directory: IAbsoluteDirectoryPath) : DesiredKnowledge list =
+    directory.GetChildDirectories()
+    |> sortedByName
     |> List.map (fun collectionDirectory ->
-        let formPath = Path.Combine(collectionDirectory, OpenWebuiKnowledge.formFileName)
+        let formPath = collectionDirectory + OpenWebuiKnowledge.formFile
 
-        if not (File.Exists formPath) then
-            raise (SyncError $"%s{formPath}がありません")
+        if not formPath.Exists then
+            raise (SyncError $"%s{formPath.PathDisplay}がありません")
 
-        let filesDirectory =
-            Path.Combine(collectionDirectory, OpenWebuiKnowledge.filesDirectoryName)
-
-        { Form = OpenWebuiKnowledge.ofJson (File.ReadAllText formPath)
+        { Form = OpenWebuiKnowledge.ofJson (File.ReadAllText formPath.PathExport)
           Files =
-            Directory.GetFiles filesDirectory
-            |> Array.sort
-            |> Array.toList
-            |> List.map (fun path -> Path.GetFileName path, File.ReadAllBytes path) })
+            (collectionDirectory + OpenWebuiKnowledge.filesDirectory).GetChildFiles()
+            |> sortedByName
+            |> List.map (fun path -> path.Name, File.ReadAllBytes path.PathExport) })
 
 /// Open WebUIがアップロード時にmeta.file_hashへ入れる、生バイト列のSHA-256。
 /// backend/open_webui/routers/files.pyが`hashlib.sha256(contents).hexdigest()`で計算しており、
@@ -537,7 +540,7 @@ let sync (options: Options) : Task<unit> =
             task {
                 match options.ApiKeyFile with
                 | Some path ->
-                    let! apiKey = File.ReadAllTextAsync path
+                    let! apiKey = File.ReadAllTextAsync path.PathExport
                     return Some(apiKey.Trim())
                 | None -> return None
             }
@@ -551,11 +554,11 @@ let sync (options: Options) : Task<unit> =
             | None -> form
 
         let! loadedForms =
-            Directory.GetFiles(options.ModelsDirectory, "*.json")
-            |> Array.sort
-            |> Array.map (fun path ->
+            options.ModelsDirectory.GetChildFiles "*.json"
+            |> sortedByName
+            |> List.map (fun path ->
                 task {
-                    let! json = File.ReadAllTextAsync path
+                    let! json = File.ReadAllTextAsync path.PathExport
                     return path, withBaseModelId (OpenWebui.ofJson path json)
                 })
             |> Task.WhenAll
@@ -571,7 +574,7 @@ let sync (options: Options) : Task<unit> =
             task {
                 match options.RagTemplateFile with
                 | Some path ->
-                    let! template = File.ReadAllTextAsync path
+                    let! template = File.ReadAllTextAsync path.PathExport
                     return Some template
                 | None -> return None
             }
@@ -580,7 +583,11 @@ let sync (options: Options) : Task<unit> =
         // どのスキルが反映されたのか分からなくなるため、同期の前に検出して止める。
         for id, group in List.groupBy (fun (_, form: OpenWebui.ModelForm) -> form.Id) forms do
             if 1 < List.length group then
-                let fileNames = group |> List.map (fst >> Path.GetFileName) |> String.concat ", "
+                let fileNames =
+                    group
+                    |> List.map (fun (path: IAbsoluteFilePath, _) -> path.Name)
+                    |> String.concat ", "
+
                 raise (SyncError $"Modelのidが重複しています: %s{id} (%s{fileNames})")
 
         // Knowledgeも名前で引き当てて同期するため、

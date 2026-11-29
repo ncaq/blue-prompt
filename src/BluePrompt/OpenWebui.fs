@@ -12,6 +12,7 @@ open System
 open System.IO
 open System.Text.Json
 open System.Threading.Tasks
+open Singulink.IO
 open XParsec
 open XParsec.CharParsers
 open YamlDotNet.Core
@@ -19,7 +20,7 @@ open YamlDotNet.Serialization
 open YamlDotNet.Serialization.NamingConventions
 
 /// SKILL.mdがOpen WebUIへ変換できる形式ではなかった時の対象パスと理由。
-exception SkillFormatError of path: string * message: string
+exception SkillFormatError of path: IAbsoluteFilePath * message: string
 
 /// Open WebUIのModelのmeta.knowledgeへ入れるKnowledgeコレクションの参照。
 /// ModelMetaのknowledgeはlist[Any]で内容を検証しないが、
@@ -142,7 +143,7 @@ let private yamlDeserializer =
 ///
 /// Modelを組み立てるOpenWebuiだけでなく、
 /// Knowledgeを組み立てるOpenWebuiKnowledgeも同じ解釈を必要とするため公開している。
-let parseFrontmatter (path: string) (content: string) : Frontmatter =
+let parseFrontmatter (path: IAbsoluteFilePath) (content: string) : Frontmatter =
     let fail message = raise (SkillFormatError(path, message))
 
     let normalized = content.Replace("\r\n", "\n")
@@ -220,42 +221,42 @@ let localLinkTargets (body: string) : string list =
 /// 参照が壊れている場合は生成を黙って続けずSkillFormatErrorで止める。
 /// 戻り値は本文に書かれた相対パスと実際のパスの組。
 let resolveReferences
-    (skillDirectory: string)
-    (skillPath: string)
+    (skillDirectory: IAbsoluteDirectoryPath)
+    (skillPath: IAbsoluteFilePath)
     (body: string)
-    : (string * string) list =
-    // 末尾の区切りの有無で前方一致の判定がぶれないように、区切りを1つ付けた形で持つ。
-    let root =
-        let fullPath = Path.GetFullPath skillDirectory
-
-        if fullPath.EndsWith(Path.DirectorySeparatorChar) then
-            fullPath
-        else
-            fullPath + string<char> Path.DirectorySeparatorChar
-
+    : (IRelativeFilePath * IAbsoluteFilePath) list =
     localLinkTargets body
-    |> List.map (fun fileName ->
-        // 絶対パスやディレクトリを遡る参照はスキルディレクトリの外に出るため受け付けない。
-        // 書かれた文字列の形ではなく、
-        // 正規化した結果がスキルディレクトリの下にあるかどうかで判断する。
-        // Path.Combineは絶対パスを渡されると連結せずそれ自体を返すため、
-        // 文字列に`..`があるかどうかを見るだけでは絶対パスを弾けない。
-        let filePath = Path.GetFullPath(Path.Combine(skillDirectory, fileName))
+    |> List.map (fun target ->
+        // 内容はKnowledgeとして外部へ送られるため、スキルディレクトリの外は参照させない。
+        // `.`と`..`を持たない相対パスとして読めたものだけを受け付けると、
+        // スキルディレクトリへ足した結果は必ずその下に収まる。
+        // 絶対パスも`/etc/passwd`のような外を指すリンクも、ここで読めずに止まる。
+        // `sub/../data.md`のように畳めば中へ戻る書き方も受け付けないが、
+        // 素直に`data.md`と書けば済むので、外へ出ないことを形で言える方を取る。
+        let relative =
+            try
+                Paths.parseRelativeFile target
+            with :? ArgumentException as error ->
+                raise (
+                    SkillFormatError(
+                        skillPath,
+                        $"%s{target}はスキルディレクトリの下のファイルを指す相対パスではありません: %s{error.Message}"
+                    )
+                )
 
-        if not (filePath.StartsWith(root, StringComparison.Ordinal)) then
-            raise (SkillFormatError(skillPath, $"%s{fileName}はスキルディレクトリの外を参照しています"))
+        let filePath = skillDirectory + relative
 
-        if not (File.Exists filePath) then
-            raise (SkillFormatError(skillPath, $"リンクされた%s{fileName}が存在しません"))
+        if not filePath.Exists then
+            raise (SkillFormatError(skillPath, $"リンクされた%s{target}が存在しません"))
 
-        fileName, filePath)
+        relative, filePath)
 
 /// 本文が参照ファイルへのリンクを持っていないことを確かめる。
 /// Modelのシステムプロンプトは1つの文字列で、
 /// 会話の途中でファイルを開く手段がOpen WebUIには無いため、
 /// リンクを書いても読み手には開けない参照が残るだけになる。
 /// 読ませたい参照データは本文そのものへ節として書く。
-let private checkNoLocalLinks (skillPath: string) (body: string) : unit =
+let private checkNoLocalLinks (skillPath: IAbsoluteFilePath) (body: string) : unit =
     match localLinkTargets body with
     | [] -> ()
     | targets ->
@@ -266,13 +267,13 @@ let private checkNoLocalLinks (skillPath: string) (body: string) : unit =
 /// スキルディレクトリからModelFormを組み立てる。
 /// idとnameにはフロントマターのnameを使い、ここでは一意性を保証しない。
 /// 同じ一覧の中のidの重複は、open-webui syncが同期の前に検出して止める。
-let buildModelForm (skillDirectory: string) : ModelForm =
-    let skillPath = Path.Combine(skillDirectory, SkillFile.skill)
+let buildModelForm (skillDirectory: IAbsoluteDirectoryPath) : ModelForm =
+    let skillPath = skillDirectory + SkillFile.skill
 
-    if not (File.Exists skillPath) then
+    if not skillPath.Exists then
         raise (SkillFormatError(skillPath, "SKILL.mdが存在しません"))
 
-    let frontmatter = parseFrontmatter skillPath (File.ReadAllText skillPath)
+    let frontmatter = parseFrontmatter skillPath (File.ReadAllText skillPath.PathExport)
 
     // 本文はそのままシステムプロンプトになるので、自足していることをここで確かめる。
     checkNoLocalLinks skillPath frontmatter.Body
@@ -309,26 +310,24 @@ let buildModelForm (skillDirectory: string) : ModelForm =
 /// ModelFormをOpen WebUIのAPIへ渡せるJSON文字列へ直列化する。
 let toJson (form: ModelForm) : string = OpenWebuiJson.serialize form
 
-/// toJsonの逆変換としてJSONをModelFormへ読み戻す。
-/// ModelFormに無いフィールドは無視されるため、
-/// APIの応答を管理対象のフィールドだけへ正規化する用途にも使える。
-/// 応答にoption型のフィールドが無ければNoneとして読む。
+/// toJsonの逆変換として、ファイルから読んだJSONをModelFormへ読み戻す。
+/// ModelFormに無いフィールドは無視される。
+/// JSONにoption型のフィールドが無ければNoneとして読む。
 ///
-/// originはこのJSONがどこから来たのかを示す、
-/// ファイルのパスやURLのような短い文字列で、失敗した時の手掛かりになる。
-let ofJson (origin: string) (json: string) : ModelForm =
+/// pathはこのJSONを読んだファイルで、失敗した時の手掛かりになる。
+let ofJson (path: IAbsoluteFilePath) (json: string) : ModelForm =
     try
         OpenWebuiJson.deserialize<ModelForm> json
     with :? JsonException as error ->
-        raise (SkillFormatError(origin, $"Modelの定義として解釈できません: %s{error.Message}"))
+        raise (SkillFormatError(path, $"Modelの定義として解釈できません: %s{error.Message}"))
 
 /// スキルディレクトリからModelFormのJSONを書き出す。
 /// 出力はNixのビルド成果物でリポジトリへはコミットしないため、nix fmtは掛けない。
-let writeModel (skillDirectory: string) (outputPath: string) : Task<unit> =
+let writeModel
+    (skillDirectory: IAbsoluteDirectoryPath)
+    (outputPath: IAbsoluteFilePath)
+    : Task<unit> =
     task {
-        match Path.GetDirectoryName outputPath with
-        | Str.NullOrEmpty -> ()
-        | Str.NonEmpty directory -> Directory.CreateDirectory directory |> ignore
-
-        do! File.WriteAllTextAsync(outputPath, toJson (buildModelForm skillDirectory))
+        outputPath.ParentDirectory.Create()
+        do! File.WriteAllTextAsync(outputPath.PathExport, toJson (buildModelForm skillDirectory))
     }

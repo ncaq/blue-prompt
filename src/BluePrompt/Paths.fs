@@ -1,0 +1,47 @@
+/// 文字列からファイルシステムのパスへの読み込み。
+///
+/// パスはSingulink.IO.FileSystemの型で持ち、
+/// 絶対か相対か、ファイルかディレクトリかを型で区別する。
+/// 結合は`IAbsoluteDirectoryPath + IRelativeFilePath`のように型の合う組だけが書けるため、
+/// ファイルへパスを足すことや、
+/// 右辺へ絶対パスを渡して左辺が黙って捨てられる`Path.Combine`の落とし穴はコンパイルで止まる。
+///
+/// 文字列からの読み込みはここの関数だけを通す。
+/// プログラムの中で組み立てる相対パスは`.`と`..`を持てないので、
+/// ディレクトリへ相対パスを足した結果は必ずそのディレクトリの下に収まる。
+/// 利用者がコマンドラインや環境変数で渡すパスは`..`を含めてよく、
+/// 受け取った所でカレントディレクトリを基準に絶対パスへ解決する。
+/// プログラムの中を流れるのはその絶対パスと、ここで読んだ相対パスだけになる。
+module BluePrompt.Paths
+
+open Singulink.IO
+
+/// 相対パスの読み込みのオプション。Singulinkの既定の検査に、`.`と`..`の拒否を足す。
+/// 既定のままでは`..`が字句的に畳まれて、足した先のディレクトリの外を指せてしまう。
+let private relativeOptions: PathOptions =
+    PathOptions.NoUnfriendlyNames ||| PathOptions.NoNavigation
+
+/// 相対のファイルパスを読む。
+/// 絶対パスや`.`と`..`を含むもの、ディレクトリの形のものはArgumentExceptionになる。
+let parseRelativeFile (path: string) : IRelativeFilePath =
+    FilePath.ParseRelative(path, relativeOptions)
+
+/// 相対のディレクトリパスを読む。失敗の条件はparseRelativeFileと同じ。
+let parseRelativeDirectory (path: string) : IRelativeDirectoryPath =
+    DirectoryPath.ParseRelative(path, relativeOptions)
+
+/// 利用者が渡したファイルのパスを絶対パスにする。
+/// 相対パスはカレントディレクトリを基準に解決する。
+/// `..`は許すが、ファイルシステムを見ずに字句的に畳む。
+let resolveFile (path: string) : IAbsoluteFilePath =
+    match FilePath.Parse path with
+    | :? IAbsoluteFilePath as absolute -> absolute
+    | :? IRelativeFilePath as relative -> DirectoryPath.GetCurrent() + relative
+    | parsed -> invalidArg (nameof path) $"絶対パスとも相対パスとも読めません: %s{parsed.PathDisplay}"
+
+/// 利用者が渡したディレクトリのパスを絶対パスにする。解決のしかたはresolveFileと同じ。
+let resolveDirectory (path: string) : IAbsoluteDirectoryPath =
+    match DirectoryPath.Parse path with
+    | :? IAbsoluteDirectoryPath as absolute -> absolute
+    | :? IRelativeDirectoryPath as relative -> DirectoryPath.GetCurrent() + relative
+    | parsed -> invalidArg (nameof path) $"絶対パスとも相対パスとも読めません: %s{parsed.PathDisplay}"

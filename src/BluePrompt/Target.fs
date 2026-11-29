@@ -6,31 +6,40 @@
 /// generateは値を作る語でIOを含む関数には合わないため、書き出す関数の名前には使わない。
 module BluePrompt.Target
 
-open System.IO
 open System.Threading.Tasks
+open Singulink.IO
 
 /// wikiruから取り込む対象。wikiruの個別コマンドの種別と1対1に対応する。
 /// 確認用のarticleとcostumeは生成物を作らないため含めない。
-type WikiruTarget =
-    | Appellation of page: string * markdownOutput: string * jsonOutput: string
-    | Knowledge of page: string * output: string
-    | School of page: string * markdownOutput: string * jsonOutput: string
-    | StudentSkill of page: string * output: string
-    | UnplayableSkill of page: string * output: string
+///
+/// 出力先のファイルのパスの種類を型引数に取る。
+/// マニフェストはリポジトリのルートからの相対パスで書き、
+/// 書き出すのはルートを足した絶対パスになってからなので、
+/// ルートを足し忘れた対象を書き出しへ渡すとコンパイルが止まる。
+type WikiruTarget<'File> =
+    | Appellation of page: string * markdownOutput: 'File * jsonOutput: 'File
+    | Knowledge of page: string * output: 'File
+    | School of page: string * markdownOutput: 'File * jsonOutput: 'File
+    | StudentSkill of page: string * output: 'File
+    | UnplayableSkill of page: string * output: 'File
 
 /// テンプレートから本文を生成するrole-playスキル。
-type RolePlaySkill =
+/// パスの種類を型引数に取る理由はWikiruTargetと同じ。
+type RolePlaySkill<'Directory, 'File> =
     {
         Caller: string
-        Template: string
-        Appellation: string
+        /// SKILL.template.mdを置いたディレクトリ。
+        Template: 'Directory
+        /// 呼称表のreference.jsonのパス。
+        Appellation: 'File
         /// 衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並びが本文の衣装の並びになる。
-        Costumes: string list
-        Output: string
+        Costumes: 'File list
+        /// SKILL.mdを書き出すスキルのディレクトリ。
+        Output: 'Directory
     }
 
 /// 失敗の報告に使う対象の表示名。取得元のページ名で見分ける。
-let wikiruName (target: WikiruTarget) : string =
+let wikiruName (target: WikiruTarget<'File>) : string =
     match target with
     | Appellation(page = page)
     | Knowledge(page = page)
@@ -39,13 +48,16 @@ let wikiruName (target: WikiruTarget) : string =
     | UnplayableSkill(page = page) -> page
 
 /// 失敗の報告に使う対象の表示名。演じる生徒の呼び名で見分ける。
-let rolePlayName (skill: RolePlaySkill) : string = skill.Caller
+let rolePlayName (skill: RolePlaySkill<'Directory, 'File>) : string = skill.Caller
 
 /// 対象のパスをルートからの相対として解決する。
 /// マニフェストはリポジトリのルートからの相対パスで対象を書くため、
 /// 実行時に指定されたルートと結合してから書き出す。
-let resolveWikiru (root: string) (target: WikiruTarget) : WikiruTarget =
-    let resolve (path: string) = Path.Combine(root, path)
+let resolveWikiru
+    (root: IAbsoluteDirectoryPath)
+    (target: WikiruTarget<IRelativeFilePath>)
+    : WikiruTarget<IAbsoluteFilePath> =
+    let resolve (path: IRelativeFilePath) = root + path
 
     match target with
     | Appellation(page, markdownOutput, jsonOutput) ->
@@ -57,15 +69,18 @@ let resolveWikiru (root: string) (target: WikiruTarget) : WikiruTarget =
     | UnplayableSkill(page, output) -> UnplayableSkill(page, resolve output)
 
 /// スキルのパスをルートからの相対として解決する。挙動はresolveWikiruと同じ。
-let resolveRolePlay (root: string) (skill: RolePlaySkill) : RolePlaySkill =
-    { skill with
-        Template = Path.Combine(root, skill.Template)
-        Appellation = Path.Combine(root, skill.Appellation)
-        Costumes = skill.Costumes |> List.map (fun path -> Path.Combine(root, path))
-        Output = Path.Combine(root, skill.Output) }
+let resolveRolePlay
+    (root: IAbsoluteDirectoryPath)
+    (skill: RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath>)
+    : RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath> =
+    { Caller = skill.Caller
+      Template = root + skill.Template
+      Appellation = root + skill.Appellation
+      Costumes = skill.Costumes |> List.map (fun path -> root + path)
+      Output = root + skill.Output }
 
 /// 対象をwikiruから取得して書き出し、書いたパスを返す。整形は掛けない。
-let writeWikiru (target: WikiruTarget) : Task<string list> =
+let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePath list> =
     match target with
     | Appellation(page, markdownOutput, jsonOutput) ->
         Wikiru.writeAppellation page markdownOutput jsonOutput
@@ -75,20 +90,24 @@ let writeWikiru (target: WikiruTarget) : Task<string list> =
     | UnplayableSkill(page, output) -> Wikiru.writeUnplayableSkill page output
 
 /// スキルの本文を併置された生成物から書き出し、書いたパスを返す。整形は掛けない。
-let writeRolePlay (skill: RolePlaySkill) : Task<string list> =
+let writeRolePlay
+    (skill: RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath>)
+    : Task<IAbsoluteFilePath list> =
     RolePlay.writeSkill skill.Caller skill.Template skill.Appellation skill.Costumes skill.Output
 
 /// 書き出した直後にnix fmtを掛けて、生成コマンドだけで内容が確定するようにする。
 /// nixの起動とtreefmtの評価が所要時間の支配項なので、
 /// 複数のファイルを書き出す対象も1回の起動でまとめて整形する。
-let private writeThenFormat (write: Task<string list>) : Task<unit> =
+let private writeThenFormat (write: Task<IAbsoluteFilePath list>) : Task<unit> =
     task {
         let! paths = write
         do! Fmt.formatFiles paths
     }
 
 /// 対象を書き出してnix fmtまで掛ける。wikiruの個別コマンドの入口。
-let createWikiru (target: WikiruTarget) : Task<unit> = writeThenFormat (writeWikiru target)
+let createWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<unit> =
+    writeThenFormat (writeWikiru target)
 
 /// スキルの本文を書き出してnix fmtまで掛ける。roleplay skillコマンドの入口。
-let createRolePlay (skill: RolePlaySkill) : Task<unit> = writeThenFormat (writeRolePlay skill)
+let createRolePlay (skill: RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath>) : Task<unit> =
+    writeThenFormat (writeRolePlay skill)

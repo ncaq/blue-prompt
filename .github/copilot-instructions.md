@@ -53,6 +53,12 @@ F#のレコードとの対応として読み書きします。
 `JsonNode`で木を組み立てたり、キーの道を辿って値を読んだりはしません。
 APIの応答も、読む欄だけを持つレコードで受けます。
 
+ファイルシステムのパスはstringではなく、
+[Singulink.IO.FileSystem](https://github.com/Singulink/Singulink.IO.FileSystem)の、
+絶対か相対か、ファイルかディレクトリかを区別する型で持ちます。
+文字列からの読み込みは`src/BluePrompt/Paths.fs`の関数だけを通し、
+結合は`Path.Combine`ではなく型の付いた`+`で書きます。
+
 リンターはnix-fast-buildの統合チェックの一部として自動実行され、
 警告もエラー扱いです。
 FSACが持つ診断(FSAC0001未使用open・FSAC0002冗長な修飾子・FSAC0003未使用宣言)も、

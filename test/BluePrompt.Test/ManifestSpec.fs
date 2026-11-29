@@ -1,11 +1,12 @@
 module BluePrompt.Test.ManifestSpec
 
 open System
-open System.IO
 open System.Threading
 open System.Threading.Tasks
+open Singulink.IO
 open Xunit
 open BluePrompt
+open BluePrompt.Test
 
 [<Fact>]
 let ``runBoundedは同時に進める数をdegreeに収める`` () =
@@ -72,7 +73,7 @@ let ``runBoundedは失敗した処理の名前を添えてGenerationFailedを送
     }
 
 /// マニフェストのwikiru対象が書き出すパスの一覧。
-let private wikiruOutputs =
+let private wikiruOutputs: IRelativeFilePath list =
     Manifest.wikiruTargets
     |> List.collect (fun target ->
         match target with
@@ -84,7 +85,7 @@ let private wikiruOutputs =
 
 [<Fact>]
 let ``マニフェストの出力先は重複しない`` () =
-    Assert.Equal<string list>(List.distinct wikiruOutputs, wikiruOutputs)
+    Assert.Equal<IRelativeFilePath list>(List.distinct wikiruOutputs, wikiruOutputs)
 
 // 走査して該当があれば検査する形だと対象が0件でも通ってしまうため、
 // 先に絞り込んで空でないことを確かめてから検査する。
@@ -100,7 +101,7 @@ let ``生徒スキルの出力先はSKILL.md`` () =
     Assert.NotEmpty outputs
 
     for output in outputs do
-        Assert.Equal(SkillFile.skill, Path.GetFileName output)
+        Assert.Equal(SkillFile.skill.Name, output.Name)
 
 [<Fact>]
 let ``プレイアブルではない登場人物のスキルの出力先はSKILL.md`` () =
@@ -113,7 +114,7 @@ let ``プレイアブルではない登場人物のスキルの出力先はSKILL
     Assert.NotEmpty outputs
 
     for output in outputs do
-        Assert.Equal(SkillFile.skill, Path.GetFileName output)
+        Assert.Equal(SkillFile.skill.Name, output.Name)
 
 [<Fact>]
 let ``プレイアブルではない登場人物は生徒と同じページを持たない`` () =
@@ -139,7 +140,7 @@ let ``role-playスキルが読む衣装は生徒個別スキルと同じディ�
     let skillDirectories =
         Manifest.wikiruTargets
         |> List.choose (function
-            | Target.StudentSkill(_, output) -> Some(Path.GetDirectoryName output)
+            | Target.StudentSkill(_, output) -> Some output.ParentDirectory
             | _ -> None)
 
     Assert.NotEmpty Manifest.rolePlaySkills
@@ -148,8 +149,8 @@ let ``role-playスキルが読む衣装は生徒個別スキルと同じディ�
         Assert.NotEmpty skill.Costumes
 
         for costume in skill.Costumes do
-            Assert.Equal("skill.json", Path.GetFileName costume)
-            Assert.Contains(Path.GetDirectoryName costume, skillDirectories)
+            Assert.Equal("skill.json", costume.Name)
+            Assert.Contains(costume.ParentDirectory, skillDirectories)
 
 [<Fact>]
 let ``role-playスキルの衣装は素の衣装が先頭に来る`` () =
@@ -157,7 +158,7 @@ let ``role-playスキルの衣装は素の衣装が先頭に来る`` () =
 
     Assert.Equal(
         "plugins/jp-wikiru-bluearchive/skills/costume-yuuka/skill.json",
-        List.head yuuka.Costumes
+        (List.head yuuka.Costumes).PathDisplay
     )
 
     Assert.True(List.length yuuka.Costumes > 1)
@@ -166,11 +167,23 @@ let ``role-playスキルの衣装は素の衣装が先頭に来る`` () =
 let ``生徒個別スキルとプレイアブルではない登場人物のスキルの名前は出力先のディレクトリの名前`` () =
     let names =
         Manifest.costumeSkillNames
-            [ Target.StudentSkill("ユウカ", "plugins/skills/costume-yuuka/SKILL.md")
-              Target.UnplayableSkill("ユメ", "plugins/skills/costume-yume/SKILL.md")
-              Target.Knowledge("ページ", "plugins/skills/other/reference.md") ]
+            [ Target.StudentSkill(
+                  "ユウカ",
+                  Paths.parseRelativeFile "plugins/skills/costume-yuuka/SKILL.md"
+              )
+              Target.UnplayableSkill(
+                  "ユメ",
+                  Paths.parseRelativeFile "plugins/skills/costume-yume/SKILL.md"
+              )
+              Target.Knowledge("ページ", Paths.parseRelativeFile "plugins/skills/other/reference.md") ]
 
     Assert.Equal<Set<string>>(Set.ofList [ "costume-yuuka"; "costume-yume" ], names)
+
+/// ことりのcharacter.mdの出どころとして添えるパス。
+let private kotoriCharacter = TestPaths.fakeFile "kotori/character.md"
+
+/// ユウカのcharacter.mdの出どころとして添えるパス。
+let private yuukaCharacter = TestPaths.fakeFile "yuuka/character.md"
 
 [<Fact>]
 let ``ナレッジの名前が生徒個別スキルとして実在すれば空`` () =
@@ -178,8 +191,7 @@ let ``ナレッジの名前が生徒個別スキルとして実在すれば空``
     let missing =
         Manifest.missingKnowledgeSkills
             (Set.ofList [ "costume-kotori"; "costume-kotori-cheer-squad" ])
-            [ "kotori/character.md",
-              [ "costume-kotori"; "costume-kotori-cheer-squad"; "appellation" ] ]
+            [ kotoriCharacter, [ "costume-kotori"; "costume-kotori-cheer-squad"; "appellation" ] ]
 
     Assert.Empty missing
 
@@ -189,12 +201,12 @@ let ``実在しないナレッジの名前はcharacter.mdごとに集まる`` ()
     let missing =
         Manifest.missingKnowledgeSkills
             (Set.ofList [ "costume-kotori" ])
-            [ "kotori/character.md", [ "costume-kotori"; "costume-kotori-cheer-squid" ]
-              "yuuka/character.md", [ "costume-yuuka" ] ]
+            [ kotoriCharacter, [ "costume-kotori"; "costume-kotori-cheer-squid" ]
+              yuukaCharacter, [ "costume-yuuka" ] ]
 
-    Assert.Equal<(string * string list) list>(
-        [ "kotori/character.md", [ "costume-kotori-cheer-squid" ]
-          "yuuka/character.md", [ "costume-yuuka" ] ],
+    Assert.Equal<(IAbsoluteFilePath * string list) list>(
+        [ kotoriCharacter, [ "costume-kotori-cheer-squid" ]
+          yuukaCharacter, [ "costume-yuuka" ] ],
         missing
     )
 
@@ -276,25 +288,25 @@ let ``学校別キャラクター一覧にだけある生徒は実装前とし�
 
 [<Fact>]
 let ``対象のパスはルートからの相対として解決される`` () =
-    let root = Path.Combine("repo", "root")
+    let root = DirectoryPath.ParseAbsolute "/repo/root"
 
     Assert.Equal(
-        Target.Knowledge("ページ", Path.Combine(root, "out.md")),
-        Target.resolveWikiru root (Target.Knowledge("ページ", "out.md"))
+        Target.Knowledge("ページ", FilePath.ParseAbsolute "/repo/root/out.md"),
+        Target.resolveWikiru root (Target.Knowledge("ページ", Paths.parseRelativeFile "out.md"))
     )
 
-    let skill: Target.RolePlaySkill =
+    let skill: Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> =
         { Caller = "ユウカ"
-          Template = "template"
-          Appellation = "reference.json"
-          Costumes = [ "skills/costume-yuuka/skill.json" ]
-          Output = "skills/yuuka" }
+          Template = Paths.parseRelativeDirectory "template"
+          Appellation = Paths.parseRelativeFile "reference.json"
+          Costumes = [ Paths.parseRelativeFile "skills/costume-yuuka/skill.json" ]
+          Output = Paths.parseRelativeDirectory "skills/yuuka" }
 
-    Assert.Equal(
-        { skill with
-            Template = Path.Combine(root, "template")
-            Appellation = Path.Combine(root, "reference.json")
-            Costumes = [ Path.Combine(root, "skills/costume-yuuka/skill.json") ]
-            Output = Path.Combine(root, "skills/yuuka") },
-        Target.resolveRolePlay root skill
-    )
+    let expected: Target.RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath> =
+        { Caller = "ユウカ"
+          Template = DirectoryPath.ParseAbsolute "/repo/root/template"
+          Appellation = FilePath.ParseAbsolute "/repo/root/reference.json"
+          Costumes = [ FilePath.ParseAbsolute "/repo/root/skills/costume-yuuka/skill.json" ]
+          Output = DirectoryPath.ParseAbsolute "/repo/root/skills/yuuka" }
+
+    Assert.Equal(expected, Target.resolveRolePlay root skill)

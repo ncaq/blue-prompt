@@ -2,16 +2,19 @@ module BluePrompt.Test.OpenWebuiKnowledgeSpec
 
 open System.IO
 open System.Text
+open Singulink.IO
 open Xunit
+open BluePrompt
 open BluePrompt.OpenWebuiKnowledge
+open BluePrompt.Test
 
 /// スキルディレクトリをテスト用の一時ディレクトリへ組み立てる。
-let private makeSkillDirectory (files: (string * string) list) : string =
-    let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-    Directory.CreateDirectory directory |> ignore
+let private makeSkillDirectory (files: (string * string) list) : IAbsoluteDirectoryPath =
+    let directory = TestPaths.temporaryDirectory ()
+    directory.Create()
 
     for fileName, content in files do
-        File.WriteAllText(Path.Combine(directory, fileName), content)
+        File.WriteAllText((directory + Paths.parseRelativeFile fileName).PathExport, content)
 
     directory
 
@@ -49,7 +52,7 @@ let ``SKILL_mdとMarkdownの参照ファイルがファイルになる`` () =
               "reference.md", "## 学校\n\n中身。\n"
               "reference.json", "{}" ]
 
-    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
+    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName.Name
 
     Assert.Equal<string list>([ "appellation-SKILL.md"; "appellation-reference.md" ], fileNames)
 
@@ -76,7 +79,7 @@ let ``フロントマターはKnowledgeのファイルへ持ち込まない`` ()
 
     let skill =
         (buildKnowledge directory).Files
-        |> List.find (fun file -> file.FileName = "appellation-SKILL.md")
+        |> List.find (fun file -> file.FileName.Name = "appellation-SKILL.md")
 
     Assert.DoesNotContain("description:", skill.Content)
     Assert.StartsWith("呼び方を調べるためのスキルです。", skill.Content)
@@ -98,7 +101,7 @@ let ``大きな参照ファイルは見出しの単位のファイルへ分か�
               "reference.md", section "学校A" + section "学校B"
               "reference.json", "{}" ]
 
-    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
+    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName.Name
 
     Assert.Equal<string list>(
         [ "appellation-SKILL.md"
@@ -115,7 +118,7 @@ let ``同じ見出しが繰り返されてもファイル名は衝突しない``
               "reference.md", section "同じ名前" + section "同じ名前"
               "reference.json", "{}" ]
 
-    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
+    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName.Name
 
     Assert.Equal<string list>(
         [ "appellation-SKILL.md"
@@ -132,7 +135,7 @@ let ``ファイル名に使えない文字は見出しから落とされる`` ()
               "reference.md", section "対策委員会/補習" + section "普通"
               "reference.json", "{}" ]
 
-    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
+    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName.Name
 
     Assert.Contains("appellation-reference-対策委員会-補習.md", fileNames)
 
@@ -153,10 +156,10 @@ description: 外へ出るスキル。
 
     let directory = makeSkillDirectory [ "SKILL.md", skill ]
 
-    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
+    let files = (buildKnowledge directory).Files
 
-    // 書き出しはPath.Combineへ渡されるため、名前がそのままファイル名でなければならない。
-    Assert.All(fileNames, fun fileName -> Assert.Equal(fileName, Path.GetFileName fileName))
+    // 書き出しは生成物のディレクトリへ足されるため、階層を持たない1つの名前でなければならない。
+    Assert.All(files, fun file -> Assert.Equal(file.FileName.Name, file.FileName.PathDisplay))
 
 /// ファイルシステムが受け付ける名前の上限。
 [<Literal>]
@@ -177,7 +180,7 @@ let ``長い見出しのファイル名は文字を壊さずに詰められる``
               "reference.md", headings |> List.map section |> String.concat ""
               "reference.json", "{}" ]
 
-    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
+    let fileNames = (buildKnowledge directory).Files |> List.map _.FileName.Name
 
     Assert.All(
         fileNames,
@@ -202,8 +205,8 @@ let ``切り詰めで同じ名前になる見出しには連番が付く`` () =
     let fileNames =
         (buildKnowledge directory).Files
         |> List.choose (fun file ->
-            if file.FileName.Contains "reference" then
-                Some file.FileName
+            if file.FileName.Name.Contains "reference" then
+                Some file.FileName.Name
             else
                 None)
 
@@ -232,12 +235,12 @@ let ``出典の行は全ての断片へ配られる`` () =
 
     let fragments =
         (buildKnowledge directory).Files
-        |> List.filter (fun file -> file.FileName.Contains "reference")
+        |> List.filter (fun file -> file.FileName.Name.Contains "reference")
 
     // 記事名が本文に入ることで、衣装違いのような似た文書を検索で区別できる。
     Assert.All(fragments, fun file -> Assert.StartsWith(source, file.Content))
     // 出典の行だけの短い断片は、検索結果の枠を実データから奪うので作らない。
     Assert.Equal<string list>(
         [ "appellation-reference-学校A.md"; "appellation-reference-学校B.md" ],
-        fragments |> List.map _.FileName
+        fragments |> List.map _.FileName.Name
     )

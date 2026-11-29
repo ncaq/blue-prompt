@@ -5,6 +5,7 @@
 module BluePrompt.Template
 
 open System
+open Singulink.IO
 open XParsec
 open XParsec.Parsers
 open XParsec.CharParsers
@@ -50,13 +51,17 @@ let render (values: Map<string, string>) (template: string) : Result<string, Mis
               Unused = List.ofSeq (Set.difference given found) }
 
 /// テンプレートのプレースホルダと差し込む値が食い違った時の、テンプレートのパスと内訳。
-exception PlaceholderMismatch of path: string * mismatch: Mismatch
+exception PlaceholderMismatch of path: IAbsoluteFilePath * mismatch: Mismatch
 
 /// テンプレートのプレースホルダへ値を差し込み、食い違いを送出する。
 /// 食い違いはどのファイルを直せばよいのかが分からないと対処できないため、
 /// テンプレートの出どころのパスを添える。
 /// テンプレートの内容から決まる値もあるため、読み込みは呼び出し側が行う。
-let renderOrFail (path: string) (values: Map<string, string>) (template: string) : string =
+let renderOrFail
+    (path: IAbsoluteFilePath)
+    (values: Map<string, string>)
+    (template: string)
+    : string =
     match render values template with
     | Ok rendered -> rendered
     | Error mismatch -> raise (PlaceholderMismatch(path, mismatch))

@@ -2,6 +2,7 @@ module BluePrompt.Program
 
 open System.Threading.Tasks
 open Argu
+open Singulink.IO
 
 // サブコマンドは外部システムとの接点で階層へ分ける。
 // wikiruから取り込むものはwikiru、
@@ -17,6 +18,11 @@ open Argu
 // 必須のものはExactlyOnceで縛り、渡し忘れも重複もArguに弾かせる。
 // 繰り返して受け取る引数だけはMandatoryにして、渡し忘れだけをArguに弾かせる。
 // 複数の引数が組になるといったArguでは縛れない約束は、取り出す所で自分で確かめる。
+//
+// パスの引数はArguが文字列としてしか受け取れないため、判別共用体のフィールドはstringのままにする。
+// 取り出す所でPostProcessResultを通してカレントディレクトリを基準に絶対パスへ解決し、
+// その先へは文字列のパスを流さない。
+// 読めないパスはPostProcessResultが使い方の誤りとして報告する。
 //
 // 同じケース名が複数の階層に現れるため、判別共用体は1つずつモジュールへ入れる。
 // F#は後から宣言したケースが前のものを隠すので、
@@ -239,22 +245,26 @@ let private runCheckManifest () : int =
         stdout.WriteLine "マニフェストに漏れはありません"
         0
 
+/// マニフェストの相対パスの基準にするリポジトリのルートを取り出す。
+let private root (sub: ParseResults<Root.Args>) : IAbsoluteDirectoryPath =
+    sub.PostProcessResult(Root.Root, Paths.resolveDirectory)
+
 let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     /// wikiruのページ名と出力先だけを取るコマンドの共通の取り出し。
     let pageOutput (sub: ParseResults<PageOutput.Args>) =
-        sub.GetResult PageOutput.Page, sub.GetResult PageOutput.Output
+        sub.GetResult PageOutput.Page, sub.PostProcessResult(PageOutput.Output, Paths.resolveFile)
 
     /// wikiruのページ名とMarkdownとJSONの出力先を取るコマンドの共通の取り出し。
     let markdownJsonOutput (sub: ParseResults<MarkdownJsonOutput.Args>) =
         sub.GetResult MarkdownJsonOutput.Page,
-        sub.GetResult MarkdownJsonOutput.Markdown_Output,
-        sub.GetResult MarkdownJsonOutput.Json_Output
+        sub.PostProcessResult(MarkdownJsonOutput.Markdown_Output, Paths.resolveFile),
+        sub.PostProcessResult(MarkdownJsonOutput.Json_Output, Paths.resolveFile)
 
     /// 引数から組み立てた生成対象を書き出して整形する。
-    let create (target: Target.WikiruTarget) = run (Target.createWikiru target)
+    let create (target: Target.WikiruTarget<IAbsoluteFilePath>) = run (Target.createWikiru target)
 
     match args.GetSubCommand() with
-    | WikiruCommand.All sub -> run (Manifest.createAll (sub.GetResult Root.Root))
+    | WikiruCommand.All sub -> run (Manifest.createAll (root sub))
     | WikiruCommand.Appellation sub -> create (Target.Appellation(markdownJsonOutput sub))
     | WikiruCommand.Knowledge sub -> create (Target.Knowledge(pageOutput sub))
     | WikiruCommand.School sub -> create (Target.School(markdownJsonOutput sub))
@@ -266,31 +276,35 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
 
 let private runRolePlay (args: ParseResults<RolePlayCommand.Args>) : int =
     match args.GetSubCommand() with
-    | RolePlayCommand.All sub -> run (Manifest.createRolePlaySkills (sub.GetResult Root.Root))
+    | RolePlayCommand.All sub -> run (Manifest.createRolePlaySkills (root sub))
     | RolePlayCommand.Skill sub ->
         run (
             Target.createRolePlay
                 { Caller = sub.GetResult RolePlaySkill.Character
-                  Template = sub.GetResult RolePlaySkill.Template
-                  Appellation = sub.GetResult RolePlaySkill.Appellation
-                  Costumes = sub.GetResults RolePlaySkill.Costume
-                  Output = sub.GetResult RolePlaySkill.Output }
+                  Template = sub.PostProcessResult(RolePlaySkill.Template, Paths.resolveDirectory)
+                  Appellation = sub.PostProcessResult(RolePlaySkill.Appellation, Paths.resolveFile)
+                  Costumes = sub.PostProcessResults(RolePlaySkill.Costume, Paths.resolveFile)
+                  Output = sub.PostProcessResult(RolePlaySkill.Output, Paths.resolveDirectory) }
         )
 
 /// 同期先への接続情報を引数から組み立てる。
 let syncOptions (args: ParseResults<Sync.Args>) : OpenWebuiSync.Options =
-    { ModelsDirectory = args.GetResult Sync.Model
+    { ModelsDirectory = args.PostProcessResult(Sync.Model, Paths.resolveDirectory)
       Url = args.GetResult Sync.Base_Url
       BaseModelId = args.TryGetResult Sync.Base_Model_Id
-      ApiKeyFile = args.TryGetResult Sync.Api_Key_File
-      KnowledgeDirectory = args.TryGetResult Sync.Knowledge
-      RagTemplateFile = args.TryGetResult Sync.Rag_Template_File }
+      ApiKeyFile = args.TryPostProcessResult(Sync.Api_Key_File, Paths.resolveFile)
+      KnowledgeDirectory = args.TryPostProcessResult(Sync.Knowledge, Paths.resolveDirectory)
+      RagTemplateFile = args.TryPostProcessResult(Sync.Rag_Template_File, Paths.resolveFile) }
 
 /// スキルと出力先を、渡された順に対応させた組にする。
+/// 出力先はModelではファイル、Knowledgeではディレクトリなので、解決のしかたを受け取る。
 /// 数が揃っていないとどれとどれが組なのかが決まらないので、使い方の誤りとして止める。
-let skillOutputs (args: ParseResults<SkillOutput.Args>) : (string * string) list =
-    let skills = args.GetResults SkillOutput.Skill
-    let outputs = args.GetResults SkillOutput.Output
+let skillOutputs
+    (resolveOutput: string -> 'Output)
+    (args: ParseResults<SkillOutput.Args>)
+    : (IAbsoluteDirectoryPath * 'Output) list =
+    let skills = args.PostProcessResults(SkillOutput.Skill, Paths.resolveDirectory)
+    let outputs = args.PostProcessResults(SkillOutput.Output, resolveOutput)
 
     if List.length skills = List.length outputs then
         List.zip skills outputs
@@ -301,8 +315,12 @@ let skillOutputs (args: ParseResults<SkillOutput.Args>) : (string * string) list
 let private runOpenWebui (args: ParseResults<OpenWebuiCommand.Args>) : int =
     /// 組を渡された順に1つずつ書き出す。
     /// 何も書き出さないうちに使い方の誤りで止まれるように、組は書き出しを始める前に揃える。
-    let writeEach (write: string -> string -> Task<unit>) (sub: ParseResults<SkillOutput.Args>) =
-        let pairs = skillOutputs sub
+    let writeEach
+        (resolveOutput: string -> 'Output)
+        (write: IAbsoluteDirectoryPath -> 'Output -> Task<unit>)
+        (sub: ParseResults<SkillOutput.Args>)
+        =
+        let pairs = skillOutputs resolveOutput sub
 
         run (
             task {
@@ -312,8 +330,9 @@ let private runOpenWebui (args: ParseResults<OpenWebuiCommand.Args>) : int =
         )
 
     match args.GetSubCommand() with
-    | OpenWebuiCommand.Knowledge sub -> writeEach OpenWebuiKnowledge.writeKnowledge sub
-    | OpenWebuiCommand.Model sub -> writeEach OpenWebui.writeModel sub
+    | OpenWebuiCommand.Knowledge sub ->
+        writeEach Paths.resolveDirectory OpenWebuiKnowledge.writeKnowledge sub
+    | OpenWebuiCommand.Model sub -> writeEach Paths.resolveFile OpenWebui.writeModel sub
     | OpenWebuiCommand.Sync sub -> run (OpenWebuiSync.sync (syncOptions sub))
 
 [<EntryPoint>]
@@ -370,6 +389,6 @@ let main argv =
     // 例外の既定のメッセージにはこれが乗らないため、ここで出さないと止まった理由が消える。
     | Manifest.KnowledgeSkillMissing failures ->
         for path, names in failures do
-            eprintfn $"""%s{path}: 実在しないナレッジのスキル: %s{String.concat ", " names}"""
+            eprintfn $"""%s{path.PathDisplay}: 実在しないナレッジのスキル: %s{String.concat ", " names}"""
 
         1

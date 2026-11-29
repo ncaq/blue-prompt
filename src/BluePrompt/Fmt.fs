@@ -2,12 +2,12 @@
 module BluePrompt.Fmt
 
 open System
-open System.IO
 open System.Text
 open System.Threading
 open System.Threading.Tasks
 open CliWrap
 open CliWrap.Buffered
+open Singulink.IO
 
 /// nix fmtが異常終了した時のexit codeとstderr。
 exception FmtError of exitCode: int * stderr: string
@@ -16,8 +16,8 @@ exception FmtError of exitCode: int * stderr: string
 /// 初回はtreefmt自体の評価やビルドが走ることがあるため、長めに取る。
 let private timeout = TimeSpan.FromMinutes 5.
 
-/// 指定したパスの列をnix fmtの1回の起動でまとめて整形する。
-let private runFormat (fullPaths: string list) : Task<unit> =
+/// 空でないパスの列をnix fmtの1回の起動でまとめて整形する。
+let private runFormat (paths: IAbsoluteFilePath list) : Task<unit> =
     task {
         use cancellation = new CancellationTokenSource(timeout)
 
@@ -27,8 +27,12 @@ let private runFormat (fullPaths: string list) : Task<unit> =
                     return!
                         Cli
                             .Wrap("nix")
-                            .WithArguments("fmt" :: "--" :: fullPaths)
-                            .WithWorkingDirectory(Path.GetDirectoryName(List.head fullPaths))
+                            .WithArguments(
+                                "fmt"
+                                :: "--"
+                                :: List.map (fun (path: IAbsoluteFilePath) -> path.PathExport) paths
+                            )
+                            .WithWorkingDirectory((List.head paths).ParentDirectory.PathExport)
                             // 終了コードはFmtErrorとして自分で報告するため、CliWrapの検査は使わない。
                             .WithValidation(CommandResultValidation.None)
                             .ExecuteBufferedAsync(Encoding.UTF8, cancellation.Token)
@@ -56,10 +60,10 @@ let private runFormat (fullPaths: string list) : Task<unit> =
 /// 打ち切り時間を超えた場合はTimeoutExceptionを送出する。
 /// devShell外での実行などでnixが見つからない場合は、
 /// 起動しようとしたパスをメッセージに持つWin32Exceptionがそのまま届く。
-let formatFiles (paths: string list) : Task<unit> =
-    match List.map Path.GetFullPath paths with
+let formatFiles (paths: IAbsoluteFilePath list) : Task<unit> =
+    match paths with
     | [] -> Task.FromResult()
-    | fullPaths -> runFormat fullPaths
+    | paths -> runFormat paths
 
 /// 単一のファイルをnix fmtで整形する。挙動と失敗条件はformatFilesと同じ。
-let formatFile (path: string) : Task<unit> = formatFiles [ path ]
+let formatFile (path: IAbsoluteFilePath) : Task<unit> = formatFiles [ path ]

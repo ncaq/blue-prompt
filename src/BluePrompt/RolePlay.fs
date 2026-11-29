@@ -15,14 +15,15 @@ open System
 open System.IO
 open System.Threading.Tasks
 open Microsoft.FSharp.Reflection
+open Singulink.IO
 open BluePrompt.Article
 
 /// 生徒個別スキルのディレクトリに置いたskill.jsonから衣装を読む。
 /// 衣装は演じる生徒の衣装違いのページそれぞれが1つになる。
 /// role-play向けの切り出しは読む時ではなく書き出す時に掛ける。
-let readCostume (path: string) : Task<Costume.Costume> =
+let readCostume (path: IAbsoluteFilePath) : Task<Costume.Costume> =
     task {
-        let! json = File.ReadAllTextAsync path
+        let! json = File.ReadAllTextAsync path.PathExport
         return Wikiru.ofSkillJson json
     }
 
@@ -78,7 +79,7 @@ let costumesMarkdown (costumes: Costume.Costume list) : string =
     |> _.TrimEnd()
 
 /// 代表的な発言が見出しから始まっていなかった時のファイルのパス。
-exception QuoteShapeError of path: string
+exception QuoteShapeError of path: IAbsoluteFilePath
 
 /// 代表的な発言1つ分の見出し。
 /// 節へ並べて差し込むので、見出しが無いと発言と発言の切れ目が消える。
@@ -89,18 +90,21 @@ let private quoteHeadingPrefix: string = "## "
 /// 発言はwikiruから作れないため手書きで、
 /// 用意していない生徒も居るので、ディレクトリが無ければ0件として扱う。
 /// 並びはファイル名の順で、書き手が名前で決められるようにする。
-let readQuotes (directory: string) : Task<string list> =
+let readQuotes (directory: IAbsoluteDirectoryPath) : Task<string list> =
     task {
-        let quoteDirectory = Path.Combine(directory, SkillFile.quote)
+        let quoteDirectory = directory + SkillFile.quote
 
-        if not (Directory.Exists quoteDirectory) then
+        if not quoteDirectory.Exists then
             return []
         else
-            let paths = Directory.GetFiles(quoteDirectory, "*.md") |> Array.sort
+            let paths =
+                quoteDirectory.GetChildFiles "*.md"
+                |> Seq.sortWith (fun x y -> String.CompareOrdinal(x.Name, y.Name))
+
             let quotes = ResizeArray()
 
             for path in paths do
-                let! markdown = File.ReadAllTextAsync path
+                let! markdown = File.ReadAllTextAsync path.PathExport
                 let quote = markdown.Trim()
 
                 if not (quote.StartsWith(quoteHeadingPrefix, StringComparison.Ordinal)) then
@@ -147,7 +151,7 @@ let playingRules: string =
 let private sharedKnowledgeNames = Set.ofList [ "appellation" ]
 
 /// フロントマターに生徒のナレッジのスキルが1つも無かった時のcharacter.mdのパス。
-exception KnowledgeSkillNotFound of path: string
+exception KnowledgeSkillNotFound of path: IAbsoluteFilePath
 
 /// フロントマターが挙げるナレッジから、この生徒のナレッジのスキル名だけを残す。
 /// 本文の組み立てと、その名前が実在するかの検査の両方が同じ絞り込みを要るため、
@@ -162,7 +166,7 @@ let studentKnowledgeNames (knowledge: string list) : string list =
 /// 事実の引き方を説明する本文へ同じ一覧を二度書くと、
 /// 衣装が増えた時に片方だけ直して食い違う。
 /// 1つも無ければ、参照先を挙げない壊れた文を書き出さずに失敗する。
-let knowledgeSkillsMarkdown (path: string) (knowledge: string list) : string =
+let knowledgeSkillsMarkdown (path: IAbsoluteFilePath) (knowledge: string list) : string =
     let names = studentKnowledgeNames knowledge
 
     if List.isEmpty names then
@@ -221,7 +225,7 @@ type RolePlay =
         /// 演じる生徒の呼び名。呼称表の引き当てにも使う。
         Caller: string
         /// character.mdのパス。ナレッジが1つも無かった時の報告に使う。
-        CharacterPath: string
+        CharacterPath: IAbsoluteFilePath
         /// character.mdのフロントマターと、生徒に固有の手書きの本文。
         Character: OpenWebui.Frontmatter
         /// 衣装。通常衣装を先頭に置く。
@@ -233,7 +237,7 @@ type RolePlay =
     }
 
 /// character.mdが本文を持たなかった時のcharacter.mdのパス。
-exception CharacterBodyNotFound of path: string
+exception CharacterBodyNotFound of path: IAbsoluteFilePath
 
 /// 衣装が1つも無かった時の、演じる生徒の呼び名。
 exception CostumeNotFound of caller: string
@@ -251,7 +255,7 @@ exception CostumeNotFound of caller: string
 /// テンプレートにはどちらの経路でも成り立つ言い回しだけを書き、
 /// 「スキルが読み込まれた」のように片方でしか成り立たない前提は書かない。
 /// テンプレートの中へ書いた注釈は生成物へそのまま出るため、この決まりはここに置く。
-let renderSkill (templatePath: string) (template: string) (rolePlay: RolePlay) : string =
+let renderSkill (templatePath: IAbsoluteFilePath) (template: string) (rolePlay: RolePlay) : string =
     // その生徒をどう位置付けるかは手で書く唯一の場所なので、
     // 移行の時に書き忘れると黙って落ちる。
     if String.IsNullOrEmpty rolePlay.Character.Body then
@@ -290,16 +294,16 @@ let renderSkill (templatePath: string) (template: string) (rolePlay: RolePlay) :
 /// 整形の呼び出しは一括生成で1回にまとめられるように書き出しと分けてTargetが持つ。
 let writeSkill
     (caller: string)
-    (templateDirectory: string)
-    (jsonPath: string)
-    (costumePaths: string list)
-    (skillDirectory: string)
-    : Task<string list> =
+    (templateDirectory: IAbsoluteDirectoryPath)
+    (jsonPath: IAbsoluteFilePath)
+    (costumePaths: IAbsoluteFilePath list)
+    (skillDirectory: IAbsoluteDirectoryPath)
+    : Task<IAbsoluteFilePath list> =
     task {
-        let templatePath = Path.Combine(templateDirectory, SkillFile.skillTemplate)
-        let outputPath = Path.Combine(skillDirectory, SkillFile.skill)
-        let characterPath = Path.Combine(skillDirectory, SkillFile.character)
-        let! character = File.ReadAllTextAsync characterPath
+        let templatePath = templateDirectory + SkillFile.skillTemplate
+        let outputPath = skillDirectory + SkillFile.skill
+        let characterPath = skillDirectory + SkillFile.character
+        let! character = File.ReadAllTextAsync characterPath.PathExport
         let costumes = ResizeArray()
 
         for path in costumePaths do
@@ -307,8 +311,8 @@ let writeSkill
             costumes.Add costume
 
         let! quotes = readQuotes skillDirectory
-        let! json = File.ReadAllTextAsync jsonPath
-        let! template = File.ReadAllTextAsync templatePath
+        let! json = File.ReadAllTextAsync jsonPath.PathExport
+        let! template = File.ReadAllTextAsync templatePath.PathExport
 
         let body =
             renderSkill
@@ -321,6 +325,6 @@ let writeSkill
                   Quotes = quotes
                   Appellation = Appellation.ofJson json }
 
-        do! File.WriteAllTextAsync(outputPath, body)
+        do! File.WriteAllTextAsync(outputPath.PathExport, body)
         return [ outputPath ]
     }

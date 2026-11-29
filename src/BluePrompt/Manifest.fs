@@ -7,15 +7,27 @@ module BluePrompt.Manifest
 
 open System.IO
 open System.Threading.Tasks
+open Singulink.IO
 
 /// 一括更新で失敗した対象の表示名と原因。
 /// 原因の例外だけではどの対象で落ちたのか分からないことがあるため、表示名を添える。
 exception GenerationFailed of name: string * error: exn
 
+/// ナレッジのスキルを置くディレクトリ。パスはリポジトリのルートからの相対。
+let private knowledgeSkillsDirectory: IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "plugins/jp-wikiru-bluearchive/skills"
+
+/// ナレッジのスキルのディレクトリ。パスはリポジトリのルートからの相対。
+let private knowledgeSkillDirectory (name: string) : IRelativeDirectoryPath =
+    knowledgeSkillsDirectory + Paths.parseRelativeDirectory name
+
+/// role-playスキルのテンプレートを置くディレクトリ。パスはリポジトリのルートからの相対。
+let private rolePlayDirectory: IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "plugins/role-play"
+
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
-[<Literal>]
-let private appellationJson =
-    "plugins/jp-wikiru-bluearchive/skills/appellation/reference.json"
+let private appellationJson: IRelativeFilePath =
+    knowledgeSkillDirectory "appellation" + Paths.parseRelativeFile "reference.json"
 
 /// 生徒1人の衣装1つ分のwikiruのページと、生成物の置き場所を決める名前。
 /// 生徒個別のナレッジのスキルと、role-playスキルが読む衣装は全てこの1行から導出するので、
@@ -40,8 +52,8 @@ let studentSkillName (student: Student) : string =
     | Some costume -> $"costume-%s{student.Base}-%s{costume}"
 
 /// 生徒個別のナレッジのスキルのディレクトリ。パスはリポジトリのルートからの相対。
-let private studentSkillDirectory (student: Student) : string =
-    $"plugins/jp-wikiru-bluearchive/skills/%s{studentSkillName student}"
+let private studentSkillDirectory (student: Student) : IRelativeDirectoryPath =
+    knowledgeSkillDirectory (studentSkillName student)
 
 /// 実装済みの全生徒。衣装違いもwikiruのページが分かれているため1行ずつ持つ。
 /// 並びはベースの生徒の五十音順で、素の衣装を先頭に衣装違いが続く。
@@ -985,46 +997,48 @@ let private schoolPage = "学校別"
 let private characterListPage = "キャラクター一覧"
 
 /// wikiruから取り込む対象。パスはリポジトリのルートからの相対。
-let wikiruTargets: Target.WikiruTarget list =
+let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
+    let schoolDirectory = knowledgeSkillDirectory "character-index-by-group"
+
     [ Target.Appellation(
           "キャラ呼称表",
-          "plugins/jp-wikiru-bluearchive/skills/appellation/reference.md",
+          knowledgeSkillDirectory "appellation" + Paths.parseRelativeFile "reference.md",
           appellationJson
       )
       Target.School(
           schoolPage,
-          "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.md",
-          "plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.json"
+          schoolDirectory + Paths.parseRelativeFile "reference.md",
+          schoolDirectory + Paths.parseRelativeFile "reference.json"
       ) ]
     @ (students
        |> List.map (fun student ->
-           Target.StudentSkill(
-               student.Page,
-               $"%s{studentSkillDirectory student}/%s{SkillFile.skill}"
-           )))
+           Target.StudentSkill(student.Page, studentSkillDirectory student + SkillFile.skill)))
     @ (unplayables
        |> List.map (fun unplayable ->
            Target.UnplayableSkill(
                unplayable.Page,
-               $"plugins/jp-wikiru-bluearchive/skills/%s{unplayableSkillName unplayable}/SKILL.md"
+               knowledgeSkillDirectory (unplayableSkillName unplayable) + SkillFile.skill
            )))
 
 /// テンプレートから本文を生成するrole-playスキル。パスはリポジトリのルートからの相対。
 /// 素の衣装の1行からベースの生徒ごとに1つ導出する。
 /// 衣装は同じベースの生徒の全ての行で、生徒個別スキルが置いたskill.jsonから読む。
 /// 素の衣装を先頭に、衣装違いは衣装のスラッグの順に並べる。
-let rolePlaySkills: Target.RolePlaySkill list =
-    let skillOf (student: Student) : Target.RolePlaySkill =
+let rolePlaySkills: Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> list =
+    let skillsDirectory = rolePlayDirectory + Paths.parseRelativeDirectory "skills"
+
+    let skillOf
+        (student: Student)
+        : Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> =
         { Caller = student.Page
-          Template = "plugins/role-play"
+          Template = rolePlayDirectory
           Appellation = appellationJson
           Costumes =
             students
             |> List.filter (fun costume -> costume.Base = student.Base)
             |> List.sortBy _.Costume
-            |> List.map (fun costume ->
-                $"%s{studentSkillDirectory costume}/%s{SkillFile.skillJson}")
-          Output = $"plugins/role-play/skills/%s{student.Base}" }
+            |> List.map (fun costume -> studentSkillDirectory costume + SkillFile.skillJson)
+          Output = skillsDirectory + Paths.parseRelativeDirectory student.Base }
 
     students
     |> List.choose (fun student ->
@@ -1150,18 +1164,17 @@ let runBounded (degree: int) (works: (string * (unit -> Task<'T>)) list) : Task<
     }
 
 /// character.mdが挙げるナレッジのうち実在しなかった名前を、character.mdのパスごとに並べたもの。
-exception KnowledgeSkillMissing of failures: (string * string list) list
+exception KnowledgeSkillMissing of failures: (IAbsoluteFilePath * string list) list
 
 /// 生徒個別スキルとプレイアブルではない登場人物のスキルの名前。
 /// スキル名は出力先のディレクトリの名前と一致する。
 /// ユメを語るホシノのように、生徒がプレイアブルではない登場人物のナレッジを引けるとよい場合があるため、
 /// character.mdが挙げてよい名前にはそのスキルも含める。
-let costumeSkillNames (targets: Target.WikiruTarget list) : Set<string> =
+let costumeSkillNames (targets: Target.WikiruTarget<IRelativeFilePath> list) : Set<string> =
     targets
     |> List.choose (function
         | Target.StudentSkill(_, output)
-        | Target.UnplayableSkill(_, output) ->
-            Path.GetDirectoryName output |> Path.GetFileName |> Some
+        | Target.UnplayableSkill(_, output) -> Some output.ParentDirectory.Name
         | _ -> None)
     |> Set.ofList
 
@@ -1172,8 +1185,8 @@ let costumeSkillNames (targets: Target.WikiruTarget list) : Set<string> =
 /// 実在するものだけになっていれば空を返す。
 let missingKnowledgeSkills
     (known: Set<string>)
-    (declared: (string * string list) list)
-    : (string * string list) list =
+    (declared: (IAbsoluteFilePath * string list) list)
+    : (IAbsoluteFilePath * string list) list =
     declared
     |> List.choose (fun (path, knowledge) ->
         match
@@ -1190,15 +1203,15 @@ let missingKnowledgeSkills
 ///
 /// character.mdが無い場合やフロントマターが壊れている場合は、
 /// 書き出しの中で起きた時と同じく、対象の名前を添えたGenerationFailedを送出する。
-let private checkKnowledgeSkills (root: string) : Task<unit> =
+let private checkKnowledgeSkills (root: IAbsoluteDirectoryPath) : Task<unit> =
     task {
         let declared = ResizeArray()
 
         for skill in rolePlaySkills do
-            let path = Path.Combine(root, skill.Output, SkillFile.character)
+            let path = root + skill.Output + SkillFile.character
 
             try
-                let! content = File.ReadAllTextAsync path
+                let! content = File.ReadAllTextAsync path.PathExport
                 declared.Add(path, (OpenWebui.parseFrontmatter path content).Knowledge)
             with error ->
                 return raise (GenerationFailed(Target.rolePlayName skill, error))
@@ -1210,7 +1223,7 @@ let private checkKnowledgeSkills (root: string) : Task<unit> =
 
 /// role-playスキルのSKILL.mdを全て並列に書き出し、書いたパスを返す。整形は掛けない。
 /// 失敗した時の扱いはrunBoundedのとおり。
-let writeRolePlaySkills (root: string) : Task<string list> =
+let writeRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<IAbsoluteFilePath list> =
     task {
         // ナレッジの検査が効くのはこの一括の経路だけで、roleplay skillの単体の生成は素通りする。
         // 掛ける場所を増やしても、Manifestへ足す前のスキルはrolePlaySkillsに載っておらず検査の対象にならない。
@@ -1229,7 +1242,7 @@ let writeRolePlaySkills (root: string) : Task<string list> =
 
 /// role-playスキルを全て生成し直してから、まとめてnix fmtを掛ける。
 /// wikiruへはアクセスしないため、テンプレートの変更の反映と生成物の検査に使う。
-let createRolePlaySkills (root: string) : Task<unit> =
+let createRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<unit> =
     task {
         let! paths = writeRolePlaySkills root
         do! Fmt.formatFiles paths
@@ -1240,7 +1253,7 @@ let createRolePlaySkills (root: string) : Task<unit> =
 /// 失敗した時の扱いはrunBoundedのとおりで、整形もrole-playスキルの生成もしない。
 /// role-playスキルは呼称表と生徒個別スキルが書いた型のJSONを読むため、
 /// それらが古いままかもしれない時には生成し直さない。
-let createAll (root: string) : Task<unit> =
+let createAll (root: IAbsoluteDirectoryPath) : Task<unit> =
     task {
         // ナレッジの検査はwikiruへアクセスせず手元のファイルだけで結果が決まるので、
         // 取得より先に掛ける。
