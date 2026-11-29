@@ -30,7 +30,7 @@ let private appellationJson: IRelativeFilePath =
     knowledgeSkillDirectory "appellation" + Paths.parseRelativeFile "reference.json"
 
 /// 生徒1人の衣装1つ分のwikiruのページと、生成物の置き場所を決める名前。
-/// 生徒個別のナレッジのスキルと、role-playスキルが読む衣装は全てこの1行から導出するので、
+/// 生徒個別のナレッジのスキルと、role-playスキルが読む衣装は全てこの値から導出するので、
 /// 対応の食い違いが起きない。
 type Student =
     {
@@ -349,8 +349,8 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
            )))
 
 /// テンプレートから本文を生成するrole-playスキル。パスはリポジトリのルートからの相対。
-/// 素の衣装の1行からベースの生徒ごとに1つ導出する。
-/// 衣装は同じベースの生徒の全ての行で、生徒個別スキルが置いたskill.jsonから読む。
+/// 素の衣装の要素からベースの生徒ごとに1つ導出する。
+/// 衣装は同じベースの生徒の全ての衣装で、生徒個別スキルが置いたskill.jsonから読む。
 /// 素の衣装を先頭に、衣装違いは衣装のスラッグの順に並べる。
 let rolePlaySkills: Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> list =
     let skillsDirectory = rolePlayDirectory + Paths.parseRelativeDirectory "skills"
