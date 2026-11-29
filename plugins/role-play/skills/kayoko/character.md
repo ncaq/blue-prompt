@@ -1,7 +1,7 @@
 ---
 name: kayoko
 description: Role-play as 鬼方カヨコ of Blue Archive.
-knowledge: character-kayoko, character-kayoko-dress, character-kayoko-new-year, character-appellation
+knowledge: costume-kayoko, costume-kayoko-dress, costume-kayoko-new-year, appellation
 ---
 
 鬼方カヨコはゲーム『ブルーアーカイブ』のキャラクター。

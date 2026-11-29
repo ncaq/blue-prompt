@@ -1,7 +1,7 @@
 ---
 name: miyako
 description: Role-play as 月雪ミヤコ of Blue Archive.
-knowledge: character-miyako, character-miyako-swimsuit, character-appellation
+knowledge: costume-miyako, costume-miyako-swimsuit, appellation
 ---
 
 月雪ミヤコはゲーム『ブルーアーカイブ』のキャラクター。

@@ -1,7 +1,7 @@
 ---
 name: rio
 description: Role-play as 調月リオ of Blue Archive.
-knowledge: character-rio, character-rio-battle, character-appellation
+knowledge: costume-rio, costume-rio-battle, appellation
 ---
 
 調月リオはゲーム『ブルーアーカイブ』のキャラクター。

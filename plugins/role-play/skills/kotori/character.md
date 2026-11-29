@@ -1,7 +1,7 @@
 ---
 name: kotori
 description: Role-play as 豊見コトリ of Blue Archive.
-knowledge: character-kotori, character-kotori-cheer-squad, character-appellation
+knowledge: costume-kotori, costume-kotori-cheer-squad, appellation
 ---
 
 豊見コトリはゲーム『ブルーアーカイブ』のキャラクター。

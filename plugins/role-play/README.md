@@ -25,7 +25,7 @@
 [ブルーアーカイブ(ブルアカ)攻略有志Wiki](https://bluearchive.wikiru.jp/)
 の生徒個別ページを読んだ型から作ります。
 型はjp-wikiru-bluearchiveプラグインの生徒個別スキルが、
-SKILL.mdと一緒にcharacter.jsonとして書き出しています。
+SKILL.mdと一緒にskill.jsonとして書き出しています。
 role-playスキルの本文はそのJSONを読み戻して組み立てるので、
 衣装の中身をMarkdownの文字列から読み直すことはありません。
 
@@ -73,7 +73,7 @@ Open WebUIでは紐付けから自動で渡されますが、
 - `{{quotes}}`: スキルのディレクトリのquote/に置いた代表的な発言。
   他の穴が節の中身だけを受け取るのに対して、これだけは見出しごと差し込まれます。
   発言を用意していない生徒では見出しだけが残らないように、0件なら節ごと消えるためです
-- `{{knowledgeSkills}}`: character.mdのフロントマターのknowledge:から`character-appellation`を除いた、
+- `{{knowledgeSkills}}`: character.mdのフロントマターのknowledge:から`appellation`を除いた、
   この生徒のナレッジのスキル名の一覧。
   フロントマターと本文へ同じ一覧を二度書くと衣装が増えた時に食い違うため、
   本文の側は書かれた一覧から組み立てます
@@ -113,10 +113,10 @@ wikiruへはアクセスしません。
 ```console
 blue-prompt roleplay skill --character 'ユウカ' \
   --template plugins/role-play \
-  --appellation plugins/jp-wikiru-bluearchive/skills/character-appellation/appellation.json \
-  --costume plugins/jp-wikiru-bluearchive/skills/character-yuuka/character.json \
-  --costume plugins/jp-wikiru-bluearchive/skills/character-yuuka-pajama/character.json \
-  --costume plugins/jp-wikiru-bluearchive/skills/character-yuuka-track/character.json \
+  --appellation plugins/jp-wikiru-bluearchive/skills/appellation/appellation.json \
+  --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka/skill.json \
+  --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka-pajama/skill.json \
+  --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka-track/skill.json \
   --output plugins/role-play/skills/yuuka
 ```
 
@@ -132,7 +132,7 @@ blue-prompt roleplay all --root .
 character.mdを書いた上で`src/BluePrompt/Manifest.fs`の`students`へ衣装ごとの行を足してください。
 生徒個別スキルの`StudentSkill`と、
 role-playスキルの`rolePlaySkills`は、どちらもこの行から導かれます。
-role-playスキルの衣装は、同じベースの生徒の全ての行の生徒個別スキルが書いたcharacter.jsonです。
+role-playスキルの衣装は、同じベースの生徒の全ての行の生徒個別スキルが書いたskill.jsonです。
 
 行を足し忘れると統合チェックの`roleplay-generated`が、
 生成し直されない生成物の差分として止まります。
@@ -163,7 +163,7 @@ quote/が無ければ0件として扱い、
 ## 配布物から除かれるファイル
 
 生成の入力であるcharacter.mdとquote/とテンプレートはこのディレクトリに置いたままです。
-生徒個別スキルの横に置いたcharacter.jsonも同じ扱いです。
+生徒個別スキルの横に置いたskill.jsonも同じ扱いです。
 Nixで組み立てるOpenCodeのスキルとhome-manager経由のClaude Codeのプラグインと配布ZIPからは除かれますが、
 マーケットプレイスはこのプラグインのディレクトリをそのまま配るため、
 その経路では一緒に配られます。

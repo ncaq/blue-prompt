@@ -64,7 +64,7 @@ FSACが持つ診断(FSAC0001未使用open・FSAC0002冗長な修飾子・FSAC000
 
 # 生成物
 
-`plugins/jp-wikiru-bluearchive/`配下のスキルのナレッジと型のJSON(character.json)と、
+`plugins/jp-wikiru-bluearchive/`配下のスキルのナレッジと型のJSON(skill.json)と、
 `plugins/role-play/`配下のスキルの本文は生成物です。
 手で編集せず、READMEの「生成コマンド」の節のコマンドで生成し直してください。
 
@@ -96,7 +96,7 @@ role-playスキルの本文は、
 `plugins/jp-wikiru-bluearchive/`配下のナレッジのスキルは、
 フロントマターへ`user-invocable: false`を書いています。
 事実を引くための参照専用で、
-ユーザが`/character-yuuka`のように直接呼んでも意味が無いため、
+ユーザが`/costume-yuuka`のように直接呼んでも意味が無いため、
 スラッシュコマンドの一覧から外してモデルからの読み込みだけを残しています。
 
 `plugins/role-play/`配下の人格のスキルはユーザが会話を始める入口なので、

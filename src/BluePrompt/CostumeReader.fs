@@ -3,10 +3,10 @@
 /// 結合セルや見出し行の判定を節ごとに書き直すことは無い。
 /// 節の中身を全て読み切れた時だけ専用の型にして、
 /// 読めないものが残った節は理由を添えて汎用の木のまま持つ。
-module BluePrompt.CharacterReader
+module BluePrompt.CostumeReader
 
 open BluePrompt.Article
-open BluePrompt.Character
+open BluePrompt.Costume
 
 /// 節が専用の型の形をしていなかった時の理由。節ごとの読み取りの中だけで使い、外へは出さない。
 exception private Unreadable of reason: string
@@ -308,7 +308,7 @@ let private content (title: string) (body: Block list) : Content =
 let private sectionLevel = 2
 
 /// 記事を生徒個別ページとして読む。
-let read (article: Article) : Character =
+let read (article: Article) : Costume =
     let read = outline article.Blocks
 
     let sections, stray =

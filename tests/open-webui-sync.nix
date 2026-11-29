@@ -135,8 +135,8 @@ let
       id = "yuuka";
       system = "古いプロンプト";
       knowledge = [
-        "character-appellation"
-        "character-yuuka"
+        "appellation"
+        "costume-yuuka"
       ];
     })
     (modelForm {
@@ -146,11 +146,11 @@ let
   ];
 
   initialCollections = {
-    character-appellation = {
+    appellation = {
       description = "呼称表";
       files = appellationFiles 35;
     };
-    character-yuuka = {
+    costume-yuuka = {
       description = "ユウカ";
       files = {
         "a.md" = "ユウカA";
@@ -166,8 +166,8 @@ let
       id = "yuuka";
       system = "改良したプロンプト";
       knowledge = [
-        "character-appellation"
-        "character-yuuka"
+        "appellation"
+        "costume-yuuka"
       ];
     })
     (modelForm {
@@ -177,13 +177,13 @@ let
   ];
 
   improvedCollections = {
-    character-appellation = {
+    appellation = {
       description = "呼称表";
       files = appellationFiles 34 // {
         "file00.md" = "書き換えた呼称0";
       };
     };
-    character-yuuka = {
+    costume-yuuka = {
       description = "書き換えたユウカ";
       files = {
         "a.md" = "ユウカA";
@@ -263,7 +263,7 @@ in
     )
     machine.succeed("systemctl is-active blue-prompt-open-webui-sync")
     journal = machine.succeed("journalctl --unit=blue-prompt-open-webui-sync --output=cat")
-    for line in ["yuuka: 作成", "kotori: 作成", "character-appellation: 作成", "RAGテンプレート: 更新"]:
+    for line in ["yuuka: 作成", "kotori: 作成", "appellation: 作成", "RAGテンプレート: 更新"]:
         assert line in journal, f"{line}が同期の出力にありません: {journal}"
 
     # 認証を無効にしたインスタンスのadminとしてトークンを得る。
@@ -336,8 +336,8 @@ in
         by_name = collections()
         yuuka = model("yuuka")
         assert [reference["id"] for reference in yuuka["meta"]["knowledge"]] == [
-            by_name["character-appellation"]["id"],
-            by_name["character-yuuka"]["id"],
+            by_name["appellation"]["id"],
+            by_name["costume-yuuka"]["id"],
         ], yuuka["meta"]["knowledge"]
         # 紐付けたKnowledgeを自動で参照させるための方式が入る。
         assert yuuka["params"]["function_calling"] == "legacy", yuuka["params"]
@@ -350,8 +350,8 @@ in
         for line in [
             "yuuka: 変更なし",
             "kotori: 変更なし",
-            "character-appellation: ファイルの変更なし",
-            "character-yuuka: ファイルの変更なし",
+            "appellation: ファイルの変更なし",
+            "costume-yuuka: ファイルの変更なし",
             "RAGテンプレート: 変更なし",
         ]:
             assert line in output, f"{line}が同期の出力にありません: {output}"
@@ -375,7 +375,7 @@ in
         assert grants_of(model("yuuka")) == [("user", "*", "read")], model("yuuka")
 
         # 以前の同期が中断して同じ名前のファイルが残った、壊れた状態を作る。
-        appellation_id = collections()["character-appellation"]["id"]
+        appellation_id = collections()["appellation"]["id"]
         machine.succeed("echo 中断で残った呼称 > /tmp/file01.md")
         uploaded = json.loads(
             machine.succeed(
@@ -388,7 +388,7 @@ in
         output = sync("${improvedModels}", "${improvedKnowledge}")
         assert "yuuka: 更新" in output, output
         assert "kotori: 変更なし" in output, output
-        assert "character-yuuka: 説明を更新" in output, output
+        assert "costume-yuuka: 説明を更新" in output, output
 
         yuuka = model("yuuka")
         assert yuuka["params"]["system"] == "改良したプロンプト", yuuka["params"]
@@ -397,7 +397,7 @@ in
         # 更新のボディに載せない権限の設定は、登録先にそのまま残る。
         assert grants_of(yuuka) == [("user", "*", "read")], yuuka
 
-        assert collections()["character-yuuka"]["description"] == "書き換えたユウカ"
+        assert collections()["costume-yuuka"]["description"] == "書き換えたユウカ"
         # 書き換えたファイルは中身が入れ替わり、消したファイルと重複した余りは取り除かれる。
         assert_files("improved")
 

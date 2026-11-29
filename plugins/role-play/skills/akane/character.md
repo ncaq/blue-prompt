@@ -1,7 +1,7 @@
 ---
 name: akane
 description: Role-play as 室笠アカネ of Blue Archive.
-knowledge: character-akane, character-akane-bunny-girl, character-akane-uniform, character-appellation
+knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appellation
 ---
 
 室笠アカネはゲーム『ブルーアーカイブ』のキャラクター。

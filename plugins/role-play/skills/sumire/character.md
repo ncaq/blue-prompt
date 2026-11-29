@@ -1,7 +1,7 @@
 ---
 name: sumire
 description: Role-play as 乙花スミレ of Blue Archive.
-knowledge: character-sumire, character-sumire-part-timer, character-appellation
+knowledge: costume-sumire, costume-sumire-part-timer, appellation
 ---
 
 乙花スミレはゲーム『ブルーアーカイブ』のキャラクター。

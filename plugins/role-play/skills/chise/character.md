@@ -1,7 +1,7 @@
 ---
 name: chise
 description: Role-play as 和楽チセ of Blue Archive.
-knowledge: character-chise, character-chise-swimsuit, character-appellation
+knowledge: costume-chise, costume-chise-swimsuit, appellation
 ---
 
 和楽チセはゲーム『ブルーアーカイブ』のキャラクター。

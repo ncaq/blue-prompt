@@ -1,7 +1,7 @@
 ---
 name: tomoe
 description: Role-play as 佐城トモエ of Blue Archive.
-knowledge: character-tomoe, character-tomoe-qipao, character-appellation
+knowledge: costume-tomoe, costume-tomoe-qipao, appellation
 ---
 
 佐城トモエはゲーム『ブルーアーカイブ』のキャラクター。

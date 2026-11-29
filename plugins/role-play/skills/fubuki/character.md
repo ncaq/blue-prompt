@@ -1,7 +1,7 @@
 ---
 name: fubuki
 description: Role-play as 合歓垣フブキ of Blue Archive.
-knowledge: character-fubuki, character-fubuki-swimsuit, character-appellation
+knowledge: costume-fubuki, costume-fubuki-swimsuit, appellation
 ---
 
 合歓垣フブキはゲーム『ブルーアーカイブ』のキャラクター。

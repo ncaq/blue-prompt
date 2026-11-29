@@ -17,7 +17,7 @@ let private makeSkillDirectory (files: (string * string) list) : string =
 
 let private skillMd =
     """---
-name: character-appellation
+name: appellation
 description: 呼称の一覧を引くスキル。
 ---
 
@@ -37,7 +37,7 @@ let ``フロントマターがKnowledgeFormへ対応付く`` () =
 
     let knowledge = buildKnowledge directory
 
-    Assert.Equal("character-appellation", knowledge.Form.Name)
+    Assert.Equal("appellation", knowledge.Form.Name)
     Assert.Equal("呼称の一覧を引くスキル。", knowledge.Form.Description)
 
 [<Fact>]
@@ -50,10 +50,7 @@ let ``SKILL_mdとMarkdownの参照ファイルがファイルになる`` () =
 
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
-    Assert.Equal<string list>(
-        [ "character-appellation-SKILL.md"; "character-appellation-reference.md" ],
-        fileNames
-    )
+    Assert.Equal<string list>([ "appellation-SKILL.md"; "appellation-reference.md" ], fileNames)
 
 [<Fact>]
 let ``Markdown以外の参照ファイルはKnowledgeへ含めない`` () =
@@ -78,7 +75,7 @@ let ``フロントマターはKnowledgeのファイルへ持ち込まない`` ()
 
     let skill =
         (buildKnowledge directory).Files
-        |> List.find (fun file -> file.FileName = "character-appellation-SKILL.md")
+        |> List.find (fun file -> file.FileName = "appellation-SKILL.md")
 
     Assert.DoesNotContain("description:", skill.Content)
     Assert.StartsWith("呼び方を調べるためのスキルです。", skill.Content)
@@ -103,9 +100,9 @@ let ``大きな参照ファイルは見出しの単位のファイルへ分か�
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
     Assert.Equal<string list>(
-        [ "character-appellation-SKILL.md"
-          "character-appellation-reference-学校A.md"
-          "character-appellation-reference-学校B.md" ],
+        [ "appellation-SKILL.md"
+          "appellation-reference-学校A.md"
+          "appellation-reference-学校B.md" ],
         fileNames
     )
 
@@ -120,9 +117,9 @@ let ``同じ見出しが繰り返されてもファイル名は衝突しない``
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
     Assert.Equal<string list>(
-        [ "character-appellation-SKILL.md"
-          "character-appellation-reference-同じ名前.md"
-          "character-appellation-reference-同じ名前-2.md" ],
+        [ "appellation-SKILL.md"
+          "appellation-reference-同じ名前.md"
+          "appellation-reference-同じ名前-2.md" ],
         fileNames
     )
 
@@ -136,7 +133,7 @@ let ``ファイル名に使えない文字は見出しから落とされる`` ()
 
     let fileNames = (buildKnowledge directory).Files |> List.map _.FileName
 
-    Assert.Contains("character-appellation-reference-対策委員会-補習.md", fileNames)
+    Assert.Contains("appellation-reference-対策委員会-補習.md", fileNames)
 
 [<Fact>]
 let ``ファイル名に使えない文字はコレクションの名前からも落とされる`` () =
@@ -213,7 +210,7 @@ let ``切り詰めで同じ名前になる見出しには連番が付く`` () =
 [<Fact>]
 let ``KnowledgeFormはJSONへ往復できる`` () =
     let form =
-        { Name = "character-appellation"
+        { Name = "appellation"
           Description = "呼称の一覧を引くスキル。" }
 
     Assert.Equal(form, ofJson (toJson form))
@@ -236,7 +233,6 @@ let ``出典の行は全ての断片へ配られる`` () =
     Assert.All(fragments, fun file -> Assert.StartsWith(source, file.Content))
     // 出典の行だけの短い断片は、検索結果の枠を実データから奪うので作らない。
     Assert.Equal<string list>(
-        [ "character-appellation-reference-学校A.md"
-          "character-appellation-reference-学校B.md" ],
+        [ "appellation-reference-学校A.md"; "appellation-reference-学校B.md" ],
         fragments |> List.map _.FileName
     )

@@ -1,7 +1,7 @@
 ---
 name: reisa
 description: Role-play as 宇沢レイサ of Blue Archive.
-knowledge: character-reisa, character-reisa-magical, character-appellation
+knowledge: costume-reisa, costume-reisa-magical, appellation
 ---
 
 宇沢レイサはゲーム『ブルーアーカイブ』のキャラクター。

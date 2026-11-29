@@ -1,7 +1,7 @@
 ---
 name: nozomi
 description: Role-play as 橘ノゾミ of Blue Archive.
-knowledge: character-nozomi, character-appellation
+knowledge: costume-nozomi, appellation
 ---
 
 橘ノゾミはゲーム『ブルーアーカイブ』のキャラクター。

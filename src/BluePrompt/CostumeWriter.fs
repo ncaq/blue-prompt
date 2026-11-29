@@ -3,10 +3,10 @@
 /// 読んだ時と同じ形へ戻すので、専用の型を通しても書き出される文面はほぼ変わらない。
 /// 変わるのは基本情報の小見出しだけで、括弧の全角と半角の揺れがここに書いた表記へ揃い、
 /// 中身の無い小見出しは書かれなくなる。
-module BluePrompt.CharacterWriter
+module BluePrompt.CostumeWriter
 
 open BluePrompt.Article
-open BluePrompt.Character
+open BluePrompt.Costume
 
 let private cell (inlines: Inline list) : CellContent = { Inlines = inlines; Blocks = [] }
 
@@ -117,10 +117,10 @@ let contentBlocks (content: Content) : Block list =
 let private sectionLevel = 2
 
 /// 生徒個別ページを記事の木へ戻す。
-let toArticle (character: Character) : Article =
+let toArticle (costume: Costume) : Article =
     { Blocks =
-        character.Preamble
-        @ (character.Sections
+        costume.Preamble
+        @ (costume.Sections
            |> List.collect (fun section ->
                Heading(sectionLevel, section.Title) :: contentBlocks section.Content))
-      Footnotes = character.Footnotes }
+      Footnotes = costume.Footnotes }

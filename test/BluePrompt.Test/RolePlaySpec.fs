@@ -4,7 +4,7 @@ open System
 open System.IO
 open Xunit
 open BluePrompt.Article
-open BluePrompt.Character
+open BluePrompt.Costume
 open BluePrompt.RolePlay
 
 /// 衣装のページのURL。
@@ -14,10 +14,14 @@ let private pageSource (pageName: string) : Uri =
 /// ボイスの節だけを持つ衣装を組み立てる。
 /// セリフは脚注を1つ参照し、その脚注の本文をnoteにする。
 /// 脚注のラベルはwikiruのページごとに1から数えるので、どの衣装でも"1"にする。
-let private costume (pageName: string) (line: string) (note: string) : Costume =
+let private costume
+    (pageName: string)
+    (line: string)
+    (note: string)
+    : BluePrompt.Wikiru.CostumeDocument =
     { PageName = pageName
-      Source = pageSource pageName
-      Character =
+      Source = (pageSource pageName).AbsoluteUri
+      Costume =
         { Preamble = []
           Sections =
             [ { Title = [ Text "ボイス" ]
@@ -59,7 +63,7 @@ let ``衣装を繋ぐと脚注のラベルが全体の通し番号になる`` ()
 [<Fact>]
 let ``取り消し線は本文の一部として残る`` () =
     // 小ネタの取り消し線も書き手の文章の一部なので、生徒個別スキルと同じく残す。
-    let character: BluePrompt.Character.Character =
+    let trivia: Costume =
         { Preamble = []
           Sections =
             [ { Title = [ Text "小ネタ" ]
@@ -69,23 +73,17 @@ let ``取り消し線は本文の一部として残る`` () =
     let markdown =
         costumesMarkdown
             [ { PageName = "ユウカ"
-                Source = pageSource "ユウカ"
-                Character = character } ]
+                Source = (pageSource "ユウカ").AbsoluteUri
+                Costume = trivia } ]
 
     Assert.EndsWith("## 小ネタ\n\n本文。~~ツッコミ~~", markdown)
 
 [<Fact>]
-let ``生徒個別スキルの型のJSONは読み戻すと元の衣装になる`` () =
+let ``生徒個別スキルのskill.jsonは読み戻すと元の衣装になる`` () =
     // role-playスキルはwikiruへアクセスせず、このJSONだけから衣装を組み立てる。
     let original = costume "ユウカ" "おはよう" "注"
-
-    let document: BluePrompt.Wikiru.CharacterDocument =
-        { PageName = original.PageName
-          Source = original.Source.AbsoluteUri
-          Character = original.Character }
-
-    let json = BluePrompt.JsonCodec.serialize document
-    Assert.Equal(original, ofCharacterDocument (BluePrompt.Wikiru.ofCharacterJson json))
+    let json = BluePrompt.JsonCodec.serialize original
+    Assert.Equal(original, BluePrompt.Wikiru.ofSkillJson json)
 
 [<Fact>]
 let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =
@@ -96,8 +94,8 @@ let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =
 
     let broken =
         { original with
-            Costume.Character =
-                { original.Character with
+            Costume =
+                { original.Costume with
                     Preamble = [ Heading(1, [ Text "基本情報" ]) ] } }
 
     let error =
@@ -172,11 +170,11 @@ let ``発言が無ければ節ごと消える`` () =
 
 [<Fact>]
 let ``knowledgeSkillsMarkdownは生徒のナレッジのスキル名を並べる`` () =
-    // 全てのスキルが参照するcharacter-appellationは、本文では別の文が扱うので除く。
-    let names = [ "character-yuuka"; "character-yuuka-track"; "character-appellation" ]
+    // 全てのスキルが参照するappellationは、本文では別の文が扱うので除く。
+    let names = [ "costume-yuuka"; "costume-yuuka-track"; "appellation" ]
 
     Assert.Equal(
-        "- character-yuuka\n- character-yuuka-track",
+        "- costume-yuuka\n- costume-yuuka-track",
         knowledgeSkillsMarkdown "character.md" names
     )
 
@@ -185,7 +183,7 @@ let ``生徒のナレッジが無いとKnowledgeSkillNotFoundになる`` () =
     // 参照先を挙げない壊れた文を書き出さない。
     let error =
         Assert.Throws<KnowledgeSkillNotFound>(fun () ->
-            knowledgeSkillsMarkdown "character.md" [ "character-appellation" ] |> ignore)
+            knowledgeSkillsMarkdown "character.md" [ "appellation" ] |> ignore)
 
     match error :> exn with
     | KnowledgeSkillNotFound path -> Assert.Equal("character.md", path)
@@ -223,7 +221,7 @@ let private yuuka: RolePlay =
     { Caller = "ユウカ"
       CharacterPath = "character.md"
       Character =
-        characterOf "---\nname: yuuka\ndescription: d\nknowledge: character-yuuka\n---\n\n位置付け。\n"
+        characterOf "---\nname: yuuka\ndescription: d\nknowledge: costume-yuuka\n---\n\n位置付け。\n"
       Costumes = [ costume "ユウカ" "おはよう" "注" ]
       Quotes = []
       Appellation = document "ユウカ" }
@@ -233,7 +231,7 @@ let ``renderSkillはフロントマターと差し込んだ本文を並べる`` 
     let character =
         characterOf (
             "---\nname: yuuka\ndescription: Role-play as Yuuka\n"
-            + "knowledge: character-yuuka, character-appellation\n---\n\n早瀬ユウカの位置付け。\n"
+            + "knowledge: costume-yuuka, appellation\n---\n\n早瀬ユウカの位置付け。\n"
         )
 
     let quotes = [ "## 予算の話\n\n本文" ]
@@ -248,7 +246,7 @@ let ``renderSkillはフロントマターと差し込んだ本文を並べる`` 
 
     Assert.Equal(
         "---\nname: yuuka\ndescription: Role-play as Yuuka\n"
-        + "knowledge: character-yuuka, character-appellation\n---\n"
+        + "knowledge: costume-yuuka, appellation\n---\n"
         + "\nユウカ\n早瀬ユウカの位置付け。\n"
         + playingRules
         + $"\n出典: [キャラ呼称表 - ブルーアーカイブ(ブルアカ)攻略有志Wiki](%s{appellationSource})\n"
@@ -256,7 +254,7 @@ let ``renderSkillはフロントマターと差し込んだ本文を並べる`` 
         + costumesMarkdown yuuka.Costumes
         + "\n"
         + quotesMarkdown "ユウカ" quotes
-        + "\n- character-yuuka\n",
+        + "\n- costume-yuuka\n",
         skill
     )
 
@@ -285,7 +283,7 @@ let ``本文の無いcharacter.mdはCharacterBodyNotFoundになる`` () =
                 { yuuka with
                     Character =
                         characterOf
-                            "---\nname: yuuka\ndescription: d\nknowledge: character-yuuka\n---\n" }
+                            "---\nname: yuuka\ndescription: d\nknowledge: costume-yuuka\n---\n" }
             |> ignore)
 
     match error :> exn with

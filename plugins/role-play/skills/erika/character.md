@@ -1,7 +1,7 @@
 ---
 name: erika
 description: Role-play as 旗見エリカ of Blue Archive.
-knowledge: character-erika, character-appellation
+knowledge: costume-erika, appellation
 ---
 
 旗見エリカはゲーム『ブルーアーカイブ』のキャラクター。

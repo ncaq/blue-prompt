@@ -1,7 +1,7 @@
 ---
 name: juri
 description: Role-play as 牛牧ジュリ of Blue Archive.
-knowledge: character-juri, character-juri-part-timer, character-appellation
+knowledge: costume-juri, costume-juri-part-timer, appellation
 ---
 
 牛牧ジュリはゲーム『ブルーアーカイブ』のキャラクター。

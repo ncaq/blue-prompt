@@ -36,7 +36,7 @@ let private commands =
       [| "wikiru"; "unplayable-skill"; "--page"; "ページ"; "--output"; "SKILL.md" |]
       "wikiru check-manifest", [| "wikiru"; "check-manifest" |]
       "wikiru article", [| "wikiru"; "article"; "--page"; "ページ"; "--output"; "out.json" |]
-      "wikiru character", [| "wikiru"; "character"; "--page"; "ページ"; "--output"; "out.json" |]
+      "wikiru costume", [| "wikiru"; "costume"; "--page"; "ページ"; "--output"; "out.json" |]
       "roleplay all", [| "roleplay"; "all"; "--root"; "." |]
       "roleplay skill",
       [| "roleplay"
@@ -48,7 +48,7 @@ let private commands =
          "--appellation"
          "appellation.json"
          "--costume"
-         "character-yuuka/character.json"
+         "costume-yuuka/skill.json"
          "--output"
          "plugins/role-play/skills/yuuka" |]
       "open-webui knowledge",
@@ -81,7 +81,7 @@ let private parsedName (argv: string array) : string =
         | Program.WikiruCommand.Unplayable_Skill _ -> "wikiru unplayable-skill"
         | Program.WikiruCommand.Check_Manifest -> "wikiru check-manifest"
         | Program.WikiruCommand.Article _ -> "wikiru article"
-        | Program.WikiruCommand.Character _ -> "wikiru character"
+        | Program.WikiruCommand.Costume _ -> "wikiru costume"
     | Program.RootCommand.Roleplay sub ->
         match sub.GetSubCommand() with
         | Program.RolePlayCommand.All _ -> "roleplay all"
@@ -229,7 +229,7 @@ let ``実在しないナレッジを挙げたcharacter.mdは名前を並べて�
 
         File.WriteAllText(
             Path.Combine(directory, SkillFile.character),
-            "---\nname: skill\ndescription: 説明\nknowledge: character-nobody\n---\n\n本文\n"
+            "---\nname: skill\ndescription: 説明\nknowledge: costume-nobody\n---\n\n本文\n"
         )
 
     let captured = new StringWriter()
@@ -244,7 +244,7 @@ let ``実在しないナレッジを挙げたcharacter.mdは名前を並べて�
 
     let message = captured.ToString()
     Assert.Contains(SkillFile.character, message)
-    Assert.Contains("character-nobody", message)
+    Assert.Contains("costume-nobody", message)
 
 [<Fact>]
 let ``character.mdを読めない対象は呼び名と理由を表示して非0を返す`` () =

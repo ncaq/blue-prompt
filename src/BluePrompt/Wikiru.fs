@@ -340,7 +340,7 @@ let private trimGameplayBlocks (blocks: Block list) : Block list =
     trim blocks
 
 /// 記事の全体へtrimGameplayBlocksを掛ける。
-/// 生成の経路はrolePlayCharacterを通るので、これは木の上の規則だけを確かめるための入口である。
+/// 生成の経路はrolePlayCostumeを通るので、これは木の上の規則だけを確かめるための入口である。
 let trimGameplayDetails (article: Article) : Article =
     { article with
         Blocks = trimGameplayBlocks article.Blocks }
@@ -352,32 +352,32 @@ let trimGameplayDetails (article: Article) : Article =
 /// タブで切り替えるページのように汎用の木のまま持っている節は、木の上の規則で同じ所を落とす。
 /// 生徒個別スキルと同じ読み方の型から作るので、
 /// role-playのためにページを読み直す必要は無い。
-let rolePlayCharacter (character: Character.Character) : Character.Character =
-    { character with
+let rolePlayCostume (costume: Costume.Costume) : Costume.Costume =
+    { costume with
         Sections =
-            character.Sections
+            costume.Sections
             |> List.filter (fun section ->
                 List.contains ((plainText section.Title).Trim()) rolePlaySectionTitles)
             |> List.map (fun section ->
                 match section.Content with
-                | Character.Basic basic ->
+                | Costume.Basic basic ->
                     { section with
                         Content =
-                            Character.Basic
+                            Costume.Basic
                                 { basic with
                                     Acquisition = []
                                     Status = []
                                     Equipment = []
                                     Supplement = [] } }
-                | Character.Other(blocks, reason) ->
+                | Costume.Other(blocks, reason) ->
                     { section with
-                        Content = Character.Other(trimGameplayBlocks blocks, reason) }
+                        Content = Costume.Other(trimGameplayBlocks blocks, reason) }
                 | _ -> section) }
 
 /// 生徒個別ページの型から、role-playの参照として書き出す記事の木を作る。
-/// 中身はrolePlayCharacterで残した部分で、落とした節だけが参照していた脚注は残さない。
-let rolePlayArticle (character: Character.Character) : Article =
-    pruneFootnotes (CharacterWriter.toArticle (rolePlayCharacter character))
+/// 中身はrolePlayCostumeで残した部分で、落とした節だけが参照していた脚注は残さない。
+let rolePlayArticle (costume: Costume.Costume) : Article =
+    pruneFootnotes (CostumeWriter.toArticle (rolePlayCostume costume))
 
 /// 記事をMarkdownへ書き出す。残った本文から参照されている脚注の定義だけを末尾に置く。
 let render (article: Article) : string =
@@ -469,35 +469,35 @@ let writeArticleJson (pageName: string) (outputPath: string) : Task<unit> =
 /// 型を緩めるか汎用のままにするかを決められるように知らせる。
 /// wiki側の表が崩れているページでは、直されるまで出続ける。
 /// 例えば`ミチル（ドレス）`のステータスの表は、1行に3つの項目が入っている。
-let fetchCharacter
+let fetchCostume
     (noise: string list)
     (titles: string list)
     (pageName: string)
-    : Task<Character.Character> =
+    : Task<Costume.Costume> =
     task {
         let! article = fetchArticle noise pageName
-        let character = CharacterReader.read (selectSections titles article)
+        let costume = CostumeReader.read (selectSections titles article)
 
-        for section, reason in Character.unreadSections character do
+        for section, reason in Costume.unreadSections costume do
             eprintfn $"専用の型で読めなかった節があります: %s{pageName}の%s{section}: %s{reason}"
 
-        return character
+        return costume
     }
 
 /// wikiruのプレイアブルではない登場人物のページを読む。
 /// 生徒個別ページと同じ読み方で、事実を載せているセクションだけへ選別する。
 let fetchUnplayableArticle (pageName: string) : Task<Article> =
     task {
-        let! character = fetchCharacter WikiruDom.characterNoise unplayableSectionTitles pageName
-        return CharacterWriter.toArticle character
+        let! costume = fetchCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
+        return CostumeWriter.toArticle costume
     }
 
 /// wikiruの生徒個別ページを生徒個別ページの型として読み、その構造をJSONで書き出す。
 /// 節が専用の型に入っているかを確認するための入口。
-let writeCharacterJson (pageName: string) (outputPath: string) : Task<unit> =
+let writeCostumeJson (pageName: string) (outputPath: string) : Task<unit> =
     task {
-        let! character = fetchCharacter WikiruDom.characterNoise studentSectionTitles pageName
-        do! writeFile outputPath (JsonCodec.serialize character)
+        let! costume = fetchCostume WikiruDom.costumeNoise studentSectionTitles pageName
+        do! writeFile outputPath (JsonCodec.serialize costume)
     }
 
 /// ナレッジ本体に節が1つも無かった時のページ名。
@@ -613,7 +613,7 @@ let sectionTitles (article: Article) : string list =
 /// user-invocable: falseでコマンドの一覧からは外す。
 /// 文面だけを組み立てる。節の名前の並びと説明に載せる名前と本文は、呼び出し側が記事から作って渡す。
 /// 本文の作り方が変わっても、文面のテストが巻き込まれないようにするためである。
-let characterSkillMarkdown
+let costumeSkillMarkdown
     (englishNoun: string)
     (japaneseNoun: string)
     (skillName: string)
@@ -668,7 +668,7 @@ let studentSkillMarkdown (skillName: string) (pageName: string) (article: Articl
         else
             familyNamedPageName pageName (fullName article)
 
-    characterSkillMarkdown "student" "生徒" skillName pageName displayName sections (render article)
+    costumeSkillMarkdown "student" "生徒" skillName pageName displayName sections (render article)
 
 /// プレイアブルではない登場人物のスキルのSKILL.md全体を組み立てる。
 /// ロールプレイの対象にせず、生徒の会話で話題に上った時に設定を引くためのナレッジだけを持つ。
@@ -684,14 +684,7 @@ let unplayableSkillMarkdown (skillName: string) (pageName: string) (article: Art
         else
             unplayableDisplayName pageName (fullName article)
 
-    characterSkillMarkdown
-        "character"
-        "登場人物"
-        skillName
-        pageName
-        displayName
-        sections
-        (render article)
+    costumeSkillMarkdown "character" "登場人物" skillName pageName displayName sections (render article)
 
 /// SKILL.mdの出力先のディレクトリ。スキルのディレクトリそのもの。
 let private skillDirectoryOf (outputPath: string) : string =
@@ -703,7 +696,7 @@ let private skillDirectoryOf (outputPath: string) : string =
 /// 生徒個別ページと同じ形のページを読み、組み立てたSKILL.mdとして書き出す。
 /// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
 /// 整形は掛けず、書き出したパスを返す。
-let private writeCharacterSkill
+let private writeCostumeSkill
     (fetch: string -> Task<Article>)
     (build: string -> string -> Article -> string)
     (pageName: string)
@@ -716,12 +709,18 @@ let private writeCharacterSkill
         return [ outputPath ]
     }
 
-/// role-playスキルの本文を組み立てる時に読む、生徒個別ページの型と出典。
+/// 生徒個別スキルがSKILL.mdと並べてskill.jsonとして置く、衣装1つ分のページの型と出典。
+/// SKILL.mdが読み手のためのMarkdownであるのに対して、こちらは同じページを型のまま持つJSON版で、
+/// role-playスキルの本文はこれを衣装として読む。
 /// 型だけでは衣装の名前と出典が分からないので、ページ名と一緒に持つ。
-type CharacterDocument =
-    { PageName: string
-      Source: string
-      Character: Character.Character }
+type CostumeDocument =
+    {
+        /// 出典のwikiruのページ名。衣装の区別はこの名前が担う。
+        PageName: string
+        /// 出典のURL。
+        Source: string
+        Costume: Costume.Costume
+    }
 
 /// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONとして書き出す。
 /// JSONはrole-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
@@ -729,9 +728,9 @@ type CharacterDocument =
 let writeStudentSkill (pageName: string) (outputPath: string) : Task<string list> =
     task {
         let skillDirectory = skillDirectoryOf outputPath
-        let jsonPath = Path.Combine(skillDirectory, SkillFile.characterJson)
+        let jsonPath = Path.Combine(skillDirectory, SkillFile.skillJson)
 
-        let! character = fetchCharacter WikiruDom.characterNoise studentSectionTitles pageName
+        let! costume = fetchCostume WikiruDom.costumeNoise studentSectionTitles pageName
 
         do!
             writeFile
@@ -739,24 +738,24 @@ let writeStudentSkill (pageName: string) (outputPath: string) : Task<string list
                 (studentSkillMarkdown
                     (Path.GetFileName skillDirectory)
                     pageName
-                    (CharacterWriter.toArticle character))
+                    (CostumeWriter.toArticle costume))
 
-        let document: CharacterDocument =
+        let document: CostumeDocument =
             { PageName = pageName
               Source = (pageUri pageName).AbsoluteUri
-              Character = character }
+              Costume = costume }
 
         do! writeFile jsonPath (JsonCodec.serialize document)
         return [ outputPath; jsonPath ]
     }
 
-/// writeStudentSkillが書いたJSONを読み戻す。
-let ofCharacterJson (json: string) : CharacterDocument =
-    JsonCodec.deserialize<CharacterDocument> json
+/// writeStudentSkillが書いたskill.jsonを読み戻す。
+let ofSkillJson (json: string) : CostumeDocument =
+    JsonCodec.deserialize<CostumeDocument> json
 
 /// wikiruのプレイアブルではない登場人物のページを読み、SKILL.mdとして書き出す。
 let writeUnplayableSkill (pageName: string) (outputPath: string) : Task<string list> =
-    writeCharacterSkill fetchUnplayableArticle unplayableSkillMarkdown pageName outputPath
+    writeCostumeSkill fetchUnplayableArticle unplayableSkillMarkdown pageName outputPath
 
 /// wikiruのキャラ呼称表ページを構造化データへパースし、
 /// LLM参照用のreference.mdと機械読み出し用のJSONを一度の取得から書き出す。

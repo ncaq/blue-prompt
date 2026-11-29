@@ -34,7 +34,7 @@ LLMに記憶を頼らせるのではなく、
 
 ## 提供するスキル
 
-### [character-appellation](./skills/character-appellation)
+### [appellation](./skills/appellation)
 
 キャラクターが自分や他のキャラクターをどう呼ぶかを調べるスキルです。
 [キャラ呼称表](https://bluearchive.wikiru.jp/?%E3%82%AD%E3%83%A3%E3%83%A9%E5%91%BC%E7%A7%B0%E8%A1%A8)
@@ -49,15 +49,19 @@ LLMに記憶を頼らせるのではなく、
 生徒個別スキルが1人ずつの深さを担当するのに対して、
 こちらはキャラクター全体を見渡す索引を担当します。
 
-### 生徒個別スキル(character-\*)
+### 生徒個別スキル(costume-\*)
 
 生徒のプロフィール・ステータス・スキル・絆ストーリー・ボイスといった、
 ゲーム内の事実を調べるスキルです。
 
 [ユウカ](https://bluearchive.wikiru.jp/?%E3%83%A6%E3%82%A6%E3%82%AB)
 のような生徒個別ページから事実を載せているセクションだけを抜き出し、
-[character-yuuka](./skills/character-yuuka)
-のように生徒1人につき1つのスキルとして生成しています。
+[costume-yuuka](./skills/costume-yuuka)
+のようにページ1つにつき1つのスキルとして生成しています。
+wikiruは衣装違いを別のページに分けているため、
+スキルも[costume-yuuka-track](./skills/costume-yuuka-track)のように衣装ごとに分かれます。
+プレイアブルではない登場人物も、
+衣装を1つだけ持つ人物として同じ名前の付け方で生成しています。
 
 ## ナレッジの生成方法
 
@@ -87,8 +91,8 @@ JSONをリポジトリへ置くことで、
 
 ```console
 blue-prompt wikiru appellation --page 'キャラ呼称表' \
-  --markdown-output plugins/jp-wikiru-bluearchive/skills/character-appellation/reference.md \
-  --json-output plugins/jp-wikiru-bluearchive/skills/character-appellation/appellation.json
+  --markdown-output plugins/jp-wikiru-bluearchive/skills/appellation/reference.md \
+  --json-output plugins/jp-wikiru-bluearchive/skills/appellation/appellation.json
 ```
 
 学校別キャラクター一覧のスキルは、
@@ -108,7 +112,7 @@ blue-prompt wikiru school --page '学校別' \
 
 ```console
 blue-prompt wikiru student-skill --page 'ユウカ' \
-  --output plugins/jp-wikiru-bluearchive/skills/character-yuuka/SKILL.md
+  --output plugins/jp-wikiru-bluearchive/skills/costume-yuuka/SKILL.md
 ```
 
 生徒個別のスキルは、

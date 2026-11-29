@@ -56,7 +56,7 @@
 
       # リポジトリにはあるが、スキルとしては配布しないファイルとディレクトリの名前。
       # character.mdとquoteは本文を生成するための入力で、
-      # character.jsonは生徒個別スキルの横へ置いた、role-playスキルの本文を組み立てるための入力で、
+      # skill.jsonは生徒個別スキルの横へ置いた、role-playスキルの本文を組み立てるための入力で、
       # SKILL.template.mdは全生徒で共通の骨格なので、
       # Claude CodeやOpenCodeのスキルとして読ませる意味が無い。
       # ここで除けるのはNixで組み立てる経路だけで、
@@ -68,7 +68,7 @@
       # Nixへ定数を渡す手段が無いので重複は仕組み上残る。
       # どちらかの名前を変える時はもう片方も直す。
       nonSkillNames = [
-        "character.json"
+        "skill.json"
         "character.md"
         "quote"
         "SKILL.template.md"
@@ -121,7 +121,8 @@
       # role-playのスキルは他のスキルから名指しで参照されることも無いため、
       # プラグイン名をprefixにして名前空間を分ける。
       #
-      # jp-wikiru-bluearchiveのスキル名は`character-`のような接頭辞を既に持ち、
+      # jp-wikiru-bluearchiveのスキル名は`costume-`のような接頭辞を既に持つか、
+      # `appellation`のように一般のスキルとは被りにくい語で、
       # 衝突の可能性が低い上に、
       # role-playのスキルの本文から素の名前で参照されるため、
       # prefixを付けずそのままにする。
@@ -636,7 +637,7 @@
                 '') pluginPathList}
                 # OpenCode側: prefixの有無それぞれの展開名でスキルが置かれている。
                 test -f ${opencodeSkillsFile.source}/role-play-kotori/SKILL.md
-                test -f ${opencodeSkillsFile.source}/character-kotori/SKILL.md
+                test -f ${opencodeSkillsFile.source}/costume-kotori/SKILL.md
                 # OpenCode側: 全スキルでディレクトリ名とフロントマターのnameが一致している。
                 # OpenCodeはフロントマターのnameでスキルを登録するため、
                 # prefix付きのプラグインでは書き換えが効いたことを、

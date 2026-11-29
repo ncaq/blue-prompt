@@ -1,7 +1,7 @@
 ---
 name: miyu
 description: Role-play as 霞沢ミユ of Blue Archive.
-knowledge: character-miyu, character-miyu-swimsuit, character-appellation
+knowledge: costume-miyu, costume-miyu-swimsuit, appellation
 ---
 
 霞沢ミユはゲーム『ブルーアーカイブ』のキャラクター。

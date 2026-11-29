@@ -1,8 +1,8 @@
-module BluePrompt.Test.CharacterSpec
+module BluePrompt.Test.CostumeSpec
 
 open Xunit
 open BluePrompt.Article
-open BluePrompt.Character
+open BluePrompt.Costume
 
 let private cell (text: string) : CellContent =
     { Inlines = [ Text text ]; Blocks = [] }
@@ -45,15 +45,15 @@ let private basicSection: Block list =
 
 /// 読んだ節の中身を1つだけ取り出す。
 let private onlyContent (blocks: Block list) : Content =
-    match (BluePrompt.CharacterReader.read (articleOf blocks)).Sections with
+    match (BluePrompt.CostumeReader.read (articleOf blocks)).Sections with
     | [ section ] -> section.Content
     | sections -> failwith $"節が1つではありません: %d{sections.Length}"
 
 /// 読んで書き戻した記事をMarkdownにする。
 let private roundTrip (blocks: Block list) : string =
     articleOf blocks
-    |> BluePrompt.CharacterReader.read
-    |> BluePrompt.CharacterWriter.toArticle
+    |> BluePrompt.CostumeReader.read
+    |> BluePrompt.CostumeWriter.toArticle
     |> BluePrompt.MarkdownWriter.render
 
 [<Fact>]
@@ -110,7 +110,7 @@ let ``知らない小見出しを持つ基本情報は理由を添えて汎用�
 
     Assert.Equal<(string * string) list>(
         [ "基本情報", "知らない小見出しがあります: 隠しステータス" ],
-        unreadSections (BluePrompt.CharacterReader.read (articleOf blocks))
+        unreadSections (BluePrompt.CostumeReader.read (articleOf blocks))
     )
 
 [<Fact>]
@@ -186,9 +186,9 @@ let ``role-playの参照には基本情報のプロフィールと紹介文ま�
     // 入手方法・ステータス・装備は性能データで、role-playには使わない。
     let article =
         articleOf (basicSection @ [ heading 2 "ボイス"; table [ pair "獲得" "セリフ" ] ])
-        |> BluePrompt.CharacterReader.read
-        |> BluePrompt.Wikiru.rolePlayCharacter
-        |> BluePrompt.CharacterWriter.toArticle
+        |> BluePrompt.CostumeReader.read
+        |> BluePrompt.Wikiru.rolePlayCostume
+        |> BluePrompt.CostumeWriter.toArticle
 
     Assert.Equal(
         "## 基本情報\n\n- 画像: ![立ち絵](https://example.com/a.png)\n- 名前: ユウカ\n- CV\n\n"

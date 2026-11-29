@@ -4,7 +4,10 @@
 /// 値は並びとブロックのまま持ち、数値へは読まない。
 /// ステータスの「3146/47611(★2Lv90)/…」のような値は表記の揺れが多く、読み解いても書き戻すだけだからである。
 /// 専用の型で読めなかった節は汎用の木のまま持つので、中身を黙って落とすことは無い。
-module BluePrompt.Character
+///
+/// wikiruは生徒の衣装違いを別のページに分けるので、1つのページは生徒1人の衣装1つにあたる。
+/// プレイアブルではない登場人物のページも同じ形なので、衣装が1つだけの人物として同じ型で読む。
+module BluePrompt.Costume
 
 open BluePrompt.Article
 
@@ -134,7 +137,7 @@ type Content =
 type Section =
     { Title: Inline list; Content: Content }
 
-type Character =
+type Costume =
     {
         /// 最初の節より前の中身と、h2ではない見出しの節。普通は空。
         Preamble: Block list
@@ -144,8 +147,8 @@ type Character =
 
 /// 専用の型で読もうとして読めなかった節の、見出しと理由。
 /// 生成の時に報告して、型を緩めるか汎用のままにするかを決める材料にする。
-let unreadSections (character: Character) : (string * string) list =
-    character.Sections
+let unreadSections (costume: Costume) : (string * string) list =
+    costume.Sections
     |> List.choose (fun section ->
         match section.Content with
         | Other(_, Some reason) -> Some((plainText section.Title).Trim(), reason)

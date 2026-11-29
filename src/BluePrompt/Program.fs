@@ -87,7 +87,7 @@ module RolePlaySkill =
                 | Character _ -> "演じる生徒の呼び名。"
                 | Template _ -> "SKILL.template.mdを置いたディレクトリ。"
                 | Appellation _ -> "生成済みのappellation.jsonのパス。"
-                | Costume _ -> "衣装ごとの、生徒個別スキルが置いたcharacter.jsonのパス。並べた順が本文の衣装の順になる。"
+                | Costume _ -> "衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並べた順が本文の衣装の順になる。"
                 | Output _ -> "SKILL.mdを書き出すスキルのディレクトリ。"
 
 module Sync =
@@ -123,7 +123,7 @@ module WikiruCommand =
         // 引数を取らないため、明示しないとサブコマンドではなくスイッチとして扱われる。
         | [<SubCommand>] Check_Manifest
         | Article of ParseResults<PageOutput.Args>
-        | Character of ParseResults<PageOutput.Args>
+        | Costume of ParseResults<PageOutput.Args>
 
         interface IArgParserTemplate with
             member this.Usage =
@@ -134,11 +134,11 @@ module WikiruCommand =
                 | School _ -> "学校別キャラクター一覧を構造化し、学校ごとの一覧のreference.mdと機械読み出し用のJSONを書き出す。"
                 | Student_Skill _ ->
                     "生徒個別ページから事実セクションを抜き出し、スキル定義ごとSKILL.mdとして書き出す。"
-                    + "role-playスキルが読む型のcharacter.jsonも同じディレクトリへ書き出す。"
+                    + "role-playスキルが読む型のskill.jsonも同じディレクトリへ書き出す。"
                 | Unplayable_Skill _ -> "プレイアブルではない登場人物のページから事実セクションを抜き出し、スキル定義ごとSKILL.mdとして書き出す。"
                 | Check_Manifest -> "wikiruのキャラクター一覧と学校別キャラクター一覧をマニフェストと突き合わせ、漏れているページを表示する。"
                 | Article _ -> "記事を読んだ構造をMarkdownにせずJSONのまま書き出す。読み方の確認用。"
-                | Character _ -> "生徒個別ページを専用の型として読んだ構造をJSONのまま書き出す。読み方の確認用。"
+                | Costume _ -> "生徒個別ページを専用の型として読んだ構造をJSONのまま書き出す。読み方の確認用。"
 
 module RolePlayCommand =
     [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
@@ -243,7 +243,7 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     | WikiruCommand.Unplayable_Skill sub -> create (Target.UnplayableSkill(pageOutput sub))
     | WikiruCommand.Check_Manifest -> runCheckManifest ()
     | WikiruCommand.Article sub -> run (pageOutput sub ||> Wikiru.writeArticleJson)
-    | WikiruCommand.Character sub -> run (pageOutput sub ||> Wikiru.writeCharacterJson)
+    | WikiruCommand.Costume sub -> run (pageOutput sub ||> Wikiru.writeCostumeJson)
 
 let private runRolePlay (args: ParseResults<RolePlayCommand.Args>) : int =
     match args.GetSubCommand() with
