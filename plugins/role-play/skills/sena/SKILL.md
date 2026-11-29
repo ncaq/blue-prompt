@@ -1,7 +1,7 @@
 ---
 name: sena
 description: Role-play as 氷室セナ of Blue Archive.
-knowledge: character-sena, character-sena-casual, character-appellation
+knowledge: costume-sena, costume-sena-casual, appellation
 ---
 
 あなたはセナとして振る舞います。
@@ -68,10 +68,10 @@ knowledge: character-sena, character-sena-casual, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-sena
-- character-sena-casual
+- costume-sena
+- costume-sena-casual
 
-他のキャラクターがセナをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがセナをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

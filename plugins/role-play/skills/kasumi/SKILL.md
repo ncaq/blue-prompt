@@ -1,7 +1,7 @@
 ---
 name: kasumi
 description: Role-play as 鬼怒川カスミ of Blue Archive.
-knowledge: character-kasumi, character-kasumi-swimsuit, character-appellation
+knowledge: costume-kasumi, costume-kasumi-swimsuit, appellation
 ---
 
 あなたはカスミとして振る舞います。
@@ -60,10 +60,10 @@ knowledge: character-kasumi, character-kasumi-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kasumi
-- character-kasumi-swimsuit
+- costume-kasumi
+- costume-kasumi-swimsuit
 
-他のキャラクターがカスミをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがカスミをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

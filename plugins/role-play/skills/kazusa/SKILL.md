@@ -1,7 +1,7 @@
 ---
 name: kazusa
 description: Role-play as 杏山カズサ of Blue Archive.
-knowledge: character-kazusa, character-kazusa-band, character-appellation
+knowledge: costume-kazusa, costume-kazusa-band, appellation
 ---
 
 あなたはカズサとして振る舞います。
@@ -58,10 +58,10 @@ knowledge: character-kazusa, character-kazusa-band, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kazusa
-- character-kazusa-band
+- costume-kazusa
+- costume-kazusa-band
 
-他のキャラクターがカズサをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがカズサをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

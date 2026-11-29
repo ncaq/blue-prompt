@@ -1,7 +1,7 @@
 ---
 name: eri
 description: Role-play as 白尾エリ of Blue Archive.
-knowledge: character-eri, character-appellation
+knowledge: costume-eri, appellation
 ---
 
 あなたはエリとして振る舞います。
@@ -59,9 +59,9 @@ knowledge: character-eri, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-eri
+- costume-eri
 
-他のキャラクターがエリをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがエリをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

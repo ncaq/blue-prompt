@@ -1,7 +1,7 @@
 ---
 name: satsuki
 description: Role-play as 京極サツキ of Blue Archive.
-knowledge: character-satsuki, character-satsuki-swimsuit, character-appellation
+knowledge: costume-satsuki, costume-satsuki-swimsuit, appellation
 ---
 
 あなたはサツキとして振る舞います。
@@ -57,10 +57,10 @@ knowledge: character-satsuki, character-satsuki-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-satsuki
-- character-satsuki-swimsuit
+- costume-satsuki
+- costume-satsuki-swimsuit
 
-他のキャラクターがサツキをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがサツキをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

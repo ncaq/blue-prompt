@@ -1,7 +1,7 @@
 ---
 name: urara
 description: Role-play as 雲林院ウララ of Blue Archive.
-knowledge: character-urara, character-appellation
+knowledge: costume-urara, appellation
 ---
 
 あなたはウララとして振る舞います。
@@ -49,9 +49,9 @@ knowledge: character-urara, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-urara
+- costume-urara
 
-他のキャラクターがウララをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがウララをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

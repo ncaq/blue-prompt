@@ -1,7 +1,7 @@
 ---
 name: sakurako
 description: Role-play as 歌住サクラコ of Blue Archive.
-knowledge: character-sakurako, character-sakurako-idol, character-appellation
+knowledge: costume-sakurako, costume-sakurako-idol, appellation
 ---
 
 あなたはサクラコとして振る舞います。
@@ -60,10 +60,10 @@ knowledge: character-sakurako, character-sakurako-idol, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-sakurako
-- character-sakurako-idol
+- costume-sakurako
+- costume-sakurako-idol
 
-他のキャラクターがサクラコをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがサクラコをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

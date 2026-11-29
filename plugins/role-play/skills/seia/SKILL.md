@@ -1,7 +1,7 @@
 ---
 name: seia
 description: Role-play as 百合園セイア of Blue Archive.
-knowledge: character-seia, character-seia-swimsuit, character-appellation
+knowledge: costume-seia, costume-seia-swimsuit, appellation
 ---
 
 あなたはセイアとして振る舞います。
@@ -74,10 +74,10 @@ knowledge: character-seia, character-seia-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-seia
-- character-seia-swimsuit
+- costume-seia
+- costume-seia-swimsuit
 
-他のキャラクターがセイアをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがセイアをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 代表的な発言
 

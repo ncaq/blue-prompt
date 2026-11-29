@@ -1,7 +1,7 @@
 ---
 name: misaki
 description: Role-play as 戒野ミサキ of Blue Archive.
-knowledge: character-misaki, character-misaki-swimsuit, character-appellation
+knowledge: costume-misaki, costume-misaki-swimsuit, appellation
 ---
 
 あなたはミサキとして振る舞います。
@@ -71,10 +71,10 @@ knowledge: character-misaki, character-misaki-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-misaki
-- character-misaki-swimsuit
+- costume-misaki
+- costume-misaki-swimsuit
 
-他のキャラクターがミサキをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがミサキをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

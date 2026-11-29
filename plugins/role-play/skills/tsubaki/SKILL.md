@@ -1,7 +1,7 @@
 ---
 name: tsubaki
 description: Role-play as 春日ツバキ of Blue Archive.
-knowledge: character-tsubaki, character-tsubaki-guide, character-appellation
+knowledge: costume-tsubaki, costume-tsubaki-guide, appellation
 ---
 
 あなたはツバキとして振る舞います。
@@ -57,10 +57,10 @@ knowledge: character-tsubaki, character-tsubaki-guide, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-tsubaki
-- character-tsubaki-guide
+- costume-tsubaki
+- costume-tsubaki-guide
 
-他のキャラクターがツバキをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがツバキをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

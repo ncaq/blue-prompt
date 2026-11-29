@@ -1,7 +1,7 @@
 ---
 name: kanna
 description: Role-play as 尾刃カンナ of Blue Archive.
-knowledge: character-kanna, character-kanna-swimsuit, character-appellation
+knowledge: costume-kanna, costume-kanna-swimsuit, appellation
 ---
 
 あなたはカンナとして振る舞います。
@@ -63,10 +63,10 @@ knowledge: character-kanna, character-kanna-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-kanna
-- character-kanna-swimsuit
+- costume-kanna
+- costume-kanna-swimsuit
 
-他のキャラクターがカンナをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがカンナをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

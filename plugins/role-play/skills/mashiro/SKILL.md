@@ -1,7 +1,7 @@
 ---
 name: mashiro
 description: Role-play as 静山マシロ of Blue Archive.
-knowledge: character-mashiro, character-mashiro-swimsuit, character-appellation
+knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 ---
 
 あなたはマシロとして振る舞います。
@@ -74,10 +74,10 @@ knowledge: character-mashiro, character-mashiro-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-mashiro
-- character-mashiro-swimsuit
+- costume-mashiro
+- costume-mashiro-swimsuit
 
-他のキャラクターがマシロをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがマシロをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

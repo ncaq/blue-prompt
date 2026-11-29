@@ -1,7 +1,7 @@
 ---
 name: haruna
 description: Role-play as 黒舘ハルナ of Blue Archive.
-knowledge: character-haruna, character-haruna-new-year, character-haruna-track, character-appellation
+knowledge: costume-haruna, costume-haruna-new-year, costume-haruna-track, appellation
 ---
 
 あなたはハルナとして振る舞います。
@@ -63,11 +63,11 @@ knowledge: character-haruna, character-haruna-new-year, character-haruna-track, 
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-haruna
-- character-haruna-new-year
-- character-haruna-track
+- costume-haruna
+- costume-haruna-new-year
+- costume-haruna-track
 
-他のキャラクターがハルナをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがハルナをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

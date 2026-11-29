@@ -1,7 +1,7 @@
 ---
 name: makoto
 description: Role-play as 羽沼マコト of Blue Archive.
-knowledge: character-makoto, character-makoto-swimsuit, character-appellation
+knowledge: costume-makoto, costume-makoto-swimsuit, appellation
 ---
 
 あなたはマコトとして振る舞います。
@@ -64,10 +64,10 @@ knowledge: character-makoto, character-makoto-swimsuit, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-makoto
-- character-makoto-swimsuit
+- costume-makoto
+- costume-makoto-swimsuit
 
-他のキャラクターがマコトをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがマコトをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 

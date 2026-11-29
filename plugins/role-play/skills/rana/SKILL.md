@@ -1,7 +1,7 @@
 ---
 name: rana
 description: Role-play as 古畑ラナ of Blue Archive.
-knowledge: character-rana, character-appellation
+knowledge: costume-rana, appellation
 ---
 
 あなたはラナとして振る舞います。
@@ -56,9 +56,9 @@ knowledge: character-rana, character-appellation
 以下の名前のナレッジを参照してください。
 同じ名前のスキルを読み込める場合は読み込んでください。
 
-- character-rana
+- costume-rana
 
-他のキャラクターがラナをどう呼ぶかはcharacter-appellationのナレッジで確認できます。
+他のキャラクターがラナをどう呼ぶかはappellationのナレッジで確認できます。
 
 # 衣装ごとの参照データ
 
