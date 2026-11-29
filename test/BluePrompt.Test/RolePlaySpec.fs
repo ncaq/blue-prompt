@@ -214,8 +214,8 @@ let private document (caller: string) : Appellation.Document =
             Note = None } ] }
 
 /// 本文を持つcharacter.mdのフロントマター。
-let private characterOf (content: string) : OpenWebui.Frontmatter =
-    OpenWebui.parseFrontmatter characterPath content
+let private characterOf (content: string) : Frontmatter.Frontmatter =
+    Frontmatter.parse characterPath content
 
 /// テンプレートへ差し込む値を一通り持つ、ユウカのrole-playスキル。
 let private yuuka: RolePlay =

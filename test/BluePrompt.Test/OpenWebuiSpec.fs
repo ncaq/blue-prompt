@@ -39,7 +39,7 @@ description: Role-play as 早瀬ユウカ.
 let ``SKILL.mdが無いとSkillFormatErrorになる`` () =
     let directory = makeSkillDirectory [ "normal.md", "# 通常\n" ]
 
-    Assert.Throws<SkillFormatError>(fun () -> buildModelForm directory |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () -> buildModelForm directory |> ignore)
     |> ignore
 
 [<Fact>]
@@ -70,7 +70,7 @@ description: desc
     let directory =
         makeSkillDirectory [ "SKILL.md", body; "normal.md", "# 通常\n\n制服姿。\n" ]
 
-    Assert.Throws<SkillFormatError>(fun () -> buildModelForm directory |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () -> buildModelForm directory |> ignore)
     |> ignore
 
 [<Fact>]
@@ -132,14 +132,15 @@ let ``サブディレクトリの参照ファイルも解決される`` () =
 
 [<Fact>]
 let ``ディレクトリを遡る参照はSkillFormatErrorになる`` () =
-    Assert.Throws<SkillFormatError>(fun () -> resolve [] "[outside.md](../outside.md)" |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () ->
+        resolve [] "[outside.md](../outside.md)" |> ignore)
     |> ignore
 
 [<Fact>]
 let ``途中で遡って中へ戻る参照もSkillFormatErrorになる`` () =
     // 畳めばスキルディレクトリの中を指すが、`..`を持つ相対パスはそもそも読まない。
     // 外へ出ないことを、畳んだ結果ではなく書かれた形で言えるようにするため。
-    Assert.Throws<SkillFormatError>(fun () ->
+    Assert.Throws<SkillFile.SkillFormatError>(fun () ->
         resolve [ "data.md", "# 中身\n" ] "[data.md](sub/../data.md)" |> ignore)
     |> ignore
 
@@ -148,19 +149,21 @@ let ``絶対パスの参照はSkillFormatErrorになる`` () =
     // 絶対パスは`.`と`..`を持たない相対パスとして読めないので、
     // スキルディレクトリへ足す前に止まる。
     // 内容はKnowledgeとして外部へ送られるため、外のファイルを読ませない。
-    Assert.Throws<SkillFormatError>(fun () -> resolve [] "[passwd](/etc/passwd)" |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () ->
+        resolve [] "[passwd](/etc/passwd)" |> ignore)
     |> ignore
 
 [<Fact>]
 let ``リンク先のファイルが存在しないとSkillFormatErrorになる`` () =
-    Assert.Throws<SkillFormatError>(fun () -> resolve [] "[missing.md](./missing.md)" |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () ->
+        resolve [] "[missing.md](./missing.md)" |> ignore)
     |> ignore
 
 [<Fact>]
 let ``フロントマターが無いとSkillFormatErrorになる`` () =
     let directory = makeSkillDirectory [ "SKILL.md", "本文だけ\n" ]
 
-    Assert.Throws<SkillFormatError>(fun () -> buildModelForm directory |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () -> buildModelForm directory |> ignore)
     |> ignore
 
 [<Fact>]
@@ -170,7 +173,7 @@ let ``Rawはフロントマターを解釈せずそのまま返す`` () =
     let content =
         "---\nname: yuuka\ndescription: Role-play as Yuuka\nunknown: 値\n---\n\n本文\n"
 
-    let frontmatter = parseFrontmatter characterPath content
+    let frontmatter = Frontmatter.parse characterPath content
 
     Assert.Equal(
         "---\nname: yuuka\ndescription: Role-play as Yuuka\nunknown: 値\n---",
@@ -185,22 +188,22 @@ let ``フロントマターの値はYAMLとして読まれる`` () =
     let content =
         "---\nname: yuuka\ndescription: \"Role-play: [Yuuka]\"\nuser-invocable: false\n---\n\n本文\n"
 
-    let frontmatter = parseFrontmatter characterPath content
+    let frontmatter = Frontmatter.parse characterPath content
 
     Assert.Equal("Role-play: [Yuuka]", frontmatter.Description)
 
 [<Fact>]
 let ``YAMLとして読めないフロントマターはSkillFormatErrorになる`` () =
-    Assert.Throws<SkillFormatError>(fun () ->
-        parseFrontmatter characterPath "---\nname: [yuuka\ndescription: desc\n---\n\n本文\n"
+    Assert.Throws<SkillFile.SkillFormatError>(fun () ->
+        Frontmatter.parse characterPath "---\nname: [yuuka\ndescription: desc\n---\n\n本文\n"
         |> ignore)
     |> ignore
 
 [<Fact>]
 let ``閉じの区切り行が無いとSkillFormatErrorになる`` () =
     // 開始だけを見て通すと、フロントマターの全体が本文として流れ込む。
-    Assert.Throws<SkillFormatError>(fun () ->
-        parseFrontmatter characterPath "---\nname: yuuka\n\n本文\n" |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () ->
+        Frontmatter.parse characterPath "---\nname: yuuka\n\n本文\n" |> ignore)
     |> ignore
 
 [<Fact>]
@@ -208,7 +211,7 @@ let ``CRLFのファイルでもフロントマターと本文が分かれる`` (
     let content =
         "---\r\nname: yuuka\r\ndescription: Role-play as Yuuka\r\n---\r\n\r\n本文\r\n"
 
-    let frontmatter = parseFrontmatter characterPath content
+    let frontmatter = Frontmatter.parse characterPath content
 
     Assert.Equal("---\nname: yuuka\ndescription: Role-play as Yuuka\n---", frontmatter.Raw)
     Assert.Equal("本文", frontmatter.Body)
@@ -323,4 +326,4 @@ let ``option型のフィールドがSomeのModelFormはtoJsonから読み戻せ�
 
 [<Fact>]
 let ``nullだけのJSONはSkillFormatErrorになる`` () =
-    Assert.Throws<SkillFormatError>(fun () -> ofJson modelPath "null" |> ignore)
+    Assert.Throws<SkillFile.SkillFormatError>(fun () -> ofJson modelPath "null" |> ignore)

@@ -1212,7 +1212,7 @@ let private checkKnowledgeSkills (root: IAbsoluteDirectoryPath) : Task<unit> =
 
             try
                 let! content = File.ReadAllTextAsync path.PathExport
-                declared.Add(path, (OpenWebui.parseFrontmatter path content).Knowledge)
+                declared.Add(path, (Frontmatter.parse path content).Knowledge)
             with error ->
                 return raise (GenerationFailed(Target.rolePlayName skill, error))
 

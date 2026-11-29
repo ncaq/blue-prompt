@@ -1,4 +1,4 @@
-/// スキルのディレクトリで名前が決まっているファイル。
+/// スキルのディレクトリで名前が決まっているファイルと、その形式の誤りの報告。
 /// 同じ名前をModelを組み立てるOpenWebuiと、
 /// Knowledgeを組み立てるOpenWebuiKnowledgeと、
 /// 本文を生成するRolePlayが別々に必要とするため、ここを唯一の出どころにする。
@@ -10,6 +10,10 @@
 module BluePrompt.SkillFile
 
 open Singulink.IO
+
+/// スキルのファイルが想定した形式ではなかった時の対象パスと理由。
+/// フロントマターの欠けや壊れた参照のように、生成を黙って続けてはいけない誤りに使う。
+exception SkillFormatError of path: IAbsoluteFilePath * message: string
 
 /// スキル本体。Claude CodeとOpenCodeが読み、Open WebUIのModelのシステムプロンプトにもなる。
 let skill: IRelativeFilePath = Paths.parseRelativeFile "SKILL.md"

@@ -7,8 +7,6 @@
 /// キャラ呼称表のJSONから読んだ事実と、
 /// quote/へ手で置いた代表的な発言を差し込む。
 /// wikiruへはアクセスせず、リポジトリへ併置した生成物だけで完結する。
-/// character.mdのフロントマターの読み取りはOpenWebuiのものを共有するため、
-/// コンパイルの順序はそちらより後になる。
 module BluePrompt.RolePlay
 
 open System
@@ -227,7 +225,7 @@ type RolePlay =
         /// character.mdのパス。ナレッジが1つも無かった時の報告に使う。
         CharacterPath: IAbsoluteFilePath
         /// character.mdのフロントマターと、生徒に固有の手書きの本文。
-        Character: OpenWebui.Frontmatter
+        Character: Frontmatter.Frontmatter
         /// 衣装。通常衣装を先頭に置く。
         Costumes: Costume.Costume list
         /// 代表的な発言。用意していない生徒では空になる。
@@ -320,7 +318,7 @@ let writeSkill
                 template
                 { Caller = caller
                   CharacterPath = characterPath
-                  Character = OpenWebui.parseFrontmatter characterPath character
+                  Character = Frontmatter.parse characterPath character
                   Costumes = List.ofSeq costumes
                   Quotes = quotes
                   Appellation = Appellation.ofJson json }

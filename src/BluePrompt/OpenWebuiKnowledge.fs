@@ -124,7 +124,7 @@ let private assignFileNames
 
             /// 組み立てた名前を書き出せないものとして止める。
             let fail () =
-                raise (OpenWebui.SkillFormatError(skillPath, $"断片のファイル名を組み立てられません: %s{fileName}"))
+                raise (SkillFile.SkillFormatError(skillPath, $"断片のファイル名を組み立てられません: %s{fileName}"))
 
             // 名前は書き出すディレクトリへ足して使われ、
             // アップロードのmultipartのfilenameとしても送られる。
@@ -187,16 +187,6 @@ let private splitFile
                 Text = $"%s{line}\n\n%s{fragment.Text}" })
     |> assignFileNames skillPath $"%s{collectionName}-%s{stem}"
 
-/// SKILL.mdの本文からフロントマターを落とす。
-/// フロントマターはClaude Codeがスキルを選ぶための情報で、
-/// Knowledgeとしては本文だけが要る。
-let private stripFrontmatter (content: string) : string =
-    let normalized = content.Replace("\r\n", "\n")
-
-    match Parse.tryPrefix OpenWebui.frontmatterBlock normalized with
-    | Some struct (_, body) -> body.Trim()
-    | None -> normalized
-
 /// スキルディレクトリからKnowledgeコレクションの定義を組み立てる。
 ///
 /// SKILL.mdの本文と、そこからリンクされたMarkdownの参照ファイルを対象にする。
@@ -220,10 +210,10 @@ let buildKnowledge (skillDirectory: IAbsoluteDirectoryPath) : Knowledge =
     let skillPath = skillDirectory + SkillFile.skill
 
     if not skillPath.Exists then
-        raise (OpenWebui.SkillFormatError(skillPath, "SKILL.mdが存在しません"))
+        raise (SkillFile.SkillFormatError(skillPath, "SKILL.mdが存在しません"))
 
     let skillContent = File.ReadAllText skillPath.PathExport
-    let frontmatter = OpenWebui.parseFrontmatter skillPath skillContent
+    let frontmatter = Frontmatter.parse skillPath skillContent
 
     let referenceFiles =
         OpenWebui.resolveReferences skillDirectory skillPath frontmatter.Body
@@ -238,7 +228,7 @@ let buildKnowledge (skillDirectory: IAbsoluteDirectoryPath) : Knowledge =
                 None)
 
     let files =
-        splitFile skillPath frontmatter.Name SkillFile.skill (stripFrontmatter skillContent)
+        splitFile skillPath frontmatter.Name SkillFile.skill (Frontmatter.strip skillContent)
         @ List.collect
             (fun (fileName, content) -> splitFile skillPath frontmatter.Name fileName content)
             referenceFiles
