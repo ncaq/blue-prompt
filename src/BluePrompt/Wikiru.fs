@@ -287,49 +287,25 @@ let selectSections (titles: string list) (article: Article) : Article =
                             section.Level <> Costume.sectionLevel
                             || List.contains (titleText section) titles) } }
 
-/// 基本情報の節の「入手方法」の小見出し以降(入手方法・ステータス・装備)を切り落とす。
+/// 節の中身から、「入手方法」の小見出しから先(入手方法・ステータス・装備)を切り落とす。
 /// role-playの参照に要るのはプロフィールと紹介文だけで、性能データはrole-playには使わないため。
 /// 「入手方法」はプロフィールの表を横断する見出しセルの行で、節の見出しにはならない。
-/// 次の節の見出しまでを落とす。
 /// 基本情報をタブで切り替えるページでは、それぞれのタブの中身で同じように切り落とす。
 /// 基本情報を専用の型で読めたページでは型の上で落とすので、
 /// これは汎用の木のまま持っている節のための規則である。
-let private trimGameplayBlocks (blocks: Block list) : Block list =
+let rec private trimGameplayBlocks (blocks: Block list) : Block list =
     let isAcquisition (block: Block) : bool =
         match block with
         | Caption content -> (plainText content).Trim() = "入手方法"
         | _ -> false
 
-    let isSectionHeading (block: Block) : bool =
+    blocks
+    |> List.takeWhile (isAcquisition >> not)
+    |> List.map (fun block ->
         match block with
-        | Heading(level, _) -> level <= Costume.sectionLevel
-        | _ -> false
-
-    let rec trim (blocks: Block list) : Block list =
-        blocks
-        |> List.fold
-            (fun (kept, skipping) block ->
-                if isSectionHeading block then
-                    block :: kept, false
-                elif skipping || isAcquisition block then
-                    kept, true
-                else
-                    match block with
-                    | Tabs panels ->
-                        Tabs(panels |> List.map (fun (label, inner) -> label, trim inner)) :: kept,
-                        false
-                    | _ -> block :: kept, false)
-            ([], false)
-        |> fst
-        |> List.rev
-
-    trim blocks
-
-/// 記事の全体へtrimGameplayBlocksを掛ける。
-/// 生成の経路はrolePlayCostumeを通るので、これは木の上の規則だけを確かめるための入口である。
-let trimGameplayDetails (article: Article) : Article =
-    { article with
-        Blocks = trimGameplayBlocks article.Blocks }
+        | Tabs panels ->
+            Tabs(panels |> List.map (fun (label, inner) -> label, trimGameplayBlocks inner))
+        | _ -> block)
 
 /// 生徒個別ページから、role-playの参照に要る部分だけを残す。
 /// 節はrolePlaySectionTitlesに載っているものだけを残す。

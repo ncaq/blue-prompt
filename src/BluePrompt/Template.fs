@@ -17,10 +17,6 @@ let private placeholderName: Parse.TextParser<string> =
     >>. many1Chars (satisfy (fun c -> Char.IsLetterOrDigit c || c = '_'))
     .>> pstring "}}"
 
-/// プレースホルダの名前から、テンプレートへ書く表記を組み立てる。
-/// テンプレートを組み立てるテストが、波括弧の数を自前で書かずに済むようにする。
-let placeholder (name: string) : string = "{{" + name + "}}"
-
 /// テンプレートのプレースホルダと差し込む値の食い違い。
 type Mismatch =
     {
