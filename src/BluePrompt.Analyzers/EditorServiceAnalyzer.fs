@@ -3,7 +3,9 @@
 /// FSACが内部で呼んでいるFSharp.Compiler.ServiceのEditorServices APIを、
 /// FSharp.Analyzers.SDKのアナライザーとして呼び出して同じ検出を再現する。
 /// 診断コードはエディタの表示と突き合わせられるようにFSACのものへ揃える。
-/// SeverityはFSACのHintと違ってリントの失敗として扱えるようにWarningへ上げる。
+/// Severityも診断コードと同じくFSACのHintへ揃える。
+/// リントはDirectory.Build.targetsの`--treat-as-error`で重大度を問わず失敗として扱うため、
+/// Hintのままでもリントは落ちる。
 module BluePrompt.Analyzers.EditorServiceAnalyzer
 
 open System
@@ -29,7 +31,7 @@ let private toMessage
     { Type = analyzerType
       Message = message
       Code = code
-      Severity = Severity.Warning
+      Severity = Severity.Hint
       Range = range
       Fixes = [] }
 
