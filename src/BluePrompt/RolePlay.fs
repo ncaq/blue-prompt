@@ -20,7 +20,7 @@ open BluePrompt.Article
 /// 生徒個別スキルのディレクトリに置いたskill.jsonから衣装を読む。
 /// 衣装は演じる生徒の衣装違いのページそれぞれが1つになる。
 /// role-play向けの切り出しは読む時ではなく書き出す時に掛ける。
-let readCostume (path: string) : Task<Wikiru.CostumeDocument> =
+let readCostume (path: string) : Task<Costume.Costume> =
     task {
         let! json = File.ReadAllTextAsync path
         return Wikiru.ofSkillJson json
@@ -42,8 +42,8 @@ let private costumeHeadingPrefix: string = "衣装: "
 /// 以降の内容が別の衣装の兄弟として並ぶ。
 /// ページの読み方を変えた時にしか起きないが、生成物を目で追わない限り気付けない壊れ方なので、
 /// 組み立てた時点で止める。
-let costumeArticle (costume: Wikiru.CostumeDocument) : Article =
-    let body = Wikiru.rolePlayArticle costume.Costume
+let costumeArticle (costume: Costume.Costume) : Article =
+    let body = Wikiru.rolePlayArticle costume
 
     if
         body.Blocks
@@ -57,7 +57,7 @@ let costumeArticle (costume: Wikiru.CostumeDocument) : Article =
     { body with
         Blocks =
             Heading(1, [ Text(costumeHeadingPrefix + costume.PageName) ])
-            :: Wikiru.sourceBlock (Uri costume.Source)
+            :: Wikiru.sourceBlock costume.Source
             :: body.Blocks }
 
 /// 衣装ごとの参照データを節として組み立てる。
@@ -69,7 +69,7 @@ let costumeArticle (costume: Wikiru.CostumeDocument) : Article =
 /// 場面に合う衣装を選ばせずに、演じ始める前に全ての衣装へ目を通させる。
 /// その前提なので、別ファイルとして開かせても読ませる量は変わらず、
 /// 開くかどうかの判断とファイルを開く往復だけが増えるため、中身は本文へ直接入れる。
-let costumesMarkdown (costumes: Wikiru.CostumeDocument list) : string =
+let costumesMarkdown (costumes: Costume.Costume list) : string =
     costumes
     |> List.map costumeArticle
     |> concatArticles
@@ -224,7 +224,7 @@ type RolePlay =
         /// character.mdのフロントマターと、生徒に固有の手書きの本文。
         Character: OpenWebui.Frontmatter
         /// 衣装。通常衣装を先頭に置く。
-        Costumes: Wikiru.CostumeDocument list
+        Costumes: Costume.Costume list
         /// 代表的な発言。用意していない生徒では空になる。
         Quotes: string list
         /// キャラ呼称表。

@@ -9,6 +9,7 @@
 /// プレイアブルではない登場人物のページも同じ形なので、衣装が1つだけの人物として同じ型で読む。
 module BluePrompt.Costume
 
+open System
 open BluePrompt.Article
 
 /// キーと値の1項目。「名前: ユウカ」のような組。値が空欄の項目は値が空の並びになる。
@@ -137,8 +138,16 @@ type Content =
 type Section =
     { Title: Inline list; Content: Content }
 
+/// 衣装1つ分のページ。
+/// 生徒個別スキルはSKILL.mdと同じ1回の取得から、これをそのままskill.jsonとして書き出し、
+/// role-playスキルの本文はそれを衣装として読み戻す。
+/// 節だけでは衣装の名前と出典が分からないので、ページ名と出典も一緒に持つ。
 type Costume =
     {
+        /// 出典のwikiruのページ名。衣装の区別はこの名前が担う。
+        PageName: string
+        /// 出典のURL。
+        Source: Uri
         /// 最初の節より前の中身と、h2ではない見出しの節。普通は空。
         Preamble: Block list
         Sections: Section list

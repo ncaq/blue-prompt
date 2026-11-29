@@ -14,24 +14,19 @@ let private pageSource (pageName: string) : Uri =
 /// ボイスの節だけを持つ衣装を組み立てる。
 /// セリフは脚注を1つ参照し、その脚注の本文をnoteにする。
 /// 脚注のラベルはwikiruのページごとに1から数えるので、どの衣装でも"1"にする。
-let private costume
-    (pageName: string)
-    (line: string)
-    (note: string)
-    : BluePrompt.Wikiru.CostumeDocument =
+let private costume (pageName: string) (line: string) (note: string) : Costume =
     { PageName = pageName
-      Source = (pageSource pageName).AbsoluteUri
-      Costume =
-        { Preamble = []
-          Sections =
-            [ { Title = [ Text "ボイス" ]
-                Content =
-                  Voice
-                      [ { Title = None
-                          Lines =
-                            [ { Key = [ Text "ログイン" ]
-                                Value = [ Text line; FootnoteReference "1" ] } ] } ] } ]
-          Footnotes = [ { Label = "1"; Content = [ Text note ] } ] } }
+      Source = pageSource pageName
+      Preamble = []
+      Sections =
+        [ { Title = [ Text "ボイス" ]
+            Content =
+              Voice
+                  [ { Title = None
+                      Lines =
+                        [ { Key = [ Text "ログイン" ]
+                            Value = [ Text line; FootnoteReference "1" ] } ] } ] } ]
+      Footnotes = [ { Label = "1"; Content = [ Text note ] } ] }
 
 [<Fact>]
 let ``衣装は出典のページ名の見出しと出典の行の下へ中身を収める`` () =
@@ -64,17 +59,15 @@ let ``衣装を繋ぐと脚注のラベルが全体の通し番号になる`` ()
 let ``取り消し線は本文の一部として残る`` () =
     // 小ネタの取り消し線も書き手の文章の一部なので、生徒個別スキルと同じく残す。
     let trivia: Costume =
-        { Preamble = []
+        { PageName = "ユウカ"
+          Source = pageSource "ユウカ"
+          Preamble = []
           Sections =
             [ { Title = [ Text "小ネタ" ]
                 Content = Trivia [ Paragraph [ Text "本文。"; Strikethrough [ Text "ツッコミ" ] ] ] } ]
           Footnotes = [] }
 
-    let markdown =
-        costumesMarkdown
-            [ { PageName = "ユウカ"
-                Source = (pageSource "ユウカ").AbsoluteUri
-                Costume = trivia } ]
+    let markdown = costumesMarkdown [ trivia ]
 
     Assert.EndsWith("## 小ネタ\n\n本文。~~ツッコミ~~", markdown)
 
@@ -94,9 +87,7 @@ let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =
 
     let broken =
         { original with
-            Costume =
-                { original.Costume with
-                    Preamble = [ Heading(1, [ Text "基本情報" ]) ] } }
+            Preamble = [ Heading(1, [ Text "基本情報" ]) ] }
 
     let error =
         Assert.Throws<CostumeHeadingError>(fun () -> costumesMarkdown [ broken ] |> ignore)

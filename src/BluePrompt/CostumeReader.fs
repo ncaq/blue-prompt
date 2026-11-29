@@ -5,6 +5,7 @@
 /// 読めないものが残った節は理由を添えて汎用の木のまま持つ。
 module BluePrompt.CostumeReader
 
+open System
 open BluePrompt.Article
 open BluePrompt.Costume
 
@@ -308,13 +309,16 @@ let private content (title: string) (body: Block list) : Content =
 let private sectionLevel = 2
 
 /// 記事を生徒個別ページとして読む。
-let read (article: Article) : Costume =
+/// ページ名と出典は記事の木からは分からないので、取得した側から受け取る。
+let read (pageName: string) (source: Uri) (article: Article) : Costume =
     let read = outline article.Blocks
 
     let sections, stray =
         read.Sections |> List.partition (fun section -> section.Level = sectionLevel)
 
-    { Preamble = read.Preamble @ List.collect sectionBlocks stray
+    { PageName = pageName
+      Source = source
+      Preamble = read.Preamble @ List.collect sectionBlocks stray
       Sections =
         sections
         |> List.map (fun section ->

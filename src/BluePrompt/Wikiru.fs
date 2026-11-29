@@ -476,7 +476,9 @@ let fetchCostume
     : Task<Costume.Costume> =
     task {
         let! article = fetchArticle noise pageName
-        let costume = CostumeReader.read (selectSections titles article)
+
+        let costume =
+            CostumeReader.read pageName (pageUri pageName) (selectSections titles article)
 
         for section, reason in Costume.unreadSections costume do
             eprintfn $"専用の型で読めなかった節があります: %s{pageName}の%s{section}: %s{reason}"
@@ -709,21 +711,9 @@ let private writeCostumeSkill
         return [ outputPath ]
     }
 
-/// 生徒個別スキルがSKILL.mdと並べてskill.jsonとして置く、衣装1つ分のページの型と出典。
-/// SKILL.mdが読み手のためのMarkdownであるのに対して、こちらは同じページを型のまま持つJSON版で、
-/// role-playスキルの本文はこれを衣装として読む。
-/// 型だけでは衣装の名前と出典が分からないので、ページ名と一緒に持つ。
-type CostumeDocument =
-    {
-        /// 出典のwikiruのページ名。衣装の区別はこの名前が担う。
-        PageName: string
-        /// 出典のURL。
-        Source: string
-        Costume: Costume.Costume
-    }
-
-/// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONとして書き出す。
-/// JSONはrole-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
+/// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONのskill.jsonとして書き出す。
+/// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
+/// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
 /// SKILL.mdと同じ1回の取得から書くので、2つの生成物が別の版のページから作られることは無い。
 let writeStudentSkill (pageName: string) (outputPath: string) : Task<string list> =
     task {
@@ -740,18 +730,13 @@ let writeStudentSkill (pageName: string) (outputPath: string) : Task<string list
                     pageName
                     (CostumeWriter.toArticle costume))
 
-        let document: CostumeDocument =
-            { PageName = pageName
-              Source = (pageUri pageName).AbsoluteUri
-              Costume = costume }
-
-        do! writeFile jsonPath (JsonCodec.serialize document)
+        do! writeFile jsonPath (JsonCodec.serialize costume)
         return [ outputPath; jsonPath ]
     }
 
 /// writeStudentSkillが書いたskill.jsonを読み戻す。
-let ofSkillJson (json: string) : CostumeDocument =
-    JsonCodec.deserialize<CostumeDocument> json
+let ofSkillJson (json: string) : Costume.Costume =
+    JsonCodec.deserialize<Costume.Costume> json
 
 /// wikiruのプレイアブルではない登場人物のページを読み、SKILL.mdとして書き出す。
 let writeUnplayableSkill (pageName: string) (outputPath: string) : Task<string list> =

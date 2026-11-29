@@ -23,6 +23,10 @@ let private paragraph (text: string) : Block = Paragraph [ Text text ]
 
 let private articleOf (blocks: Block list) : Article = { Blocks = blocks; Footnotes = [] }
 
+/// 記事を生徒個別ページとして読む。ページ名と出典は読み方に関わらないので固定にする。
+let private read (article: Article) : Costume =
+    BluePrompt.CostumeReader.read "ユウカ" (BluePrompt.Wikiru.pageUri "ユウカ") article
+
 /// 生徒個別ページの基本情報の節。
 let private basicSection: Block list =
     [ heading 2 "基本情報"
@@ -45,14 +49,14 @@ let private basicSection: Block list =
 
 /// 読んだ節の中身を1つだけ取り出す。
 let private onlyContent (blocks: Block list) : Content =
-    match (BluePrompt.CostumeReader.read (articleOf blocks)).Sections with
+    match (read (articleOf blocks)).Sections with
     | [ section ] -> section.Content
     | sections -> failwith $"節が1つではありません: %d{sections.Length}"
 
 /// 読んで書き戻した記事をMarkdownにする。
 let private roundTrip (blocks: Block list) : string =
     articleOf blocks
-    |> BluePrompt.CostumeReader.read
+    |> read
     |> BluePrompt.CostumeWriter.toArticle
     |> BluePrompt.MarkdownWriter.render
 
@@ -110,7 +114,7 @@ let ``知らない小見出しを持つ基本情報は理由を添えて汎用�
 
     Assert.Equal<(string * string) list>(
         [ "基本情報", "知らない小見出しがあります: 隠しステータス" ],
-        unreadSections (BluePrompt.CostumeReader.read (articleOf blocks))
+        unreadSections (read (articleOf blocks))
     )
 
 [<Fact>]
@@ -186,7 +190,7 @@ let ``role-playの参照には基本情報のプロフィールと紹介文ま�
     // 入手方法・ステータス・装備は性能データで、role-playには使わない。
     let article =
         articleOf (basicSection @ [ heading 2 "ボイス"; table [ pair "獲得" "セリフ" ] ])
-        |> BluePrompt.CostumeReader.read
+        |> read
         |> BluePrompt.Wikiru.rolePlayCostume
         |> BluePrompt.CostumeWriter.toArticle
 
