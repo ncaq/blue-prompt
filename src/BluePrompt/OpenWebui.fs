@@ -15,12 +15,6 @@ open System.Threading.Tasks
 open Singulink.IO
 open XParsec
 open XParsec.CharParsers
-open YamlDotNet.Core
-open YamlDotNet.Serialization
-open YamlDotNet.Serialization.NamingConventions
-
-/// SKILL.mdがOpen WebUIへ変換できる形式ではなかった時の対象パスと理由。
-exception SkillFormatError of path: IAbsoluteFilePath * message: string
 
 /// Open WebUIのModelのmeta.knowledgeへ入れるKnowledgeコレクションの参照。
 /// ModelMetaのknowledgeはlist[Any]で内容を検証しないが、
@@ -79,121 +73,6 @@ type ModelForm =
       Params: Params
       IsActive: bool }
 
-/// SKILL.mdのYAMLフロントマター。
-///
-/// Knowledgeは省略可能なknowledge:行で、
-/// そのスキルがOpen WebUIで参照するKnowledgeコレクションの名前を並べる。
-/// Claude Codeではスキルを会話の途中で読み込めるが、
-/// Open WebUIのModelは会話の入口を選ぶだけで他のModelを読み込めないため、
-/// 参照させたいナレッジをModelへ紐付ける必要がある。
-type Frontmatter =
-    {
-        Name: string
-        Description: string
-        Knowledge: string list
-        Body: string
-        /// 区切り行を含むフロントマターの生テキスト。
-        /// 解釈した要素から組み直すと、
-        /// このリポジトリが読まない項目を書き足した時に黙って落ちるため、
-        /// 生成物へそのまま写したい呼び出し元のために持つ。
-        Raw: string
-    }
-
-/// フロントマターの区切り行。
-[<Literal>]
-let private delimiter = "---"
-
-/// フロントマターの区切りだけの行。
-let private delimiterLine: Parse.TextParser<unit> =
-    Parse.lineChoose (fun line -> if line = delimiter then Some() else None)
-
-/// 区切り行に挟まれたフロントマターの行の並びと、その後ろの本文。
-/// 閉じの区切り行が無ければ読めない。
-/// フロントマターを落とすだけのOpenWebuiKnowledgeも同じ形を読むため公開している。
-let frontmatterBlock: Parse.TextParser<struct (string list * string)> =
-    let fieldLines: Parse.TextParser<string list> =
-        many (Parse.lineChoose (fun line -> if line = delimiter then None else Some line))
-        |>> List.ofSeq
-
-    delimiterLine >>. fieldLines .>> delimiterLine .>>. Parse.restOfInput
-
-/// フロントマターのうち、このリポジトリが読む項目。
-/// 書かれていない項目はnullとして読まれる。
-/// YamlDotNetが引数無しで作ってから値を書き込むため、CLIMutableにする。
-/// privateにするとYamlDotNetが型を作れずに読み込みが失敗する。
-[<CLIMutable>]
-type FrontmatterFields =
-    { Name: string
-      Description: string
-      Knowledge: string }
-
-/// フロントマターをFrontmatterFieldsへ読むYAMLのデシリアライザ。
-/// `user-invocable`のようにこのリポジトリが読まない項目はRawとして写すだけなので、
-/// 型に無い項目があっても失敗させない。
-let private yamlDeserializer =
-    DeserializerBuilder()
-        .WithNamingConvention(HyphenatedNamingConvention.Instance)
-        .IgnoreUnmatchedProperties()
-        .Build()
-
-/// SKILL.mdの本文からフロントマターの要素と、その後ろの本文を取り出す。
-/// 必須の要素が欠けているなど形式が想定と異なる場合は、
-/// 生成を黙って続けずSkillFormatErrorで止める。
-/// 省略できる要素は、書かれていなければ空の値として扱う。
-///
-/// Modelを組み立てるOpenWebuiだけでなく、
-/// Knowledgeを組み立てるOpenWebuiKnowledgeも同じ解釈を必要とするため公開している。
-let parseFrontmatter (path: IAbsoluteFilePath) (content: string) : Frontmatter =
-    let fail message = raise (SkillFormatError(path, message))
-
-    let normalized = content.Replace("\r\n", "\n")
-
-    match Parse.tryPrefix frontmatterBlock normalized with
-    | None when Parse.startsWith delimiterLine normalized -> fail "フロントマターの閉じ---がありません"
-    | None -> fail "フロントマターの開始---がありません"
-    | Some struct (lines, body) ->
-        let fields =
-            try
-                // 項目が1つも無いフロントマターは、空の文書としてnullに読まれる。
-                match
-                    box (yamlDeserializer.Deserialize<FrontmatterFields>(String.concat "\n" lines))
-                with
-                | null -> None
-                | parsed -> Some(parsed :?> FrontmatterFields)
-            with :? YamlException as error ->
-                fail $"フロントマターをYAMLとして読めません: %s{error.Message}"
-
-        let field (select: FrontmatterFields -> string) : string option =
-            fields
-            |> Option.bind (fun fields ->
-                match select fields with
-                | Str.NullOrEmpty -> None
-                | Str.NonEmpty value -> Some value)
-
-        let required key select =
-            match field select with
-            | Some value -> value
-            | None -> fail $"フロントマターに%s{key}がありません"
-
-        // knowledge:は紐付けの無いスキルでは書かないため、
-        // 欠けていることを失敗とせず空の一覧として扱う。
-        let knowledge =
-            match field _.Knowledge with
-            | None -> []
-            | Some value ->
-                value.Split ','
-                |> Array.toList
-                |> List.choose (fun name ->
-                    match name.Trim() with
-                    | Str.NullOrEmpty -> None
-                    | Str.NonEmpty trimmed -> Some trimmed)
-
-        { Name = required "name" _.Name
-          Description = required "description" _.Description
-          Knowledge = knowledge
-          Body = body.Trim()
-          Raw = String.concat "\n" (delimiter :: lines @ [ delimiter ]) }
-
 /// URLのスキーム。`https:`のような形で参照ファイルのパスと区別する。
 let private scheme: Parse.TextParser<char> =
     asciiLetter
@@ -238,7 +117,7 @@ let resolveReferences
                 Paths.parseRelativeFile target
             with :? ArgumentException as error ->
                 raise (
-                    SkillFormatError(
+                    SkillFile.SkillFormatError(
                         skillPath,
                         $"%s{target}はスキルディレクトリの下のファイルを指す相対パスではありません: %s{error.Message}"
                     )
@@ -247,7 +126,7 @@ let resolveReferences
         let filePath = skillDirectory + relative
 
         if not filePath.Exists then
-            raise (SkillFormatError(skillPath, $"リンクされた%s{target}が存在しません"))
+            raise (SkillFile.SkillFormatError(skillPath, $"リンクされた%s{target}が存在しません"))
 
         relative, filePath)
 
@@ -262,7 +141,7 @@ let private checkNoLocalLinks (skillPath: IAbsoluteFilePath) (body: string) : un
     | targets ->
         let joined = String.concat ", " targets
 
-        raise (SkillFormatError(skillPath, $"Open WebUIでは開けないリンクが本文にあります: %s{joined}"))
+        raise (SkillFile.SkillFormatError(skillPath, $"Open WebUIでは開けないリンクが本文にあります: %s{joined}"))
 
 /// スキルディレクトリからModelFormを組み立てる。
 /// idとnameにはフロントマターのnameを使い、ここでは一意性を保証しない。
@@ -271,9 +150,10 @@ let buildModelForm (skillDirectory: IAbsoluteDirectoryPath) : ModelForm =
     let skillPath = skillDirectory + SkillFile.skill
 
     if not skillPath.Exists then
-        raise (SkillFormatError(skillPath, "SKILL.mdが存在しません"))
+        raise (SkillFile.SkillFormatError(skillPath, "SKILL.mdが存在しません"))
 
-    let frontmatter = parseFrontmatter skillPath (File.ReadAllText skillPath.PathExport)
+    let frontmatter =
+        Frontmatter.parse skillPath (File.ReadAllText skillPath.PathExport)
 
     // 本文はそのままシステムプロンプトになるので、自足していることをここで確かめる。
     checkNoLocalLinks skillPath frontmatter.Body
@@ -319,7 +199,7 @@ let ofJson (path: IAbsoluteFilePath) (json: string) : ModelForm =
     try
         OpenWebuiJson.deserialize<ModelForm> json
     with :? JsonException as error ->
-        raise (SkillFormatError(path, $"Modelの定義として解釈できません: %s{error.Message}"))
+        raise (SkillFile.SkillFormatError(path, $"Modelの定義として解釈できません: %s{error.Message}"))
 
 /// スキルディレクトリからModelFormのJSONを書き出す。
 /// 出力はNixのビルド成果物でリポジトリへはコミットしないため、nix fmtは掛けない。

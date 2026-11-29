@@ -9,7 +9,6 @@
 module BluePrompt.Parse
 
 open System
-open System.Text
 open XParsec
 open XParsec.Parsers
 open XParsec.CharParsers
@@ -27,9 +26,6 @@ let inlineSpaces: TextParser<unit> = skipManySatisfies isInlineSpace
 
 /// 行内の空白を1個以上読み飛ばす。
 let inlineSpaces1: TextParser<unit> = skipMany1Satisfies isInlineSpace
-
-/// 改行も含む空白を0個以上読み飛ばす。
-let whitespaces: TextParser<unit> = skipManySatisfies Char.IsWhiteSpace
 
 /// 1文字以上の数字の並び。
 let digits: TextParser<string> = many1Chars (satisfy Char.IsDigit)
@@ -78,15 +74,6 @@ let lineChoose (choose: string -> 'a option) : TextParser<'a> =
                 pzero reader
         | Error error -> Error error
 
-/// 末尾の行内の空白を落とす。
-let trimInlineEnd (text: string) : string =
-    let mutable length = text.Length
-
-    while 0 < length && isInlineSpace text[length - 1] do
-        length <- length - 1
-
-    text.Substring(0, length)
-
 /// 文字列の先頭からパーサを適用する。後ろに続きが残っていてもよい。
 let tryPrefix (p: TextParser<'a>) (text: string) : 'a option =
     match p (Reader.ofString text ()) with
@@ -130,19 +117,16 @@ let tryFind (p: TextParser<'a>) (text: string) : Found<'a> option = Seq.tryHead 
 /// パーサが読めた箇所を、パーサが返した文字列へ置き換える。
 /// 走査するのは元の文字列だけなので、置き換えた後の文字列がもう一度読まれることは無い。
 let replace (p: TextParser<string>) (text: string) : string =
-    let builder = StringBuilder()
-
-    let last =
+    // 一致ごとに、手前の読まれなかった部分と置き換えた文字列を繋ぎ、次の読み始めの位置を持ち回る。
+    let replaced, last =
         findAll p text
-        |> List.fold
+        |> List.mapFold
             (fun position found ->
-                builder.Append(text, position, found.Index - position).Append(found.Value)
-                |> ignore
-
+                text.Substring(position, found.Index - position) + found.Value,
                 found.Index + found.Length)
             0
 
-    builder.Append(text, last, text.Length - last).ToString()
+    String.concat "" (replaced @ [ text.Substring last ])
 
 /// パーサが読めた箇所を取り除く。
 let remove (p: TextParser<'a>) (text: string) : string = replace (p >>% "") text

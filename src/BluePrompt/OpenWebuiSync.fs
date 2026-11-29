@@ -274,6 +274,61 @@ let private uploadFile
         return requireId $"%s{url}/api/v1/files/" uploaded.Id
     }
 
+/// コレクションのファイルへ施す操作。
+/// 登録済みのファイルと同期したいファイルを突き合わせて決める。
+type private FilePlan =
+    {
+        /// 取り除く登録済みのファイルのid。生成物から消えたファイルと、名前が重複した余り。
+        Stale: string list
+        /// 中身が変わったファイル。登録済みのidと、名前と新しい中身。
+        Updates: (string * string * byte array) list
+        /// 登録済みに無いファイルの名前と中身。
+        Additions: (string * byte array) list
+    }
+
+/// 登録済みのファイルと同期したいファイルを名前で対応付けて、施す操作を決める。
+/// 中身が変わっていないファイルは、どの操作にも入らない。
+/// APIを呼ばずに決まるので、何をするかの判断と実際の書き込みを分けられる。
+let private planFiles
+    (registered: RegisteredFile list)
+    (desired: (string * byte array) list)
+    : FilePlan =
+    let registered =
+        registered
+        |> List.map (fun file ->
+            let fileName = file.Meta |> Option.bind _.Name |> Option.defaultValue ""
+            fileName, (file.Id, file.Meta |> Option.bind _.FileHash))
+
+    // 登録済みのファイルを名前で引けるようにする。
+    // 同じ名前が複数あるのは以前の同期が中断した場合などの壊れた状態なので、
+    // 1つを残して他は登録し直しの対象にする。
+    let registeredByName = Map.ofList registered
+    let desiredNames = desired |> List.map fst |> Set.ofList
+
+    { Stale =
+        registered
+        |> List.choose (fun (fileName, (fileId, _)) ->
+            // 名前で引いた時に選ばれなかった同名のファイルは、
+            // 以降の比較の対象にならないまま残り続けるため取り除く。
+            let chosen =
+                Map.tryFind fileName registeredByName
+                |> Option.exists (fun (chosenId, _) -> chosenId = fileId)
+
+            if Set.contains fileName desiredNames && chosen then
+                None
+            else
+                Some fileId)
+      Updates =
+        desired
+        |> List.choose (fun (fileName, content) ->
+            match Map.tryFind fileName registeredByName with
+            | Some(fileId, hash) when hash <> Some(sha256Hex content) ->
+                Some(fileId, fileName, content)
+            | _ -> None)
+      Additions =
+        desired
+        |> List.filter (fun (fileName, _) -> not (Map.containsKey fileName registeredByName)) }
+
 /// Knowledgeコレクション1つを同期して、そのidを返す。
 /// 登録済みのファイルとは名前で対応付け、
 /// 中身が変わっていないファイルには触らない。
@@ -315,17 +370,7 @@ let private syncKnowledge
         let! (files: RegisteredFile list) =
             getAllItems client $"%s{url}/api/v1/knowledge/%s{id}/files"
 
-        // 登録済みのファイルを名前で引けるようにする。
-        // 同じ名前が複数あるのは以前の同期が中断した場合などの壊れた状態なので、
-        // 1つを残して他は登録し直しの対象にする。
-        let registered =
-            files
-            |> List.map (fun file ->
-                let fileName = file.Meta |> Option.bind _.Name |> Option.defaultValue ""
-                fileName, (file.Id, file.Meta |> Option.bind _.FileHash))
-
-        let registeredByName = Map.ofList registered
-        let desiredNames = desired.Files |> List.map fst |> Set.ofList
+        let plan = planFiles files desired.Files
 
         let removeFile (fileId: string) =
             postOnly client $"%s{url}/api/v1/knowledge/%s{id}/file/remove" { FileId = fileId }
@@ -336,55 +381,28 @@ let private syncKnowledge
                 do! postOnly client $"%s{url}/api/v1/knowledge/%s{id}/file/add" { FileId = fileId }
             }
 
-        // 生成物から消えたファイルと、名前が重複した余りを取り除く。
-        let staleIds =
-            registered
-            |> List.choose (fun (fileName, (fileId, _)) ->
-                // 名前で引いた時に選ばれなかった同名のファイルは、
-                // 以降の比較の対象にならないまま残り続けるため取り除く。
-                let chosen =
-                    match Map.tryFind fileName registeredByName with
-                    | Some(chosenId, _) -> chosenId = fileId
-                    | None -> false
-
-                if not (Set.contains fileName desiredNames) || not chosen then
-                    Some fileId
-                else
-                    None)
-
-        for fileId in staleIds do
+        for fileId in plan.Stale do
             do! removeFile fileId
 
-        // 中身が変わったファイルを、登録済みのidと組にして選び出す。
-        let updates =
-            desired.Files
-            |> List.choose (fun (fileName, content) ->
-                match Map.tryFind fileName registeredByName with
-                | Some(fileId, hash) when hash <> Some(sha256Hex content) ->
-                    Some(fileId, fileName, content)
-                | _ -> None)
-
-        // 登録済みに無いファイルを選び出す。
-        let additions =
-            desired.Files
-            |> List.filter (fun (fileName, _) -> not (Map.containsKey fileName registeredByName))
-
-        for fileId, fileName, content in updates do
+        for fileId, fileName, content in plan.Updates do
             // 中身が変わったファイルは、
             // 登録し直すことで古い埋め込みが残らないようにする。
             do! removeFile fileId
             do! addFile fileName content
 
-        for fileName, content in additions do
+        for fileName, content in plan.Additions do
             do! addFile fileName content
 
-        let removed = List.length staleIds
-        let updated = List.length updates
-        let added = List.length additions
-
-        if added = 0 && updated = 0 && removed = 0 then
-            printfn $"%s{name}: ファイルの変更なし"
-        else
+        match plan with
+        | { Stale = []
+            Updates = []
+            Additions = [] } -> printfn $"%s{name}: ファイルの変更なし"
+        | { Stale = stale
+            Updates = updates
+            Additions = additions } ->
+            let added = additions.Length
+            let updated = updates.Length
+            let removed = stale.Length
             printfn $"%s{name}: ファイルを追加%d{added}件、更新%d{updated}件、削除%d{removed}件"
 
         return id

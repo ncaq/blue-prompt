@@ -163,9 +163,7 @@ and private section (parentLevel: int) : Parse.TextParser<Section> =
               Children = children }
 
 /// Markdownを見出しの木へ読み解く。
-/// 節を落としたり選んだりする処理は、
-/// 行を1つずつ見て状態を持ち回るのではなく、
-/// この木へ読んでから木を書き換えて、toMarkdownで戻す。
+/// 分割は行を1つずつ見て状態を持ち回るのではなく、この木を辿って行う。
 /// 木で書けば、節の終わりや小見出しの扱いを深さの比較で追う必要が無い。
 let parseSections (markdown: string) : Section =
     match contents 0 (Reader.ofString (markdown.Replace("\r\n", "\n")) ()) with
@@ -177,34 +175,17 @@ let parseSections (markdown: string) : Section =
     // 本文も節も0個から読め、見出しはどの深さでもルートの子孫になるため、失敗しない。
     | Error _ -> invalidOp "Markdownを節へ読み解けませんでした"
 
-/// 子孫の節のうちkeepが偽を返したものを、その子孫ごと落とす。
-let rec filterDescendants (keep: Section -> bool) (section: Section) : Section =
-    { section with
-        Children =
-            section.Children
-            |> List.choose (fun child ->
-                if keep child then
-                    Some(filterDescendants keep child)
-                else
-                    None) }
-
 /// 節の見出し行を組み立てる。ルートは見出しを持たないため空になる。
 let private headingLines (section: Section) : string list =
     match section.Heading with
     | None -> []
     | Some text -> [ String.replicate section.Level "#" + " " + text ]
 
-/// 節を子孫まで含めてMarkdownの行へ戻す。
+/// 節を子孫まで含めてMarkdownの行へ戻す。見出し行は`#`と空白1つと文字列の形へ揃う。
 let rec private renderSection (section: Section) : string list =
     headingLines section
     @ section.Body
     @ List.collect renderSection section.Children
-
-/// 節の木をMarkdownへ戻す。見出し行は`#`と空白1つと文字列の形へ揃う。
-/// 読む時に落とした末尾の改行と、`\n`へ揃えた改行コードは元へ戻らないので、
-/// 文書の終わり方は呼び出し側で整える。
-let toMarkdown (section: Section) : string =
-    renderSection section |> String.concat "\n"
 
 /// 祖先の見出し行を前置して断片の本文を組み立てる。
 /// 祖先の本文は他の断片にも現れて重複するため、見出しだけを持ち回る。

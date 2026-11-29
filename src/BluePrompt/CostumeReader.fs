@@ -144,10 +144,6 @@ let rec private category (level: int) (section: Article.Section) : SkillCategory
       Skills = groups section.Body |> List.map chart
       Children = List.map (category (level + 1)) section.Children }
 
-/// 節の直下の見出しの深さ。節はh2で分けるので、その中の区分はh3から始まる。
-[<Literal>]
-let private subsectionLevel = 3
-
 let private skills (body: Block list) : SkillCategory list =
     let read = outline body
 
@@ -305,10 +301,6 @@ let private content (title: string) (body: Block list) : Content =
         | "小ネタ" -> Trivia body
         // ボイス集やカイテンジャーのメンバーごとの節のように、専用の型を用意していない節。
         | _ -> Other(body, None)
-
-/// 節を分けている見出しの深さ。
-[<Literal>]
-let private sectionLevel = 2
 
 /// 記事を生徒個別ページとして読む。
 /// ページ名と出典は記事の木からは分からないので、取得した側から受け取る。

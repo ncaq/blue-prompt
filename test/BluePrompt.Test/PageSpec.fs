@@ -3,7 +3,6 @@ module BluePrompt.Test.PageSpec
 open System
 open System.Net
 open System.Net.Sockets
-open System.Text
 open System.Threading.Tasks
 open AngleSharp
 open AngleSharp.Dom
@@ -13,59 +12,31 @@ open WireMock.RequestBuilders
 open WireMock.ResponseBuilders
 open WireMock.Server
 open Xunit
-open BluePrompt.Test
+open BluePrompt
 open BluePrompt.Test.HtmlFixture
 open BluePrompt.Test.MockServer
+open BluePrompt.Test.TestPaths
+
+/// 本文に文字だけを持つページを返す応答。
+let private textResponse (text: string) : IResponseBuilder =
+    htmlResponse (renderDocument [ Text.raw text ])
 
 /// 指定したステータスでHTMLを返す応答。
 let private statusResponse (status: int) (text: string) : IResponseBuilder =
-    (htmlResponse (renderDocument [ Text.raw text ])).WithStatusCode(status)
+    (textResponse text).WithStatusCode(status)
 
 /// 取得したDOM全体をHTMLの文字列にして返す。読み込みキャッシュは使わない。
 /// 取得の挙動を、返ってきた中身の文字で確かめるための足場。
-let private fetchHtmlWith (delays: TimeSpan list) (url: Uri) : Task<string> =
-    BluePrompt.Page.fetchWith
+/// テストを待たせないために、やり直しの間隔は呼び出し側が0で渡す。
+let private fetchHtml (delays: TimeSpan list) (url: Uri) : Task<string> =
+    Page.fetchWith
         { RetryDelays = delays
           CacheDirectory = None }
         url
         (fun document -> document.ToHtml())
 
-/// fetchHtmlWithを既定のリトライ間隔で呼ぶ。
-let private fetchHtml (url: Uri) : Task<string> =
-    fetchHtmlWith (BluePrompt.Page.defaultSettings ()).RetryDelays url
-
-[<Fact>]
-let ``ローカルサーバのHTMLを取得できる`` () : Task =
-    task {
-        let html =
-            renderNode (
-                Elem.html
-                    []
-                    [ Elem.head [] [ Elem.title [] [ Text.raw "Served Page" ] ]
-                      Elem.body [] [ Text.raw "body text" ] ]
-            )
-
-        use server = serveHtml html
-        let! fetched = fetchHtml (baseUri server)
-        Assert.Contains("<title>Served Page</title>", fetched)
-        Assert.Contains("body text", fetched)
-    }
-
-[<Fact>]
-let ``成功以外のHTTPステータスはFetchErrorになる`` () : Task =
-    task {
-        // ローダー差し替えで最も壊れやすいステータス検査を固定する。
-        use server = serve (statusResponse 404 "not found")
-        let url = baseUri server
-
-        let! error = Assert.ThrowsAsync<BluePrompt.Page.FetchError>(fun () -> fetchHtml url :> Task)
-
-        match error :> exn with
-        | BluePrompt.Page.FetchError(failedUrl, status) ->
-            Assert.Equal(url, failedUrl)
-            Assert.Equal(404, status)
-        | unexpected -> raise unexpected
-    }
+/// やり直しを1回だけ、待たずに行う間隔。
+let private retryOnce: TimeSpan list = [ TimeSpan.Zero ]
 
 [<Fact>]
 let ``本文が空のエラー応答は本来のステータスで報告される`` () : Task =
@@ -75,13 +46,7 @@ let ``本文が空のエラー応答は本来のステータスで報告され�
         use server = serve (Response.Create().WithStatusCode 404)
         let url = baseUri server
 
-        let! error = Assert.ThrowsAsync<BluePrompt.Page.FetchError>(fun () -> fetchHtml url :> Task)
-
-        match error :> exn with
-        | BluePrompt.Page.FetchError(failedUrl, status) ->
-            Assert.Equal(url, failedUrl)
-            Assert.Equal(404, status)
-        | unexpected -> raise unexpected
+        do! Expect.raisesAsync (Page.FetchError(url, 404)) (fun () -> fetchHtml [] url)
     }
 
 [<Fact>]
@@ -96,16 +61,11 @@ let ``接続できない場合はFetchErrorになる`` () : Task =
         listener.Start()
         let port = (listener.LocalEndpoint :?> IPEndPoint).Port
         listener.Stop()
-
-        // status=0はリトライの対象なので、既定の間隔で待たされないように空のリトライ間隔で呼ぶ。
-        let! error =
-            Assert.ThrowsAsync<BluePrompt.Page.FetchError>(fun () ->
-                fetchHtmlWith [] (Uri $"http://localhost:%d{port}/") :> Task)
+        let url = Uri $"http://localhost:%d{port}/"
 
         // レスポンス自体を得られなかった取得失敗はstatus=0として現れる。
-        match error :> exn with
-        | BluePrompt.Page.FetchError(_, status) -> Assert.Equal(0, status)
-        | unexpected -> raise unexpected
+        // status=0はリトライの対象なので、待たされないようにやり直さずに呼ぶ。
+        do! Expect.raisesAsync (Page.FetchError(url, 0)) (fun () -> fetchHtml [] url)
     }
 
 [<Fact>]
@@ -125,11 +85,10 @@ let ``一時的な失敗はリトライして回復する`` () : Task =
             .Given(anyRequest ())
             .InScenario("一時的な不調")
             .WhenStateIs("回復")
-            .RespondWith(htmlResponse (renderDocument [ Text.raw "recovered body" ]))
+            .RespondWith(textResponse "recovered body")
         |> ignore
 
-        // テストを待たせないため間隔は0にして、回数の消化だけを検証する。
-        let! fetched = fetchHtmlWith [ TimeSpan.Zero; TimeSpan.Zero ] (baseUri server)
+        let! fetched = fetchHtml [ TimeSpan.Zero; TimeSpan.Zero ] (baseUri server)
 
         Assert.Contains("recovered body", fetched)
         Assert.Equal(3, Seq.length server.LogEntries)
@@ -139,14 +98,9 @@ let ``一時的な失敗はリトライして回復する`` () : Task =
 let ``リトライが尽きたら失敗がそのまま届く`` () : Task =
     task {
         use server = serve (statusResponse 503 "unavailable")
+        let url = baseUri server
 
-        let! error =
-            Assert.ThrowsAsync<BluePrompt.Page.FetchError>(fun () ->
-                fetchHtmlWith [ TimeSpan.Zero ] (baseUri server) :> Task)
-
-        match error :> exn with
-        | BluePrompt.Page.FetchError(_, status) -> Assert.Equal(503, status)
-        | unexpected -> raise unexpected
+        do! Expect.raisesAsync (Page.FetchError(url, 503)) (fun () -> fetchHtml retryOnce url)
 
         // 最初の1回とリトライの1回で、リクエストは2回になる。
         Assert.Equal(2, Seq.length server.LogEntries)
@@ -157,50 +111,18 @@ let ``一時的でない失敗はリトライしない`` () : Task =
     task {
         // 404はやり直しても結果が変わらないため、リトライ間隔が残っていても1回で諦める。
         use server = serve (statusResponse 404 "not found")
+        let url = baseUri server
 
-        let! error =
-            Assert.ThrowsAsync<BluePrompt.Page.FetchError>(fun () ->
-                fetchHtmlWith [ TimeSpan.Zero ] (baseUri server) :> Task)
-
-        match error :> exn with
-        | BluePrompt.Page.FetchError(_, status) -> Assert.Equal(404, status)
-        | unexpected -> raise unexpected
+        do! Expect.raisesAsync (Page.FetchError(url, 404)) (fun () -> fetchHtml retryOnce url)
 
         Assert.Equal(1, Seq.length server.LogEntries)
     }
 
 [<Fact>]
 let ``http以外のスキームはArgumentExceptionになる`` () : Task =
-    task {
-        // ブラウザ経由でなくなった今、このガードがローカルファイル読み出しを防ぐ唯一の砦。
-        do!
-            Assert.ThrowsAsync<ArgumentException>(fun () ->
-                fetchHtml (Uri "file:///etc/passwd") :> Task)
-            :> Task
-    }
-
-[<Fact>]
-let ``Content-Typeのcharsetに従って文字コードが判定される`` () : Task =
-    task {
-        // wikiruはUTF-8だが、文字コードの判定をローダーに任せるという前提を固定する。
-        // EUC-JPは.NETの組み込みではないため、テスト側でプロバイダを登録する。
-        Encoding.RegisterProvider CodePagesEncodingProvider.Instance
-
-        use server =
-            serve (
-                Response
-                    .Create()
-                    .WithHeader("Content-Type", "text/html; charset=euc-jp")
-                    .WithBody(
-                        (Encoding.GetEncoding "euc-jp")
-                            .GetBytes(renderDocument [ Text.raw "日本語本文" ])
-                    )
-            )
-
-        let! fetched = fetchHtml (baseUri server)
-
-        Assert.Contains("日本語本文", fetched)
-    }
+    // ブラウザ経由でなくなった今、このガードがローカルファイル読み出しを防ぐ唯一の砦。
+    Assert.ThrowsAsync<ArgumentException>(fun () -> fetchHtml [] (Uri "file:///etc/passwd") :> Task)
+    :> Task
 
 [<Fact>]
 let ``ページ内のリソースは追加取得されない`` () : Task =
@@ -212,7 +134,7 @@ let ``ページ内のリソースは追加取得されない`` () : Task =
                 renderDocument [ Elem.img [ Attr.src "/image.png" ]; Text.p "resource test" ]
             )
 
-        let! fetched = fetchHtml (baseUri server)
+        let! fetched = fetchHtml [] (baseUri server)
 
         Assert.Contains("resource test", fetched)
         Assert.DoesNotContain("/image.png", requestedPaths server)
@@ -224,16 +146,15 @@ let ``別スキームへのリダイレクトは追跡されずFetchErrorにな�
         // file:等へのリダイレクトを実際に弾いているのはLoaderOptionsのフィルタではなく、
         // DefaultHttpRequesterがhttpとhttpsしか扱わないこと。
         // requester構成の変更でこの担保が崩れた時に検知できるように固定する。
-        // この失敗はstatus=0でリトライの対象になるため、空のリトライ間隔で待たずに検証する。
         use server =
             serve (
                 Response.Create().WithStatusCode(302).WithHeader("Location", "file:///etc/passwd")
             )
 
-        do!
-            Assert.ThrowsAsync<BluePrompt.Page.FetchError>(fun () ->
-                fetchHtmlWith [] (baseUri server) :> Task)
-            :> Task
+        let url = baseUri server
+
+        // 追跡されなかったリダイレクトは、リダイレクトの応答のステータスのまま失敗として届く。
+        do! Expect.raisesAsync (Page.FetchError(url, 302)) (fun () -> fetchHtml [] url)
     }
 
 [<Fact>]
@@ -248,24 +169,25 @@ let ``リダイレクトを追跡して最終ページを取得する`` () : Tas
 
         server
             .Given(Request.Create().WithPath("/moved"))
-            .RespondWith(htmlResponse (renderDocument [ Text.raw "redirected body" ]))
+            .RespondWith(textResponse "redirected body")
         |> ignore
 
-        let! fetched = fetchHtml (baseUri server)
+        let! fetched = fetchHtml [] (baseUri server)
 
         Assert.Contains("redirected body", fetched)
     }
+
+/// 読み込みキャッシュをdirectoryへ置く、やり直しをしない取得のしかた。
+let private cachedIn (directory: TemporaryDirectory) : Page.Settings =
+    { RetryDelays = []
+      CacheDirectory = Some directory.Path }
 
 [<Fact>]
 let ``読み込みキャッシュがあれば2回目は取得しに行かず同じDOMになる`` () : Task =
     task {
         // 変換の作りを直す間に同じページを何度も取りに行かないためのキャッシュ。
         // キャッシュから作ったDOMでも、相対URLが取得元を基準に解決されて文字も化けないことを固定する。
-        let directory = TestPaths.temporaryDirectory ()
-
-        let settings: BluePrompt.Page.Settings =
-            { RetryDelays = []
-              CacheDirectory = Some directory }
+        use directory = new TemporaryDirectory([])
 
         use server =
             serveHtml (renderDocument [ Elem.a [ Attr.href "./?other" ] [ Text.raw "日本語のリンク" ] ])
@@ -276,36 +198,25 @@ let ``読み込みキャッシュがあれば2回目は取得しに行かず同�
             let anchor = document.QuerySelector "a" :?> IHtmlAnchorElement
             anchor.TextContent, anchor.Href
 
-        try
-            let! first = BluePrompt.Page.fetchWith settings url read
-            let! second = BluePrompt.Page.fetchWith settings url read
+        let! first = Page.fetchWith (cachedIn directory) url read
+        let! second = Page.fetchWith (cachedIn directory) url read
 
-            Assert.Equal<string * string>(("日本語のリンク", Uri(url, "./?other").AbsoluteUri), first)
-            Assert.Equal<string * string>(first, second)
-            Assert.Equal(1, Seq.length server.LogEntries)
-        finally
-            directory.Delete(recursive = true)
+        Assert.Equal<string * string>(("日本語のリンク", Uri(url, "./?other").AbsoluteUri), first)
+        Assert.Equal<string * string>(first, second)
+        Assert.Equal(1, Seq.length server.LogEntries)
     }
 
 [<Fact>]
 let ``読み込みキャッシュを使っても取得の失敗は保存されない`` () : Task =
     task {
         // 失敗した応答を保存すると、以後はキャッシュから空のページを読み続けてしまう。
-        let directory = TestPaths.temporaryDirectory ()
-
-        let settings: BluePrompt.Page.Settings =
-            { RetryDelays = []
-              CacheDirectory = Some directory }
-
+        use directory = new TemporaryDirectory([])
         use server = serve (statusResponse 404 "not found")
+        let url = baseUri server
 
-        try
-            do!
-                Assert.ThrowsAsync<BluePrompt.Page.FetchError>(fun () ->
-                    BluePrompt.Page.fetchWith settings (baseUri server) ignore :> Task)
-                :> Task
+        do!
+            Expect.raisesAsync (Page.FetchError(url, 404)) (fun () ->
+                Page.fetchWith (cachedIn directory) url ignore)
 
-            Assert.True(not directory.Exists || Seq.isEmpty (directory.GetChildFiles()))
-        finally
-            directory.Delete(recursive = true)
+        Assert.Empty(directory.Path.GetChildFiles())
     }

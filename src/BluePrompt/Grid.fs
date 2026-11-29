@@ -62,19 +62,6 @@ let private joinSeparator (previousText: string) (nextText: string) : string opt
 
     if flushable then None else Some "、"
 
-/// 並びを改行で行へ分ける。中身の無い行は落とす。
-let private splitLines (inlines: Inline list) : Inline list list =
-    let lines, last =
-        inlines
-        |> List.fold
-            (fun (lines, current) inlineNode ->
-                match inlineNode with
-                | LineBreak -> List.rev current :: lines, []
-                | _ -> lines, inlineNode :: current)
-            ([], [])
-
-    List.rev (List.rev last :: lines) |> List.filter (isBlank >> not)
-
 /// 行の並びを1行へ繋ぐ。
 /// 見出しセルは文ではなくラベルで、改行は表示幅の都合の折り返しでしかないので、区切りを挟まず詰める。
 /// それ以外は、境界の前後の要素の文字を見て、詰めるか読点で繋ぐ。
@@ -112,7 +99,8 @@ let private flatten (isHeader: bool) (blocks: Block list) : CellContent =
         blocks
         |> List.collect (fun block ->
             match block with
-            | Paragraph inlines -> splitLines inlines
+            // 中身の無い行は落とす。
+            | Paragraph inlines -> splitAtBreaks inlines |> List.filter (isBlank >> not)
             | _ -> [])
 
     let nested =

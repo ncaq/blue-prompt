@@ -214,8 +214,27 @@ let rec collectBlocks (f: Block -> Block list) (blocks: Block list) : Block list
         | Table _
         | Items _ -> f block)
 
+/// 並びを改行の所で行へ分ける。改行そのものは行に含めない。
+let splitAtBreaks (inlines: Inline list) : Inline list list =
+    let first, rest =
+        List.foldBack
+            (fun inlineNode (current, lines) ->
+                match inlineNode with
+                | LineBreak -> [], current :: lines
+                | _ -> inlineNode :: current, lines)
+            inlines
+            ([], [])
+
+    first :: rest
+
+/// 行の並びを、改行を挟んで1つの並びへ繋ぐ。splitAtBreaksの逆。
+let joinWithBreaks (lines: Inline list list) : Inline list =
+    match lines with
+    | [] -> []
+    | _ -> List.reduce (fun upper lower -> upper @ LineBreak :: lower) lines
+
 /// 並びの中に現れる脚注の参照のラベル。入れ子まで降りる。
-let rec private inlineFootnoteLabels (inlines: Inline list) : string list =
+let rec footnoteReferences (inlines: Inline list) : string list =
     inlines
     |> List.collect (fun inlineNode ->
         match inlineNode with
@@ -223,26 +242,45 @@ let rec private inlineFootnoteLabels (inlines: Inline list) : string list =
         | Strong content
         | Emphasis content
         | Strikethrough content
-        | Link(_, content) -> inlineFootnoteLabels content
+        | Link(_, content) -> footnoteReferences content
         | Text _
         | Ruby _
         | Image _
         | LineBreak -> [])
 
+/// ブロックの並びが持つ全ての並び。mapInlinesが書き換えるのと同じ範囲を辿る。
+let rec private allInlines (blocks: Block list) : Inline list list =
+    let content (cellContent: CellContent) : Inline list list =
+        cellContent.Inlines :: allInlines cellContent.Blocks
+
+    blocks
+    |> List.collect (fun block ->
+        match block with
+        | Heading(_, inlines)
+        | Paragraph inlines
+        | Caption inlines -> [ inlines ]
+        | BulletList items
+        | OrderedList items -> List.collect allInlines items
+        | Quote inner -> allInlines inner
+        | Tabs panels -> panels |> List.collect (fun (label, inner) -> label :: allInlines inner)
+        | Table table ->
+            table.Rows |> List.collect (List.collect (fun cell -> allInlines cell.Content))
+        | Items groups ->
+            groups
+            |> List.collect (fun group ->
+                group.Items
+                |> List.collect (
+                    List.collect (fun part ->
+                        match part with
+                        | Key cellContent
+                        | Value(_, cellContent) -> content cellContent)
+                ))
+        | CodeBlock _
+        | ThematicBreak -> [])
+
 /// ブロックの並びから参照されている脚注のラベル。
 let footnoteLabels (blocks: Block list) : Set<string> =
-    let labels = Collections.Generic.HashSet<string>()
-
-    mapInlines
-        (fun inlines ->
-            for label in inlineFootnoteLabels inlines do
-                labels.Add label |> ignore
-
-            inlines)
-        blocks
-    |> ignore
-
-    Set.ofSeq labels
+    allInlines blocks |> List.collect footnoteReferences |> Set.ofList
 
 /// 本文から参照されている脚注の定義だけを残す。
 /// 節の選別で参照ごと落ちた定義を残すと、宙に浮いた脚注になるため。
@@ -307,18 +345,19 @@ let concatArticles (articles: Article list) : Article =
     { Blocks = renamed |> List.collect _.Blocks
       Footnotes = renamed |> List.collect _.Footnotes }
 
+/// 見出しか。
+let private isHeading (block: Block) : bool =
+    match block with
+    | Heading _ -> true
+    | _ -> false
+
 /// parentLevelより深い見出しの節を先頭から読み、読めなかった残りと組で返す。
 /// 同じ深さ以下の見出しは読まずに残すので、兄弟や親の兄弟として読まれる。
 let rec private sections (parentLevel: int) (blocks: Block list) : Section list * Block list =
     match blocks with
     | Heading(level, title) :: rest when parentLevel < level ->
-        let isHeading (block: Block) : bool =
-            match block with
-            | Heading _ -> true
-            | _ -> false
-
-        let body = List.takeWhile (isHeading >> not) rest
-        let children, afterChildren = sections level (List.skip body.Length rest)
+        let body, afterBody = Lists.span (isHeading >> not) rest
+        let children, afterChildren = sections level afterBody
         let siblings, remaining = sections parentLevel afterChildren
 
         { Level = level
@@ -332,14 +371,9 @@ let rec private sections (parentLevel: int) (blocks: Block list) : Section list 
 /// ブロックの並びを節の木へ読む。
 /// 箇条書きや引用やタブの中の見出しは節を分けない。
 let outline (blocks: Block list) : Outline =
-    let isHeading (block: Block) : bool =
-        match block with
-        | Heading _ -> true
-        | _ -> false
-
-    let preamble = List.takeWhile (isHeading >> not) blocks
+    let preamble, rest = Lists.span (isHeading >> not) blocks
     // 見出しはどの深さでも深さ0より深いので、残りは全て節として読める。
-    let read, _ = sections 0 (List.skip preamble.Length blocks)
+    let read, _ = sections 0 rest
 
     { Preamble = preamble; Sections = read }
 

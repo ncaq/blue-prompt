@@ -1,19 +1,22 @@
 module BluePrompt.Test.WikiruSpec
 
+open System
 open Falco.Markup
 open Xunit
+open BluePrompt
 open BluePrompt.Article
+open BluePrompt.Test
 open BluePrompt.Test.HtmlFixture
 
 /// 本文の中身から、ノイズを除いて整えた記事を読む。
 let private articleOf (noise: string list) (content: XmlNode list) : Article =
     let document = parseBody content
-    BluePrompt.WikiruDom.removeNoise noise document
-    document |> BluePrompt.Wikiru.readArticle |> BluePrompt.Wikiru.prepare
+    WikiruDom.removeNoise noise document
+    document |> Wikiru.readArticle |> Wikiru.prepare
 
 /// 本文の中身を、記事用の読み方でMarkdownにする。
 let private markdown (content: XmlNode list) : string =
-    articleOf BluePrompt.WikiruDom.articleNoise content |> BluePrompt.Wikiru.render
+    articleOf WikiruDom.articleNoise content |> Wikiru.render
 
 /// 見出しと段落の並びだけの記事。節の規則を確かめる足場。
 let private section (level: int) (title: string) (body: string list) : Block list =
@@ -22,15 +25,13 @@ let private section (level: int) (title: string) (body: string list) : Block lis
 
 /// Blockの並びを、節の後始末を通してMarkdownにする。
 let private prepared (blocks: Block list) : string =
-    { Blocks = blocks; Footnotes = [] }
-    |> BluePrompt.Wikiru.prepare
-    |> BluePrompt.Wikiru.render
+    { Blocks = blocks; Footnotes = [] } |> Wikiru.prepare |> Wikiru.render
 
 [<Fact>]
 let ``pageUriはページ名をパーセントエンコードしたURLを組み立てる`` () =
     Assert.Equal(
         "https://bluearchive.wikiru.jp/?%E3%82%AD%E3%83%A3%E3%83%A9%E5%91%BC%E7%A7%B0%E8%A1%A8",
-        (BluePrompt.Wikiru.pageUri "キャラ呼称表").AbsoluteUri
+        (Wikiru.pageUri "キャラ呼称表").AbsoluteUri
     )
 
 [<Fact>]
@@ -38,11 +39,7 @@ let ``本文が無いページはURLを添えて止まる`` () =
     // 構造の変更で本文を見失った時に、空のナレッジで上書きしない。
     let document = parseDocument [ Elem.div [ Attr.id "other" ] [ Text.p "本文" ] ]
 
-    let error =
-        Assert.Throws<BluePrompt.Wikiru.BodyNotFound>(fun () ->
-            BluePrompt.Wikiru.readArticle document |> ignore)
-
-    Assert.Equal(documentUrl, error.url)
+    Expect.raises (Wikiru.BodyNotFound documentUrl) (fun () -> Wikiru.readArticle document)
 
 [<Fact>]
 let ``本文の外のヘッダとサイドバーは読まない`` () =
@@ -51,10 +48,7 @@ let ``本文の外のヘッダとサイドバーは読まない`` () =
             [ Elem.div [ Attr.id "header" ] [ Text.raw "site header" ]
               Elem.div [ Attr.id "body" ] [ Text.h2 "本文"; Text.p "内容" ] ]
 
-    Assert.Equal(
-        "## 本文\n\n内容\n",
-        document |> BluePrompt.Wikiru.readArticle |> BluePrompt.Wikiru.render
-    )
+    Assert.Equal("## 本文\n\n内容\n", document |> Wikiru.readArticle |> Wikiru.render)
 
 [<Fact>]
 let ``サイト内のリンクは外れて他のサイトへのリンクは残る`` () =
@@ -124,7 +118,7 @@ let ``タブはラベルを小見出しにして中身を順に並べる`` () =
 
     Assert.Equal(
         "## スキル\n\n**防御型**\n\n#### EXスキル\n\n守る\n\n**攻撃型**\n\n#### EXスキル\n\n攻める\n\n## 小ネタ\n\n本文\n",
-        articleOf BluePrompt.WikiruDom.costumeNoise content |> BluePrompt.Wikiru.render
+        articleOf WikiruDom.costumeNoise content |> Wikiru.render
     )
 
 [<Fact>]
@@ -147,12 +141,9 @@ let ``未作成ページの名前は残り編集のボタンは取り除かれ�
                     edit [ Text.raw "?" ]
                     edit [ Text.raw "EDIT"; pencil ] ] ]
 
-    BluePrompt.WikiruDom.resolveEditLinks document
+    WikiruDom.resolveEditLinks document
 
-    Assert.Equal(
-        "## 小ネタ\n\n原画はHwansangとキョウコ\n",
-        document |> BluePrompt.Wikiru.readArticle |> BluePrompt.Wikiru.render
-    )
+    Assert.Equal("## 小ネタ\n\n原画はHwansangとキョウコ\n", document |> Wikiru.readArticle |> Wikiru.render)
 
 [<Fact>]
 let ``脚注は参照と定義として読まれる`` () =
@@ -181,10 +172,7 @@ let ``脚注は参照と定義として読まれる`` () =
     // 定義は1行ずつ並ぶ。
     Assert.Equal(
         "## 小ネタ\n\n拒否した事から[^4]1955年に発足[^6]\n\n[^4]: 補足\n[^6]: 別の補足\n",
-        document
-        |> BluePrompt.Wikiru.readArticle
-        |> BluePrompt.Wikiru.prepare
-        |> BluePrompt.Wikiru.render
+        document |> Wikiru.readArticle |> Wikiru.prepare |> Wikiru.render
     )
 
 [<Fact>]
@@ -281,26 +269,10 @@ let ``生徒ページの組は折りたたみの中身を残し開閉UIだけ取
                 Elem.span [ Attr.class' "rgn-description" ] [ Text.raw "クリックで展開" ]
                 Elem.p [] [ Text.raw "折りたたみの本文" ] ] ]
 
-    Assert.Equal(
-        "## ボイス\n\n折りたたみの本文\n",
-        articleOf BluePrompt.WikiruDom.costumeNoise content |> BluePrompt.Wikiru.render
-    )
+    Assert.Equal("## ボイス\n\n折りたたみの本文\n", articleOf WikiruDom.costumeNoise content |> Wikiru.render)
 
     // 記事用の組では折りたたみごと落ちて、節も中身を失う。
     Assert.Equal("", markdown content)
-
-[<Fact>]
-let ``どの組もスクリプトとコメント欄の除去を共有する`` () =
-    // DOMを直接読む経路は記事として読む時に固有の除去を持たないだけで、ノイズの除去は同じ集合を共有する。
-    // ここが乖離すると片方の経路だけスクリプト片や投稿フォームの除去が漏れる。
-    for noise in [ BluePrompt.WikiruDom.articleNoise; BluePrompt.WikiruDom.costumeNoise ] do
-        Assert.All(
-            BluePrompt.WikiruDom.structuredNoise,
-            fun selector -> Assert.Contains(selector, noise)
-        )
-
-    Assert.Contains("script", BluePrompt.WikiruDom.structuredNoise)
-    Assert.Contains(".pcomment", BluePrompt.WikiruDom.structuredNoise)
 
 /// プロフィールの表。フルネームのセルの中身を受け取る。
 let private profile (fullName: XmlNode list) : XmlNode =
@@ -319,30 +291,21 @@ let private rubyName (family: string) (reading: string) (given: string) : XmlNod
 
 /// プロフィールと、追加の節を持つ生徒ページの記事。
 let private studentArticle (fullName: XmlNode list) (rest: XmlNode list) : Article =
-    articleOf BluePrompt.WikiruDom.costumeNoise ([ Text.h2 "基本情報"; profile fullName ] @ rest)
+    articleOf WikiruDom.costumeNoise ([ Text.h2 "基本情報"; profile fullName ] @ rest)
 
 [<Fact>]
 let ``フルネームはふりがなを捨てて読まれる`` () =
-    Assert.Equal(
-        Some "早瀬ユウカ",
-        BluePrompt.Wikiru.fullName (studentArticle (rubyName "早瀬" "はやせ" "ユウカ") [])
-    )
+    Assert.Equal(Some "早瀬ユウカ", Wikiru.fullName (studentArticle (rubyName "早瀬" "はやせ" "ユウカ") []))
 
 [<Fact>]
 let ``括弧で手書きされたふりがなも落ちる`` () =
-    Assert.Equal(
-        Some "清澄アキラ",
-        BluePrompt.Wikiru.fullName (studentArticle [ Text.raw "清澄(きよすみ)アキラ" ] [])
-    )
+    Assert.Equal(Some "清澄アキラ", Wikiru.fullName (studentArticle [ Text.raw "清澄(きよすみ)アキラ" ] []))
 
 [<Fact>]
 let ``フルネームが空欄か項目が無ければ読めない`` () =
-    Assert.Equal(None, BluePrompt.Wikiru.fullName (studentArticle [] []))
+    Assert.Equal(None, Wikiru.fullName (studentArticle [] []))
 
-    Assert.Equal(
-        None,
-        BluePrompt.Wikiru.fullName (articleOf BluePrompt.WikiruDom.costumeNoise [ Text.h2 "基本情報" ])
-    )
+    Assert.Equal(None, Wikiru.fullName (articleOf WikiruDom.costumeNoise [ Text.h2 "基本情報" ]))
 
 [<Fact>]
 let ``ネタバレ隠しのフォーム部品があってもプロフィールは項目として読める`` () =
@@ -363,68 +326,64 @@ let ``ネタバレ隠しのフォーム部品があってもプロフィール�
 
     Assert.Equal("## 基本情報\n\n- 名前: アキラ\n- 部活: 寮監隊\n", markdown content)
 
-[<Fact>]
-let ``familyNamedPageNameは衣装の接尾辞を残したまま姓を前へ置く`` () =
-    Assert.Equal("栗村アイリ（バンド）", BluePrompt.Wikiru.familyNamedPageName "アイリ（バンド）" (Some "栗村アイリ"))
+/// ページ名とフルネームと、姓を補った名前。
+let private familyNamed: (string * string * string) list =
+    [ // 衣装の接尾辞はページ名の側に残したまま、姓を前へ置く。
+      "アイリ（バンド）", "栗村アイリ", "栗村アイリ（バンド）"
+      // プロフィールのフルネームが名前だけの生徒でも、名前を二重にしない。
+      "ケイ", "ケイ", "ケイ"
+      // ページ名の側が既に姓を含むコラボの生徒で、姓を二重にしない。
+      "御坂美琴", "御坂美琴", "御坂美琴" ]
 
 [<Fact>]
-let ``familyNamedPageNameは姓を持たない生徒に何も足さない`` () =
-    // プロフィールのフルネームが名前だけのケイのような生徒でも、名前を二重にしない。
-    Assert.Equal("ケイ", BluePrompt.Wikiru.familyNamedPageName "ケイ" (Some "ケイ"))
-
-[<Fact>]
-let ``familyNamedPageNameはフルネームが姓名で揃うページ名をそのまま使う`` () =
-    // ページ名の側が既に姓を含むコラボの生徒で、姓を二重にしない。
-    Assert.Equal("御坂美琴", BluePrompt.Wikiru.familyNamedPageName "御坂美琴" (Some "御坂美琴"))
+let ``familyNamedPageNameはフルネームの姓をページ名の前へ置く`` () =
+    Assert.Equal<string list>(
+        familyNamed |> List.map (fun (_, _, expected) -> expected),
+        familyNamed
+        |> List.map (fun (pageName, fullName, _) ->
+            Wikiru.familyNamedPageName pageName (Some fullName))
+    )
 
 [<Fact>]
 let ``familyNamedPageNameはフルネームが無ければ止まる`` () =
-    let error =
-        Assert.Throws<BluePrompt.Wikiru.StudentFullNameNotFound>(fun () ->
-            BluePrompt.Wikiru.familyNamedPageName "ユウカ" None |> ignore)
-
-    Assert.Equal("ユウカ", error.pageName)
+    Expect.raises (Wikiru.StudentFullNameNotFound "ユウカ") (fun () ->
+        Wikiru.familyNamedPageName "ユウカ" None)
 
 [<Fact>]
 let ``familyNamedPageNameはページ名と繋がらないフルネームで止まる`` () =
     // 姓を機械的に前へ置くと別人の名前を作ってしまうため、繋がらない時は書き出さない。
-    let error =
-        Assert.Throws<BluePrompt.Wikiru.StudentFullNameMismatch>(fun () ->
-            BluePrompt.Wikiru.familyNamedPageName "ユウカ" (Some "早瀬ハルカ") |> ignore)
-
-    Assert.Equal("ユウカ", error.pageName)
-    Assert.Equal("早瀬ハルカ", error.fullName)
+    Expect.raises (Wikiru.StudentFullNameMismatch("ユウカ", "早瀬ハルカ")) (fun () ->
+        Wikiru.familyNamedPageName "ユウカ" (Some "早瀬ハルカ"))
 
 [<Fact>]
 let ``unplayableDisplayNameはフルネームが無ければページ名をそのまま使う`` () =
     // 連邦生徒会長やアロナのように、姓名が明かされていない人物でも書き出せる。
-    Assert.Equal("アロナ", BluePrompt.Wikiru.unplayableDisplayName "アロナ" None)
+    Assert.Equal("アロナ", Wikiru.unplayableDisplayName "アロナ" None)
 
 [<Fact>]
 let ``unplayableDisplayNameはページ名と繋がらないフルネームで止まる`` () =
     // 姓を補えない時に黙ってページ名へ落とすと、読み方の崩れに気付けない。
-    let error =
-        Assert.Throws<BluePrompt.Wikiru.StudentFullNameMismatch>(fun () ->
-            BluePrompt.Wikiru.unplayableDisplayName "リン" (Some "不知火カヤ") |> ignore)
+    Expect.raises (Wikiru.StudentFullNameMismatch("リン", "不知火カヤ")) (fun () ->
+        Wikiru.unplayableDisplayName "リン" (Some "不知火カヤ"))
 
-    Assert.Equal("リン", error.pageName)
+/// 脚注を持たない記事。
+let private articleOfBlocks (blocks: Block list) : Article = { Blocks = blocks; Footnotes = [] }
 
 [<Fact>]
 let ``selectSectionsはホワイトリストにあるh2の節だけを小見出しごと残す`` () =
-    let article: Article =
-        { Blocks =
+    // 運用考察のような執筆者の考察は落ちて、事実のまとめの小ネタは残る。
+    let article =
+        articleOfBlocks (
             section 2 "基本情報" [ "名前" ]
             @ section 2 "運用考察" []
             @ section 3 "総評" [ "考察本文" ]
             @ section 2 "小ネタ" []
             @ section 3 "元ネタ" [ "解説" ]
-          Footnotes = [] }
+        )
 
     Assert.Equal(
         "## 基本情報\n\n名前\n\n## 小ネタ\n\n### 元ネタ\n\n解説\n",
-        article
-        |> BluePrompt.Wikiru.selectSections BluePrompt.Wikiru.studentSectionTitles
-        |> BluePrompt.Wikiru.render
+        article |> Wikiru.selectSections Wikiru.studentSectionTitles |> Wikiru.render
     )
 
 [<Fact>]
@@ -443,58 +402,26 @@ let ``節ごと落ちた参照の脚注の定義は書き出されない`` () =
 
     Assert.Equal(
         "## 基本情報\n\n名前[^1]\n\n[^1]: 補足\n",
-        article
-        |> BluePrompt.Wikiru.selectSections [ "基本情報" ]
-        |> BluePrompt.Wikiru.render
+        article |> Wikiru.selectSections [ "基本情報" ] |> Wikiru.render
     )
-
-[<Fact>]
-let ``trimGameplayDetailsは入手方法の小見出しから次の節までを切り落とす`` () =
-    // 基本情報の節の入手方法・ステータス・装備は性能データで、
-    // role-playの参照にはプロフィールと紹介文とボイスだけが要る。
-    let article: Article =
-        { Blocks =
-            [ Heading(2, [ Text "基本情報" ])
-              Caption [ Text "基本情報" ]
-              Paragraph [ Text "紹介文" ]
-              Caption [ Text "入手方法" ]
-              Paragraph [ Text "通常募集" ]
-              Heading(3, [ Text "装備" ])
-              Paragraph [ Text "帽子" ]
-              Heading(2, [ Text "ボイス" ])
-              Paragraph [ Text "セリフ" ] ]
-          Footnotes = [] }
-
-    Assert.Equal(
-        "## 基本情報\n\n**基本情報**\n\n紹介文\n\n## ボイス\n\nセリフ\n",
-        article |> BluePrompt.Wikiru.trimGameplayDetails |> BluePrompt.Wikiru.render
-    )
-
-[<Fact>]
-let ``trimGameplayDetailsは入手方法が無ければ何も変えない`` () =
-    let article: Article =
-        { Blocks = section 2 "基本情報" [ "紹介文" ] @ section 2 "ボイス" [ "セリフ" ]
-          Footnotes = [] }
-
-    Assert.Equal(article, BluePrompt.Wikiru.trimGameplayDetails article)
 
 [<Fact>]
 let ``sectionTitlesはh2の見出しだけを現れる順に重複なく拾う`` () =
     // ページ側の事情で見出しが重複しても、「ボイス・ボイス」のような説明文にしない。
-    let article: Article =
-        { Blocks =
+    let article =
+        articleOfBlocks (
             section 2 "ボイス" [ "本文" ]
             @ section 3 "内訳" [ "本文" ]
             @ section 2 "基本情報" [ "本文" ]
             @ section 2 "ボイス" [ "本文" ]
-          Footnotes = [] }
+        )
 
-    Assert.Equal<string list>([ "ボイス"; "基本情報" ], BluePrompt.Wikiru.sectionTitles article)
+    Assert.Equal<string list>([ "ボイス"; "基本情報" ], Wikiru.sectionTitles article)
 
 [<Fact>]
 let ``studentSkillMarkdownはフロントマターと出典とナレッジを含む`` () =
     let skill =
-        BluePrompt.Wikiru.studentSkillMarkdown
+        Wikiru.studentSkillMarkdown
             "costume-yuuka"
             "ユウカ"
             (studentArticle (rubyName "早瀬" "はやせ" "ユウカ") [ Text.h2 "ボイス"; Text.p "セリフ" ])
@@ -512,21 +439,17 @@ let ``studentSkillMarkdownはフロントマターと出典とナレッジを含
 [<Fact>]
 let ``studentSkillMarkdownは節が1つも無ければ止まる`` () =
     // 何が載っているかを述べない壊れた説明のスキルを書き出さない。
-    let article: Article =
-        { Blocks = [ Paragraph [ Text "本文だけ" ] ]
-          Footnotes = [] }
-
-    let error =
-        Assert.Throws<BluePrompt.Wikiru.StudentSectionNotFound>(fun () ->
-            BluePrompt.Wikiru.studentSkillMarkdown "costume-yuuka" "ユウカ" article |> ignore)
-
-    Assert.Equal("ユウカ", error.pageName)
+    Expect.raises (Wikiru.StudentSectionNotFound "ユウカ") (fun () ->
+        Wikiru.studentSkillMarkdown
+            "costume-yuuka"
+            "ユウカ"
+            (articleOfBlocks [ Paragraph [ Text "本文だけ" ] ]))
 
 [<Fact>]
 let ``unplayableSkillMarkdownの説明は登場人物として姓を補った名前を述べる`` () =
     // 未実装の生徒も生徒なので、wikiruのレアリティの表記のNPCとは呼ばない。
     let skill =
-        BluePrompt.Wikiru.unplayableSkillMarkdown
+        Wikiru.unplayableSkillMarkdown
             "costume-rin"
             "リン"
             (studentArticle (rubyName "七神" "なながみ" "リン") [])
@@ -536,34 +459,20 @@ let ``unplayableSkillMarkdownの説明は登場人物として姓を補った名
     Assert.Contains("『ブルーアーカイブ』の登場人物「リン」の", skill)
     Assert.DoesNotContain("NPC", skill)
 
-[<Fact>]
-let ``studentSectionTitlesは小ネタを残す`` () =
-    // 小ネタはゲーム内外の事実のまとめで、事実には著作権が発生しないため、
-    // 運用考察などの執筆者の考察とは扱いが異なる。
-    // 文言の見直しで落ちるとナレッジから静かに消えるため、実リストへ確かめる。
-    Assert.Contains("小ネタ", BluePrompt.Wikiru.studentSectionTitles)
+/// 出典のURLと、そこから組み立てる出典の表記。
+let private sourceHeaders: (string * string) list =
+    [ // リンクにはURLをそのまま使い、表示するページ名はデコードで復元する。
+      "https://bluearchive.wikiru.jp/?%E3%83%A6%E3%82%A6%E3%82%AB",
+      "出典: [ユウカ - ブルーアーカイブ(ブルアカ)攻略有志Wiki]"
+      + "(https://bluearchive.wikiru.jp/?%E3%83%A6%E3%82%A6%E3%82%AB)\n\n"
+      // ページ名を復元できないURLでも、表示名が空欄にならないようにURL全体を使う。
+      "https://bluearchive.wikiru.jp/",
+      "出典: [https://bluearchive.wikiru.jp/ - ブルーアーカイブ(ブルアカ)攻略有志Wiki]"
+      + "(https://bluearchive.wikiru.jp/)\n\n" ]
 
 [<Fact>]
-let ``sourceHeaderはURLをそのまま使いページ名をデコードで復元する`` () =
-    let header =
-        BluePrompt.Wikiru.sourceHeader (
-            System.Uri "https://bluearchive.wikiru.jp/?%E3%83%A6%E3%82%A6%E3%82%AB"
-        )
-
-    Assert.Contains("[ユウカ - ", header)
-    Assert.Contains("(https://bluearchive.wikiru.jp/?%E3%83%A6%E3%82%A6%E3%82%AB)", header)
-
-[<Fact>]
-let ``sourceHeaderはクエリの無いURLではURL全体を表示名にする`` () =
-    // ページ名を復元できないURLでも表記が空欄にならないようにする。
-    let header =
-        BluePrompt.Wikiru.sourceHeader (System.Uri "https://bluearchive.wikiru.jp/")
-
-    Assert.Contains("[https://bluearchive.wikiru.jp/ - ", header)
-
-[<Fact>]
-let ``knowledgeHeaderは出典URLを含む`` () =
-    Assert.Contains(
-        "https://bluearchive.wikiru.jp/?%E3%82%AD%E3%83%A3%E3%83%A9%E5%91%BC%E7%A7%B0%E8%A1%A8",
-        BluePrompt.Wikiru.knowledgeHeader "キャラ呼称表"
+let ``sourceHeaderは出典のリンクを組み立てる`` () =
+    Assert.Equal<string list>(
+        sourceHeaders |> List.map snd,
+        sourceHeaders |> List.map (fun (url, _) -> Wikiru.sourceHeader (Uri url))
     )

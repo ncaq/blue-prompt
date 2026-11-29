@@ -7,9 +7,11 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Str.fs" />
+    <Compile Include="Lists.fs" />
     <Compile Include="Parse.fs" />
     <Compile Include="Paths.fs" />
     <Compile Include="SkillFile.fs" />
+    <Compile Include="Frontmatter.fs" />
     <Compile Include="Fmt.fs" />
     <Compile Include="Article.fs" />
     <Compile Include="Html.fs" />

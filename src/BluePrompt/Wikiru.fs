@@ -198,56 +198,41 @@ let private fullImageCaption = "クリックで全体画像"
 /// 本文ではない行を落とす。行は改行で区切る。
 /// 表を読み解く前に掛けることで、落とした行を繋いだ読点が跡として残らないようにする。
 let private dropNoiseLines (inlines: Inline list) : Inline list =
-    let lines, last =
-        inlines
-        |> List.fold
-            (fun (lines, current) inlineNode ->
-                match inlineNode with
-                | LineBreak -> List.rev current :: lines, []
-                | _ -> lines, inlineNode :: current)
-            ([], [])
-
     let isNoise (line: Inline list) : bool =
         let text = (plainText line).Trim()
 
         not (hasImage line)
         && (text = fullImageCaption || isEditorNotice text || isSeparatorRemnant text)
 
-    match List.rev (List.rev last :: lines) |> List.filter (isNoise >> not) with
-    | [] -> []
-    | kept -> List.reduce (fun upper lower -> upper @ LineBreak :: lower) kept
+    splitAtBreaks inlines |> List.filter (isNoise >> not) |> joinWithBreaks
 
 /// 段落を、2つ以上続いた改行の所で分ける。
 /// wikiruの本文は段落の要素を使わず、改行1つで行を、改行2つで段落を区切って書かれている。
 /// 1つだけの改行は行の区切りとして段落の中へ残す。
 /// 表のセルの中の改行は表示幅のための折り返しなので、ここへ来る前に読点の規則で繋がれている。
 let private splitParagraphs (blocks: Block list) : Block list =
-    /// 改行の連なりで区切った行のまとまり。それぞれが1つの段落になる。
-    let split (inlines: Inline list) : Inline list list =
-        let paragraphs, current, _ =
-            inlines
-            |> List.fold
-                (fun (paragraphs, current, breaks) inlineNode ->
-                    match inlineNode with
-                    | LineBreak -> paragraphs, current, breaks + 1
-                    | _ when breaks >= 2 -> List.rev current :: paragraphs, [ inlineNode ], 0
-                    | _ when breaks = 1 && not (List.isEmpty current) ->
-                        paragraphs, inlineNode :: LineBreak :: current, 0
-                    | _ -> paragraphs, inlineNode :: current, 0)
-                ([], [], 0)
-
-        List.rev (List.rev current :: paragraphs)
+    /// 空の行で区切った行のまとまり。それぞれが1つの段落になる。
+    /// 改行が2つ以上続いた所は、行へ分けると間に空の行が挟まる。
+    let rec paragraphs (lines: Inline list list) : Inline list list list =
+        match List.skipWhile List.isEmpty lines with
+        | [] -> []
+        | rest ->
+            let paragraph, following = Lists.span (List.isEmpty >> not) rest
+            paragraph :: paragraphs following
 
     blocks
     |> collectBlocks (fun block ->
         match block with
         | Paragraph inlines ->
-            split inlines
-            |> List.choose (fun line ->
-                if isBlank line && Set.isEmpty (footnoteLabels [ Paragraph line ]) then
+            splitAtBreaks inlines
+            |> paragraphs
+            |> List.choose (fun lines ->
+                let paragraph = joinWithBreaks lines
+
+                if isBlank paragraph && List.isEmpty (footnoteReferences paragraph) then
                     None
                 else
-                    Some(Paragraph line))
+                    Some(Paragraph paragraph))
         | _ -> [ block ])
 
 /// 節の見出しの文字。
@@ -287,10 +272,6 @@ let prepare (article: Article) : Article =
                 { Preamble = if List.isEmpty read.Sections then read.Preamble else []
                   Sections = kept } }
 
-/// 節を分けている見出しの深さ。wikiruの記事はh2で節を分ける。
-[<Literal>]
-let private sectionLevel = 2
-
 /// h2見出しのホワイトリストで節を選別する。
 /// h2の見出しがtitlesに載っている節だけを、h3以下の小見出しごと残す。
 let selectSections (titles: string list) (article: Article) : Article =
@@ -303,52 +284,28 @@ let selectSections (titles: string list) (article: Article) : Article =
                     Sections =
                         read.Sections
                         |> filterSections (fun section ->
-                            section.Level <> sectionLevel
+                            section.Level <> Costume.sectionLevel
                             || List.contains (titleText section) titles) } }
 
-/// 基本情報の節の「入手方法」の小見出し以降(入手方法・ステータス・装備)を切り落とす。
+/// 節の中身から、「入手方法」の小見出しから先(入手方法・ステータス・装備)を切り落とす。
 /// role-playの参照に要るのはプロフィールと紹介文だけで、性能データはrole-playには使わないため。
 /// 「入手方法」はプロフィールの表を横断する見出しセルの行で、節の見出しにはならない。
-/// 次の節の見出しまでを落とす。
 /// 基本情報をタブで切り替えるページでは、それぞれのタブの中身で同じように切り落とす。
 /// 基本情報を専用の型で読めたページでは型の上で落とすので、
 /// これは汎用の木のまま持っている節のための規則である。
-let private trimGameplayBlocks (blocks: Block list) : Block list =
+let rec private trimGameplayBlocks (blocks: Block list) : Block list =
     let isAcquisition (block: Block) : bool =
         match block with
         | Caption content -> (plainText content).Trim() = "入手方法"
         | _ -> false
 
-    let isSectionHeading (block: Block) : bool =
+    blocks
+    |> List.takeWhile (isAcquisition >> not)
+    |> List.map (fun block ->
         match block with
-        | Heading(level, _) -> level <= sectionLevel
-        | _ -> false
-
-    let rec trim (blocks: Block list) : Block list =
-        blocks
-        |> List.fold
-            (fun (kept, skipping) block ->
-                if isSectionHeading block then
-                    block :: kept, false
-                elif skipping || isAcquisition block then
-                    kept, true
-                else
-                    match block with
-                    | Tabs panels ->
-                        Tabs(panels |> List.map (fun (label, inner) -> label, trim inner)) :: kept,
-                        false
-                    | _ -> block :: kept, false)
-            ([], false)
-        |> fst
-        |> List.rev
-
-    trim blocks
-
-/// 記事の全体へtrimGameplayBlocksを掛ける。
-/// 生成の経路はrolePlayCostumeを通るので、これは木の上の規則だけを確かめるための入口である。
-let trimGameplayDetails (article: Article) : Article =
-    { article with
-        Blocks = trimGameplayBlocks article.Blocks }
+        | Tabs panels ->
+            Tabs(panels |> List.map (fun (label, inner) -> label, trimGameplayBlocks inner))
+        | _ -> block)
 
 /// 生徒個別ページから、role-playの参照に要る部分だけを残す。
 /// 節はrolePlaySectionTitlesに載っているものだけを残す。
@@ -442,13 +399,6 @@ let fetchArticle (noise: string list) (pageName: string) : Task<Article> =
         return prepare article
     }
 
-/// wikiruの記事ページをナレッジ用Markdownへ変換する。
-let fetchMarkdown (pageName: string) : Task<string> =
-    task {
-        let! article = fetchArticle WikiruDom.articleNoise pageName
-        return render article
-    }
-
 /// wikiruの記事をMarkdown化し、出典ヘッダ付きのナレッジファイルとして書き出す。
 /// スキルが参照するリファレンスファイルの生成の入口。
 /// 整形は掛けず、書き出したパスを返す。
@@ -459,8 +409,8 @@ let writeKnowledge
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
-        let! markdown = fetchMarkdown pageName
-        do! writeFile outputPath (knowledgeHeader pageName + markdown)
+        let! article = fetchArticle WikiruDom.articleNoise pageName
+        do! writeFile outputPath (knowledgeHeader pageName + render article)
         return [ outputPath ]
     }
 
@@ -493,14 +443,6 @@ let fetchCostume
             eprintfn $"専用の型で読めなかった節があります: %s{pageName}の%s{section}: %s{reason}"
 
         return costume
-    }
-
-/// wikiruのプレイアブルではない登場人物のページを読む。
-/// 生徒個別ページと同じ読み方で、事実を載せているセクションだけへ選別する。
-let fetchUnplayableArticle (pageName: string) : Task<Article> =
-    task {
-        let! costume = fetchCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
-        return CostumeWriter.toArticle costume
     }
 
 /// wikiruの生徒個別ページを生徒個別ページの型として読み、その構造をJSONで書き出す。
@@ -609,7 +551,7 @@ let unplayableDisplayName (pageName: string) (fullName: string option) : string 
 /// これは何が載っているかを述べるための一覧なので、重複は現れる順を保ったまま潰す。
 let sectionTitles (article: Article) : string list =
     let rec titles (section: Section) : string list =
-        (if section.Level = sectionLevel then
+        (if section.Level = Costume.sectionLevel then
              [ titleText section ]
          else
              [])
@@ -668,18 +610,36 @@ user-invocable: false
 
 %s{knowledgeHeader pageName}%s{body}"""
 
-/// 生徒スキルのSKILL.md全体を組み立てる。説明には姓を補った名前を載せる。
+/// 生徒個別ページと同じ形のページから、SKILL.md全体を組み立てる。
 /// 節の有無を名前より先に確かめるため、節が無ければ名前を作らずに止まる。
-let studentSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
+let private pageSkillMarkdown
+    (englishNoun: string)
+    (japaneseNoun: string)
+    (displayNameOf: string -> string option -> string)
+    (skillName: string)
+    (pageName: string)
+    (article: Article)
+    : string =
     let sections = sectionTitles article
 
     let displayName =
         if List.isEmpty sections then
             pageName
         else
-            familyNamedPageName pageName (fullName article)
+            displayNameOf pageName (fullName article)
 
-    costumeSkillMarkdown "student" "生徒" skillName pageName displayName sections (render article)
+    costumeSkillMarkdown
+        englishNoun
+        japaneseNoun
+        skillName
+        pageName
+        displayName
+        sections
+        (render article)
+
+/// 生徒スキルのSKILL.md全体を組み立てる。説明には姓を補った名前を載せる。
+let studentSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
+    pageSkillMarkdown "student" "生徒" familyNamedPageName skillName pageName article
 
 /// プレイアブルではない登場人物のスキルのSKILL.md全体を組み立てる。
 /// ロールプレイの対象にせず、生徒の会話で話題に上った時に設定を引くためのナレッジだけを持つ。
@@ -687,36 +647,14 @@ let studentSkillMarkdown (skillName: string) (pageName: string) (article: Articl
 /// 未実装の生徒も生徒なので、wikiruのレアリティの表記のNPCとは呼ばない。
 /// アロナのように生徒ではない人物も含むため、説明と本文ではcharacterと登場人物と呼ぶ。
 let unplayableSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
-    let sections = sectionTitles article
-
-    let displayName =
-        if List.isEmpty sections then
-            pageName
-        else
-            unplayableDisplayName pageName (fullName article)
-
-    costumeSkillMarkdown "character" "登場人物" skillName pageName displayName sections (render article)
-
-/// 生徒個別ページと同じ形のページを読み、組み立てたSKILL.mdとして書き出す。
-/// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
-/// 整形は掛けず、書き出したパスを返す。
-let private writeCostumeSkill
-    (fetch: string -> Task<Article>)
-    (build: string -> string -> Article -> string)
-    (pageName: string)
-    (outputPath: IAbsoluteFilePath)
-    : Task<IAbsoluteFilePath list> =
-    task {
-        let skillName = outputPath.ParentDirectory.Name
-        let! article = fetch pageName
-        do! writeFile outputPath (build skillName pageName article)
-        return [ outputPath ]
-    }
+    pageSkillMarkdown "character" "登場人物" unplayableDisplayName skillName pageName article
 
 /// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONのskill.jsonとして書き出す。
+/// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
 /// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
 /// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
 /// SKILL.mdと同じ1回の取得から書くので、2つの生成物が別の版のページから作られることは無い。
+/// 整形は掛けず、書き出したパスを返す。
 let writeStudentSkill
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
@@ -729,7 +667,6 @@ let writeStudentSkill
         let article = CostumeWriter.toArticle costume
 
         do! writeFile outputPath (studentSkillMarkdown skillDirectory.Name pageName article)
-
         do! writeFile jsonPath (JsonCodec.serialize costume)
         return [ outputPath; jsonPath ]
     }
@@ -739,11 +676,21 @@ let ofSkillJson (json: string) : Costume.Costume =
     JsonCodec.deserialize<Costume.Costume> json
 
 /// wikiruのプレイアブルではない登場人物のページを読み、SKILL.mdとして書き出す。
+/// 生徒個別ページと同じ読み方で、事実を載せているセクションだけへ選別する。
+/// role-playの対象ではないので、skill.jsonは書かない。
+/// 整形は掛けず、書き出したパスを返す。
 let writeUnplayableSkill
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
-    writeCostumeSkill fetchUnplayableArticle unplayableSkillMarkdown pageName outputPath
+    task {
+        let! costume = fetchCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
+        let article = CostumeWriter.toArticle costume
+        let skillName = outputPath.ParentDirectory.Name
+
+        do! writeFile outputPath (unplayableSkillMarkdown skillName pageName article)
+        return [ outputPath ]
+    }
 
 /// wikiruのキャラ呼称表ページを構造化データへパースし、
 /// LLM参照用のreference.mdと機械読み出し用のJSONを一度の取得から書き出す。

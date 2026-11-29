@@ -7,8 +7,6 @@
 /// キャラ呼称表のJSONから読んだ事実と、
 /// quote/へ手で置いた代表的な発言を差し込む。
 /// wikiruへはアクセスせず、リポジトリへ併置した生成物だけで完結する。
-/// character.mdのフロントマターの読み取りはOpenWebuiのものを共有するため、
-/// コンパイルの順序はそちらより後になる。
 module BluePrompt.RolePlay
 
 open System
@@ -100,19 +98,22 @@ let readQuotes (directory: IAbsoluteDirectoryPath) : Task<string list> =
             let paths =
                 quoteDirectory.GetChildFiles "*.md"
                 |> Seq.sortWith (fun x y -> String.CompareOrdinal(x.Name, y.Name))
+                |> List.ofSeq
 
-            let quotes = ResizeArray()
+            let! contents =
+                paths
+                |> List.map (fun path -> File.ReadAllTextAsync path.PathExport)
+                |> Task.WhenAll
 
-            for path in paths do
-                let! markdown = File.ReadAllTextAsync path.PathExport
-                let quote = markdown.Trim()
+            return
+                List.zip paths (List.ofArray contents)
+                |> List.map (fun (path, markdown) ->
+                    let quote = markdown.Trim()
 
-                if not (quote.StartsWith(quoteHeadingPrefix, StringComparison.Ordinal)) then
-                    raise (QuoteShapeError path)
-
-                quotes.Add quote
-
-            return List.ofSeq quotes
+                    if quote.StartsWith(quoteHeadingPrefix, StringComparison.Ordinal) then
+                        quote
+                    else
+                        raise (QuoteShapeError path))
     }
 
 /// 代表的な発言の節を組み立てる。
@@ -227,7 +228,7 @@ type RolePlay =
         /// character.mdのパス。ナレッジが1つも無かった時の報告に使う。
         CharacterPath: IAbsoluteFilePath
         /// character.mdのフロントマターと、生徒に固有の手書きの本文。
-        Character: OpenWebui.Frontmatter
+        Character: Frontmatter.Frontmatter
         /// 衣装。通常衣装を先頭に置く。
         Costumes: Costume.Costume list
         /// 代表的な発言。用意していない生徒では空になる。
@@ -304,12 +305,8 @@ let writeSkill
         let outputPath = skillDirectory + SkillFile.skill
         let characterPath = skillDirectory + SkillFile.character
         let! character = File.ReadAllTextAsync characterPath.PathExport
-        let costumes = ResizeArray()
-
-        for path in costumePaths do
-            let! costume = readCostume path
-            costumes.Add costume
-
+        // WhenAllは結果を渡した順に返すので、衣装の並びは引数の順のまま保たれる。
+        let! costumes = costumePaths |> List.map readCostume |> Task.WhenAll
         let! quotes = readQuotes skillDirectory
         let! json = File.ReadAllTextAsync jsonPath.PathExport
         let! template = File.ReadAllTextAsync templatePath.PathExport
@@ -320,8 +317,8 @@ let writeSkill
                 template
                 { Caller = caller
                   CharacterPath = characterPath
-                  Character = OpenWebui.parseFrontmatter characterPath character
-                  Costumes = List.ofSeq costumes
+                  Character = Frontmatter.parse characterPath character
+                  Costumes = List.ofArray costumes
                   Quotes = quotes
                   Appellation = Appellation.ofJson json }
 

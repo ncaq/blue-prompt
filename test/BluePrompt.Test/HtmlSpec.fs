@@ -43,6 +43,11 @@ let ``空白だけの段落は落ちる`` () =
     Assert.Equal("本文\n", markdown content)
 
 [<Fact>]
+let ``空白の連なりは1つの空白へ潰れる`` () =
+    // ソースの字下げや改行と、幅を取るための詰め物のノーブレークスペースは、本文の空白1つとして読む。
+    Assert.Equal("a b\n", markdown [ Text.p "a  \t\n&nbsp; b" ])
+
+[<Fact>]
 let ``強調の端の空白は外へ出る`` () =
     // 記号の内側に空白があると、Markdownでは強調として読まれない。
     let content =

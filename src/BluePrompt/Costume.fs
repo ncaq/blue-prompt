@@ -12,6 +12,14 @@ module BluePrompt.Costume
 open System
 open BluePrompt.Article
 
+/// 節を分けている見出しの深さ。wikiruの記事はh2で節を分ける。
+[<Literal>]
+let sectionLevel = 2
+
+/// 節の直下の見出しの深さ。節の中の区分はh3から始まる。
+[<Literal>]
+let subsectionLevel = 3
+
 /// キーと値の1項目。「名前: ユウカ」のような組。値が空欄の項目は値が空の並びになる。
 type Entry =
     { Key: Inline list; Value: Inline list }

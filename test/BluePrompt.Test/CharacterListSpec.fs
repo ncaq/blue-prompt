@@ -4,6 +4,7 @@ open System
 open Falco.Markup
 open Xunit
 open BluePrompt.CharacterList
+open BluePrompt.Test
 
 /// 一覧の生徒1人分の行を組み立てる。
 /// 先頭のセルがレアリティで、アイコンに個別ページへのリンクが張られ、
@@ -53,4 +54,4 @@ let ``先頭のセルがレアリティではない行は読み飛ばす`` () =
 let ``生徒の行が1つも無ければEntryNotFoundを送出する`` () =
     // 構造が変わって全滅した時に、漏れが無いという結果にしない。
     let html = renderTable [ Elem.tr [] [ Elem.td [] [ Text.raw "名前" ] ] ]
-    Assert.Throws<EntryNotFound>(fun () -> parseHtml html |> ignore) |> ignore
+    Expect.raises EntryNotFound (fun () -> parseHtml html)
