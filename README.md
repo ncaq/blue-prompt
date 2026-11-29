@@ -626,6 +626,10 @@ blue-prompt open-webui model --skill <スキルディレクトリ> --output <出
 blue-prompt open-webui knowledge --skill <スキルディレクトリ> --output <出力ディレクトリ>
 ```
 
+`--skill`と`--output`の組は繰り返して渡せて、渡した順に対応します。
+全スキル分の生成は、起動のたびに掛かるランタイムの立ち上げを1回で済ませるために、
+この形で全ての組を1回の起動へ渡しています。
+
 生成したModelとKnowledgeは以下で対象インスタンスへ同期できます。
 
 ```console

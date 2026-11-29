@@ -269,6 +269,83 @@ let ``character.mdを読めない対象は呼び名と理由を表示して非0�
     Assert.Contains(SkillFile.character, message)
 
 [<Fact>]
+let ``スキルと出力先の組は渡した順に対応する`` () =
+    let parser = ArgumentParser.Create<Program.SkillOutput.Args>()
+
+    let pairs =
+        Program.skillOutputs (
+            parser.Parse
+                [| "--skill"
+                   "skills/yuuka"
+                   "--output"
+                   "yuuka.json"
+                   "--skill"
+                   "skills/noa"
+                   "--output"
+                   "noa.json" |]
+        )
+
+    Assert.Equal<(string * string) list>(
+        [ "skills/yuuka", "yuuka.json"; "skills/noa", "noa.json" ],
+        pairs
+    )
+
+[<Fact>]
+let ``スキルと出力先の数が揃わないopen-webui modelは非0を返す`` () =
+    // 黙って短い方に合わせると、出力されないスキルがあってもビルドが通ってしまう。
+    Assert.Equal(
+        1,
+        Program.main
+            [| "open-webui"
+               "model"
+               "--skill"
+               "skills/yuuka"
+               "--skill"
+               "skills/noa"
+               "--output"
+               "yuuka.json" |]
+    )
+
+[<Fact>]
+let ``open-webui modelは1回の起動で渡した組を全て書き出す`` () =
+    let root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+
+    let skill (name: string) =
+        let directory = Path.Combine(root, "skills", name)
+        Directory.CreateDirectory directory |> ignore
+
+        File.WriteAllText(
+            Path.Combine(directory, "SKILL.md"),
+            $"---\nname: %s{name}\ndescription: 説明\n---\n\n本文\n"
+        )
+
+        directory
+
+    let output (name: string) =
+        Path.Combine(root, "out", $"%s{name}.json")
+
+    try
+        Assert.Equal(
+            0,
+            Program.main
+                [| "open-webui"
+                   "model"
+                   "--skill"
+                   skill "yuuka"
+                   "--output"
+                   output "yuuka"
+                   "--skill"
+                   skill "noa"
+                   "--output"
+                   output "noa" |]
+        )
+
+        Assert.True(File.Exists(output "yuuka"))
+        Assert.True(File.Exists(output "noa"))
+    finally
+        Directory.Delete(root, true)
+
+[<Fact>]
 let ``コマンドライン引数から接続情報を組み立てられる`` () =
     let parser = ArgumentParser.Create<Program.Sync.Args>()
 
