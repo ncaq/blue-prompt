@@ -8,6 +8,7 @@ open System
 open System.IO
 open System.Threading.Tasks
 open AngleSharp.Dom
+open Singulink.IO
 open XParsec
 open XParsec.Parsers
 open XParsec.CharParsers
@@ -421,13 +422,10 @@ let sourceLine: Parse.TextParser<string> = pstring "出典: " >>. Markdown.inlin
 let knowledgeHeader (pageName: string) : string = sourceHeader (pageUri pageName)
 
 /// 出力先の親ディレクトリを作ってからファイルへ書き出す。
-let private writeFile (outputPath: string) (content: string) : Task<unit> =
+let private writeFile (outputPath: IAbsoluteFilePath) (content: string) : Task<unit> =
     task {
-        match Path.GetDirectoryName outputPath with
-        | Str.NullOrEmpty -> ()
-        | Str.NonEmpty directory -> Directory.CreateDirectory directory |> ignore
-
-        do! File.WriteAllTextAsync(outputPath, content)
+        outputPath.ParentDirectory.Create()
+        do! File.WriteAllTextAsync(outputPath.PathExport, content)
     }
 
 /// wikiruのページを取得し、編集リンクを片付けてノイズを除いたDOMをactionへ渡してその結果を返す。
@@ -456,7 +454,10 @@ let fetchMarkdown (pageName: string) : Task<string> =
 /// 整形は掛けず、書き出したパスを返す。
 /// 一括生成では複数の書き出しを終えてからnix fmtを1回で掛けるため、
 /// 整形の呼び出しは書き出しと分けてTargetが持つ。
-let writeKnowledge (pageName: string) (outputPath: string) : Task<string list> =
+let writeKnowledge
+    (pageName: string)
+    (outputPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
     task {
         let! markdown = fetchMarkdown pageName
         do! writeFile outputPath (knowledgeHeader pageName + markdown)
@@ -465,7 +466,7 @@ let writeKnowledge (pageName: string) (outputPath: string) : Task<string list> =
 
 /// wikiruの記事を記事の木として読み、Markdownへ書き出す前の構造をJSONで書き出す。
 /// ノイズの組や読み方を調整する時に、解釈した構造を確認するための入口。
-let writeArticleJson (pageName: string) (outputPath: string) : Task<unit> =
+let writeArticleJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
         let! article = fetchArticle WikiruDom.articleNoise pageName
         do! writeFile outputPath (JsonCodec.serialize article)
@@ -504,7 +505,7 @@ let fetchUnplayableArticle (pageName: string) : Task<Article> =
 
 /// wikiruの生徒個別ページを生徒個別ページの型として読み、その構造をJSONで書き出す。
 /// 節が専用の型に入っているかを確認するための入口。
-let writeCostumeJson (pageName: string) (outputPath: string) : Task<unit> =
+let writeCostumeJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
         let! costume = fetchCostume WikiruDom.costumeNoise studentSectionTitles pageName
         do! writeFile outputPath (JsonCodec.serialize costume)
@@ -696,13 +697,6 @@ let unplayableSkillMarkdown (skillName: string) (pageName: string) (article: Art
 
     costumeSkillMarkdown "character" "登場人物" skillName pageName displayName sections (render article)
 
-/// SKILL.mdの出力先のディレクトリ。スキルのディレクトリそのもの。
-let private skillDirectoryOf (outputPath: string) : string =
-    match Path.GetDirectoryName outputPath with
-    | Str.NullOrEmpty ->
-        raise (ArgumentException($"スキル名を導出するディレクトリがありません: %s{outputPath}", nameof outputPath))
-    | Str.NonEmpty directory -> directory
-
 /// 生徒個別ページと同じ形のページを読み、組み立てたSKILL.mdとして書き出す。
 /// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
 /// 整形は掛けず、書き出したパスを返す。
@@ -710,10 +704,10 @@ let private writeCostumeSkill
     (fetch: string -> Task<Article>)
     (build: string -> string -> Article -> string)
     (pageName: string)
-    (outputPath: string)
-    : Task<string list> =
+    (outputPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
     task {
-        let skillName = Path.GetFileName(skillDirectoryOf outputPath)
+        let skillName = outputPath.ParentDirectory.Name
         let! article = fetch pageName
         do! writeFile outputPath (build skillName pageName article)
         return [ outputPath ]
@@ -723,20 +717,18 @@ let private writeCostumeSkill
 /// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
 /// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
 /// SKILL.mdと同じ1回の取得から書くので、2つの生成物が別の版のページから作られることは無い。
-let writeStudentSkill (pageName: string) (outputPath: string) : Task<string list> =
+let writeStudentSkill
+    (pageName: string)
+    (outputPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
     task {
-        let skillDirectory = skillDirectoryOf outputPath
-        let jsonPath = Path.Combine(skillDirectory, SkillFile.skillJson)
+        let skillDirectory = outputPath.ParentDirectory
+        let jsonPath = skillDirectory + SkillFile.skillJson
 
         let! costume = fetchCostume WikiruDom.costumeNoise studentSectionTitles pageName
+        let article = CostumeWriter.toArticle costume
 
-        do!
-            writeFile
-                outputPath
-                (studentSkillMarkdown
-                    (Path.GetFileName skillDirectory)
-                    pageName
-                    (CostumeWriter.toArticle costume))
+        do! writeFile outputPath (studentSkillMarkdown skillDirectory.Name pageName article)
 
         do! writeFile jsonPath (JsonCodec.serialize costume)
         return [ outputPath; jsonPath ]
@@ -747,7 +739,10 @@ let ofSkillJson (json: string) : Costume.Costume =
     JsonCodec.deserialize<Costume.Costume> json
 
 /// wikiruのプレイアブルではない登場人物のページを読み、SKILL.mdとして書き出す。
-let writeUnplayableSkill (pageName: string) (outputPath: string) : Task<string list> =
+let writeUnplayableSkill
+    (pageName: string)
+    (outputPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
     writeCostumeSkill fetchUnplayableArticle unplayableSkillMarkdown pageName outputPath
 
 /// wikiruのキャラ呼称表ページを構造化データへパースし、
@@ -757,9 +752,9 @@ let writeUnplayableSkill (pageName: string) (outputPath: string) : Task<string l
 /// 整形は掛けず、書き出した2つのパスを返す。
 let writeAppellation
     (pageName: string)
-    (markdownPath: string)
-    (jsonPath: string)
-    : Task<string list> =
+    (markdownPath: IAbsoluteFilePath)
+    (jsonPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
     task {
         let! entries = fetchPage WikiruDom.structuredNoise pageName Appellation.parse
 
@@ -787,7 +782,11 @@ let fetchCharacterListPages (pageName: string) : Task<string list> =
 /// wikiruの学校別キャラクター一覧ページを構造化データへパースし、
 /// LLM参照用のreference.mdと機械読み出し用のJSONを書き出す。
 /// 整形は掛けず、書き出したパスを返す。
-let writeSchool (pageName: string) (markdownPath: string) (jsonPath: string) : Task<string list> =
+let writeSchool
+    (pageName: string)
+    (markdownPath: IAbsoluteFilePath)
+    (jsonPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
     task {
         let! entries = fetchSchoolEntries pageName
         do! writeFile markdownPath (knowledgeHeader pageName + School.toReferenceMarkdown entries)

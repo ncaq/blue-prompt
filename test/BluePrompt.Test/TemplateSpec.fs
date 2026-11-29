@@ -2,6 +2,7 @@ module BluePrompt.Test.TemplateSpec
 
 open Xunit
 open BluePrompt.Template
+open BluePrompt.Test
 
 /// テンプレートを組み立てるテストで、波括弧の数を自前で書かずに済むようにする。
 /// 補間された文字列の中では引用符付きの文字列リテラルを書けないため、束縛して使う。
@@ -75,18 +76,21 @@ let ``差し込んだ値の中のプレースホルダは展開されない`` ()
 
     Assert.Equal(Ok "{{voice}} 展開された", render values $"%s{appellation} %s{voice}")
 
+/// テンプレートの出どころとして添えるパス。
+let private templatePath = TestPaths.fakeFile "SKILL.template.md"
+
 [<Fact>]
 let ``renderOrFailはテンプレートへ差し込む`` () =
-    Assert.Equal("呼称", renderOrFail "SKILL.template.md" (Map [ "appellation", "呼称" ]) appellation)
+    Assert.Equal("呼称", renderOrFail templatePath (Map [ "appellation", "呼称" ]) appellation)
 
 [<Fact>]
 let ``renderOrFailは食い違ったテンプレートのパスを添えて止まる`` () =
     let error =
         Assert.Throws<PlaceholderMismatch>(fun () ->
-            renderOrFail "SKILL.template.md" (Map [ "appellation", "呼称" ]) "本文だけ" |> ignore)
+            renderOrFail templatePath (Map [ "appellation", "呼称" ]) "本文だけ" |> ignore)
 
     match error :> exn with
     | PlaceholderMismatch(path, mismatch) ->
-        Assert.Equal("SKILL.template.md", path)
+        Assert.Equal(templatePath, path)
         Assert.Equal<string list>([ "appellation" ], mismatch.Unused)
     | unexpected -> failwith $"想定外の例外です: %O{unexpected}"

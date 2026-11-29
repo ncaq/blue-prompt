@@ -13,12 +13,14 @@ open System.Net
 open System.Net.Http
 open System.Text.Json
 open System.Threading.Tasks
+open Singulink.IO
 open WireMock.RequestBuilders
 open WireMock.ResponseBuilders
 open WireMock.Server
 open Xunit
 open BluePrompt
 open BluePrompt.OpenWebuiSync
+open BluePrompt.Test
 
 /// 受け取ったリクエスト1つ分の、テストが確かめる内容。
 type private ReceivedRequest =
@@ -113,12 +115,15 @@ let private knowledgeRoutes =
     |> Map.add ("POST", "/api/v1/knowledge/collection-id/file/add") (200, "{}")
 
 /// ModelFormのJSON群をテスト用の一時ディレクトリへ書き出す。
-let private makeModelsDirectory (forms: OpenWebui.ModelForm list) : string =
-    let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-    Directory.CreateDirectory directory |> ignore
+let private makeModelsDirectory (forms: OpenWebui.ModelForm list) : IAbsoluteDirectoryPath =
+    let directory = TestPaths.temporaryDirectory ()
+    directory.Create()
 
     for form in forms do
-        File.WriteAllText(Path.Combine(directory, $"%s{form.Id}.json"), OpenWebui.toJson form)
+        File.WriteAllText(
+            (directory + Paths.parseRelativeFile $"%s{form.Id}.json").PathExport,
+            OpenWebui.toJson form
+        )
 
     directory
 
@@ -154,34 +159,36 @@ let private makeFormWithKnowledge (id: string) (knowledgeNames: string list) : O
                 FunctionCalling = Some OpenWebui.legacyFunctionCalling } }
 
 /// Knowledgeコレクションの定義一式をテスト用の一時ディレクトリへ書き出す。
-let private makeKnowledgeDirectory (collections: (string * (string * string) list) list) : string =
-    let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+let private makeKnowledgeDirectory
+    (collections: (string * (string * string) list) list)
+    : IAbsoluteDirectoryPath =
+    let directory = TestPaths.temporaryDirectory ()
 
     for name, files in collections do
-        let collectionDirectory = Path.Combine(directory, name)
-
-        let filesDirectory =
-            Path.Combine(collectionDirectory, OpenWebuiKnowledge.filesDirectoryName)
-
-        Directory.CreateDirectory filesDirectory |> ignore
+        let collectionDirectory = directory + Paths.parseRelativeDirectory name
+        let filesDirectory = collectionDirectory + OpenWebuiKnowledge.filesDirectory
+        filesDirectory.Create()
 
         File.WriteAllText(
-            Path.Combine(collectionDirectory, OpenWebuiKnowledge.formFileName),
+            (collectionDirectory + OpenWebuiKnowledge.formFile).PathExport,
             OpenWebuiKnowledge.toJson
                 { Name = name
                   Description = $"%s{name}の説明" }
         )
 
         for fileName, content in files do
-            File.WriteAllText(Path.Combine(filesDirectory, fileName), content)
+            File.WriteAllText(
+                (filesDirectory + Paths.parseRelativeFile fileName).PathExport,
+                content
+            )
 
     directory
 
 /// `knowledgeRoutes`が作成を受け付けるコレクションを1つだけ持つ定義一式。
-let private makeAppellationDirectory () : string =
+let private makeAppellationDirectory () : IAbsoluteDirectoryPath =
     makeKnowledgeDirectory [ "appellation", [ "a.md", "呼称A" ] ]
 
-let private makeOptions (server: FixedServer) (directory: string) : Options =
+let private makeOptions (server: FixedServer) (directory: IAbsoluteDirectoryPath) : Options =
     { ModelsDirectory = directory
       Url = server.Url
       BaseModelId = None
@@ -252,8 +259,8 @@ let ``起動の確認が成功するまでやり直してから同期する`` ()
 let ``APIキーのファイルを指定するとBearerヘッダとして送られる`` () : Task =
     withFixedServer modelRoutes (fun server ->
         task {
-            let apiKeyPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-            File.WriteAllText(apiKeyPath, "secret-key\n")
+            let apiKeyPath = TestPaths.temporaryFile ()
+            File.WriteAllText(apiKeyPath.PathExport, "secret-key\n")
 
             let options =
                 { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
@@ -351,7 +358,7 @@ let ``同じidのModel定義が複数あるとSyncErrorで止まる`` () : Task 
             let directory = makeModelsDirectory [ makeForm "yuuka" ]
             // 別のファイル名で同じidの定義を置く。
             File.WriteAllText(
-                Path.Combine(directory, "duplicated.json"),
+                (directory + Paths.parseRelativeFile "duplicated.json").PathExport,
                 OpenWebui.toJson (makeForm "yuuka")
             )
 
@@ -368,15 +375,11 @@ let ``同じ名前のKnowledgeコレクションが複数あるとSyncErrorで�
             let directory = makeKnowledgeDirectory [ "appellation", [ "a.md", "呼称A" ] ]
 
             // 別のディレクトリ名で同じ名前の定義を置く。
-            let duplicated = Path.Combine(directory, "duplicated")
-
-            Directory.CreateDirectory(
-                Path.Combine(duplicated, OpenWebuiKnowledge.filesDirectoryName)
-            )
-            |> ignore
+            let duplicated = directory + Paths.parseRelativeDirectory "duplicated"
+            (duplicated + OpenWebuiKnowledge.filesDirectory).Create()
 
             File.WriteAllText(
-                Path.Combine(duplicated, OpenWebuiKnowledge.formFileName),
+                (duplicated + OpenWebuiKnowledge.formFile).PathExport,
                 OpenWebuiKnowledge.toJson
                     { Name = "appellation"
                       Description = "重複した定義" }

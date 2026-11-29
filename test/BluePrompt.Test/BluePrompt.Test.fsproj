@@ -4,9 +4,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="TestPaths.fs" />
     <Compile Include="HtmlFixture.fs" />
     <Compile Include="MockServer.fs" />
     <Compile Include="ParseSpec.fs" />
+    <Compile Include="PathsSpec.fs" />
     <Compile Include="HtmlSpec.fs" />
     <Compile Include="ListingSpec.fs" />
     <Compile Include="MarkdownWriterSpec.fs" />

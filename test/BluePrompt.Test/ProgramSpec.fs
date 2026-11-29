@@ -3,8 +3,10 @@ module BluePrompt.Test.ProgramSpec
 open System
 open System.IO
 open Argu
+open Singulink.IO
 open Xunit
 open BluePrompt
+open BluePrompt.Test
 
 /// 末端のサブコマンドの、コマンド名とそこへ辿り着く引数の組。
 /// 判別共用体で宣言した順に並べる。
@@ -198,13 +200,13 @@ let ``階層を指定したヘルプの要求も0を返す`` () =
 
 [<Fact>]
 let ``同期の失敗は理由だけを表示して非0を返す`` () =
-    let temporary = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-    let models = Path.Combine(temporary, "models")
-    let knowledge = Path.Combine(temporary, "knowledge")
-    Directory.CreateDirectory models |> ignore
+    let temporary = TestPaths.temporaryDirectory ()
+    let models = temporary + Paths.parseRelativeDirectory "models"
+    let knowledge = temporary + Paths.parseRelativeDirectory "knowledge"
+    models.Create()
     // 定義のファイルを欠いたコレクションのディレクトリで、生成物の読み込みを失敗させる。
     // 起動待ちより前に落ちるので、インスタンスが無くてもこの分岐を通せる。
-    Directory.CreateDirectory(Path.Combine(knowledge, "broken")) |> ignore
+    (knowledge + Paths.parseRelativeDirectory "broken").Create()
 
     Assert.Equal(
         1,
@@ -212,25 +214,25 @@ let ``同期の失敗は理由だけを表示して非0を返す`` () =
             [| "open-webui"
                "sync"
                "--model"
-               models
+               models.PathExport
                "--base-url"
                "http://localhost:8080"
                "--knowledge"
-               knowledge |]
+               knowledge.PathExport |]
     )
 
 [<Fact>]
 let ``実在しないナレッジを挙げたcharacter.mdは名前を並べて非0を返す`` () =
     // 例外の既定のメッセージには実在しない名前が乗らないため、
     // ハンドラを外すとスタックトレースだけが出て止まった理由が消える。
-    let root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+    let root = TestPaths.temporaryDirectory ()
 
     for skill in Manifest.rolePlaySkills do
-        let directory = Path.Combine(root, skill.Output)
-        Directory.CreateDirectory directory |> ignore
+        let directory = root + skill.Output
+        directory.Create()
 
         File.WriteAllText(
-            Path.Combine(directory, SkillFile.character),
+            (directory + SkillFile.character).PathExport,
             "---\nname: skill\ndescription: 説明\nknowledge: costume-nobody\n---\n\n本文\n"
         )
 
@@ -239,44 +241,45 @@ let ``実在しないナレッジを挙げたcharacter.mdは名前を並べて�
     Console.SetError captured
 
     try
-        Assert.Equal(1, Program.main [| "roleplay"; "all"; "--root"; root |])
+        Assert.Equal(1, Program.main [| "roleplay"; "all"; "--root"; root.PathExport |])
     finally
         Console.SetError original
-        Directory.Delete(root, true)
+        root.Delete(recursive = true)
 
     let message = captured.ToString()
-    Assert.Contains(SkillFile.character, message)
+    Assert.Contains(SkillFile.character.Name, message)
     Assert.Contains("costume-nobody", message)
 
 [<Fact>]
 let ``character.mdを読めない対象は呼び名と理由を表示して非0を返す`` () =
     // 読み込みの例外をそのまま通すと、未処理の例外としてスタックトレースが出て落ちる。
-    let root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-    Directory.CreateDirectory root |> ignore
+    let root = TestPaths.temporaryDirectory ()
+    root.Create()
 
     let captured = new StringWriter()
     let original = Console.Error
     Console.SetError captured
 
     try
-        Assert.Equal(1, Program.main [| "roleplay"; "all"; "--root"; root |])
+        Assert.Equal(1, Program.main [| "roleplay"; "all"; "--root"; root.PathExport |])
     finally
         Console.SetError original
-        Directory.Delete(root, true)
+        root.Delete(recursive = true)
 
     let message = captured.ToString()
     // 最初の対象で止まり、その呼び名と読めなかったファイルが理由に残る。
     let first = List.head Manifest.rolePlaySkills
     Assert.Contains($"%s{Target.rolePlayName first}: ", message)
-    Assert.Contains(SkillFile.character, message)
+    Assert.Contains(SkillFile.character.Name, message)
 
 [<Fact>]
 let ``スキルと出力先の組は渡した順に対応する`` () =
     let parser = ArgumentParser.Create<Program.SkillOutput.Args>()
 
     let pairs =
-        Program.skillOutputs (
-            parser.Parse
+        Program.skillOutputs
+            Paths.resolveFile
+            (parser.Parse
                 [| "--skill"
                    "skills/yuuka"
                    "--output"
@@ -284,36 +287,52 @@ let ``スキルと出力先の組は渡した順に対応する`` () =
                    "--skill"
                    "skills/noa"
                    "--output"
-                   "noa.json" |]
-        )
+                   "noa.json" |])
 
-    Assert.Equal<(string * string) list>(
-        [ "skills/yuuka", "yuuka.json"; "skills/noa", "noa.json" ],
+    // 相対パスはカレントディレクトリを基準に解決される。
+    let current = DirectoryPath.GetCurrent()
+
+    Assert.Equal<(IAbsoluteDirectoryPath * IAbsoluteFilePath) list>(
+        [ current + Paths.parseRelativeDirectory "skills/yuuka",
+          current + Paths.parseRelativeFile "yuuka.json"
+          current + Paths.parseRelativeDirectory "skills/noa",
+          current + Paths.parseRelativeFile "noa.json" ],
         pairs
+    )
+
+[<Fact>]
+let ``読めないパスの引数は使い方の誤りとして非0を返す`` () =
+    // 末尾の空白はSingulinkが既定で拒否する名前で、パスの解決で失敗する。
+    // 解決の例外を素通りさせると、スタックトレースを出して落ちる。
+    Assert.Equal(
+        1,
+        Program.main [| "wikiru"; "knowledge"; "--page"; "ページ"; "--output"; "out.md " |]
     )
 
 /// 一時ディレクトリの下に、変換できる最小のスキルと出力先の置き場を用意して検査を走らせる。
 /// 検査へは、名前からスキルのディレクトリを作る関数と、名前から出力先のパスを作る関数を渡す。
+/// どちらもコマンドライン引数へそのまま渡す文字列を返す。
 let private withSkills (check: (string -> string) -> (string -> string) -> unit) : unit =
-    let root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+    let root = TestPaths.temporaryDirectory ()
 
     let skill (name: string) =
-        let directory = Path.Combine(root, "skills", name)
-        Directory.CreateDirectory directory |> ignore
+        let directory = root + Paths.parseRelativeDirectory $"skills/%s{name}"
+        directory.Create()
 
         File.WriteAllText(
-            Path.Combine(directory, SkillFile.skill),
+            (directory + SkillFile.skill).PathExport,
             $"---\nname: %s{name}\ndescription: 説明\n---\n\n本文\n"
         )
 
-        directory
+        directory.PathExport
 
-    let output (name: string) = Path.Combine(root, "out", name)
+    let output (name: string) =
+        (root + Paths.parseRelativeFile $"out/%s{name}").PathExport
 
     try
         check skill output
     finally
-        Directory.Delete(root, true)
+        root.Delete(recursive = true)
 
 [<Fact>]
 let ``スキルと出力先の数が揃わないopen-webui modelは何も書き出さずに非0を返す`` () =
@@ -379,15 +398,12 @@ let ``open-webui knowledgeは1回の起動で渡した組を対応する出力�
         )
 
         for name, other in [ "yuuka", "noa"; "noa", "yuuka" ] do
-            let form =
-                File.ReadAllText(Path.Combine(output name, OpenWebuiKnowledge.formFileName))
+            let directory = Paths.resolveDirectory (output name)
+            let form = File.ReadAllText (directory + OpenWebuiKnowledge.formFile).PathExport
 
             Assert.Contains($"\"%s{name}\"", form)
             Assert.DoesNotContain($"\"%s{other}\"", form)
-
-            Assert.True(
-                Directory.Exists(Path.Combine(output name, OpenWebuiKnowledge.filesDirectoryName))
-            ))
+            Assert.True (directory + OpenWebuiKnowledge.filesDirectory).Exists)
 
 [<Fact>]
 let ``コマンドライン引数から接続情報を組み立てられる`` () =
@@ -410,13 +426,13 @@ let ``コマンドライン引数から接続情報を組み立てられる`` ()
                    "/tmp/rag-template.txt" |]
         )
 
-    Assert.Equal("/tmp/models", options.ModelsDirectory)
+    Assert.Equal(Paths.resolveDirectory "/tmp/models", options.ModelsDirectory)
     // 末尾スラッシュの正規化はOpenWebuiSync側の責務なので、ここでは素通しする。
     Assert.Equal("http://localhost:8080/", options.Url)
     Assert.Equal(Some "qwen3:32b", options.BaseModelId)
-    Assert.Equal(Some "/run/credentials/api-key", options.ApiKeyFile)
-    Assert.Equal(Some "/tmp/knowledge", options.KnowledgeDirectory)
-    Assert.Equal(Some "/tmp/rag-template.txt", options.RagTemplateFile)
+    Assert.Equal(Some(Paths.resolveFile "/run/credentials/api-key"), options.ApiKeyFile)
+    Assert.Equal(Some(Paths.resolveDirectory "/tmp/knowledge"), options.KnowledgeDirectory)
+    Assert.Equal(Some(Paths.resolveFile "/tmp/rag-template.txt"), options.RagTemplateFile)
 
 [<Fact>]
 let ``省略できるオプションを渡さなければNoneのままになる`` () =

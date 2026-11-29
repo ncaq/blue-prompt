@@ -1,25 +1,29 @@
 module BluePrompt.Test.OpenWebuiSpec
 
 open System.IO
+open Singulink.IO
 open Xunit
 open BluePrompt
 open BluePrompt.OpenWebui
+open BluePrompt.Test
 
 /// スキルディレクトリをテスト用の一時ディレクトリへ組み立てる。
-let private makeSkillDirectory (files: (string * string) list) : string =
-    let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-    Directory.CreateDirectory directory |> ignore
+let private makeSkillDirectory (files: (string * string) list) : IAbsoluteDirectoryPath =
+    let directory = TestPaths.temporaryDirectory ()
+    directory.Create()
 
     for fileName, content in files do
-        let path = Path.Combine(directory, fileName)
-
-        match Path.GetDirectoryName path with
-        | Str.NullOrEmpty -> ()
-        | Str.NonEmpty parent -> Directory.CreateDirectory parent |> ignore
-
-        File.WriteAllText(path, content)
+        let path = directory + Paths.parseRelativeFile fileName
+        path.ParentDirectory.Create()
+        File.WriteAllText(path.PathExport, content)
 
     directory
+
+/// フロントマターを読む時に出どころとして添えるパス。
+let private characterPath = TestPaths.fakeFile "character.md"
+
+/// Modelの定義を読む時に出どころとして添えるパス。
+let private modelPath = TestPaths.fakeFile "yuuka.json"
 
 [<Literal>]
 let private skillMd =
@@ -104,17 +108,27 @@ let ``表示名の括弧やtitleがあっても参照先を読み違えない`` 
 
 /// 参照ファイルの解決をスキルディレクトリの上で試す。
 /// 解決はKnowledgeの組み立てが使うもので、Modelの本文はリンクを持たない。
-let private resolve (files: (string * string) list) (body: string) : (string * string) list =
+let private resolve
+    (files: (string * string) list)
+    (body: string)
+    : (IRelativeFilePath * IAbsoluteFilePath) list =
     let directory = makeSkillDirectory files
-    resolveReferences directory (Path.Combine(directory, "SKILL.md")) body
+    resolveReferences directory (directory + SkillFile.skill) body
 
 [<Fact>]
 let ``サブディレクトリの参照ファイルも解決される`` () =
+    let resolved =
+        resolve [ "sub/data.md", "# 入れ子\n\n中身。\n" ] "[data.md](./sub/data.md)"
+
     Assert.Equal<string list>(
         [ "sub/data.md" ],
-        resolve [ "sub/data.md", "# 入れ子\n\n中身。\n" ] "[data.md](./sub/data.md)"
-        |> List.map fst
+        resolved |> List.map (fun (relative, _) -> relative.PathDisplay)
     )
+
+    // 実際のパスは書かれた相対パスをスキルディレクトリへ足したもの。
+    for relative, path in resolved do
+        Assert.Equal(relative.Name, path.Name)
+        Assert.Equal("sub", path.ParentDirectory.Name)
 
 [<Fact>]
 let ``ディレクトリを遡る参照はSkillFormatErrorになる`` () =
@@ -122,10 +136,18 @@ let ``ディレクトリを遡る参照はSkillFormatErrorになる`` () =
     |> ignore
 
 [<Fact>]
+let ``途中で遡って中へ戻る参照もSkillFormatErrorになる`` () =
+    // 畳めばスキルディレクトリの中を指すが、`..`を持つ相対パスはそもそも読まない。
+    // 外へ出ないことを、畳んだ結果ではなく書かれた形で言えるようにするため。
+    Assert.Throws<SkillFormatError>(fun () ->
+        resolve [ "data.md", "# 中身\n" ] "[data.md](sub/../data.md)" |> ignore)
+    |> ignore
+
+[<Fact>]
 let ``絶対パスの参照はSkillFormatErrorになる`` () =
-    // Path.Combineは絶対パスを渡されると連結せずそれ自体を返すため、
-    // `..`を含むかどうかだけを見る検査ではスキルディレクトリの外へ抜けられる。
-    // 内容はKnowledgeとして外部へ送られる。
+    // 絶対パスは`.`と`..`を持たない相対パスとして読めないので、
+    // スキルディレクトリへ足す前に止まる。
+    // 内容はKnowledgeとして外部へ送られるため、外のファイルを読ませない。
     Assert.Throws<SkillFormatError>(fun () -> resolve [] "[passwd](/etc/passwd)" |> ignore)
     |> ignore
 
@@ -148,7 +170,7 @@ let ``Rawはフロントマターを解釈せずそのまま返す`` () =
     let content =
         "---\nname: yuuka\ndescription: Role-play as Yuuka\nunknown: 値\n---\n\n本文\n"
 
-    let frontmatter = parseFrontmatter "character.md" content
+    let frontmatter = parseFrontmatter characterPath content
 
     Assert.Equal(
         "---\nname: yuuka\ndescription: Role-play as Yuuka\nunknown: 値\n---",
@@ -163,14 +185,14 @@ let ``フロントマターの値はYAMLとして読まれる`` () =
     let content =
         "---\nname: yuuka\ndescription: \"Role-play: [Yuuka]\"\nuser-invocable: false\n---\n\n本文\n"
 
-    let frontmatter = parseFrontmatter "character.md" content
+    let frontmatter = parseFrontmatter characterPath content
 
     Assert.Equal("Role-play: [Yuuka]", frontmatter.Description)
 
 [<Fact>]
 let ``YAMLとして読めないフロントマターはSkillFormatErrorになる`` () =
     Assert.Throws<SkillFormatError>(fun () ->
-        parseFrontmatter "character.md" "---\nname: [yuuka\ndescription: desc\n---\n\n本文\n"
+        parseFrontmatter characterPath "---\nname: [yuuka\ndescription: desc\n---\n\n本文\n"
         |> ignore)
     |> ignore
 
@@ -178,7 +200,7 @@ let ``YAMLとして読めないフロントマターはSkillFormatErrorになる
 let ``閉じの区切り行が無いとSkillFormatErrorになる`` () =
     // 開始だけを見て通すと、フロントマターの全体が本文として流れ込む。
     Assert.Throws<SkillFormatError>(fun () ->
-        parseFrontmatter "character.md" "---\nname: yuuka\n\n本文\n" |> ignore)
+        parseFrontmatter characterPath "---\nname: yuuka\n\n本文\n" |> ignore)
     |> ignore
 
 [<Fact>]
@@ -186,7 +208,7 @@ let ``CRLFのファイルでもフロントマターと本文が分かれる`` (
     let content =
         "---\r\nname: yuuka\r\ndescription: Role-play as Yuuka\r\n---\r\n\r\n本文\r\n"
 
-    let frontmatter = parseFrontmatter "character.md" content
+    let frontmatter = parseFrontmatter characterPath content
 
     Assert.Equal("---\nname: yuuka\ndescription: Role-play as Yuuka\n---", frontmatter.Raw)
     Assert.Equal("本文", frontmatter.Body)
@@ -255,7 +277,7 @@ let ``管理対象へ後から足したフィールドが無い応答も読み�
   "is_active": true
 }"""
 
-    let form = ofJson "登録済みのModelの応答" json
+    let form = ofJson modelPath json
 
     Assert.Equal("yuuka", form.Id)
     Assert.Equal(None, form.BaseModelId)
@@ -279,7 +301,7 @@ let ``option型のフィールドがNoneのModelFormはtoJsonから読み戻せ�
     // 読み込みはnullもNoneとして読む必要がある。
     let json = toJson formWithoutOptions
     Assert.Contains("\"base_model_id\": null", json)
-    Assert.Equal(formWithoutOptions, ofJson "生成物" json)
+    Assert.Equal(formWithoutOptions, ofJson modelPath json)
 
 [<Fact>]
 let ``option型のフィールドがSomeのModelFormはtoJsonから読み戻せる`` () =
@@ -297,8 +319,8 @@ let ``option型のフィールドがSomeのModelFormはtoJsonから読み戻せ�
                 { formWithoutOptions.Params with
                     FunctionCalling = Some legacyFunctionCalling } }
 
-    Assert.Equal(form, ofJson "生成物" (toJson form))
+    Assert.Equal(form, ofJson modelPath (toJson form))
 
 [<Fact>]
 let ``nullだけのJSONはSkillFormatErrorになる`` () =
-    Assert.Throws<SkillFormatError>(fun () -> ofJson "空の応答" "null" |> ignore)
+    Assert.Throws<SkillFormatError>(fun () -> ofJson modelPath "null" |> ignore)

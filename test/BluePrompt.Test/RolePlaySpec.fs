@@ -2,10 +2,13 @@ module BluePrompt.Test.RolePlaySpec
 
 open System
 open System.IO
+open Singulink.IO
 open Xunit
+open BluePrompt
 open BluePrompt.Article
 open BluePrompt.Costume
 open BluePrompt.RolePlay
+open BluePrompt.Test
 
 /// 衣装のページのURL。
 let private pageSource (pageName: string) : Uri =
@@ -75,8 +78,8 @@ let ``取り消し線は本文の一部として残る`` () =
 let ``生徒個別スキルのskill.jsonは読み戻すと元の衣装になる`` () =
     // role-playスキルはwikiruへアクセスせず、このJSONだけから衣装を組み立てる。
     let original = costume "ユウカ" "おはよう" "注"
-    let json = BluePrompt.JsonCodec.serialize original
-    Assert.Equal(original, BluePrompt.Wikiru.ofSkillJson json)
+    let json = JsonCodec.serialize original
+    Assert.Equal(original, Wikiru.ofSkillJson json)
 
 [<Fact>]
 let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =
@@ -97,13 +100,13 @@ let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =
     | unexpected -> failwith $"想定外の例外です: %O{unexpected}"
 
 /// 代表的な発言を並べたquoteディレクトリを持つスキルのディレクトリを作る。
-let private makeQuoteDirectory (files: (string * string) list) : string =
-    let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-    let quoteDirectory = Path.Combine(directory, "quote")
-    Directory.CreateDirectory quoteDirectory |> ignore
+let private makeQuoteDirectory (files: (string * string) list) : IAbsoluteDirectoryPath =
+    let directory = TestPaths.temporaryDirectory ()
+    let quoteDirectory = directory + SkillFile.quote
+    quoteDirectory.Create()
 
     for name, content in files do
-        File.WriteAllText(Path.Combine(quoteDirectory, name), content)
+        File.WriteAllText((quoteDirectory + Paths.parseRelativeFile name).PathExport, content)
 
     directory
 
@@ -120,8 +123,8 @@ let ``readQuotesはファイル名の順に発言を読む`` () =
 [<Fact>]
 let ``quoteディレクトリの無いスキルは発言を持たない`` () =
     // 発言は手書きなので、用意していない生徒が居る。
-    let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
-    Directory.CreateDirectory directory |> ignore
+    let directory = TestPaths.temporaryDirectory ()
+    directory.Create()
 
     Assert.Empty((readQuotes directory).GetAwaiter().GetResult())
 
@@ -135,7 +138,7 @@ let ``見出しから始まらない発言はQuoteShapeErrorになる`` () =
             (readQuotes directory).GetAwaiter().GetResult() |> ignore)
 
     match error :> exn with
-    | QuoteShapeError path -> Assert.Equal("budget.md", Path.GetFileName path)
+    | QuoteShapeError path -> Assert.Equal("budget.md", path.Name)
     | unexpected -> failwith $"想定外の例外です: %O{unexpected}"
 
 [<Fact>]
@@ -159,6 +162,12 @@ let ``発言が無ければ節ごと消える`` () =
     // 見出しだけが残ると、中身の無い節を読ませることになる。
     Assert.Equal("", quotesMarkdown "ユウカ" [])
 
+/// character.mdの出どころとして添えるパス。
+let private characterPath = TestPaths.fakeFile "character.md"
+
+/// テンプレートの出どころとして添えるパス。
+let private templatePath = TestPaths.fakeFile "SKILL.template.md"
+
 [<Fact>]
 let ``knowledgeSkillsMarkdownは生徒のナレッジのスキル名を並べる`` () =
     // 全てのスキルが参照するappellationは、本文では別の文が扱うので除く。
@@ -166,7 +175,7 @@ let ``knowledgeSkillsMarkdownは生徒のナレッジのスキル名を並べる
 
     Assert.Equal(
         "- costume-yuuka\n- costume-yuuka-track",
-        knowledgeSkillsMarkdown "character.md" names
+        knowledgeSkillsMarkdown characterPath names
     )
 
 [<Fact>]
@@ -174,10 +183,10 @@ let ``生徒のナレッジが無いとKnowledgeSkillNotFoundになる`` () =
     // 参照先を挙げない壊れた文を書き出さない。
     let error =
         Assert.Throws<KnowledgeSkillNotFound>(fun () ->
-            knowledgeSkillsMarkdown "character.md" [ "appellation" ] |> ignore)
+            knowledgeSkillsMarkdown characterPath [ "appellation" ] |> ignore)
 
     match error :> exn with
-    | KnowledgeSkillNotFound path -> Assert.Equal("character.md", path)
+    | KnowledgeSkillNotFound path -> Assert.Equal(characterPath, path)
     | unexpected -> failwith $"想定外の例外です: %O{unexpected}"
 
 /// テンプレートの全てのプレースホルダを、
@@ -193,7 +202,7 @@ let private appellationSource =
     "https://bluearchive.wikiru.jp/?" + Uri.EscapeDataString "キャラ呼称表"
 
 /// 呼称表を1件だけ持つ文書を組み立てる。
-let private document (caller: string) : BluePrompt.Appellation.Document =
+let private document (caller: string) : Appellation.Document =
     { Source = appellationSource
       Entries =
         [ { School = "ミレニアム"
@@ -205,13 +214,13 @@ let private document (caller: string) : BluePrompt.Appellation.Document =
             Note = None } ] }
 
 /// 本文を持つcharacter.mdのフロントマター。
-let private characterOf (content: string) : BluePrompt.OpenWebui.Frontmatter =
-    BluePrompt.OpenWebui.parseFrontmatter "character.md" content
+let private characterOf (content: string) : OpenWebui.Frontmatter =
+    OpenWebui.parseFrontmatter characterPath content
 
 /// テンプレートへ差し込む値を一通り持つ、ユウカのrole-playスキル。
 let private yuuka: RolePlay =
     { Caller = "ユウカ"
-      CharacterPath = "character.md"
+      CharacterPath = characterPath
       Character =
         characterOf "---\nname: yuuka\ndescription: d\nknowledge: costume-yuuka\n---\n\n位置付け。\n"
       Costumes = [ costume "ユウカ" "おはよう" "注" ]
@@ -230,7 +239,7 @@ let ``renderSkillはフロントマターと差し込んだ本文を並べる`` 
 
     let skill =
         renderSkill
-            "SKILL.template.md"
+            templatePath
             template
             { yuuka with
                 Character = character
@@ -255,7 +264,7 @@ let ``renderSkillは呼称表に行が無い生徒でも表が無いことを書
     // 実装されたばかりの生徒は、wikiruの呼称表へ行が足されるまでレコードを持たない。
     let skill =
         renderSkill
-            "SKILL.template.md"
+            templatePath
             template
             { yuuka with
                 Appellation = document "ノア" }
@@ -270,7 +279,7 @@ let ``本文の無いcharacter.mdはCharacterBodyNotFoundになる`` () =
     let error =
         Assert.Throws<CharacterBodyNotFound>(fun () ->
             renderSkill
-                "SKILL.template.md"
+                templatePath
                 template
                 { yuuka with
                     Character =
@@ -279,7 +288,7 @@ let ``本文の無いcharacter.mdはCharacterBodyNotFoundになる`` () =
             |> ignore)
 
     match error :> exn with
-    | CharacterBodyNotFound path -> Assert.Equal("character.md", path)
+    | CharacterBodyNotFound path -> Assert.Equal(characterPath, path)
     | unexpected -> failwith $"想定外の例外です: %O{unexpected}"
 
 [<Fact>]
@@ -287,7 +296,7 @@ let ``衣装が無いとCostumeNotFoundになる`` () =
     // 衣装の節を1つも持たない本文を書き出さない。
     let error =
         Assert.Throws<CostumeNotFound>(fun () ->
-            renderSkill "SKILL.template.md" template { yuuka with Costumes = [] } |> ignore)
+            renderSkill templatePath template { yuuka with Costumes = [] } |> ignore)
 
     match error :> exn with
     | CostumeNotFound caller -> Assert.Equal("ユウカ", caller)
@@ -296,6 +305,6 @@ let ``衣装が無いとCostumeNotFoundになる`` () =
 [<Fact>]
 let ``renderSkillはテンプレートのプレースホルダが欠けると止まる`` () =
     // 差し込むはずの内容が黙って落ちないようにする。
-    Assert.Throws<BluePrompt.Template.PlaceholderMismatch>(fun () ->
-        renderSkill "SKILL.template.md" "{{caller}}\n" yuuka |> ignore)
+    Assert.Throws<Template.PlaceholderMismatch>(fun () ->
+        renderSkill templatePath "{{caller}}\n" yuuka |> ignore)
     |> ignore

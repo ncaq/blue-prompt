@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="Str.fs" />
     <Compile Include="Parse.fs" />
+    <Compile Include="Paths.fs" />
     <Compile Include="SkillFile.fs" />
     <Compile Include="Fmt.fs" />
     <Compile Include="Article.fs" />
@@ -43,6 +44,7 @@
     <PackageReference Include="FSharp.SystemTextJson" Version="1.4.36" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Polly.Core" Version="8.9.1" />
+    <PackageReference Include="Singulink.IO.FileSystem" Version="3.3.0" />
     <PackageReference Include="XParsec" Version="1.0.0" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>

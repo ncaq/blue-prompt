@@ -15,6 +15,7 @@ open AngleSharp.Dom
 open AngleSharp.Io
 open Polly
 open Polly.Retry
+open Singulink.IO
 
 /// HTTPステータスが成功以外だった時のURLとステータスコード。
 /// 接続拒否やDNS解決失敗などでレスポンス自体を得られなかった取得失敗は、
@@ -66,7 +67,7 @@ type Settings =
         /// 前から順に使い、長さがやり直し回数の上限になる。
         RetryDelays: TimeSpan list
         /// 開発用の読み込みキャッシュを置くディレクトリ。Noneなら使わない。
-        CacheDirectory: string option
+        CacheDirectory: IAbsoluteDirectoryPath option
     }
 
 /// 開発用の読み込みキャッシュを置くディレクトリを指す環境変数の名前。
@@ -83,12 +84,13 @@ let cacheDirectoryVariable = "BLUE_PROMPT_HTML_CACHE"
 /// 読み込みキャッシュは環境変数が指している時だけ使う。
 /// 環境変数を読むのはここだけにして、
 /// テストがプロセス全体の環境を書き換えずにキャッシュの有無を選べるようにする。
+/// 相対パスはコマンドライン引数と同じくカレントディレクトリを基準にする。
 let defaultSettings () : Settings =
     { RetryDelays = defaultRetryDelays
       CacheDirectory =
         match Environment.GetEnvironmentVariable cacheDirectoryVariable with
         | Str.NullOrEmpty -> None
-        | Str.NonEmpty directory -> Some directory }
+        | Str.NonEmpty directory -> Some(Paths.resolveDirectory directory) }
 
 /// 取得に使う共有の設定。
 /// スキーム制限は二段で成り立っている。
@@ -132,38 +134,38 @@ let mutable private cacheAnnounced = 0
 
 /// 読み込みキャッシュを使っていることを、プロセスで1回だけ標準エラーへ知らせる。
 /// キャッシュから作った生成物はwikiの今の内容ではないので、気付かないままコミットしないようにする。
-let private announceCache (directory: string) : unit =
+let private announceCache (directory: IAbsoluteDirectoryPath) : unit =
     if Interlocked.Exchange(&cacheAnnounced, 1) = 0 then
-        eprintfn $"HTMLの読み込みキャッシュを使います: %s{directory}"
+        eprintfn $"HTMLの読み込みキャッシュを使います: %s{directory.PathDisplay}"
 
 /// URLのHTMLをキャッシュする時のファイルのパス。
 /// ページ名をパーセントエンコードしたURLはファイル名の長さの上限を超えうるため、
 /// URLのハッシュを名前にする。
-let private cachePath (directory: string) (url: Uri) : string =
+let private cachePath (directory: IAbsoluteDirectoryPath) (url: Uri) : IAbsoluteFilePath =
     let hash =
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes url.AbsoluteUri))
 
-    Path.Combine(directory, hash + ".html")
+    directory + Paths.parseRelativeFile (hash + ".html")
 
 /// 読み込みキャッシュからURLのHTMLの原文を得る。無ければ取得して保存する。
 /// 保存するのはエラー応答でも空でもないことを確かめた後なので、失敗した取得は残らない。
-let private cachedHtml (directory: string) (url: Uri) : Task<string> =
+let private cachedHtml (directory: IAbsoluteDirectoryPath) (url: Uri) : Task<string> =
     task {
         let path = cachePath directory url
 
-        if File.Exists path then
-            return! File.ReadAllTextAsync path
+        if path.Exists then
+            return! File.ReadAllTextAsync path.PathExport
         else
             use context = BrowsingContext.New configuration
             use! document = context.OpenAsync url.AbsoluteUri
             ensureFetched url document
             let html = document.Source.Text
-            Directory.CreateDirectory directory |> ignore
+            directory.Create()
             // 同じページを複数の対象が同時に取りに行くため、
             // 書きかけのファイルを他の読み手に見せないように、別名で書き終えてから置き換える。
-            let temporary = Path.Combine(directory, Path.GetRandomFileName())
-            do! File.WriteAllTextAsync(temporary, html)
-            File.Move(temporary, path, true)
+            let temporary = directory + Paths.parseRelativeFile (Path.GetRandomFileName())
+            do! File.WriteAllTextAsync(temporary.PathExport, html)
+            temporary.MoveTo(path, true)
             return html
     }
 
@@ -179,7 +181,7 @@ let private cachedHtml (directory: string) (url: Uri) : Task<string> =
 /// 取得したDOMをそのまま使う経路を残すと、
 /// 初回と2回目以降とで別の経路を通ることになり、同じ入力から同じ生成物が出ることを保てない。
 let private openDocument
-    (cacheDirectory: string option)
+    (cacheDirectory: IAbsoluteDirectoryPath option)
     (url: Uri)
     (action: IDocument -> 'T)
     : Task<'T> =

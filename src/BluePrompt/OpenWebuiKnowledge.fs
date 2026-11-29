@@ -14,6 +14,7 @@ module BluePrompt.OpenWebuiKnowledge
 open System
 open System.IO
 open System.Threading.Tasks
+open Singulink.IO
 open XParsec
 
 /// Open WebUIのKnowledgeコレクションの作成フォーム。
@@ -23,7 +24,12 @@ open XParsec
 type KnowledgeForm = { Name: string; Description: string }
 
 /// 1つの断片を書き出したファイル。
-type KnowledgeFile = { FileName: string; Content: string }
+type KnowledgeFile =
+    {
+        /// 書き出すディレクトリへ足すファイル名。階層を持たない1つの名前だけになる。
+        FileName: IRelativeFilePath
+        Content: string
+    }
 
 /// コレクション1つ分の定義。
 type Knowledge =
@@ -97,7 +103,7 @@ let private truncate (name: string) : string =
 /// 同じ見出しが別の場所に現れると名前が衝突するため、
 /// 2つ目以降にだけ連番を足して先着の名前を安定させる。
 let private assignFileNames
-    (skillPath: string)
+    (skillPath: IAbsoluteFilePath)
     (stem: string)
     (fragments: Markdown.Fragment list)
     : KnowledgeFile list =
@@ -116,14 +122,25 @@ let private assignFileNames
             let name = uniqueName baseName 1
             let fileName = $"%s{name}.md"
 
-            // 名前はPath.Combineで書き出しに使われ、
-            // アップロードのmultipartのfilenameとしても送られる。
-            // サニタイズを抜けた区切り文字が残っていないことをここで確かめて、
-            // 生成物のディレクトリの外を指す名前を作らないようにする。
-            if String.IsNullOrEmpty baseName || fileName <> Path.GetFileName fileName then
+            /// 組み立てた名前を書き出せないものとして止める。
+            let fail () =
                 raise (OpenWebui.SkillFormatError(skillPath, $"断片のファイル名を組み立てられません: %s{fileName}"))
 
-            { FileName = fileName
+            // 名前は書き出すディレクトリへ足して使われ、
+            // アップロードのmultipartのfilenameとしても送られる。
+            // サニタイズを抜けた区切り文字が残っていないことをここで確かめて、
+            // 生成物のディレクトリの外を指す名前や、階層を持つ名前を作らないようにする。
+            // 区切りを含んでいると、読んだ相対パスの最後の名前が元の名前と一致しない。
+            let path =
+                try
+                    Paths.parseRelativeFile fileName
+                with :? ArgumentException ->
+                    fail ()
+
+            if String.IsNullOrEmpty baseName || path.Name <> fileName then
+                fail ()
+
+            { FileName = path
               Content = fragment.Text },
             Set.add name used)
         Set.empty
@@ -153,12 +170,12 @@ let private takeSourceLine (content: string) : string option * string =
 /// 元の位置に残すと出典の行だけの短い断片ができて、
 /// 検索結果の枠を実データの断片から奪ってしまいます。
 let private splitFile
-    (skillPath: string)
+    (skillPath: IAbsoluteFilePath)
     (collectionName: string)
-    (fileName: string)
+    (fileName: IRelativeFilePath)
     (content: string)
     : KnowledgeFile list =
-    let stem = Path.GetFileNameWithoutExtension fileName
+    let stem = fileName.NameWithoutExtension
     let sourceLine, body = takeSourceLine content
 
     Markdown.splitBySize maxFragmentBytes body
@@ -199,24 +216,25 @@ let private stripFrontmatter (content: string) : string =
 /// 実データの断片を押し出すほどの量でもない。
 /// Claude Code向けの説明とOpen WebUI向けの知識を1つのSKILL.mdで兼ねる以上、
 /// ここは割り切っている。
-let buildKnowledge (skillDirectory: string) : Knowledge =
-    let skillPath = Path.Combine(skillDirectory, SkillFile.skill)
+let buildKnowledge (skillDirectory: IAbsoluteDirectoryPath) : Knowledge =
+    let skillPath = skillDirectory + SkillFile.skill
 
-    if not (File.Exists skillPath) then
+    if not skillPath.Exists then
         raise (OpenWebui.SkillFormatError(skillPath, "SKILL.mdが存在しません"))
 
-    let skillContent = File.ReadAllText skillPath
+    let skillContent = File.ReadAllText skillPath.PathExport
     let frontmatter = OpenWebui.parseFrontmatter skillPath skillContent
 
     let referenceFiles =
         OpenWebui.resolveReferences skillDirectory skillPath frontmatter.Body
         |> List.choose (fun (fileName, filePath) ->
-            match (Path.GetExtension fileName).TrimStart '.' with
+            match fileName.Extension.TrimStart '.' with
             | "md"
-            | "markdown" -> Some(fileName, File.ReadAllText filePath)
+            | "markdown" -> Some(fileName, File.ReadAllText filePath.PathExport)
             | _ ->
                 // 対象外にしたことが生成のログから分かるようにする。
-                printfn $"%s{skillPath}: %s{fileName}はMarkdownではないためKnowledgeへ含めません"
+                let skill = skillPath.PathDisplay
+                printfn $"%s{skill}: %s{fileName.PathDisplay}はMarkdownではないためKnowledgeへ含めません"
                 None)
 
     let files =
@@ -237,33 +255,30 @@ let toJson (form: KnowledgeForm) : string = OpenWebuiJson.serialize form
 let ofJson (json: string) : KnowledgeForm =
     OpenWebuiJson.deserialize<KnowledgeForm> json
 
-/// コレクションの定義を置くディレクトリの中で、フォームのJSONに使う名前。
-[<Literal>]
-let formFileName = "knowledge.json"
+/// コレクションの定義を置くディレクトリの中で、フォームのJSONを置くファイル。
+let formFile: IRelativeFilePath = Paths.parseRelativeFile "knowledge.json"
 
-/// コレクションへ登録するファイルを置くディレクトリの名前。
-[<Literal>]
-let filesDirectoryName = "files"
+/// コレクションの定義を置くディレクトリの中で、コレクションへ登録するファイルを置くディレクトリ。
+let filesDirectory: IRelativeDirectoryPath = Paths.parseRelativeDirectory "files"
 
 /// スキルディレクトリからKnowledgeコレクションの定義一式を書き出す。
 /// 出力はNixのビルド成果物でリポジトリへはコミットしないため、nix fmtは掛けない。
-let writeKnowledge (skillDirectory: string) (outputDirectory: string) : Task<unit> =
+let writeKnowledge
+    (skillDirectory: IAbsoluteDirectoryPath)
+    (outputDirectory: IAbsoluteDirectoryPath)
+    : Task<unit> =
     task {
         let knowledge = buildKnowledge skillDirectory
-        let filesDirectory = Path.Combine(outputDirectory, filesDirectoryName)
-        Directory.CreateDirectory filesDirectory |> ignore
+        let files = outputDirectory + filesDirectory
+        files.Create()
 
-        do!
-            File.WriteAllTextAsync(
-                Path.Combine(outputDirectory, formFileName),
-                toJson knowledge.Form
-            )
+        do! File.WriteAllTextAsync((outputDirectory + formFile).PathExport, toJson knowledge.Form)
 
         // 断片はいずれも数KBで互いに独立しているため、
         // 呼称表のように100近くへ分かれる場合でも待ちを積み上げずにまとめて待つ。
         do!
             knowledge.Files
             |> List.map (fun file ->
-                File.WriteAllTextAsync(Path.Combine(filesDirectory, file.FileName), file.Content))
+                File.WriteAllTextAsync((files + file.FileName).PathExport, file.Content))
             |> Task.WhenAll
     }

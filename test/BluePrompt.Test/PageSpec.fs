@@ -1,7 +1,6 @@
 module BluePrompt.Test.PageSpec
 
 open System
-open System.IO
 open System.Net
 open System.Net.Sockets
 open System.Text
@@ -14,6 +13,7 @@ open WireMock.RequestBuilders
 open WireMock.ResponseBuilders
 open WireMock.Server
 open Xunit
+open BluePrompt.Test
 open BluePrompt.Test.HtmlFixture
 open BluePrompt.Test.MockServer
 
@@ -261,7 +261,7 @@ let ``読み込みキャッシュがあれば2回目は取得しに行かず同�
     task {
         // 変換の作りを直す間に同じページを何度も取りに行かないためのキャッシュ。
         // キャッシュから作ったDOMでも、相対URLが取得元を基準に解決されて文字も化けないことを固定する。
-        let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+        let directory = TestPaths.temporaryDirectory ()
 
         let settings: BluePrompt.Page.Settings =
             { RetryDelays = []
@@ -284,15 +284,14 @@ let ``読み込みキャッシュがあれば2回目は取得しに行かず同�
             Assert.Equal<string * string>(first, second)
             Assert.Equal(1, Seq.length server.LogEntries)
         finally
-            if Directory.Exists directory then
-                Directory.Delete(directory, true)
+            directory.Delete(recursive = true)
     }
 
 [<Fact>]
 let ``読み込みキャッシュを使っても取得の失敗は保存されない`` () : Task =
     task {
         // 失敗した応答を保存すると、以後はキャッシュから空のページを読み続けてしまう。
-        let directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+        let directory = TestPaths.temporaryDirectory ()
 
         let settings: BluePrompt.Page.Settings =
             { RetryDelays = []
@@ -306,11 +305,7 @@ let ``読み込みキャッシュを使っても取得の失敗は保存され�
                     BluePrompt.Page.fetchWith settings (baseUri server) ignore :> Task)
                 :> Task
 
-            Assert.True(
-                not (Directory.Exists directory)
-                || Seq.isEmpty (Directory.EnumerateFiles directory)
-            )
+            Assert.True(not directory.Exists || Seq.isEmpty (directory.GetChildFiles()))
         finally
-            if Directory.Exists directory then
-                Directory.Delete(directory, true)
+            directory.Delete(recursive = true)
     }
