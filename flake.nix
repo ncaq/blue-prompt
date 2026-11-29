@@ -407,48 +407,46 @@
                   exit 1
                 fi
               '';
-          # Open WebUIにはスキルのようなオンデマンド読み込みの仕組みが無いため、
-          # SKILL.mdの本文をシステムプロンプトへ焼き込んだ、
-          # ワークスペースModelの作成フォームJSONを人格のスキルごとに生成する。
-          # POST /api/v1/models/createへそのまま渡して登録できる。
+          # スキルをOpen WebUI向けの定義へ変換した一式。
+          # kindは変換のサブコマンドの名前で、openWebuiKindsの分類の名前でもある。
+          # outputExtensionはスキルごとの出力先の名前へ付ける拡張子で、
+          # ファイルを書くModelは`.json`、ディレクトリを書くKnowledgeは空にする。
           #
           # 変換は全スキル分を1回の起動へまとめて渡す。
           # 1件の変換は数ミリ秒で終わるのに、
           # 起動のたびに.NETのランタイムの立ち上げとJITで0.2秒ほど掛かるため、
           # スキルごとに起動し直すとスキルの数に比例してビルドが遅くなる。
-          open-webui-model = pkgs.runCommand "open-webui-model-${marketplace.metadata.version}" { } ''
-            # dotnetランタイムがユーザプロファイルへ書き込もうとするため、
-            # サンドボックス内でも書けるHOMEを用意する。
-            export HOME="$TMPDIR"
-            mkdir -p $out
-            ${lib.getExe blue-prompt} open-webui model ${
-              lib.concatMapStringsSep " " (
-                { pluginName, skillName }:
-                # claude-ai-skillと同様に、
-                # プラグインを跨いだスキル名の重複で出力が衝突しないように、
-                # 出力ファイル名はプラグイン名で名前空間に分ける。
-                "--skill ${
-                  ./plugins + "/${pluginName}/skills/${skillName}"
-                } --output $out/${pluginName}-${skillName}.json"
-              ) (openWebuiSkillsOf "model")
-            }
-          '';
+          openWebuiDefinitions =
+            kind: outputExtension:
+            pkgs.runCommand "open-webui-${kind}-${marketplace.metadata.version}" { } ''
+              # dotnetランタイムがユーザプロファイルへ書き込もうとするため、
+              # サンドボックス内でも書けるHOMEを用意する。
+              export HOME="$TMPDIR"
+              mkdir -p $out
+              ${lib.getExe blue-prompt} open-webui ${kind} ${
+                lib.concatMapStringsSep " " (
+                  { pluginName, skillName }:
+                  # claude-ai-skillと同様に、
+                  # プラグインを跨いだスキル名の重複で出力が衝突しないように、
+                  # 出力先の名前はプラグイン名で名前空間に分ける。
+                  "--skill ${
+                    pluginDirOf pluginName + "/skills/${skillName}"
+                  } --output $out/${pluginName}-${skillName}${outputExtension}"
+                ) (openWebuiSkillsOf kind)
+              }
+            '';
+
+          # Open WebUIにはスキルのようなオンデマンド読み込みの仕組みが無いため、
+          # SKILL.mdの本文をシステムプロンプトへ焼き込んだ、
+          # ワークスペースModelの作成フォームJSONを人格のスキルごとに生成する。
+          # POST /api/v1/models/createへそのまま渡して登録できる。
+          open-webui-model = openWebuiDefinitions "model" ".json";
 
           # 参照して事実を引くスキルは、
           # 検索でヒットする単位と読ませたい単位が揃うように見出しの単位へ分割して、
           # Knowledgeコレクションの定義一式として生成する。
-          open-webui-knowledge = pkgs.runCommand "open-webui-knowledge-${marketplace.metadata.version}" { } ''
-            export HOME="$TMPDIR"
-            mkdir -p $out
-            ${lib.getExe blue-prompt} open-webui knowledge ${
-              lib.concatMapStringsSep " " (
-                { pluginName, skillName }:
-                "--skill ${
-                  ./plugins + "/${pluginName}/skills/${skillName}"
-                } --output $out/${pluginName}-${skillName}"
-              ) (openWebuiSkillsOf "knowledge")
-            }
-          '';
+          open-webui-knowledge = openWebuiDefinitions "knowledge" "";
+
           # role-playスキルの本文はテンプレートとcharacter.mdからの生成物で、
           # 生成し直すのを忘れたままコミットしても今まで誰も気付けなかった。
           # 生成し直して差分が出ないことを確かめる。
