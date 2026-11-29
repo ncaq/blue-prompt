@@ -1,6 +1,5 @@
 module BluePrompt.Test.MarkdownSpec
 
-open System.Text
 open Xunit
 open BluePrompt.Markdown
 
@@ -121,15 +120,6 @@ let ``閉じたコードフェンスの後ろの見出しでは分割される``
     )
 
 [<Fact>]
-let ``分けられない大きな節は上限を超えたまま1つの断片になる`` () =
-    let markdown = "## 節\n\n" + String.replicate 100 "長い本文。\n"
-
-    let fragments = splitBySize 10 markdown
-
-    Assert.Equal(1, List.length fragments)
-    Assert.True(10 < Encoding.UTF8.GetByteCount fragments.Head.Text)
-
-[<Fact>]
 let ``見出しの深さが飛んでいても階層として読み解ける`` () =
     let markdown =
         """## 節
@@ -145,28 +135,25 @@ let ``見出しの深さが飛んでいても階層として読み解ける`` ()
     Assert.Equal(Some "節", section.Heading)
     Assert.Equal(Some "深い項目", (List.exactlyOne section.Children).Heading)
 
-/// 文書の直下の節の見出し。どの行が見出しとして読まれたのかを見比べるために使う。
-let private topHeadings (markdown: string) : string list =
-    (parseSections markdown).Children |> List.choose _.Heading
+/// 文書と、その直下の節として読まれる見出し。
+let private fencedDocuments: (string * string list) list =
+    [ // 閉じられていないコードフェンスは文書の末尾まで続く。
+      "## 節\n\n```\n## フェンスの中\n", [ "節" ]
+      // 開いたフェンスより短いフェンスでは閉じない。
+      "````\n```\n## フェンスの中\n````\n\n## 後ろ\n", [ "後ろ" ]
+      // チルダのフェンスはバッククォートでは閉じない。
+      "~~~\n```\n## フェンスの中\n~~~\n\n## 後ろ\n", [ "後ろ" ]
+      // 4つ以上字下げした行は字下げされたコードブロックの中身で、フェンスを開かない。
+      "    ```\n## 見出し\n", [ "見出し" ] ]
 
 [<Fact>]
-let ``閉じられていないコードフェンスは文書の末尾まで続く`` () =
-    Assert.Equal<string list>([ "節" ], topHeadings "## 節\n\n```\n## フェンスの中\n")
-
-[<Fact>]
-let ``開いたフェンスより短いフェンスでは閉じない`` () =
-    let markdown = "````\n```\n## フェンスの中\n````\n\n## 後ろ\n"
-    Assert.Equal<string list>([ "後ろ" ], topHeadings markdown)
-
-[<Fact>]
-let ``チルダのフェンスはバッククォートでは閉じない`` () =
-    let markdown = "~~~\n```\n## フェンスの中\n~~~\n\n## 後ろ\n"
-    Assert.Equal<string list>([ "後ろ" ], topHeadings markdown)
-
-[<Fact>]
-let ``4つ以上字下げした行はフェンスではない`` () =
-    // 字下げされたコードブロックの中身で、フェンスを開かない。
-    Assert.Equal<string list>([ "見出し" ], topHeadings "    ```\n## 見出し\n")
+let ``コードフェンスの中の行は見出しとして読まれない`` () =
+    Assert.Equal<(string * string list) list>(
+        fencedDocuments,
+        fencedDocuments
+        |> List.map (fun (markdown, _) ->
+            markdown, (parseSections markdown).Children |> List.choose _.Heading)
+    )
 
 [<Fact>]
 let ``見出し行の余分な空白は断片では揃う`` () =

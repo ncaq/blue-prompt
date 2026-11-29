@@ -34,9 +34,9 @@ let ``改行の直後の行頭の形もエスケープされる`` () =
 
 [<Fact>]
 let ``区切り線に見える行は段落の下線として読まれない`` () =
+    // 素のまま書くと、直前の行を見出しへ変える下線として読まれる。
     let blocks = [ Paragraph [ Text "本文"; LineBreak; Text "---" ] ]
-    let rendered = render blocks
-    Assert.DoesNotContain("\n---\n", rendered)
+    Assert.Equal("本文\n\\---\n", render blocks)
 
 [<Fact>]
 let ``脚注は参照と末尾の定義として書き出される`` () =

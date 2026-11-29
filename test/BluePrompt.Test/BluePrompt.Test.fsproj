@@ -5,10 +5,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="TestPaths.fs" />
+    <Compile Include="Expect.fs" />
     <Compile Include="HtmlFixture.fs" />
     <Compile Include="MockServer.fs" />
     <Compile Include="ParseSpec.fs" />
     <Compile Include="PathsSpec.fs" />
+    <Compile Include="FrontmatterSpec.fs" />
     <Compile Include="HtmlSpec.fs" />
     <Compile Include="ListingSpec.fs" />
     <Compile Include="MarkdownWriterSpec.fs" />

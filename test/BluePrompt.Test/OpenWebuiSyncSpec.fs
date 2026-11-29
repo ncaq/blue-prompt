@@ -8,19 +8,17 @@
 module BluePrompt.Test.OpenWebuiSyncSpec
 
 open System
-open System.IO
 open System.Net
 open System.Net.Http
 open System.Text.Json
 open System.Threading.Tasks
-open Singulink.IO
 open WireMock.RequestBuilders
 open WireMock.ResponseBuilders
 open WireMock.Server
 open Xunit
 open BluePrompt
 open BluePrompt.OpenWebuiSync
-open BluePrompt.Test
+open BluePrompt.Test.TestPaths
 
 /// 受け取ったリクエスト1つ分の、テストが確かめる内容。
 type private ReceivedRequest =
@@ -114,19 +112,7 @@ let private knowledgeRoutes =
     |> Map.add ("POST", "/api/v1/files/") (200, """{"id":"file-id"}""")
     |> Map.add ("POST", "/api/v1/knowledge/collection-id/file/add") (200, "{}")
 
-/// ModelFormのJSON群をテスト用の一時ディレクトリへ書き出す。
-let private makeModelsDirectory (forms: OpenWebui.ModelForm list) : IAbsoluteDirectoryPath =
-    let directory = TestPaths.temporaryDirectory ()
-    directory.Create()
-
-    for form in forms do
-        File.WriteAllText(
-            (directory + Paths.parseRelativeFile $"%s{form.Id}.json").PathExport,
-            OpenWebui.toJson form
-        )
-
-    directory
-
+/// knowledge:を書かないスキルから作られるのと同じModelForm。
 let private makeForm (id: string) : OpenWebui.ModelForm =
     { Id = id
       BaseModelId = None
@@ -139,7 +125,7 @@ let private makeForm (id: string) : OpenWebui.ModelForm =
           FunctionCalling = None }
       IsActive = true }
 
-/// knowledge:を書いたスキルから作られるのと同じModelFormを組み立てる。
+/// knowledge:を書いたスキルから作られるのと同じModelForm。
 let private makeFormWithKnowledge (id: string) (knowledgeNames: string list) : OpenWebui.ModelForm =
     let form = makeForm id
 
@@ -158,43 +144,78 @@ let private makeFormWithKnowledge (id: string) (knowledgeNames: string list) : O
             { form.Params with
                 FunctionCalling = Some OpenWebui.legacyFunctionCalling } }
 
-/// Knowledgeコレクションの定義一式をテスト用の一時ディレクトリへ書き出す。
-let private makeKnowledgeDirectory
-    (collections: (string * (string * string) list) list)
-    : IAbsoluteDirectoryPath =
-    let directory = TestPaths.temporaryDirectory ()
+/// Modelの定義のディレクトリへ置く、ModelFormのJSONのファイル。
+let private modelFile (fileName: string) (form: OpenWebui.ModelForm) : string * string =
+    fileName, OpenWebui.toJson form
 
-    for name, files in collections do
-        let collectionDirectory = directory + Paths.parseRelativeDirectory name
-        let filesDirectory = collectionDirectory + OpenWebuiKnowledge.filesDirectory
-        filesDirectory.Create()
+/// Knowledgeの定義のディレクトリへ置く、コレクション1つ分のファイル。
+/// directoryNameはコレクションのディレクトリの名前で、nameはフォームに書く名前。
+let private collectionFiles
+    (directoryName: string)
+    (name: string)
+    (files: (string * string) list)
+    : (string * string) list =
+    let form: OpenWebuiKnowledge.KnowledgeForm =
+        { Name = name
+          Description = $"%s{name}の説明" }
 
-        File.WriteAllText(
-            (collectionDirectory + OpenWebuiKnowledge.formFile).PathExport,
-            OpenWebuiKnowledge.toJson
-                { Name = name
-                  Description = $"%s{name}の説明" }
-        )
+    ($"%s{directoryName}/%s{OpenWebuiKnowledge.formFile.Name}", OpenWebuiKnowledge.toJson form)
+    :: (files
+        |> List.map (fun (fileName, content) ->
+            let directory = OpenWebuiKnowledge.filesDirectory.Name
+            $"%s{directoryName}/%s{directory}/%s{fileName}", content))
 
-        for fileName, content in files do
-            File.WriteAllText(
-                (filesDirectory + Paths.parseRelativeFile fileName).PathExport,
-                content
-            )
+/// 同期へ渡す生成物。一時ディレクトリへ書き出すファイルの名前と中身として持つ。
+type private Inputs =
+    {
+        /// Modelの定義のディレクトリのファイル。
+        Models: (string * string) list
+        /// Knowledgeの定義のディレクトリのファイル。Noneならディレクトリを渡さない。
+        Knowledge: (string * string) list option
+        /// APIキーのファイルの中身。Noneならファイルを渡さない。
+        ApiKey: string option
+    }
 
-    directory
+/// yuukaのModelだけを同期する生成物。
+let private yuukaOnly: Inputs =
+    { Models = [ modelFile "yuuka.json" (makeForm "yuuka") ]
+      Knowledge = None
+      ApiKey = None }
 
-/// `knowledgeRoutes`が作成を受け付けるコレクションを1つだけ持つ定義一式。
-let private makeAppellationDirectory () : IAbsoluteDirectoryPath =
-    makeKnowledgeDirectory [ "appellation", [ "a.md", "呼称A" ] ]
+/// `knowledgeRoutes`が作成を受け付けるコレクションを1つ足した生成物。
+let private withAppellation: Inputs =
+    { yuukaOnly with
+        Knowledge = Some(collectionFiles "appellation" "appellation" [ "a.md", "呼称A" ]) }
 
-let private makeOptions (server: FixedServer) (directory: IAbsoluteDirectoryPath) : Options =
-    { ModelsDirectory = directory
-      Url = server.Url
-      BaseModelId = None
-      ApiKeyFile = None
-      KnowledgeDirectory = None
-      RagTemplateFile = None }
+/// 決まった応答を返すサーバを立て、生成物を一時ディレクトリへ置いて、その接続情報をtestへ渡す。
+let private withSync
+    (routes: Map<string * string, int * string>)
+    (inputs: Inputs)
+    (test: FixedServer -> Options -> Task<unit>)
+    : Task =
+    withFixedServer routes (fun server ->
+        task {
+            let under (directory: string) (files: (string * string) list) =
+                files |> List.map (fun (name, content) -> $"%s{directory}/%s{name}", content)
+
+            use directory =
+                new TemporaryDirectory(
+                    under "models" inputs.Models
+                    @ under "knowledge" (Option.defaultValue [] inputs.Knowledge)
+                    @ (inputs.ApiKey |> Option.map (fun key -> "api-key", key) |> Option.toList)
+                )
+
+            do!
+                test
+                    server
+                    { ModelsDirectory = directory.Directory "models"
+                      Url = server.Url
+                      BaseModelId = None
+                      ApiKeyFile = inputs.ApiKey |> Option.map (fun _ -> directory.File "api-key")
+                      KnowledgeDirectory =
+                        inputs.Knowledge |> Option.map (fun _ -> directory.Directory "knowledge")
+                      RagTemplateFile = None }
+        })
 
 /// 同期がSyncErrorで止まることと、その理由に手掛かりが全て含まれることを確かめる。
 /// 短い手掛かりは別の失敗の理由にも一致し得るので、
@@ -202,27 +223,21 @@ let private makeOptions (server: FixedServer) (directory: IAbsoluteDirectoryPath
 let private assertSyncError (clues: string list) (options: Options) : Task<unit> =
     task {
         let! error = Assert.ThrowsAsync<SyncError>(fun () -> sync options :> Task)
-
-        match error :> exn with
-        | SyncError message ->
-            for clue in clues do
-                Assert.Contains(clue, message)
-        | unexpected -> failwith unexpected.Message
+        Assert.All(clues, fun clue -> Assert.Contains(clue, error.message))
     }
 
 [<Fact>]
 let ``ベースURLの末尾スラッシュはどの経路で組み立てても落とされる`` () : Task =
-    withFixedServer modelRoutes (fun server ->
+    withSync modelRoutes yuukaOnly (fun server options ->
         task {
             // パスは文字列の連結で組み立てるため、
             // 末尾スラッシュが残ると`//health`のような不正なURLになる。
             // CLI以外の経路がOptionsを組み立てても壊れないように、
             // この不変条件はOptionsを持つ側で保つ。
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    Url = $"%s{server.Url}/" }
-
-            do! sync options
+            do!
+                sync
+                    { options with
+                        Url = $"%s{server.Url}/" }
 
             Assert.Equal(1, server.CountOf("POST", "/api/v1/models/create"))
         })
@@ -231,7 +246,7 @@ let ``ベースURLの末尾スラッシュはどの経路で組み立てても�
 let ``起動の確認が成功するまでやり直してから同期する`` () : Task =
     // 起動の途中のインスタンスは、前段のプロキシなどから成功以外の応答を返す。
     // やり直しの待ちの2秒を1回だけ消費する。
-    withFixedServer (Map.remove ("GET", "/health") modelRoutes) (fun server ->
+    withSync (Map.remove ("GET", "/health") modelRoutes) yuukaOnly (fun server options ->
         task {
             let health = Request.Create().UsingGet().WithPath("/health")
 
@@ -249,52 +264,50 @@ let ``起動の確認が成功するまでやり直してから同期する`` ()
                 .RespondWith(Response.Create().WithStatusCode(200))
             |> ignore
 
-            do! sync (makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]))
+            do! sync options
 
             Assert.Equal(2, server.CountOf("GET", "/health"))
             Assert.Equal(1, server.CountOf("POST", "/api/v1/models/create"))
         })
 
+/// 起動の確認を除いた要求に付いていたAuthorizationヘッダを、重複なく並べる。
+let private authorizations (server: FixedServer) : string option list =
+    server.Received()
+    |> List.choose (fun request ->
+        match request.Path with
+        | "/health" -> None
+        | _ -> Some request.Authorization)
+    |> List.distinct
+
 [<Fact>]
 let ``APIキーのファイルを指定するとBearerヘッダとして送られる`` () : Task =
-    withFixedServer modelRoutes (fun server ->
-        task {
-            let apiKeyPath = TestPaths.temporaryFile ()
-            File.WriteAllText(apiKeyPath.PathExport, "secret-key\n")
+    withSync
+        modelRoutes
+        { yuukaOnly with
+            ApiKey = Some "secret-key\n" }
+        (fun server options ->
+            task {
+                do! sync options
 
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    ApiKeyFile = Some apiKeyPath }
-
-            do! sync options
-
-            let authorizations =
-                server.Received()
-                |> List.choose (fun request ->
-                    if request.Path = "/health" then
-                        None
-                    else
-                        Some request.Authorization)
-                |> List.distinct
-
-            Assert.Equal<string option list>([ Some "Bearer secret-key" ], authorizations)
-            // 資格情報が与えられている以上サインインは要らない。
-            Assert.Equal(0, server.CountOf("POST", "/api/v1/auths/signin"))
-        })
+                Assert.Equal<string option list>(
+                    [ Some "Bearer secret-key" ],
+                    authorizations server
+                )
+                // 資格情報が与えられている以上サインインは要らない。
+                Assert.Equal(0, server.CountOf("POST", "/api/v1/auths/signin"))
+            })
 
 [<Fact>]
 let ``APIキーを指定しないとサインインしたトークンがBearerヘッダとして送られる`` () : Task =
-    withFixedServer modelRoutes (fun server ->
+    withSync modelRoutes yuukaOnly (fun server options ->
         task {
-            do! sync (makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]))
+            do! sync options
 
-            Assert.Equal(1, server.CountOf("POST", "/api/v1/auths/signin"))
-
-            let create =
-                server.Received()
-                |> List.find (fun request -> request.Path = "/api/v1/models/create")
-
-            Assert.Equal(Some "Bearer signed-in-token", create.Authorization)
+            // サインインの要求そのものだけが、ヘッダを持たない。
+            Assert.Equal<string option list>(
+                [ None; Some "Bearer signed-in-token" ],
+                authorizations server
+            )
         })
 
 [<Fact>]
@@ -304,11 +317,9 @@ let ``サインインに失敗すると止まり書き込みへ進まない`` ()
         modelRoutes
         |> Map.add ("POST", "/api/v1/auths/signin") (400, """{"detail":"Invalid credentials"}""")
 
-    withFixedServer routes (fun server ->
+    withSync routes yuukaOnly (fun server options ->
         task {
-            let! error =
-                Assert.ThrowsAsync<HttpRequestException>(fun () ->
-                    sync (makeOptions server (makeModelsDirectory [ makeForm "yuuka" ])) :> Task)
+            let! error = Assert.ThrowsAsync<HttpRequestException>(fun () -> sync options :> Task)
 
             Assert.Equal(Nullable HttpStatusCode.BadRequest, error.StatusCode)
             Assert.Equal(0, server.CountOf("POST", "/api/v1/models/create"))
@@ -320,11 +331,9 @@ let ``サインインの応答にtokenが無いと止まる`` () : Task =
         modelRoutes
         |> Map.add ("POST", "/api/v1/auths/signin") (200, """{"detail":"ok"}""")
 
-    withFixedServer routes (fun server ->
+    withSync routes yuukaOnly (fun server options ->
         task {
-            let! error =
-                Assert.ThrowsAsync<JsonException>(fun () ->
-                    sync (makeOptions server (makeModelsDirectory [ makeForm "yuuka" ])) :> Task)
+            let! error = Assert.ThrowsAsync<JsonException>(fun () -> sync options :> Task)
 
             // 何が足りないのか分かるようにフィールドの名前が含まれる。
             Assert.Contains("token", error.Message)
@@ -340,69 +349,53 @@ let ``存在確認のGETがサーバエラーを返すとSyncErrorで止まり�
         modelRoutes
         |> Map.add ("GET", "/api/v1/models/model") (500, """{"detail":"internal error"}""")
 
-    withFixedServer routes (fun server ->
+    withSync routes yuukaOnly (fun server options ->
         task {
             // 失敗の理由が調査できるようにステータスコードが含まれる。
-            do!
-                assertSyncError
-                    [ "yuukaの存在確認に失敗"; "500" ]
-                    (makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]))
-
+            do! assertSyncError [ "yuukaの存在確認に失敗"; "500" ] options
             Assert.Equal(0, server.CountOf("POST", "/api/v1/models/create"))
         })
 
 [<Fact>]
 let ``同じidのModel定義が複数あるとSyncErrorで止まる`` () : Task =
-    withFixedServer modelRoutes (fun server ->
-        task {
-            let directory = makeModelsDirectory [ makeForm "yuuka" ]
-            // 別のファイル名で同じidの定義を置く。
-            File.WriteAllText(
-                (directory + Paths.parseRelativeFile "duplicated.json").PathExport,
-                OpenWebui.toJson (makeForm "yuuka")
-            )
+    // 別のファイル名で同じidの定義を置く。
+    let inputs =
+        { yuukaOnly with
+            Models = yuukaOnly.Models @ [ modelFile "duplicated.json" (makeForm "yuuka") ] }
 
+    withSync modelRoutes inputs (fun server options ->
+        task {
             // どの定義が衝突したのか調査できるようにidが含まれる。
-            do! assertSyncError [ "Modelのidが重複"; "yuuka" ] (makeOptions server directory)
+            do! assertSyncError [ "Modelのidが重複"; "yuuka" ] options
             // 後勝ちの上書きが起きないように、登録先へ触れる前に止まる。
             Assert.Empty(server.Received())
         })
 
 [<Fact>]
 let ``同じ名前のKnowledgeコレクションが複数あるとSyncErrorで止まる`` () : Task =
-    withFixedServer knowledgeRoutes (fun server ->
+    // 別のディレクトリ名で同じ名前の定義を置く。
+    let inputs =
+        { yuukaOnly with
+            Knowledge =
+                Some(
+                    collectionFiles "appellation" "appellation" [ "a.md", "呼称A" ]
+                    @ collectionFiles "duplicated" "appellation" [ "b.md", "呼称B" ]
+                ) }
+
+    withSync knowledgeRoutes inputs (fun server options ->
         task {
-            let directory = makeKnowledgeDirectory [ "appellation", [ "a.md", "呼称A" ] ]
-
-            // 別のディレクトリ名で同じ名前の定義を置く。
-            let duplicated = directory + Paths.parseRelativeDirectory "duplicated"
-            (duplicated + OpenWebuiKnowledge.filesDirectory).Create()
-
-            File.WriteAllText(
-                (duplicated + OpenWebuiKnowledge.formFile).PathExport,
-                OpenWebuiKnowledge.toJson
-                    { Name = "appellation"
-                      Description = "重複した定義" }
-            )
-
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    KnowledgeDirectory = Some directory }
-
             do! assertSyncError [ "名前が重複"; "appellation" ] options
             Assert.Empty(server.Received())
         })
 
 [<Fact>]
 let ``紐付け先のKnowledgeが同期の対象に無いとSyncErrorで止まる`` () : Task =
-    withFixedServer knowledgeRoutes (fun server ->
+    let inputs =
+        { withAppellation with
+            Models = [ modelFile "yuuka.json" (makeFormWithKnowledge "yuuka" [ "typo-name" ]) ] }
+
+    withSync knowledgeRoutes inputs (fun server options ->
         task {
-            let models = makeModelsDirectory [ makeFormWithKnowledge "yuuka" [ "typo-name" ] ]
-
-            let options =
-                { makeOptions server models with
-                    KnowledgeDirectory = Some(makeAppellationDirectory ()) }
-
             // 綴りの誤りに気付けるように参照先の名前が含まれる。
             do! assertSyncError [ "同期の対象にありません"; "typo-name" ] options
             // 参照が外れたModelを黙って登録しない。
@@ -418,12 +411,8 @@ let ``アップロードの応答にidが無いと止まる`` () : Task =
         knowledgeRoutes
         |> Map.add ("POST", "/api/v1/files/") (200, """{"detail":"ok"}""")
 
-    withFixedServer routes (fun server ->
+    withSync routes withAppellation (fun server options ->
         task {
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    KnowledgeDirectory = Some(makeAppellationDirectory ()) }
-
             let! error = Assert.ThrowsAsync<JsonException>(fun () -> sync options :> Task)
 
             // 何が足りないのか分かるようにフィールドの名前が含まれる。
@@ -445,32 +434,11 @@ let ``総件数に届かなくても空のページが返れば一覧の取得�
             ("GET", "/api/v1/knowledge/collection-id/files")
             (200, """{"items":[],"total":5}""")
 
-    withFixedServer routes (fun server ->
+    withSync routes withAppellation (fun server options ->
         task {
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    KnowledgeDirectory = Some(makeAppellationDirectory ()) }
-
             do! sync options
 
             Assert.Equal(1, server.CountOf("GET", "/api/v1/knowledge/collection-id/files"))
-        })
-
-[<Fact>]
-let ``アップロードの応答のidが空だとSyncErrorで止まる`` () : Task =
-    // キーがあっても値が空なら、読み込みは通ってしまう。
-    // そのまま進むと空のfile_idでコレクションへの追加が飛ぶ。
-    let routes =
-        knowledgeRoutes |> Map.add ("POST", "/api/v1/files/") (200, """{"id":""}""")
-
-    withFixedServer routes (fun server ->
-        task {
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    KnowledgeDirectory = Some(makeAppellationDirectory ()) }
-
-            do! assertSyncError [ "/api/v1/files/の応答のidが空です" ] options
-            Assert.Equal(0, server.CountOf("POST", "/api/v1/knowledge/collection-id/file/add"))
         })
 
 /// コレクションのファイル一覧への要求の数。
@@ -481,6 +449,19 @@ let private filesRequestCount (server: FixedServer) : int =
     |> List.length
 
 [<Fact>]
+let ``アップロードの応答のidが空だとSyncErrorで止まる`` () : Task =
+    // キーがあっても値が空なら、読み込みは通ってしまう。
+    // そのまま進むと空のfile_idでコレクションへの追加が飛ぶ。
+    let routes =
+        knowledgeRoutes |> Map.add ("POST", "/api/v1/files/") (200, """{"id":""}""")
+
+    withSync routes withAppellation (fun server options ->
+        task {
+            do! assertSyncError [ "/api/v1/files/の応答のidが空です" ] options
+            Assert.Equal(0, server.CountOf("POST", "/api/v1/knowledge/collection-id/file/add"))
+        })
+
+[<Fact>]
 let ``コレクションの作成の応答のidが空だとSyncErrorで止まる`` () : Task =
     // 空のidのまま進むと、`/api/v1/knowledge//files`のような壊れたURLへ要求が飛ぶ。
     let routes =
@@ -489,12 +470,8 @@ let ``コレクションの作成の応答のidが空だとSyncErrorで止まる
             ("POST", "/api/v1/knowledge/create")
             (200, """{"id":"","name":"appellation","description":"説明"}""")
 
-    withFixedServer routes (fun server ->
+    withSync routes withAppellation (fun server options ->
         task {
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    KnowledgeDirectory = Some(makeAppellationDirectory ()) }
-
             do! assertSyncError [ "/api/v1/knowledge/createの応答のidが空です" ] options
             Assert.Equal(0, filesRequestCount server)
         })
@@ -509,12 +486,8 @@ let ``登録済みのコレクションのidが空だとSyncErrorで止まる`` 
             ("GET", "/api/v1/knowledge/")
             (200, $$"""{"items":[%%s{{collection}}],"total":1}""")
 
-    withFixedServer routes (fun server ->
+    withSync routes withAppellation (fun server options ->
         task {
-            let options =
-                { makeOptions server (makeModelsDirectory [ makeForm "yuuka" ]) with
-                    KnowledgeDirectory = Some(makeAppellationDirectory ()) }
-
             do! assertSyncError [ "/api/v1/knowledge/の応答のidが空です" ] options
             Assert.Equal(0, filesRequestCount server)
         })
