@@ -7,6 +7,7 @@ open BluePrompt.Markdown
 /// 断片の本文を並べたもの。分割のされ方を1つの値として見比べるために使う。
 let private texts (fragments: Fragment list) = fragments |> List.map _.Text
 
+[<Literal>]
 let private sample =
     """出典: どこかのページ
 

@@ -191,6 +191,7 @@ let private isSeparatorRemnant (line: string) : bool =
 
 /// 立ち絵に添えられた、全体画像へのリンクの案内。
 /// 元のページでは縮小画像を包む全体画像へのリンクの説明で、リンクを外した後は辿る先が無い。
+[<Literal>]
 let private fullImageCaption = "クリックで全体画像"
 
 /// 本文ではない行を落とす。行は改行で区切る。
@@ -284,6 +285,7 @@ let prepare (article: Article) : Article =
                   Sections = kept } }
 
 /// 節を分けている見出しの深さ。wikiruの記事はh2で節を分ける。
+[<Literal>]
 let private sectionLevel = 2
 
 /// h2見出しのホワイトリストで節を選別する。

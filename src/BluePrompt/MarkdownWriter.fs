@@ -118,6 +118,7 @@ let private prefixLines (marker: string) (lines: string list) : string list =
         else indent + line)
 
 /// 見出しの深さの上限。
+[<Literal>]
 let private maxHeadingLevel = 6
 
 /// 太字だけの段落。小見出しと、見出しにできない題名に使う。

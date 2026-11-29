@@ -145,6 +145,7 @@ let rec private category (level: int) (section: Article.Section) : SkillCategory
       Children = List.map (category (level + 1)) section.Children }
 
 /// 節の直下の見出しの深さ。節はh2で分けるので、その中の区分はh3から始まる。
+[<Literal>]
 let private subsectionLevel = 3
 
 let private skills (body: Block list) : SkillCategory list =
@@ -306,6 +307,7 @@ let private content (title: string) (body: Block list) : Content =
         | _ -> Other(body, None)
 
 /// 節を分けている見出しの深さ。
+[<Literal>]
 let private sectionLevel = 2
 
 /// 記事を生徒個別ページとして読む。

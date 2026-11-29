@@ -94,6 +94,7 @@ let private blockTags =
 let private blockSelector = String.concat ", " blockTags
 
 /// 見出し要素のセレクタ。見出しを含む表はデータの表ではなくレイアウトとして読む。
+[<Literal>]
 let private headingSelector = "h1, h2, h3, h4, h5, h6"
 
 /// 文書のURLを基準にhttp/httpsの絶対URLへ解決する。

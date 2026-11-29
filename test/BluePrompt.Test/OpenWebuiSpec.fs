@@ -21,6 +21,7 @@ let private makeSkillDirectory (files: (string * string) list) : string =
 
     directory
 
+[<Literal>]
 let private skillMd =
     """---
 name: yuuka

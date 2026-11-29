@@ -12,6 +12,7 @@ open XParsec.CharParsers
 
 /// 折りたたみUI(rgn)全体のセレクタ。
 /// 記事用の組は丸ごと除去し、生徒ページ用の組は除去対象から外して中身を残す。
+[<Literal>]
 let private collapsibleSelector = ".rgn-container"
 
 /// どの経路でも本文として扱わないノイズのセレクタ。

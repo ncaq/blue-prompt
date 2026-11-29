@@ -31,6 +31,7 @@ let renderDocument (body: XmlNode list) : string =
     renderNode (Elem.html [] [ Elem.body [] body ])
 
 /// テストの文書の取得元として扱うURL。相対参照とサイト内の判定はここを基準に決まる。
+[<Literal>]
 let documentUrl = "https://bluearchive.wikiru.jp/?test"
 
 /// bodyの中身からDOMを組み立てる。

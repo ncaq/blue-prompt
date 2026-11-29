@@ -15,6 +15,7 @@ let private makeSkillDirectory (files: (string * string) list) : string =
 
     directory
 
+[<Literal>]
 let private skillMd =
     """---
 name: appellation
@@ -158,6 +159,7 @@ description: 外へ出るスキル。
     Assert.All(fileNames, fun fileName -> Assert.Equal(fileName, Path.GetFileName fileName))
 
 /// ファイルシステムが受け付ける名前の上限。
+[<Literal>]
 let private maxFileSystemNameBytes = 255
 
 [<Fact>]

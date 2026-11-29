@@ -129,11 +129,13 @@ let private flatten (isHeader: bool) (blocks: Block list) : CellContent =
 /// rowspan/colspanは外部HTML由来の未検証値で、HTML仕様上は65534と1000まで指定できる。
 /// そのまま使うと悪意ある値や編集ミスで格子が数千万要素へ膨らむため、
 /// rowspanは実際の残り行数で、colspanは現実のwikiテーブルを大きく超えるこの定数で切り詰める。
+[<Literal>]
 let private maxColumnSpan = 100
 
 /// 文書全体で共有する格子の総エントリ数の既定の予算。
 /// 1セルあたりの切り詰めだけでは総量が行数×1行のセル数×rowSpan×colSpanで二次的に膨らむため、
 /// 見積りが残り予算を超える表は展開を諦める。現実のwikiのページを大きく超える値。
+[<Literal>]
 let defaultBudget = 1_000_000L
 
 /// セルが格子で占める行方向と列方向の広がり。
