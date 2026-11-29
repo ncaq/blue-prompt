@@ -398,7 +398,7 @@ let ``open-webui knowledgeは1回の起動で渡した組を対応する出力�
         )
 
         for name, other in [ "yuuka", "noa"; "noa", "yuuka" ] do
-            let directory = DirectoryPath.ParseAbsolute(output name)
+            let directory = Paths.resolveDirectory (output name)
             let form = File.ReadAllText (directory + OpenWebuiKnowledge.formFile).PathExport
 
             Assert.Contains($"\"%s{name}\"", form)
@@ -426,13 +426,13 @@ let ``コマンドライン引数から接続情報を組み立てられる`` ()
                    "/tmp/rag-template.txt" |]
         )
 
-    Assert.Equal(DirectoryPath.ParseAbsolute "/tmp/models", options.ModelsDirectory)
+    Assert.Equal(Paths.resolveDirectory "/tmp/models", options.ModelsDirectory)
     // 末尾スラッシュの正規化はOpenWebuiSync側の責務なので、ここでは素通しする。
     Assert.Equal("http://localhost:8080/", options.Url)
     Assert.Equal(Some "qwen3:32b", options.BaseModelId)
-    Assert.Equal(Some(FilePath.ParseAbsolute "/run/credentials/api-key"), options.ApiKeyFile)
-    Assert.Equal(Some(DirectoryPath.ParseAbsolute "/tmp/knowledge"), options.KnowledgeDirectory)
-    Assert.Equal(Some(FilePath.ParseAbsolute "/tmp/rag-template.txt"), options.RagTemplateFile)
+    Assert.Equal(Some(Paths.resolveFile "/run/credentials/api-key"), options.ApiKeyFile)
+    Assert.Equal(Some(Paths.resolveDirectory "/tmp/knowledge"), options.KnowledgeDirectory)
+    Assert.Equal(Some(Paths.resolveFile "/tmp/rag-template.txt"), options.RagTemplateFile)
 
 [<Fact>]
 let ``省略できるオプションを渡さなければNoneのままになる`` () =

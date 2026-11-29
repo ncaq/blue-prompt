@@ -288,10 +288,10 @@ let ``学校別キャラクター一覧にだけある生徒は実装前とし�
 
 [<Fact>]
 let ``対象のパスはルートからの相対として解決される`` () =
-    let root = DirectoryPath.ParseAbsolute "/repo/root"
+    let root = Paths.resolveDirectory "/repo/root"
 
     Assert.Equal(
-        Target.Knowledge("ページ", FilePath.ParseAbsolute "/repo/root/out.md"),
+        Target.Knowledge("ページ", Paths.resolveFile "/repo/root/out.md"),
         Target.resolveWikiru root (Target.Knowledge("ページ", Paths.parseRelativeFile "out.md"))
     )
 
@@ -304,9 +304,9 @@ let ``対象のパスはルートからの相対として解決される`` () =
 
     let expected: Target.RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath> =
         { Caller = "ユウカ"
-          Template = DirectoryPath.ParseAbsolute "/repo/root/template"
-          Appellation = FilePath.ParseAbsolute "/repo/root/reference.json"
-          Costumes = [ FilePath.ParseAbsolute "/repo/root/skills/costume-yuuka/skill.json" ]
-          Output = DirectoryPath.ParseAbsolute "/repo/root/skills/yuuka" }
+          Template = Paths.resolveDirectory "/repo/root/template"
+          Appellation = Paths.resolveFile "/repo/root/reference.json"
+          Costumes = [ Paths.resolveFile "/repo/root/skills/costume-yuuka/skill.json" ]
+          Output = Paths.resolveDirectory "/repo/root/skills/yuuka" }
 
     Assert.Equal(expected, Target.resolveRolePlay root skill)
