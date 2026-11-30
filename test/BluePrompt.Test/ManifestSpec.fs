@@ -9,7 +9,8 @@ open Xunit
 open BluePrompt
 open BluePrompt.Test
 
-[<Fact>]
+// 直列化する方向へ退行するとdegreeに到達せず永久に待つため、時間を区切ってハングではなく失敗にする。
+[<Fact(Timeout = 30000)>]
 let ``runBoundedは同時に進める数をdegreeに収める`` () : Task =
     task {
         let degree = 2
@@ -37,12 +38,13 @@ let ``runBoundedは同時に進める数をdegreeに収める`` () : Task =
         let running =
             Manifest.runBounded degree (List.init 5 (fun index -> $"work%d{index}", work index))
 
-        // 直列化する方向へ退行するとdegreeに到達せず永久に待つため、上限を付けてハングではなく失敗にする。
-        // xUnitはFactに既定のタイムアウトを持たない。
-        let! first = Task.WhenAny(reachedDegree.Task, Task.Delay(TimeSpan.FromMinutes 5.))
-        // 到達していなくても止めていた処理を解放して、後続の待ちを残さない。
-        release.SetResult()
-        Assert.True(obj.ReferenceEquals(first, reachedDegree.Task), $"同時実行数が%d{degree}に到達しませんでした")
+        try
+            // 時間切れになるとxUnitがこのトークンを取り消すので、待ちもそこで打ち切られる。
+            do! reachedDegree.Task.WaitAsync TestContext.Current.CancellationToken
+        finally
+            // 到達していなくても止めていた処理を解放して、後続の待ちを残さない。
+            release.SetResult()
+
         let! results = running
 
         Assert.Equal(degree, Seq.max observed)
