@@ -11,7 +11,13 @@
       既定の実行コマンド`dotnet fsharp-analyzers`は、
       dotnet CLIのツール解決によってPATH上の`dotnet-fsharp-analyzers`へ解決される。
     -->
-    <!-- exclude-filesはobj配下のAssemblyInfo.fsなどの自動生成ソースを解析から除外する。 -->
+    <!--
+      exclude-filesは自分で書いていないソースを解析から除外する。
+      obj配下はAssemblyInfo.fsやxunit.v3のエントリポイントのような自動生成ソース。
+      xunit.v3.core*配下はxunit.v3がパッケージからコンパイル対象へ注入する_content/*.fs。
+      パッケージの置き場所は手元では$(NuGetPackageRoot)、
+      Nixのビルドではfallbackのフォルダと環境で変わるので、パッケージ名で指定する。
+    -->
     <!--
       CLIは別プロセスなのでMSBuildのグローバルプロパティを引き継がず、
       configurationフラグが無いとDebug固定で解析してしまう。
@@ -25,7 +31,7 @@
       CLIは全てのファイルを解析して全ての診断を出し終えてから非0で終わるので、
       違反は1回の実行でまとめて分かる。
     -->
-    <FSharpAnalyzersOtherFlags>--analyzers-path "$(PkgG-Research_FSharp_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(PkgIonide_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(MSBuildThisFileDirectory)src/BluePrompt.Analyzers/bin/$(Configuration)/$(BluePromptAnalyzersTargetFramework)" --exclude-files "**/obj/**" --treat-as-error "*" --configuration $(Configuration)</FSharpAnalyzersOtherFlags>
+    <FSharpAnalyzersOtherFlags>--analyzers-path "$(PkgG-Research_FSharp_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(PkgIonide_Analyzers)/analyzers/dotnet/fs" --analyzers-path "$(MSBuildThisFileDirectory)src/BluePrompt.Analyzers/bin/$(Configuration)/$(BluePromptAnalyzersTargetFramework)" --exclude-files "**/obj/**" "**/xunit.v3.core*/**" --treat-as-error "*" --configuration $(Configuration)</FSharpAnalyzersOtherFlags>
   </PropertyGroup>
 
   <!--
