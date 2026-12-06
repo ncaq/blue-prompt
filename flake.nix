@@ -587,7 +587,7 @@
                       home = {
                         username = "blue-prompt-test";
                         homeDirectory = "/home/blue-prompt-test";
-                        stateVersion = "26.05";
+                        stateVersion = "26.11";
                       };
                       programs = {
                         claude-code.enable = true;
@@ -667,7 +667,7 @@
                   modules = [
                     inputs.self.nixosModules.default
                     {
-                      system.stateVersion = "26.05";
+                      system.stateVersion = "26.11";
                       blue-prompt.open-webui = {
                         enable = true;
                         url = "http://localhost:8080";
