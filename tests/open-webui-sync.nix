@@ -245,6 +245,7 @@ in
     import hashlib
     import json
     import shlex
+    from datetime import timedelta
 
     url = "${url}"
     expected = json.loads(${builtins.toJSON (builtins.toJSON expected)})
@@ -252,14 +253,14 @@ in
 
     machine.start()
     machine.wait_for_unit("open-webui.service")
-    machine.wait_for_open_port(8080, timeout=600)
+    machine.wait_for_open_port(8080, timeout=timedelta(minutes=10))
 
     # NixOSモジュールのサービスが、起動を待ってから最初の同期を済ませる。
     # 結果を待たないType=execのユニットなので、終わるまで状態を見て待つ。
     machine.wait_until_succeeds(
         "systemctl show --property=SubState --value blue-prompt-open-webui-sync"
         " | grep --line-regexp --extended-regexp 'exited|failed'",
-        timeout=900,
+        timeout=timedelta(minutes=15),
     )
     machine.succeed("systemctl is-active blue-prompt-open-webui-sync")
     journal = machine.succeed("journalctl --unit=blue-prompt-open-webui-sync --output=cat")
