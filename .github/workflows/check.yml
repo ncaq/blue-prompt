@@ -39,4 +39,4 @@ jobs:
             auto-allocate-uids = true
             extra-experimental-features = auto-allocate-uids cgroups
             extra-system-features = nixos-test uid-range
-      - run: nix run '.#nix-fast-build' -- --option eval-cache false --no-link --skip-cached --no-nom
+      - run: nix run '.#nix-fast-build' -- --skip-cached

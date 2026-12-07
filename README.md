@@ -417,7 +417,7 @@ MarkdownはmarkdownlintでGFMとして壊れていないかを検査します。
 統合チェックは以下で実行できます。
 
 ```console
-nix-fast-build --option eval-cache false --no-link --skip-cached --no-nom
+nix-fast-build
 ```
 
 checksの`open-webui-sync`は、
