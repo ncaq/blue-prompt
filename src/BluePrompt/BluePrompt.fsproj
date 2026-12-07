@@ -48,6 +48,6 @@
     <PackageReference Include="Polly.Core" Version="8.9.1" />
     <PackageReference Include="Singulink.IO.FileSystem" Version="3.3.0" />
     <PackageReference Include="XParsec" Version="1.0.0" />
-    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
   </ItemGroup>
 </Project>
