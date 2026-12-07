@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
@@ -8,7 +8,7 @@
     };
     # home-managerモジュールの検証にのみ使用する。
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -587,7 +587,7 @@
                       home = {
                         username = "blue-prompt-test";
                         homeDirectory = "/home/blue-prompt-test";
-                        stateVersion = "26.05";
+                        stateVersion = "26.11";
                       };
                       programs = {
                         claude-code.enable = true;
@@ -667,7 +667,7 @@
                   modules = [
                     inputs.self.nixosModules.default
                     {
-                      system.stateVersion = "26.05";
+                      system.stateVersion = "26.11";
                       blue-prompt.open-webui = {
                         enable = true;
                         url = "http://localhost:8080";
