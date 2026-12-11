@@ -758,6 +758,9 @@
               # GitHub関連ツール。
               gh
 
+              # secrets/配下の暗号化と復号。
+              sops
+
               # F#開発ツール。
               dotnet-sdk_10
               fsautocomplete

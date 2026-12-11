@@ -5,7 +5,9 @@
 # 実際にセーブデータの名前の「kei.sav」が「kei.save」に、
 # 銃の拡張の規格の「M-LOK」が「M-LOOK」に書き換わっていた。
 # 手で書くファイルも混ざっているが、生成物だけを選り分けると指定が込み入るので、ディレクトリごと外す。
-extend-exclude = ["/plugins/"]
+#
+# secrets以下はsopsで暗号化したファイルで、暗号文の中の文字の並びを綴りとして直すと復号できなくなる。
+extend-exclude = ["/plugins/", "/secrets/"]
 
 [default.extend-words]
 # Part of "RGBa" (Pillow's pre-multiplied alpha RGB mode)

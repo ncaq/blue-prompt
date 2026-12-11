@@ -468,6 +468,29 @@ nix run .#update-deps
 RenovateのPRでは、
 `.github/workflows/update-deps.yml`が同じ再生成をRenovateのブランチへコミットします。
 
+## シークレット
+
+外部のAPIの認証情報は、
+[sops](https://getsops.io/)で暗号化して`secrets/`配下にYAMLとして置きます。
+暗号化に使う鍵は`.sops.yaml`が決めていて、
+復号できるのはそこに載っているGPG鍵の持ち主だけです。
+
+ファイルは環境変数の名前をキーにした、ネストの無いYAMLにします。
+`.envrc`が復号して、キーをそのまま環境変数として読み込みます。
+
+新しく作る時も値を変える時も、以下でエディタを開いて編集します。
+保存した時に暗号化されます。
+
+```console
+sops secrets/danbooru.yaml
+```
+
+`.sops.yaml`の鍵を変えた時は、既存のファイルへ以下で反映します。
+
+```console
+sops updatekeys secrets/danbooru.yaml
+```
+
 ## 生成コマンド
 
 生成コマンドを手元のソースから実行する時は、
