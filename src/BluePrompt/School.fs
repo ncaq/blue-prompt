@@ -46,11 +46,19 @@ exception EntryNotFound
 /// 生徒のセルからレアリティと名前の組を読めなかった時のセルのテキスト。
 exception CellShapeError of text: string
 
-/// ノードの列のテキストを繋いで前後の空白を落とす。
+/// ノードの列のテキストを繋いで、空白の連なりを1つへ潰してから前後の空白を落とす。
 /// カードの名前は末尾へ`&nbsp;`が付くが、
 /// .NETはノーブレークスペースも空白として扱うのでTrimで一緒に落ちる。
+/// 名前へネタバレ隠しのプラグインで添え書きをしたカードは、
+/// プラグインのマークアップの改行と字下げをテキストノードに持つ。
+/// そのまま繋ぐと名前に改行が入ってMarkdownの表の行が切れるため、
+/// ブラウザで隠しを開いた時の表示と同じく1つの空白にする。
 let private nodesText (nodes: INode list) : string =
-    nodes |> List.map _.TextContent |> String.concat "" |> _.Trim()
+    nodes
+    |> List.map _.TextContent
+    |> String.concat ""
+    |> Parse.collapseSpaces
+    |> _.Trim()
 
 /// 生徒1人分のセルを「レアリティと名前」の組へ分解する。
 /// セルはレアリティ・アイコン画像・名前をbrで縦へ並べたカードなので、

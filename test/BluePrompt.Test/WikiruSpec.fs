@@ -424,6 +424,7 @@ let ``studentSkillMarkdownはフロントマターと出典とナレッジを含
         Wikiru.studentSkillMarkdown
             "costume-yuuka"
             "ユウカ"
+            None
             (studentArticle (rubyName "早瀬" "はやせ" "ユウカ") [ Text.h2 "ボイス"; Text.p "セリフ" ])
 
     Assert.StartsWith("---\nname: costume-yuuka\n", skill)
@@ -443,6 +444,7 @@ let ``studentSkillMarkdownは節が1つも無ければ止まる`` () =
         Wikiru.studentSkillMarkdown
             "costume-yuuka"
             "ユウカ"
+            None
             (articleOfBlocks [ Paragraph [ Text "本文だけ" ] ]))
 
 [<Fact>]
@@ -452,12 +454,35 @@ let ``unplayableSkillMarkdownの説明は登場人物として姓を補った名
         Wikiru.unplayableSkillMarkdown
             "costume-rin"
             "リン"
+            None
             (studentArticle (rubyName "七神" "なながみ" "リン") [])
 
     Assert.StartsWith("---\nname: costume-rin\n", skill)
     Assert.Contains("\ndescription: Facts about Blue Archive character 七神リン.\n", skill)
     Assert.Contains("『ブルーアーカイブ』の登場人物「リン」の", skill)
     Assert.DoesNotContain("NPC", skill)
+    // 補足が無ければ節を置かない。
+    Assert.DoesNotContain("# 補足", skill)
+
+[<Fact>]
+let ``補足の別名は説明へ並び本文はナレッジの手前に置かれる`` () =
+    let supplement: Frontmatter.Supplement =
+        { Aliases = [ "ミリア"; "慈愛の怪盗" ]
+          Body = "- 名前は場面で使い分けます" }
+
+    let skill =
+        Wikiru.unplayableSkillMarkdown
+            "costume-akira"
+            "アキラ"
+            (Some supplement)
+            (studentArticle (rubyName "清澄" "きよすみ" "アキラ") [])
+
+    Assert.Contains(
+        "\ndescription: Facts about Blue Archive character 清澄アキラ, also known as ミリア, 慈愛の怪盗.\n",
+        skill
+    )
+
+    Assert.Contains("\n# 補足\n\n- 名前は場面で使い分けます\n\n# ナレッジ\n", skill)
 
 /// 出典のURLと、そこから組み立てる出典の表記。
 let private sourceHeaders: (string * string) list =

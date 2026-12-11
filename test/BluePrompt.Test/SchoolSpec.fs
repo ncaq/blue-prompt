@@ -122,6 +122,35 @@ let ``名前が編集リンクになっている未作成ページの生徒は�
     )
 
 [<Fact>]
+let ``名前へネタバレ隠しで添えた改行と字下げは1つの空白へ潰れる`` () =
+    // アキラのカードは表示名のミリアの後ろへ、ネタバレ隠しのプラグインで本名を添えている。
+    // プラグインのマークアップは改行と字下げをテキストノードに持つ。
+    let spoiler =
+        Elem.span
+            [ Attr.class' "plugin-spoiler" ]
+            [ Text.raw "\n    "
+              Elem.input [ Attr.class' "spoiler-check"; Attr.type' "checkbox" ]
+              Text.raw "\n"
+              Elem.label [ Attr.class' "spoiler-overlay" ] []
+              Text.raw "\n    (アキラ)\n" ]
+
+    let card =
+        cardFrame
+            [ Text.raw "NPC"
+              spacerBreak
+              Elem.a
+                  [ Attr.href (pageLink "アキラ") ]
+                  [ Elem.span [] [ Text.raw "ミリア"; spoiler; spacerBreak; Text.raw "&nbsp;" ] ] ]
+
+    Assert.Equal<Entry list>(
+        [ { entry with
+              Rarity = "NPC"
+              Name = "ミリア (アキラ)"
+              Page = Some "アキラ" } ],
+        entriesOf [ Text.h2 "学校"; card ]
+    )
+
+[<Fact>]
 let ``学校の見出しより前のセルは読み飛ばされる`` () =
     // ページ上部には他の一覧ページへのナビゲーションが置かれている。
     let content =

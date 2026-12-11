@@ -1,4 +1,4 @@
-/// SKILL.mdとcharacter.mdのYAMLフロントマターの読み取り。
+/// SKILL.mdとcharacter.mdとsupplement.mdのYAMLフロントマターの読み取り。
 /// スキルのファイルを読むモジュールが同じ解釈を共有するための部品。
 module BluePrompt.Frontmatter
 
@@ -57,7 +57,8 @@ let private normalizeNewlines (content: string) : string = content.Replace("\r\n
 type Fields =
     { Name: string
       Description: string
-      Knowledge: string }
+      Knowledge: string
+      Aliases: string }
 
 /// フロントマターをFieldsへ読むYAMLのデシリアライザ。
 /// `user-invocable`のようにこのリポジトリが読まない項目はRawとして写すだけなので、
@@ -68,14 +69,16 @@ let private yamlDeserializer =
         .IgnoreUnmatchedProperties()
         .Build()
 
-/// ファイルの内容からフロントマターの要素と、その後ろの本文を取り出す。
-/// 必須の要素が欠けているなど形式が想定と異なる場合は、
-/// 生成を黙って続けずSkillFormatErrorで止める。
-/// 省略できる要素は、書かれていなければ空の値として扱う。
-/// pathは内容を読んだファイルで、失敗した時の手掛かりになる。
-let parse (path: IAbsoluteFilePath) (content: string) : Frontmatter =
-    let fail message = raise (SkillFormatError(path, message))
+/// 区切り行に挟まれたフロントマターの、空ではない項目の値を引く関数と、
+/// 区切り行の中の行の並びと、その後ろの本文。
+type private Divided =
+    { Field: (Fields -> string) -> string option
+      Lines: string list
+      Body: string }
 
+/// ファイルの内容をフロントマターの項目と本文へ分ける。
+/// 区切り行が欠けていたりYAMLとして読めなかったりすれば、failで止める。
+let private divide (fail: string -> Divided) (content: string) : Divided =
     let normalized = normalizeNewlines content
 
     match Parse.tryPrefix block normalized with
@@ -86,39 +89,75 @@ let parse (path: IAbsoluteFilePath) (content: string) : Frontmatter =
             try
                 // 項目が1つも無いフロントマターは、空の文書としてnullに読まれる。
                 match box (yamlDeserializer.Deserialize<Fields>(String.concat "\n" lines)) with
-                | null -> None
-                | parsed -> Some(parsed :?> Fields)
+                | null -> Ok None
+                | parsed -> Ok(Some(parsed :?> Fields))
             with :? YamlException as error ->
-                fail $"フロントマターをYAMLとして読めません: %s{error.Message}"
+                Error $"フロントマターをYAMLとして読めません: %s{error.Message}"
 
-        let field (select: Fields -> string) : string option =
-            fields
-            |> Option.bind (fun fields ->
-                match select fields with
-                | Str.NullOrEmpty -> None
-                | Str.NonEmpty value -> Some value)
+        match fields with
+        | Error message -> fail message
+        | Ok fields ->
+            { Field =
+                fun select ->
+                    fields
+                    |> Option.bind (fun fields ->
+                        match select fields with
+                        | Str.NullOrEmpty -> None
+                        | Str.NonEmpty value -> Some value)
+              Lines = lines
+              Body = body.Trim() }
 
-        let required key select =
-            match field select with
-            | Some value -> value
-            | None -> fail $"フロントマターに%s{key}がありません"
+/// カンマ区切りの値を、前後の空白を落とした空ではない要素の並びへ分ける。
+/// 書かれていない値は空の並びになる。
+let private commaSeparated (value: string option) : string list =
+    value
+    |> Option.toList
+    |> List.collect (fun value -> List.ofArray (value.Split ','))
+    |> List.choose (fun name ->
+        match name.Trim() with
+        | Str.NullOrEmpty -> None
+        | Str.NonEmpty trimmed -> Some trimmed)
 
-        // knowledge:は紐付けの無いスキルでは書かないため、
-        // 欠けていることを失敗とせず空の一覧として扱う。
-        let knowledge =
-            field _.Knowledge
-            |> Option.toList
-            |> List.collect (fun value -> List.ofArray (value.Split ','))
-            |> List.choose (fun name ->
-                match name.Trim() with
-                | Str.NullOrEmpty -> None
-                | Str.NonEmpty trimmed -> Some trimmed)
+/// ファイルの内容からフロントマターの要素と、その後ろの本文を取り出す。
+/// 必須の要素が欠けているなど形式が想定と異なる場合は、
+/// 生成を黙って続けずSkillFormatErrorで止める。
+/// 省略できる要素は、書かれていなければ空の値として扱う。
+/// pathは内容を読んだファイルで、失敗した時の手掛かりになる。
+let parse (path: IAbsoluteFilePath) (content: string) : Frontmatter =
+    let fail message = raise (SkillFormatError(path, message))
+    let divided = divide fail content
 
-        { Name = required "name" _.Name
-          Description = required "description" _.Description
-          Knowledge = knowledge
-          Body = body.Trim()
-          Raw = String.concat "\n" (delimiter :: lines @ [ delimiter ]) }
+    let required key select =
+        match divided.Field select with
+        | Some value -> value
+        | None -> fail $"フロントマターに%s{key}がありません"
+
+    { Name = required "name" _.Name
+      Description = required "description" _.Description
+      // knowledge:は紐付けの無いスキルでは書かないため、
+      // 欠けていることを失敗とせず空の一覧として扱う。
+      Knowledge = commaSeparated (divided.Field _.Knowledge)
+      Body = divided.Body
+      Raw = String.concat "\n" (delimiter :: divided.Lines @ [ delimiter ]) }
+
+/// 生徒個別スキルとプレイアブルではない登場人物のスキルへ、手で書き足す補足。
+type Supplement =
+    {
+        /// wikiruのページ名とフルネームの他に、その人物を指す名前。
+        /// スキルの説明へ並べて、別の名前で尋ねられた時にもスキルが引かれるようにする。
+        Aliases: string list
+        /// ナレッジの手前へ置く、使う時の注意の補足。空なら節を置かない。
+        Body: string
+    }
+
+/// 補足のファイルの内容をフロントマターと本文へ読む。
+/// 項目は全て省略できるが、区切り行が欠けていたりYAMLとして読めなかったりすればSkillFormatErrorで止める。
+let parseSupplement (path: IAbsoluteFilePath) (content: string) : Supplement =
+    let divided =
+        divide (fun message -> raise (SkillFormatError(path, message))) content
+
+    { Aliases = commaSeparated (divided.Field _.Aliases)
+      Body = divided.Body }
 
 /// ファイルの内容からフロントマターを落とした本文。
 /// フロントマターが無い内容はそのまま返す。

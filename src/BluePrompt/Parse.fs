@@ -130,3 +130,15 @@ let replace (p: TextParser<string>) (text: string) : string =
 
 /// パーサが読めた箇所を取り除く。
 let remove (p: TextParser<'a>) (text: string) : string = replace (p >>% "") text
+
+/// HTMLが1つの空白として扱う文字か。
+/// HTMLの規則ではASCIIの空白だけが潰れるが、
+/// ノーブレークスペースも幅を取るための詰め物としてしか現れないので、同じく空白として潰す。
+/// 全角空白は本文の文字なので潰さない。
+let private isCollapsibleSpace (c: char) : bool =
+    c = ' ' || c = '\t' || c = '\n' || c = '\r' || c = '\f' || c = ' '
+
+/// 空白の連なりを1つの空白へ潰す。
+/// ブラウザが表示する時と同じく、マークアップの改行と字下げを1つの空白にする。
+let collapseSpaces (text: string) : string =
+    replace (skipMany1Satisfies isCollapsibleSpace >>% " ") text

@@ -56,6 +56,7 @@
 
       # リポジトリにはあるが、スキルとしては配布しないファイルとディレクトリの名前。
       # character.mdとquoteは本文を生成するための入力で、
+      # supplement.mdは生徒個別スキルなどのSKILL.mdへ別名と補足を書き足すための入力で、
       # skill.jsonは生徒個別スキルの横へ置いた、role-playスキルの本文を組み立てるための入力で、
       # SKILL.template.mdは全生徒で共通の骨格なので、
       # Claude CodeやOpenCodeのスキルとして読ませる意味が無い。
@@ -70,6 +71,7 @@
       nonSkillNames = [
         "skill.json"
         "character.md"
+        "supplement.md"
         "quote"
         "SKILL.template.md"
       ];
