@@ -537,7 +537,7 @@ type Hairstyle =
     | Braid
     | TwinBraids
     | BobCut
-    | HimCut
+    | HimeCut
 
 let hairstyle: Vocabulary<Hairstyle> =
     ofUnion (fun style ->
@@ -553,7 +553,7 @@ let hairstyle: Vocabulary<Hairstyle> =
         | Braid -> names "braid" []
         | TwinBraids -> names "twin_braids" []
         | BobCut -> names "bob_cut" []
-        | HimCut -> names "him_cut" [])
+        | HimeCut -> names "hime_cut" [])
 
 /// アホ毛。
 [<Struct>]
