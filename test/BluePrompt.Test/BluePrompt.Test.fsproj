@@ -46,7 +46,7 @@
       依存元を上げるだけでは解消しないため、直接参照して版を固定する。
       依存元が修正版を要求するようになったら、この参照は消してよい。
     -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/BluePrompt/BluePrompt.fsproj" />
