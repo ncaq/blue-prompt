@@ -88,6 +88,14 @@ let ``身に着けるものは色と細部と着方を付いているだけ読�
         top.TryParse "black_side-tie_frilled_bikini"
     )
 
+    // 細部の並びは書いた順が値になり、並びの違う表記は別の値として読んで、そのまま書き出す。
+    let reversed = top.TryParse "black_frilled_side-tie_bikini"
+    Assert.Equal(Some(worn Bikini (Some Black) [ Frilled; SideTie ] []), reversed)
+    Assert.Equal(Some "black_frilled_side-tie_bikini", reversed |> Option.map top.Render)
+
+    // 同じ細部が重なった表記は、1つとして読む。
+    Assert.Equal(Some(worn Bikini None [ Frilled ] []), top.TryParse "frilled_frills_bikini")
+
     // 種類の名前が複数の語からなっていても、前の語を細部として剥がさない。
     Assert.Equal(
         Some(worn OnePieceSwimsuit (Some White) [] []),

@@ -111,7 +111,7 @@ let mergeColored (values: Colored<'T> list) : Colored<'T> list =
 
 /// 衣服の細部。形と縁取りと柄と素材。
 /// 種類を問わず衣服に付けられるので、上衣にも下衣にも同じ型を使う。
-/// 正規の表記ではこの並びの順に、色の後ろで種類の前へ付ける。
+/// 表記では色の後ろで種類の前へ付ける。
 [<Struct>]
 type Detail =
     | Open
@@ -200,7 +200,7 @@ let detail: Vocabulary<Detail> =
         | MultiStrapped -> names "multi-strapped" [])
 
 /// 着方。身に着けるものを、普通とは違う位置や状態で着けていること。
-/// 正規の表記ではこの並びの順に、種類の後ろへ付ける。
+/// 表記では種類の後ろへ付ける。
 [<Struct>]
 type Wearing =
     | OnShoulders
@@ -228,6 +228,10 @@ let wearing: Vocabulary<Wearing> =
 /// 衣服の本体にも、帽子や手袋や小物にも同じ型を使う。
 /// 正規の表記は`white_collared_shirt`や`black_coat_on_shoulders`のように、
 /// 色、細部、種類、着方の順に繋げた形になる。
+///
+/// 細部と着方の並びは、書いた順がそのまま値になる。
+/// 修飾の語は並びによって係り方が変わるので、並びを揃えて同じ値へ畳むことはしない。
+/// `frilled_side-tie_bikini`と`side-tie_frilled_bikini`は別の値で、書き出しも別の表記になる。
 type Garment<'T> =
     { Kind: 'T
       Color: Color option
@@ -238,6 +242,7 @@ type Garment<'T> =
 /// 種類の前に付いた色と細部と、後ろに付いた着方を、付いているだけ読む。
 /// 種類の表記そのものを先に試すので、`track_jacket`のように種類の名前が複数の語からなっていても、
 /// 前の語を色や細部として剥がしてしまうことは無い。
+/// 細部と着方は書かれた順のまま持ち、同じ語が重なっている時だけ後ろの方を落とす。
 let garment (kind: Vocabulary<'T>) : Vocabulary<Garment<'T>> =
     let rec parse (text: string) : Garment<'T> option =
         match kind.TryParse text with
@@ -276,15 +281,22 @@ let garment (kind: Vocabulary<'T>) : Vocabulary<Garment<'T>> =
     { Render =
         fun value ->
             (value.Color |> Option.map color.Render |> Option.toList)
-            @ (value.Details |> List.distinct |> List.sort |> List.map detail.Render)
+            @ (value.Details |> List.distinct |> List.map detail.Render)
             @ [ kind.Render value.Kind ]
-            @ (value.Wearing |> List.distinct |> List.sort |> List.map wearing.Render)
+            @ (value.Wearing |> List.distinct |> List.map wearing.Render)
             |> String.concat separator
-      TryParse = parse }
+      TryParse =
+        fun text ->
+            parse text
+            |> Option.map (fun parsed ->
+                { parsed with
+                    Details = List.distinct parsed.Details
+                    Wearing = List.distinct parsed.Wearing }) }
 
 /// 同じ種類の衣服を1つに畳む。並びは最初に現れた順を保つ。
 /// danbooruの`white_shirt, collared_shirt`のように、1つの衣服を複数のタグで書いた入力を、
 /// 色と細部を持った1つの値にする。
+/// 細部と着方は現れた順に繋げて、重なったものだけを落とす。
 /// 同じ種類の衣服を重ねて着ている姿には使えない。
 let mergeGarments (garments: Garment<'T> list) : Garment<'T> list =
     garments
@@ -292,8 +304,8 @@ let mergeGarments (garments: Garment<'T> list) : Garment<'T> list =
     |> List.map (fun (kind, group) ->
         { Kind = kind
           Color = group |> List.tryPick _.Color
-          Details = group |> List.collect _.Details |> List.distinct |> List.sort
-          Wearing = group |> List.collect _.Wearing |> List.distinct |> List.sort })
+          Details = group |> List.collect _.Details |> List.distinct
+          Wearing = group |> List.collect _.Wearing |> List.distinct })
 
 /// 種族。角や獣耳から分かることが多いが、まとめた呼び方があれば書く。
 [<Struct>]
