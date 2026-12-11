@@ -35,12 +35,16 @@ role-playスキルの本文はそのJSONを読み戻して組み立てるので�
 
 wikiruの内容を取り込み直す時は、
 リポジトリルートで以下のコマンドを実行してください。
-`src/BluePrompt/Manifest.fs`に書いた生成物を全てまとめて更新し、
+`wikiru refresh`でwikiruのページのスナップショットを取り直し、
+`wikiru all`で`src/BluePrompt/Manifest.fs`に書いた生成物を全てまとめて更新して、
 続けてrole-playスキルの本文も生成し直します。
+生成のコマンドはスナップショットだけを読むので、
+`wikiru refresh`を省くとwikiの更新は取り込まれません。
 `blue-prompt`はdevShellが置くコマンドで、
 手元のソースをReleaseでビルドして起動します。
 
 ```console
+blue-prompt wikiru refresh
 blue-prompt wikiru all --root .
 ```
 
