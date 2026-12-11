@@ -1,5 +1,6 @@
 module BluePrompt.Test.AppearanceSpec
 
+open Microsoft.FSharp.Reflection
 open Xunit
 open BluePrompt.Appearance
 open BluePrompt.Vocabulary
@@ -151,6 +152,59 @@ let ``1つの衣服を複数のタグで書いた入力は1つの正規の表記
     Assert.Equal<Garment<TopKind> list>(
         tops,
         tops |> List.map top.Render |> List.choose top.TryParse
+    )
+
+/// 値を持たないケースだけの判別共用体の、全てのケース。
+let private allCases<'T> () : 'T list =
+    FSharpType.GetUnionCases typeof<'T>
+    |> List.ofArray
+    |> List.map (fun case -> unbox<'T> (FSharpValue.MakeUnion(case, [||])))
+
+/// 身に着けるものの語彙で、書き出した表記を読み直すと別の値になる表記。
+/// 全ての種類へ、色と細部と着方を1つずつ付けた値で確かめる。
+/// 種類の表記が、別の種類へ色や細部や着方を付けた表記と同じ文字列になっていると、
+/// 読み直した時に種類の表記が先に当たって、元の値へ戻らない。
+let private unstable (vocabulary: Vocabulary<Garment<'T>>) : string list =
+    let modifiers =
+        (allCases<Color> () |> List.map (fun color -> Some color, [], []))
+        @ (allCases<Detail> () |> List.map (fun detail -> None, [ detail ], []))
+        @ (allCases<Wearing> () |> List.map (fun wearing -> None, [], [ wearing ]))
+
+    List.allPairs (allCases<'T> ()) ((None, [], []) :: modifiers)
+    |> List.choose (fun (kind, (color, details, wearing)) ->
+        let value = worn kind color details wearing
+        let text = vocabulary.Render value
+
+        if vocabulary.TryParse text = Some value then
+            None
+        else
+            Some text)
+
+[<Fact>]
+let ``身に着けるものの表記は読み直すと元の値へ戻る`` () =
+    Assert.Equal<string list>(
+        [],
+        List.concat
+            [ unstable headwear
+              unstable hatOrnament
+              unstable hairOrnament
+              unstable headGear
+              unstable faceWear
+              unstable earrings
+              unstable collar
+              unstable neckwear
+              unstable shoulderAccessory
+              unstable top
+              unstable chestAccessory
+              unstable backAccessory
+              unstable sleeves
+              unstable armAccessory
+              unstable gloves
+              unstable bottom
+              unstable waistAccessory
+              unstable legwear
+              unstable legAccessory
+              unstable shoes ]
     )
 
 [<Fact>]
