@@ -109,57 +109,75 @@ let mergeColored (values: Colored<'T> list) : Colored<'T> list =
         { Kind = kind
           Color = group |> List.tryPick _.Color })
 
-/// 衣服の細部。形と縁取りと柄と素材。
+/// 衣服の細部。
 /// 種類を問わず衣服に付けられるので、上衣にも下衣にも同じ型を使う。
 /// 表記では色の後ろで種類の前へ付ける。
+///
+/// 宣言は形、縁取り、柄、素材と状態の順に分けて並べる。
+/// 表記の並びは値が持つ順で決まり、宣言の順には依らないので、
+/// ケースを足す時は末尾ではなく、当てはまる分類の中へ足す。
 [<Struct>]
 type Detail =
+    // 形。前の開き方と留め方。
     | Open
+    | Unbuttoned
+    | DoubleBreasted
+    | Zipper
+    // 形。丈と襟とフード。
     | Cropped
     | Collared
     | Hooded
+    // 形。肩と背中と脇の開き方。
     | Sleeveless
     | Strapless
     | Backless
     | OffShoulder
     | Sideless
+    // 形。腰と脚の切れ込みと、紐。
     | Highleg
     | HighWaist
     | SideTie
     | Strings
+    | MultiStrapped
+    // 形。布の重なりとひだ。
     | Layered
     | Pleated
+    // 形。付いている耳。
+    | AnimalEar
+    | CatEar
+    // 縁取り。
     | Frilled
     | FurTrimmed
     | LaceTrimmed
+    // 柄。模様。
     | Striped
     | VerticalStriped
     | Plaid
     | PolkaDot
+    // 柄。絵柄。
     | Print
+    | FloralPrint
+    | AnimalPrint
+    | StarPrint
+    | LeafPrint
+    | DragonPrint
+    // 柄。配色。
     | TwoTone
     | Multicolored
+    // 素材と状態。
     | SeeThrough
     | Fishnet
     | Latex
     | Denim
     | Torn
-    | Unbuttoned
-    | DoubleBreasted
-    | FloralPrint
-    | AnimalPrint
-    | AnimalEar
-    | CatEar
-    | StarPrint
-    | LeafPrint
-    | DragonPrint
-    | Zipper
-    | MultiStrapped
 
 let detail: Vocabulary<Detail> =
     ofUnion (fun detail ->
         match detail with
         | Open -> names "open" []
+        | Unbuttoned -> names "unbuttoned" [ "partially_unbuttoned" ]
+        | DoubleBreasted -> names "double-breasted" []
+        | Zipper -> names "zipper" [ "zippered" ]
         | Cropped -> names "cropped" []
         | Collared -> names "collared" []
         | Hooded -> names "hooded" []
@@ -172,8 +190,11 @@ let detail: Vocabulary<Detail> =
         | HighWaist -> names "high-waist" []
         | SideTie -> names "side-tie" []
         | Strings -> names "string" []
+        | MultiStrapped -> names "multi-strapped" []
         | Layered -> names "layered" []
         | Pleated -> names "pleated" []
+        | AnimalEar -> names "animal_ear" []
+        | CatEar -> names "cat_ear" []
         | Frilled -> names "frilled" [ "frills" ]
         | FurTrimmed -> names "fur-trimmed" [ "fur_trim" ]
         | LaceTrimmed -> names "lace-trimmed" [ "lace_trim" ]
@@ -182,24 +203,18 @@ let detail: Vocabulary<Detail> =
         | Plaid -> names "plaid" []
         | PolkaDot -> names "polka_dot" []
         | Print -> names "print" []
+        | FloralPrint -> names "floral_print" [ "floral" ]
+        | AnimalPrint -> names "animal_print" []
+        | StarPrint -> names "star_print" []
+        | LeafPrint -> names "leaf_print" []
+        | DragonPrint -> names "dragon_print" []
         | TwoTone -> names "two-tone" []
         | Multicolored -> names "multicolored" []
         | SeeThrough -> names "see-through" []
         | Fishnet -> names "fishnet" []
         | Latex -> names "latex" []
         | Denim -> names "denim" []
-        | Torn -> names "torn" []
-        | Unbuttoned -> names "unbuttoned" [ "partially_unbuttoned" ]
-        | DoubleBreasted -> names "double-breasted" []
-        | FloralPrint -> names "floral_print" [ "floral" ]
-        | AnimalPrint -> names "animal_print" []
-        | AnimalEar -> names "animal_ear" []
-        | CatEar -> names "cat_ear" []
-        | StarPrint -> names "star_print" []
-        | LeafPrint -> names "leaf_print" []
-        | DragonPrint -> names "dragon_print" []
-        | Zipper -> names "zipper" [ "zippered" ]
-        | MultiStrapped -> names "multi-strapped" [])
+        | Torn -> names "torn" [])
 
 /// 着方。身に着けるものを、普通とは違う位置や状態で着けていること。
 /// 表記では種類の後ろへ付ける。
