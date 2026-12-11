@@ -330,6 +330,18 @@
                   {
                     "Case": "Text",
                     "Fields": ["シミコ"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["、"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["★3 "]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["シミコ（マジカル）"]
                   }
                 ]
               }
@@ -3901,6 +3913,68 @@
                         "",
                         [
                           {
+                            "Case": "Image",
+                            "Fields": [
+                              "シミコ（マジカル）",
+                              "https://bluearchive.wikiru.jp/attach2/696D67_E382B7E3839FE382B3EFBC88E3839EE382B8E382ABE383ABEFBC895F69636F6E2E706E67.png"
+                            ]
+                          }
+                        ]
+                      ],
+                      [
+                        "対象",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["シミコ（マジカル）"]
+                          }
+                        ]
+                      ],
+                      [
+                        "最大HP",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["575"]
+                          }
+                        ]
+                      ],
+                      [
+                        "攻撃力",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["97"]
+                          }
+                        ]
+                      ],
+                      [
+                        "防御力",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["0"]
+                          }
+                        ]
+                      ],
+                      [
+                        "治癒力",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["0"]
+                          }
+                        ]
+                      ]
+                    ]
+                  },
+                  {
+                    "key": null,
+                    "fields": [
+                      [
+                        "",
+                        [
+                          {
                             "Case": "Strong",
                             "Fields": [
                               [
@@ -3922,7 +3996,7 @@
                               [
                                 {
                                   "Case": "Text",
-                                  "Fields": ["460"]
+                                  "Fields": ["1035"]
                                 }
                               ]
                             ]
@@ -3938,7 +4012,7 @@
                               [
                                 {
                                   "Case": "Text",
-                                  "Fields": ["68"]
+                                  "Fields": ["165"]
                                 }
                               ]
                             ]
@@ -4053,6 +4127,68 @@
                         "",
                         [
                           {
+                            "Case": "Image",
+                            "Fields": [
+                              "シミコ（マジカル）",
+                              "https://bluearchive.wikiru.jp/attach2/696D67_E382B7E3839FE382B3EFBC88E3839EE382B8E382ABE383ABEFBC895F69636F6E2E706E67.png"
+                            ]
+                          }
+                        ]
+                      ],
+                      [
+                        "対象",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["シミコ（マジカル）"]
+                          }
+                        ]
+                      ],
+                      [
+                        "最大HP",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["1095"]
+                          }
+                        ]
+                      ],
+                      [
+                        "攻撃力",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["187"]
+                          }
+                        ]
+                      ],
+                      [
+                        "防御力",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["0"]
+                          }
+                        ]
+                      ],
+                      [
+                        "治癒力",
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["0"]
+                          }
+                        ]
+                      ]
+                    ]
+                  },
+                  {
+                    "key": null,
+                    "fields": [
+                      [
+                        "",
+                        [
+                          {
                             "Case": "Strong",
                             "Fields": [
                               [
@@ -4074,7 +4210,7 @@
                               [
                                 {
                                   "Case": "Text",
-                                  "Fields": ["900"]
+                                  "Fields": ["1995"]
                                 }
                               ]
                             ]
@@ -4090,7 +4226,7 @@
                               [
                                 {
                                   "Case": "Text",
-                                  "Fields": ["128"]
+                                  "Fields": ["315"]
                                 }
                               ]
                             ]

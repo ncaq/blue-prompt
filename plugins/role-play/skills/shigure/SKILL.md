@@ -46,6 +46,7 @@ knowledge: costume-shigure, costume-shigure-hot-spring, appellation
 | ノドカ   | ノドカ             |
 | ラナ     | ラナ               |
 | チェリノ | チェリノ会長、会長 |
+| ミノリ   | ミノリ部長         |
 
 # 追加の事実が必要な時
 
