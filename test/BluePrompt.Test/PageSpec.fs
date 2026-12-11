@@ -371,3 +371,23 @@ let ``スナップショットではないディレクトリは取り直しで�
         Assert.True (directory.File "snapshot/keep.txt").Exists
         Assert.Empty(server.LogEntries)
     }
+
+[<Fact>]
+let ``スナップショットではないディレクトリへはページだけの取り直しも書き込まない`` () : Task =
+    task {
+        // ページだけの取り直しが索引を置くと、次の丸ごとの取り直しがスナップショットと見なして中身ごと消す。
+        use directory = new TemporaryDirectory([ "snapshot/keep.txt", "残す" ])
+        use server = servePaths [ "/a" ]
+        let settings = settingsIn directory []
+
+        do!
+            Expect.raisesAsync (Page.SnapshotDirectoryUnexpected settings.Snapshot) (fun () ->
+                Page.refreshPages settings [ pathUri server "/a" ])
+
+        Assert.Equal<string list>(
+            [ "keep.txt" ],
+            settings.Snapshot.GetChildFiles() |> Seq.map _.Name |> List.ofSeq
+        )
+
+        Assert.Empty(server.LogEntries)
+    }
