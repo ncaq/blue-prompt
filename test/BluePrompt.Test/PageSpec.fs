@@ -227,6 +227,36 @@ let ``スナップショットからの読み出しは取りに行かず取得�
     }
 
 [<Fact>]
+let ``リダイレクトしたページの相対リンクはリダイレクト後のURLを基準に解決される`` () : Task =
+    task {
+        // 取得した時のDOMはリダイレクト後のURLを持つので、スナップショットから読んだDOMも同じにする。
+        use directory = new TemporaryDirectory([])
+        let settings = settingsIn directory []
+        use server = WireMockServer.Start()
+
+        server
+            .Given(Request.Create().WithPath("/"))
+            .RespondWith(Response.Create().WithStatusCode(302).WithHeader("Location", "/moved/"))
+        |> ignore
+
+        server
+            .Given(Request.Create().WithPath("/moved/"))
+            .RespondWith(
+                htmlResponse (renderDocument [ Elem.a [ Attr.href "./x" ] [ Text.raw "link" ] ])
+            )
+        |> ignore
+
+        let url = baseUri server
+        do! Page.refreshAll settings [ url ]
+
+        let! href =
+            Page.readWith settings url (fun document ->
+                (document.QuerySelector "a" :?> IHtmlAnchorElement).Href)
+
+        Assert.Equal(Uri(url, "/moved/x").AbsoluteUri, href)
+    }
+
+[<Fact>]
 let ``スナップショットが無ければ取りに行かずにSnapshotNotFoundになる`` () : Task =
     task {
         use directory = new TemporaryDirectory([])
