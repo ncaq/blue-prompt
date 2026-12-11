@@ -48,7 +48,9 @@ let ``値が1つに決まる枠は最も頻度の高い値を残す`` () =
 
 [<Fact>]
 let ``見た目ではないタグと読めなかったタグを分けて結果へ残す`` () =
-    let reading = read 0.3 (observe [ "halo", 0.9; "1girl", 0.8; "top_hat", 0.5 ])
+    // 語彙に無いタグの例には、語彙へ足される見込みの無い、作った語を使う。
+    let reading =
+        read 0.3 (observe [ "halo", 0.9; "1girl", 0.8; "word_outside_vocabulary", 0.5 ])
 
     Assert.Equal<(string * string) list>(
         [ "halo", "光輪" ],
@@ -63,7 +65,7 @@ let ``見た目ではないタグと読めなかったタグを分けて結果�
     )
 
     // 語彙に無いタグは、読めなかったタグとして残る。
-    Assert.Equal<string list>([ "top_hat" ], reading.Unread |> List.map _.Tag)
+    Assert.Equal<string list>([ "word_outside_vocabulary" ], reading.Unread |> List.map _.Tag)
 
 [<Fact>]
 let ``水着とセーラー服とパジャマは色や細部が付いていても衣装の系統として読む`` () =
