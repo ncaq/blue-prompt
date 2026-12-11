@@ -583,6 +583,31 @@ blue-prompt danbooru refresh --name yuuka --name yuuka-track
 スナップショットは`$XDG_CACHE_HOME/blue-prompt/danbooru`に置きます。
 環境変数`BLUE_PROMPT_DANBOORU_SNAPSHOT`でディレクトリを指定すると、そちらを使います。
 
+### 見た目の生成
+
+danbooruのスナップショットを全て見た目として読み、
+1つの姿につき1つのF#のソースとして、
+`src/BluePrompt.Appearance.Generated/`へ書き出します。
+danbooruへは取りに行きません。
+
+```console
+blue-prompt appearance generate --root .
+```
+
+頻度が閾値以上のタグだけを読みます。
+閾値は`--threshold`で渡せて、省略すると0.4です。
+対象に無くなった見た目のソースは消します。
+
+書き出したソースは、最後に`nix fmt`を1回だけ実行して整形します。
+
+語彙に無くて読めなかったタグと、
+置き場所を決められなかったタグは、
+生成の前に集計で確かめられます。
+
+```console
+blue-prompt appearance survey
+```
+
 ### 一括更新
 
 `src/BluePrompt/Manifest.fs`に書いた対象を全てスナップショットから読んで書き出し、

@@ -90,6 +90,19 @@ module AppearanceSurveyArgs =
                 | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
                 | Top _ -> "読めなかったタグと決められなかったタグを、上から何件出すか。省略すると100。"
 
+/// 見た目のソースを生成するコマンドの引数。
+module AppearanceGenerateArgs =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
+    type Args =
+        | [<ExactlyOnce>] Root of directory: string
+        | [<Unique>] Threshold of frequency: float
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Root _ -> "生成物のプロジェクトの場所の基準にするリポジトリのルート。"
+                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
+
 /// wikiruのページ名と単一の出力先だけを取るコマンドの引数。
 module PageOutput =
     [<Struct>]
@@ -252,10 +265,13 @@ module AppearanceCommand =
     [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
     type Args =
         | Survey of ParseResults<AppearanceSurveyArgs.Args>
+        | Generate of ParseResults<AppearanceGenerateArgs.Args>
 
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
+                | Generate _ ->
+                    "danbooruのスナップショットを全て見た目として読み、" + "1つの姿につき1つのF#のソースとして、生成物のプロジェクトへ書き出す。"
                 | Survey _ ->
                     "danbooruのスナップショットを全て見た目として読み、" + "枠へ入れたタグと、読めなかったタグと、枠を決められなかったタグを集計する。"
 
@@ -401,8 +417,43 @@ let private defaultThreshold = 0.4
 [<Literal>]
 let private defaultTop = 100
 
+/// リポジトリのルートから見た、生成した見た目のソースを置くプロジェクトのディレクトリ。
+let private generatedAppearanceDirectory =
+    Paths.parseRelativeDirectory "src/BluePrompt.Appearance.Generated"
+
 let private runAppearance (args: ParseResults<AppearanceCommand.Args>) : int =
     match args.GetSubCommand() with
+    | AppearanceCommand.Generate sub ->
+        let threshold =
+            sub.GetResult(AppearanceGenerateArgs.Threshold, defaultValue = defaultThreshold)
+
+        let directory =
+            sub.PostProcessResult(AppearanceGenerateArgs.Root, Paths.resolveDirectory)
+            + generatedAppearanceDirectory
+
+        let written =
+            (task {
+                let! readings =
+                    AppearanceSurvey.readAll
+                        (DanbooruSnapshot.defaultDirectory ())
+                        threshold
+                        (AppearanceTarget.targets Manifest.students)
+
+                return!
+                    readings
+                    |> List.map (fun (target, reading) -> target, reading.Appearance)
+                    |> AppearanceSource.writeAll directory
+            })
+                .GetAwaiter()
+                .GetResult()
+
+        printfn $"閾値: %.2f{threshold}"
+        printfn $"書き出した見た目: %d{written.Files.Length}件 %s{directory.PathDisplay}"
+
+        for file in written.Removed do
+            printfn $"対象に無くなったので消した見た目: %s{file.PathDisplay}"
+
+        0
     | AppearanceCommand.Survey sub ->
         let threshold =
             sub.GetResult(AppearanceSurveyArgs.Threshold, defaultValue = defaultThreshold)

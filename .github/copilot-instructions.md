@@ -72,6 +72,8 @@ FSACが持つ診断(FSAC0001未使用open・FSAC0002冗長な修飾子・FSAC000
 
 `plugins/jp-wikiru-bluearchive/`配下のスキルのナレッジと型のJSON(skill.json)と、
 `plugins/role-play/`配下のスキルの本文は生成物です。
+`src/BluePrompt.Appearance.Generated/`配下の見た目のF#のソースも、
+danbooruのスナップショットから書き出した生成物です。
 手で編集せず、READMEの「生成コマンド」の節のコマンドで生成し直してください。
 
 生成コマンドはwikiruへ取りに行かず、

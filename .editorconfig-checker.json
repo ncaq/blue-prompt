@@ -4,6 +4,7 @@
     "(^|/)NOTICE(\\..+)?$",
     "(^|/)\\.env$",
     "(^|/)\\.env\\.",
+    "(^|/)src/BluePrompt\\.Appearance\\.Generated/.*\\.fs$",
     "\\.gpg$",
     "\\.html?$",
     "\\.json$",

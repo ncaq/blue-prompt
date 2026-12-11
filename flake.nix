@@ -264,9 +264,12 @@
             # BluePrompt.Analyzersはリント専用の自作アナライザーで配布物ではないが、
             # NuGet依存をdeps.jsonへ含めてサンドボックス内でビルドできるようにするため、
             # projectFileの一覧に含める。
+            # BluePrompt.Appearance.Generatedは生成した見た目のデータで、どこからも参照されない。
+            # 生成物がコンパイルできることを統合チェックで確かめるために含める。
             projectFile = [
               "src/BluePrompt/BluePrompt.fsproj"
               "src/BluePrompt.Analyzers/BluePrompt.Analyzers.fsproj"
+              "src/BluePrompt.Appearance.Generated/BluePrompt.Appearance.Generated.fsproj"
             ];
             testProjectFile = "test/BluePrompt.Test/BluePrompt.Test.fsproj";
             nugetDeps = ./deps.json;
