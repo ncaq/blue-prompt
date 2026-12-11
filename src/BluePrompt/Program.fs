@@ -49,6 +49,19 @@ module Root =
                 match this with
                 | Root _ -> "マニフェストの相対パスの基準にするリポジトリのルート。"
 
+/// スナップショットを更新するコマンドの引数。
+/// ページ名を渡さなければマニフェストが読む全てのページを取り直し、
+/// 渡せばそのページだけを取り直す。
+module Refresh =
+    [<Struct>]
+    type Args =
+        | Page of name: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Page _ -> "取り直すwikiruのページ名。繰り返せる。省略するとマニフェストが読む全てのページを取り直す。"
+
 /// wikiruのページ名と単一の出力先だけを取るコマンドの引数。
 module PageOutput =
     [<Struct>]
@@ -59,7 +72,7 @@ module PageOutput =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Page _ -> "取得するwikiruのページ名。"
+                | Page _ -> "読むwikiruのページ名。"
                 | Output _ -> "書き出すファイルのパス。"
 
 /// キャラ呼称表や学校別一覧のように、
@@ -74,7 +87,7 @@ module MarkdownJsonOutput =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Page _ -> "取得するwikiruのページ名。"
+                | Page _ -> "読むwikiruのページ名。"
                 | Markdown_Output _ -> "LLM参照用のreference.mdの出力パス。"
                 | Json_Output _ -> "機械読み出し用のJSONの出力パス。"
 
@@ -139,6 +152,7 @@ module Sync =
 module WikiruCommand =
     [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
     type Args =
+        | Refresh of ParseResults<Refresh.Args>
         | All of ParseResults<Root.Args>
         | Appellation of ParseResults<MarkdownJsonOutput.Args>
         | Knowledge of ParseResults<PageOutput.Args>
@@ -153,7 +167,10 @@ module WikiruCommand =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | All _ -> "マニフェストの対象を並列に取得して書き出し、role-playスキルも生成し直してから、まとめてnix fmtを掛ける。"
+                | Refresh _ ->
+                    "wikiruからページを取り直してスナップショットを更新する。"
+                    + "wikiruへ取りに行くのはこのコマンドだけで、他のコマンドはスナップショットだけを読む。"
+                | All _ -> "マニフェストの対象をスナップショットから並列に書き出し、role-playスキルも生成し直してから、まとめてnix fmtを掛ける。"
                 | Appellation _ -> "キャラ呼称表を構造化し、参照用のreference.mdと機械読み出し用のJSONを書き出す。"
                 | Knowledge _ -> "記事をMarkdown化してナレッジファイルとして書き出す。"
                 | School _ -> "学校別キャラクター一覧を構造化し、学校ごとの一覧のreference.mdと機械読み出し用のJSONを書き出す。"
@@ -201,7 +218,7 @@ module RootCommand =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Wikiru _ -> "wikiruの記事を取得して生成物を書き出す。"
+                | Wikiru _ -> "wikiruのページのスナップショットを更新し、そこから生成物を書き出す。"
                 | Roleplay _ -> "リポジトリ内の生成物だけでrole-playスキルの本文を組み立てる。"
                 | Open_Webui _ -> "Open WebUI向けの定義を生成してインスタンスへ同期する。"
 
@@ -264,6 +281,10 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     let create (target: Target.WikiruTarget<IAbsoluteFilePath>) = run (Target.createWikiru target)
 
     match args.GetSubCommand() with
+    | WikiruCommand.Refresh sub ->
+        match sub.GetResults Refresh.Page with
+        | [] -> run (Manifest.refreshSnapshot ())
+        | pages -> run (Wikiru.refreshPages pages)
     | WikiruCommand.All sub -> run (Manifest.createAll (root sub))
     | WikiruCommand.Appellation sub -> create (Target.Appellation(markdownJsonOutput sub))
     | WikiruCommand.Knowledge sub -> create (Target.Knowledge(pageOutput sub))
@@ -347,6 +368,11 @@ let main argv =
         printfn $"""%s{expandedUsage parser |> String.concat "\n"}"""
         0
 
+    /// 理由と次にすることをメッセージに載せた例外を、スタックトレースではなくメッセージだけで報告する。
+    let reportMessage (error: exn) =
+        eprintfn $"%s{error.Message}"
+        1
+
     try
         match argv with
         | [||] -> printExpandedUsage ()
@@ -369,6 +395,11 @@ let main argv =
     | OpenWebuiSync.SyncError message ->
         eprintfn $"%s{message}"
         1
+    // スナップショットの取得と読み出しの失敗は、どのページなのかと次にすることが理由に載っている。
+    | Page.FetchError _ as e -> reportMessage e
+    | Page.SnapshotNotFound _ as e -> reportMessage e
+    | Page.SnapshotPageMissing _ as e -> reportMessage e
+    | Page.SnapshotBroken _ as e -> reportMessage e
     // 一括更新の失敗は、どの対象で落ちたのかを理由に添えて表示する。
     | Manifest.GenerationFailed(name, error) ->
         eprintfn $"%s{name}: %s{error.Message}"

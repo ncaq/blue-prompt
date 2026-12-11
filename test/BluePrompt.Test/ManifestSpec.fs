@@ -77,6 +77,14 @@ let ``マニフェストの出力先は重複しない`` () =
     Assert.Equal<IRelativeFilePath list>(List.distinct outputs, outputs)
 
 [<Fact>]
+let ``スナップショットは生成の対象と漏れの確認の出典のページを全て含む`` () =
+    // 取り忘れたページがあると、取り直した直後の生成がSnapshotPageMissingで止まる。
+    let read =
+        [ "学校別"; "キャラクター一覧" ] @ (Manifest.wikiruTargets |> List.map Target.wikiruName)
+
+    Assert.Empty(Set.difference (Set.ofList read) (Set.ofList Manifest.snapshotPages))
+
+[<Fact>]
 let ``プレイアブルではない登場人物は生徒と同じページを持たない`` () =
     // 実装されてstudentsへ移した時にunplayablesから外し忘れると、同じ人物のスキルが2つ並ぶ。
     Assert.Empty(

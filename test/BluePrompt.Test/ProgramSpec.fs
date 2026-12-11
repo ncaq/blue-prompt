@@ -16,7 +16,8 @@ let private rootParser =
 /// 判別共用体で宣言した順に並べる。
 /// ヘルプの並びもケースの並びから決まるため、並び順の期待もこの表が持つ。
 let private commands: (string * string list) list =
-    [ "wikiru all", [ "wikiru"; "all"; "--root"; "." ]
+    [ "wikiru refresh", [ "wikiru"; "refresh"; "--page"; "ページ" ]
+      "wikiru all", [ "wikiru"; "all"; "--root"; "." ]
       "wikiru appellation",
       [ "wikiru"
         "appellation"
@@ -75,6 +76,7 @@ let private parsedName (argv: string list) : string =
     match (rootParser.ParseCommandLine(Array.ofList argv)).GetSubCommand() with
     | Program.RootCommand.Wikiru sub ->
         match sub.GetSubCommand() with
+        | Program.WikiruCommand.Refresh _ -> "wikiru refresh"
         | Program.WikiruCommand.All _ -> "wikiru all"
         | Program.WikiruCommand.Appellation _ -> "wikiru appellation"
         | Program.WikiruCommand.Knowledge _ -> "wikiru knowledge"

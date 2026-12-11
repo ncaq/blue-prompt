@@ -385,17 +385,19 @@ let private writeFile (outputPath: IAbsoluteFilePath) (content: string) : Task<u
         do! File.WriteAllTextAsync(outputPath.PathExport, content)
     }
 
-/// wikiruのページを取得し、編集リンクを片付けてノイズを除いたDOMをactionへ渡してその結果を返す。
-let private fetchPage (noise: string list) (pageName: string) (action: IDocument -> 'T) : Task<'T> =
-    Page.fetch (pageUri pageName) (fun document ->
+/// wikiruのページをスナップショットから読み、
+/// 編集リンクを片付けてノイズを除いたDOMをactionへ渡してその結果を返す。
+/// ネットワークへは取りに行かない。取りに行くのはrefreshPagesだけ。
+let private readPage (noise: string list) (pageName: string) (action: IDocument -> 'T) : Task<'T> =
+    Page.read (pageUri pageName) (fun document ->
         WikiruDom.resolveEditLinks document
         WikiruDom.removeNoise noise document
         action document)
 
-/// wikiruの記事ページを取得して、整えた記事の木として読む。
-let fetchArticle (noise: string list) (pageName: string) : Task<Article> =
+/// wikiruの記事ページをスナップショットから読んで、整えた記事の木にする。
+let readArticlePage (noise: string list) (pageName: string) : Task<Article> =
     task {
-        let! article = fetchPage noise pageName readArticle
+        let! article = readPage noise pageName readArticle
         return prepare article
     }
 
@@ -409,7 +411,7 @@ let writeKnowledge
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
-        let! article = fetchArticle WikiruDom.articleNoise pageName
+        let! article = readArticlePage WikiruDom.articleNoise pageName
         do! writeFile outputPath (knowledgeHeader pageName + render article)
         return [ outputPath ]
     }
@@ -418,23 +420,23 @@ let writeKnowledge
 /// ノイズの組や読み方を調整する時に、解釈した構造を確認するための入口。
 let writeArticleJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
-        let! article = fetchArticle WikiruDom.articleNoise pageName
+        let! article = readArticlePage WikiruDom.articleNoise pageName
         do! writeFile outputPath (JsonCodec.serialize article)
     }
 
-/// wikiruの生徒個別ページを取得し、指定した見出しの節だけを生徒個別ページの型として読む。
+/// wikiruの生徒個別ページをスナップショットから読み、指定した見出しの節だけを生徒個別ページの型として読む。
 /// 専用の型で読もうとして読めなかった節は、ページ名と節と理由を標準エラーへ出す。
 /// その節も汎用の木のまま書き出されるので生成は止めないが、
 /// 型を緩めるか汎用のままにするかを決められるように知らせる。
 /// wiki側の表が崩れているページでは、直されるまで出続ける。
 /// 例えば`ミチル（ドレス）`のステータスの表は、1行に3つの項目が入っている。
-let fetchCostume
+let readCostume
     (noise: string list)
     (titles: string list)
     (pageName: string)
     : Task<Costume.Costume> =
     task {
-        let! article = fetchArticle noise pageName
+        let! article = readArticlePage noise pageName
 
         let costume =
             CostumeReader.read pageName (pageUri pageName) (selectSections titles article)
@@ -449,7 +451,7 @@ let fetchCostume
 /// 節が専用の型に入っているかを確認するための入口。
 let writeCostumeJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
-        let! costume = fetchCostume WikiruDom.costumeNoise studentSectionTitles pageName
+        let! costume = readCostume WikiruDom.costumeNoise studentSectionTitles pageName
         do! writeFile outputPath (JsonCodec.serialize costume)
     }
 
@@ -675,7 +677,7 @@ let unplayableSkillMarkdown
     pageSkillMarkdown "character" "登場人物" unplayableDisplayName skillName pageName supplement article
 
 /// スキルのディレクトリに手で置いた補足を読む。置かれていなければNone。
-/// 取得したページより先に読むので、補足が壊れていればwikiruへアクセスする前に止まる。
+/// ページより先に読むので、補足が壊れていればページを読む前に止まる。
 let private readSupplement
     (skillDirectory: IAbsoluteDirectoryPath)
     : Task<Frontmatter.Supplement option> =
@@ -693,7 +695,7 @@ let private readSupplement
 /// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
 /// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
 /// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
-/// SKILL.mdと同じ1回の取得から書くので、2つの生成物が別の版のページから作られることは無い。
+/// SKILL.mdと同じ1回の読み出しから書くので、2つの生成物が別の版のページから作られることは無い。
 /// スキルのディレクトリに手で書いた補足があれば、SKILL.mdの説明と本文へ反映する。
 /// 整形は掛けず、書き出したパスを返す。
 let writeStudentSkill
@@ -705,7 +707,7 @@ let writeStudentSkill
         let jsonPath = skillDirectory + SkillFile.skillJson
 
         let! supplement = readSupplement skillDirectory
-        let! costume = fetchCostume WikiruDom.costumeNoise studentSectionTitles pageName
+        let! costume = readCostume WikiruDom.costumeNoise studentSectionTitles pageName
         let article = CostumeWriter.toArticle costume
 
         do!
@@ -733,7 +735,7 @@ let writeUnplayableSkill
     task {
         let skillDirectory = outputPath.ParentDirectory
         let! supplement = readSupplement skillDirectory
-        let! costume = fetchCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
+        let! costume = readCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
         let article = CostumeWriter.toArticle costume
 
         do!
@@ -745,7 +747,7 @@ let writeUnplayableSkill
     }
 
 /// wikiruのキャラ呼称表ページを構造化データへパースし、
-/// LLM参照用のreference.mdと機械読み出し用のJSONを一度の取得から書き出す。
+/// LLM参照用のreference.mdと機械読み出し用のJSONを一度の読み出しから書き出す。
 /// JSONをリポジトリへ併置することで、
 /// 後段の生成処理がwikiruへ再アクセスせずに呼称を読み出せるようにする。
 /// 整形は掛けず、書き出した2つのパスを返す。
@@ -755,7 +757,7 @@ let writeAppellation
     (jsonPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
-        let! entries = fetchPage WikiruDom.structuredNoise pageName Appellation.parse
+        let! entries = readPage WikiruDom.structuredNoise pageName Appellation.parse
 
         do!
             writeFile
@@ -770,13 +772,22 @@ let writeAppellation
         return [ markdownPath; jsonPath ]
     }
 
-/// wikiruの学校別キャラクター一覧ページを取得して、所属のレコードの列へパースする。
-let fetchSchoolEntries (pageName: string) : Task<School.Entry list> =
-    fetchPage WikiruDom.structuredNoise pageName School.parse
+/// wikiruの学校別キャラクター一覧ページを読んで、所属のレコードの列へパースする。
+let readSchoolEntries (pageName: string) : Task<School.Entry list> =
+    readPage WikiruDom.structuredNoise pageName School.parse
 
-/// wikiruのキャラクター一覧ページを取得して、並んでいる生徒個別ページのページ名を返す。
-let fetchCharacterListPages (pageName: string) : Task<string list> =
-    fetchPage WikiruDom.structuredNoise pageName CharacterList.parse
+/// wikiruのキャラクター一覧ページを読んで、並んでいる生徒個別ページのページ名を返す。
+let readCharacterListPages (pageName: string) : Task<string list> =
+    readPage WikiruDom.structuredNoise pageName CharacterList.parse
+
+/// wikiruのページを取りに行き、スナップショットのそのページだけを更新する。
+/// 他のページはそのまま残る。
+let refreshPages (pageNames: string list) : Task<unit> =
+    Page.refreshPages (Page.defaultSettings ()) (pageNames |> List.map pageUri)
+
+/// wikiruのページを取りに行き、スナップショットをそのページだけを持つものへ丸ごと取り直す。
+let refreshAllPages (pageNames: string list) : Task<unit> =
+    Page.refreshAll (Page.defaultSettings ()) (pageNames |> List.map pageUri)
 
 /// wikiruの学校別キャラクター一覧ページを構造化データへパースし、
 /// LLM参照用のreference.mdと機械読み出し用のJSONを書き出す。
@@ -787,7 +798,7 @@ let writeSchool
     (jsonPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
-        let! entries = fetchSchoolEntries pageName
+        let! entries = readSchoolEntries pageName
         do! writeFile markdownPath (knowledgeHeader pageName + School.toReferenceMarkdown entries)
 
         let document: School.Document =

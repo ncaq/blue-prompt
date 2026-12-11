@@ -79,7 +79,7 @@ let resolveRolePlay
       Costumes = skill.Costumes |> List.map (fun path -> root + path)
       Output = root + skill.Output }
 
-/// 対象をwikiruから取得して書き出し、書いたパスを返す。整形は掛けない。
+/// 対象をwikiruのスナップショットから読んで書き出し、書いたパスを返す。整形は掛けない。
 let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePath list> =
     match target with
     | Appellation(page, markdownOutput, jsonOutput) ->

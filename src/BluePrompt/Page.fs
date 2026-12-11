@@ -1,4 +1,12 @@
-/// webページの取得。取得したページはパース済みのDOMとして呼び出し側の関数へ渡す。
+/// webページのスナップショットの取得と読み出し。
+///
+/// 生成はネットワークへ取りに行かず、ローカルに置いたスナップショットのHTMLだけを読む。
+/// ページを取りに行くのは、スナップショットを更新する時だけにする。
+/// 変換の作りを直している間にwikiが編集されても生成物の差分に混ざらず、
+/// 差分が変換の違いなのか内容の違いなのかを見分けられる。
+/// 同じページを何度も変換し直しても、wikiruへ余計な負担を掛けない。
+///
+/// 読み出したページはパース済みのDOMとして呼び出し側の関数へ渡す。
 /// AngleSharpのローダーで取得するためJavaScriptは実行しない。
 /// wikiruはJavaScriptを実行しなくても最終的なMarkdownが変わらないことを確かめてある。
 /// 描画にJavaScriptが要るサイトを扱う時は、この取得の層を差し替える必要がある。
@@ -20,7 +28,32 @@ open Singulink.IO
 /// HTTPステータスが成功以外だった時のURLとステータスコード。
 /// 接続拒否やDNS解決失敗などでレスポンス自体を得られなかった取得失敗は、
 /// 空ドキュメントの検知で写像したstatus=0として現れる。
-exception FetchError of url: Uri * status: int
+exception FetchError of url: Uri * status: int with
+    override this.Message =
+        match this.status with
+        | 0 -> $"取得できませんでした: %s{this.url.AbsoluteUri}"
+        | status -> $"HTTP %d{status}で取得できませんでした: %s{this.url.AbsoluteUri}"
+
+/// スナップショットがまだ作られていない時のディレクトリ。
+exception SnapshotNotFound of directory: IAbsoluteDirectoryPath with
+    override this.Message =
+        $"wikiruのスナップショットがありません: %s{this.directory.PathDisplay}"
+        + "\nblue-prompt wikiru refreshで取得してください"
+
+/// スナップショットに読もうとしたページが無い時のURL。
+/// 新しい生徒をマニフェストへ足した直後のように、まだ取得していないページを読むと起きる。
+/// 無いページだけを取りに行くと、生成の途中で一部のページだけが新しくなるので、取りに行かずに止める。
+exception SnapshotPageMissing of url: Uri with
+    override this.Message =
+        $"wikiruのスナップショットにページがありません: %s{this.url.AbsoluteUri}"
+        + "\nblue-prompt wikiru refresh --page <ページ名>で取得してください"
+
+/// スナップショットの索引とHTMLのファイルが食い違っている時のURLとファイル。
+/// 手で消したなど、このプログラムが作らない状態なので、推し量って続けずに止める。
+exception SnapshotBroken of url: Uri * file: IAbsoluteFilePath with
+    override this.Message =
+        $"wikiruのスナップショットが壊れています: %s{this.url.AbsoluteUri}のファイル%s{this.file.PathDisplay}がありません"
+        + "\nblue-prompt wikiru refreshで取得し直してください"
 
 /// リトライで解決しうる一時的な失敗かどうか。
 /// status=0はレスポンス自体を得られなかった接続失敗で、
@@ -60,41 +93,56 @@ let private retryPipeline (delays: TimeSpan list) : ResiliencePipeline =
 let defaultRetryDelays: TimeSpan list =
     [ TimeSpan.FromSeconds 1.0; TimeSpan.FromSeconds 2.0; TimeSpan.FromSeconds 4.0 ]
 
-/// 取得のしかた。
+/// スナップショットを更新する時に、同時に取りに行くページの数。
+/// wikiru側の負荷は1台のPCから送る量では誤差だが、
+/// 無駄に並べても利益が無いため、常識的な数に収める。
+[<Literal>]
+let downloadParallelism: int = 16
+
+/// 取得と読み出しのしかた。
 type Settings =
     {
         /// 一時的な取得失敗をやり直すまでの待ち時間。
         /// 前から順に使い、長さがやり直し回数の上限になる。
         RetryDelays: TimeSpan list
-        /// 開発用の読み込みキャッシュを置くディレクトリ。Noneなら使わない。
-        CacheDirectory: IAbsoluteDirectoryPath option
+        /// スナップショットを置くディレクトリ。
+        Snapshot: IAbsoluteDirectoryPath
     }
 
-/// 開発用の読み込みキャッシュを置くディレクトリを指す環境変数の名前。
-///
-/// 変換の作りを直している間は、同じページを何度も変換し直すことになる。
-/// その度にwikiruへ取りに行くと相手に余計な負担を掛ける上に、
-/// 取得の合間にwikiが編集されて、差分が変換の違いなのか内容の違いなのか見分けられなくなる。
-/// キャッシュを指定すると、取得したHTMLの原文をそこへ置いて、以後はそこから読む。
-/// 生成物をwikiの今の内容へ更新する時には指定しない。
+/// スナップショットを置くディレクトリを上書きする環境変数の名前。
 [<Literal>]
-let cacheDirectoryVariable = "BLUE_PROMPT_HTML_CACHE"
+let snapshotDirectoryVariable = "BLUE_PROMPT_WIKIRU_SNAPSHOT"
 
-/// 既定の取得のしかた。
-/// 読み込みキャッシュは環境変数が指している時だけ使う。
-/// 環境変数を読むのはここだけにして、
-/// テストがプロセス全体の環境を書き換えずにキャッシュの有無を選べるようにする。
+/// スナップショットを置くディレクトリ。
+/// 環境変数で指していればそこを、無ければXDG Base Directoryのキャッシュの下を使う。
+/// スナップショットはwikiruのHTMLの原文なので、リポジトリへは置かない。
+/// 公開リポジトリでwikiの原文を配ることになり、事実だけを扱う方針とぶつかるため。
 /// 相対パスはコマンドライン引数と同じくカレントディレクトリを基準にする。
+let private snapshotDirectory () : IAbsoluteDirectoryPath =
+    match Environment.GetEnvironmentVariable snapshotDirectoryVariable with
+    | Str.NonEmpty directory -> Paths.resolveDirectory directory
+    | Str.NullOrEmpty ->
+        let cacheHome =
+            match Environment.GetEnvironmentVariable "XDG_CACHE_HOME" with
+            | Str.NonEmpty directory -> Paths.resolveDirectory directory
+            | Str.NullOrEmpty ->
+                Paths.resolveDirectory (
+                    Environment.GetFolderPath Environment.SpecialFolder.UserProfile
+                )
+                + Paths.parseRelativeDirectory ".cache"
+
+        cacheHome + Paths.parseRelativeDirectory "blue-prompt/wikiru"
+
+/// 既定の取得と読み出しのしかた。
+/// 環境変数を読むのはここだけにして、
+/// テストがプロセス全体の環境を書き換えずにスナップショットの置き場所を選べるようにする。
 let defaultSettings () : Settings =
     { RetryDelays = defaultRetryDelays
-      CacheDirectory =
-        match Environment.GetEnvironmentVariable cacheDirectoryVariable with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty directory -> Some(Paths.resolveDirectory directory) }
+      Snapshot = snapshotDirectory () }
 
 /// 取得に使う共有の設定。
 /// スキーム制限は二段で成り立っている。
-/// 初回リクエストはfetchWithの明示的なガードが検査し、
+/// 初回リクエストはdownloadの明示的なガードが検査し、
 /// ローダーが自動追跡するリダイレクトの先は、
 /// DefaultHttpRequesterがhttpとhttpsしか扱わないことで担保される。
 /// LoaderOptions.Filterは初回リクエストにしか適用されず、
@@ -129,106 +177,245 @@ let private ensureFetched (url: Uri) (document: IDocument) : unit =
     if document.Source.Length = 0 then
         raise (FetchError(url = url, status = 0))
 
-/// 読み込みキャッシュを使っていることを知らせ済みかどうか。0が未通知。
-let mutable private cacheAnnounced = 0
-
-/// 読み込みキャッシュを使っていることを、プロセスで1回だけ標準エラーへ知らせる。
-/// キャッシュから作った生成物はwikiの今の内容ではないので、気付かないままコミットしないようにする。
-let private announceCache (directory: IAbsoluteDirectoryPath) : unit =
-    if Interlocked.Exchange(&cacheAnnounced, 1) = 0 then
-        eprintfn $"HTMLの読み込みキャッシュを使います: %s{directory.PathDisplay}"
-
-/// URLのHTMLをキャッシュする時のファイルのパス。
-/// ページ名をパーセントエンコードしたURLはファイル名の長さの上限を超えうるため、
-/// URLのハッシュを名前にする。
-let private cachePath (directory: IAbsoluteDirectoryPath) (url: Uri) : IAbsoluteFilePath =
-    let hash =
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes url.AbsoluteUri))
-
-    directory + Paths.parseRelativeFile (hash + ".html")
-
-/// 読み込みキャッシュからURLのHTMLの原文を得る。無ければ取得して保存する。
-/// 保存するのはエラー応答でも空でもないことを確かめた後なので、失敗した取得は残らない。
-let private cachedHtml (directory: IAbsoluteDirectoryPath) (url: Uri) : Task<string> =
-    task {
-        let path = cachePath directory url
-
-        if path.Exists then
-            return! File.ReadAllTextAsync path.PathExport
-        else
-            use context = BrowsingContext.New configuration
-            use! document = context.OpenAsync url.AbsoluteUri
-            ensureFetched url document
-            let html = document.Source.Text
-            directory.Create()
-            // 同じページを複数の対象が同時に取りに行くため、
-            // 書きかけのファイルを他の読み手に見せないように、別名で書き終えてから置き換える。
-            let temporary = directory + Paths.parseRelativeFile (Path.GetRandomFileName())
-            do! File.WriteAllTextAsync(temporary.PathExport, html)
-            temporary.MoveTo(path, true)
-            return html
-    }
-
-/// URLを1回だけ取得し、パース済みDOMをactionへ渡してその結果を返す。
-/// AngleSharpのローダーで取得するためブラウザは不要で、JavaScriptは実行しない。
+/// URLのHTMLの原文を取得する。
 /// 文字コードの判定とリダイレクトの追跡はローダーがHTML仕様に沿って行う。
-/// HTTPステータスが成功以外の場合はFetchErrorを送出する。
-/// ブラウジングコンテキストは開いているドキュメントを持つ状態機械なので、
-/// 共有せず呼び出しごとに作って破棄する。
-///
-/// 読み込みキャッシュを使う時は、キャッシュに有っても無くても、
-/// 保存した原文の文字列から元のURLを基準にしたDOMを作る。
-/// 取得したDOMをそのまま使う経路を残すと、
-/// 初回と2回目以降とで別の経路を通ることになり、同じ入力から同じ生成物が出ることを保てない。
-let private openDocument
-    (cacheDirectory: IAbsoluteDirectoryPath option)
-    (url: Uri)
-    (action: IDocument -> 'T)
-    : Task<'T> =
-    task {
-        match cacheDirectory with
-        | None ->
-            use context = BrowsingContext.New configuration
-            use! document = context.OpenAsync url.AbsoluteUri
-            ensureFetched url document
-            return action document
-        | Some directory ->
-            announceCache directory
-            let! html = cachedHtml directory url
-            use context = BrowsingContext.New configuration
-
-            // 文字列で渡した本文には応答ヘッダの文字コードが無いため、
-            // ページのmetaに頼らずに済むように明示する。
-            use! document =
-                context.OpenAsync(fun (response: VirtualResponse) ->
-                    response
-                        .Content(html)
-                        .Address(url)
-                        .Header("Content-Type", "text/html; charset=utf-8")
-                    |> ignore)
-
-            return action document
-    }
-
-/// URLを取得し、パース済みDOMをactionへ渡してその結果を返す。
-/// 一時的な取得失敗はsettingsの間隔でリトライしてから諦める。
-/// DOMは取得のたびに作って破棄するので、actionの外へ持ち出さず、要る値だけを取り出して返す。
+/// 一時的な取得失敗はdelaysの間隔でリトライしてから諦める。
 /// HTTPステータスが成功以外の場合と取得自体の失敗(status=0)はFetchErrorを、
 /// http/https以外のスキームにはArgumentExceptionを送出する。
 /// file:等によるローカル読み出しを防ぐため、スキームはhttpとhttpsに限定する。
 /// スキームの検査はやり直しても結果が変わらないため、リトライの外で1回だけ行う。
-let fetchWith (settings: Settings) (url: Uri) (action: IDocument -> 'T) : Task<'T> =
+/// ブラウジングコンテキストは開いているドキュメントを持つ状態機械なので、
+/// 共有せず呼び出しごとに作って破棄する。
+let private download (delays: TimeSpan list) (url: Uri) : Task<string> =
     task {
         if url.Scheme <> Uri.UriSchemeHttp && url.Scheme <> Uri.UriSchemeHttps then
             raise (ArgumentException($"http/https以外のスキームは扱えません: %O{url}", nameof url))
 
         return!
-            (retryPipeline settings.RetryDelays)
+            (retryPipeline delays)
                 .ExecuteAsync(fun (_: CancellationToken) ->
-                    ValueTask<'T>(openDocument settings.CacheDirectory url action))
+                    ValueTask<string>(
+                        task {
+                            use context = BrowsingContext.New configuration
+                            use! document = context.OpenAsync url.AbsoluteUri
+                            ensureFetched url document
+                            return document.Source.Text
+                        }
+                    ))
                 .AsTask()
     }
 
-/// fetchWithを既定の取得のしかたで呼ぶ。
-let fetch (url: Uri) (action: IDocument -> 'T) : Task<'T> =
-    fetchWith (defaultSettings ()) url action
+/// スナップショットに含まれる1ページ。
+type SnapshotPage =
+    {
+        /// 取得したURL。
+        Url: string
+        /// 取得した時刻。
+        FetchedAt: DateTimeOffset
+    }
+
+/// スナップショットの索引。どのURLをいつ取得したかを持つ。
+/// HTMLのファイル名はURLのハッシュで、名前からはどのページなのか分からないため、
+/// いつ時点の内容なのかを表示したり、壊れていないかを確かめたりするのにこれを使う。
+type SnapshotIndex = { Pages: SnapshotPage list }
+
+/// スナップショットの索引のファイル。
+let private indexFile (directory: IAbsoluteDirectoryPath) : IAbsoluteFilePath =
+    directory + Paths.parseRelativeFile "index.json"
+
+/// URLのHTMLを置くファイル。
+/// ページ名をパーセントエンコードしたURLはファイル名の長さの上限を超えうるため、
+/// URLのハッシュを名前にする。
+let private htmlFile (directory: IAbsoluteDirectoryPath) (url: Uri) : IAbsoluteFilePath =
+    let hash =
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes url.AbsoluteUri))
+
+    directory + Paths.parseRelativeFile (hash + ".html")
+
+/// 書きかけのファイルを読み手に見せないように、別名で書き終えてから置き換える。
+let private writeAtomically (path: IAbsoluteFilePath) (content: string) : Task<unit> =
+    task {
+        let temporary =
+            path.ParentDirectory + Paths.parseRelativeFile (Path.GetRandomFileName())
+
+        do! File.WriteAllTextAsync(temporary.PathExport, content)
+        temporary.MoveTo(path, true)
+    }
+
+/// スナップショットの索引を読む。索引が無ければスナップショットが無いものとしてSnapshotNotFoundで止める。
+let private readIndex (directory: IAbsoluteDirectoryPath) : Task<SnapshotIndex> =
+    task {
+        let path = indexFile directory
+
+        if not path.Exists then
+            raise (SnapshotNotFound directory)
+
+        let! json = File.ReadAllTextAsync path.PathExport
+        return JsonCodec.deserialize<SnapshotIndex> json
+    }
+
+/// 取得したページを、索引の並びが安定するようにURLの順へ並べて索引を書く。
+let private writeIndex (directory: IAbsoluteDirectoryPath) (pages: SnapshotPage list) : Task<unit> =
+    writeAtomically
+        (indexFile directory)
+        (JsonCodec.serialize { Pages = pages |> List.sortBy _.Url })
+
+/// URLの並びを同時実行数を絞って取得し、取得した時刻と原文の組を入力の並びで返す。
+/// 失敗したページがあれば新しい取得を始めず、そのページの失敗をそのまま送出する。
+let private downloadAll
+    (settings: Settings)
+    (urls: Uri list)
+    : Task<(Uri * DateTimeOffset * string) list> =
+    task {
+        let urls = urls |> List.distinctBy _.AbsoluteUri |> Array.ofList
+        let results = Array.zeroCreate urls.Length
+
+        do!
+            Parallel.ForEachAsync(
+                seq { 0 .. urls.Length - 1 },
+                ParallelOptions(MaxDegreeOfParallelism = downloadParallelism),
+                fun index _ ->
+                    ValueTask(
+                        task {
+                            let url = urls[index]
+                            let! html = download settings.RetryDelays url
+                            results[index] <- (url, DateTimeOffset.Now, html)
+                        }
+                    )
+            )
+
+        return List.ofArray results
+    }
+
+/// 取得したページをdirectoryへHTMLとして書き、索引の要素を返す。
+let private store
+    (directory: IAbsoluteDirectoryPath)
+    (pages: (Uri * DateTimeOffset * string) list)
+    : Task<SnapshotPage list> =
+    task {
+        directory.Create()
+
+        for url, _, html in pages do
+            do! writeAtomically (htmlFile directory url) html
+
+        return
+            pages
+            |> List.map (fun (url, fetchedAt, _) ->
+                { Url = url.AbsoluteUri
+                  FetchedAt = fetchedAt })
+    }
+
+/// スナップショットを、urlsのページだけを持つものへ丸ごと取り直す。
+/// 全てのページを一時ディレクトリへ取り終えてから入れ替えるので、
+/// 途中で失敗しても古いスナップショットがそのまま残り、古いページと新しいページが混ざらない。
+/// urlsに無いページは、入れ替えでスナップショットから消える。
+let refreshAll (settings: Settings) (urls: Uri list) : Task<unit> =
+    task {
+        let snapshot = settings.Snapshot
+        snapshot.ParentDirectory.Create()
+
+        let sibling (suffix: string) =
+            snapshot.ParentDirectory
+            + Paths.parseRelativeDirectory
+                $"%s{snapshot.Name}.%s{suffix}-%s{Path.GetRandomFileName()}"
+
+        let staging = sibling "staging"
+
+        try
+            let! pages = downloadAll settings urls
+            let! index = store staging pages
+            do! writeIndex staging index
+
+            if snapshot.Exists then
+                let previous = sibling "previous"
+                Directory.Move(snapshot.PathExport, previous.PathExport)
+                Directory.Move(staging.PathExport, snapshot.PathExport)
+                previous.Delete(recursive = true)
+            else
+                Directory.Move(staging.PathExport, snapshot.PathExport)
+        finally
+            if staging.Exists then
+                staging.Delete(recursive = true)
+    }
+
+/// スナップショットのうちurlsのページだけを取り直す。他のページはそのまま残す。
+/// 新しい生徒をマニフェストへ足した時のように、一部のページだけを足したり更新したりするために使う。
+/// 全てのページを取り終えてから書き込むので、取得に失敗すればスナップショットは変わらない。
+/// スナップショットがまだ無ければ、urlsのページだけを持つものとして作る。
+let refreshPages (settings: Settings) (urls: Uri list) : Task<unit> =
+    task {
+        let snapshot = settings.Snapshot
+
+        let! previous =
+            if (indexFile snapshot).Exists then
+                readIndex snapshot
+            else
+                Task.FromResult { Pages = [] }
+
+        let! pages = downloadAll settings urls
+        let! updated = store snapshot pages
+        let updatedUrls = updated |> List.map _.Url |> Set.ofList
+
+        let kept =
+            previous.Pages
+            |> List.filter (fun page -> not (Set.contains page.Url updatedUrls))
+
+        do! writeIndex snapshot (kept @ updated)
+    }
+
+/// スナップショットを読んでいることを知らせ済みかどうか。0が未通知。
+let mutable private snapshotAnnounced = 0
+
+/// スナップショットを読んでいることと、いつ時点の内容なのかを、プロセスで1回だけ標準エラーへ知らせる。
+/// 生成物はwikiの今の内容ではなくスナップショットの時点の内容なので、
+/// 更新を取り込んだつもりで古い内容をコミットしないようにする。
+let private announceSnapshot (directory: IAbsoluteDirectoryPath) (index: SnapshotIndex) : unit =
+    if Interlocked.Exchange(&snapshotAnnounced, 1) = 0 then
+        let span =
+            match index.Pages |> List.map _.FetchedAt with
+            | [] -> "ページ無し"
+            | times ->
+                let format (time: DateTimeOffset) = time.ToString "yyyy-MM-dd HH:mm"
+                $"取得: %s{format (List.min times)}から%s{format (List.max times)}"
+
+        eprintfn $"wikiruのスナップショットを読みます: %s{directory.PathDisplay} (%s{span})"
+
+/// スナップショットからURLのページを読み、パース済みDOMをactionへ渡してその結果を返す。
+/// ネットワークへは取りに行かない。
+/// スナップショットが無ければSnapshotNotFoundを、ページが無ければSnapshotPageMissingを、
+/// 索引にあるのにファイルが無ければSnapshotBrokenを送出する。
+/// DOMは読むたびに作って破棄するので、actionの外へ持ち出さず、要る値だけを取り出して返す。
+let readWith (settings: Settings) (url: Uri) (action: IDocument -> 'T) : Task<'T> =
+    task {
+        let snapshot = settings.Snapshot
+        let! index = readIndex snapshot
+        announceSnapshot snapshot index
+
+        if not (index.Pages |> List.exists (fun page -> page.Url = url.AbsoluteUri)) then
+            raise (SnapshotPageMissing url)
+
+        let path = htmlFile snapshot url
+
+        if not path.Exists then
+            raise (SnapshotBroken(url, path))
+
+        let! html = File.ReadAllTextAsync path.PathExport
+        use context = BrowsingContext.New configuration
+
+        // 文字列で渡した本文には応答ヘッダの文字コードが無いため、
+        // ページのmetaに頼らずに済むように明示する。
+        // 取得元のURLを文書のアドレスにして、相対リンクを取得した時と同じく解決する。
+        use! document =
+            context.OpenAsync(fun (response: VirtualResponse) ->
+                response
+                    .Content(html)
+                    .Address(url)
+                    .Header("Content-Type", "text/html; charset=utf-8")
+                |> ignore)
+
+        return action document
+    }
+
+/// readWithを既定の読み出しのしかたで呼ぶ。
+let read (url: Uri) (action: IDocument -> 'T) : Task<'T> =
+    readWith (defaultSettings ()) url action
