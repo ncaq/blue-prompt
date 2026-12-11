@@ -43,14 +43,14 @@ let ``閾値以上のタグを枠へ入れ、同じ種類の値を畳む`` () =
 let ``値が1つに決まる枠は最も頻度の高い値を残す`` () =
     Assert.Equal(
         String.concat "\n" [ "- 頭"; "  - 髪の長さ: `long_hair`" ],
-        rendered 0.3 [ "very_long_hair", 0.49; "long_hair", 0.89 ]
+        rendered 0.4 [ "very_long_hair", 0.49; "long_hair", 0.89 ]
     )
 
 [<Fact>]
 let ``見た目ではないタグと読めなかったタグを分けて結果へ残す`` () =
     // 語彙に無いタグの例には、語彙へ足される見込みの無い、作った語を使う。
     let reading =
-        read 0.3 (observe [ "halo", 0.9; "1girl", 0.8; "word_outside_vocabulary", 0.5 ])
+        read 0.4 (observe [ "halo", 0.9; "1girl", 0.8; "word_outside_vocabulary", 0.5 ])
 
     Assert.Equal<(string * string) list>(
         [ "halo", "光輪" ],
@@ -73,7 +73,7 @@ let ``水着とセーラー服とパジャマは色や細部が付いていて�
     Assert.Equal(
         String.concat "\n" [ "- 全体"; "  - 衣装の系統: `black_swimsuit, serafuku, polka_dot_pajamas`" ],
         rendered
-            0.3
+            0.4
             [ "swimsuit", 0.9
               "serafuku", 0.8
               "pajamas", 0.7
@@ -89,7 +89,7 @@ let ``水着とセーラー服とパジャマは色や細部が付いていて�
               "  - 衣装の系統: `swimsuit`"
               "- 胸"
               "  - 上衣: `black_bikini, school_swimsuit`" ],
-        rendered 0.3 [ "swimsuit", 0.9; "black_bikini", 0.8; "school_swimsuit", 0.7 ]
+        rendered 0.4 [ "swimsuit", 0.9; "black_bikini", 0.8; "school_swimsuit", 0.7 ]
     )
 
 [<Fact>]
@@ -103,7 +103,7 @@ let ``衣装全体の話は全体の枠へ入れる`` () =
               "  - 重ね着: `bikini_under_clothes`"
               "- 胸"
               "  - 上衣: `highleg_leotard`" ],
-        rendered 0.3 [ "highleg", 0.9; "bikini_under_clothes", 0.8; "highleg_leotard", 0.7 ]
+        rendered 0.4 [ "highleg", 0.9; "bikini_under_clothes", 0.8; "highleg_leotard", 0.7 ]
     )
 
 [<Fact>]
@@ -120,7 +120,7 @@ let ``置き場所をタグだけでは決められないものは保留へ入�
               "  - 服の状態: `open_clothes`"
               "  - 細部: `frilled, striped, strapless`" ],
         rendered
-            0.3
+            0.4
             [ "bow", 0.9
               "blue_bow", 0.85
               "frills", 0.8
@@ -138,25 +138,25 @@ let ``置き場所をタグだけでは決められないものは保留へ入�
 let ``位置を言わない鈴は髪飾りとして読む`` () =
     Assert.Equal(
         String.concat "\n" [ "- 頭"; "  - 髪飾り: `hair_bell`"; "- 首"; "  - 首元: `neck_bell`" ],
-        rendered 0.3 [ "bell", 0.9; "neck_bell", 0.8 ]
+        rendered 0.4 [ "bell", 0.9; "neck_bell", 0.8 ]
     )
 
 [<Fact>]
 let ``付け耳のタグが一緒にあれば耳の種類を付け耳として読む`` () =
     Assert.Equal(
         String.concat "\n" [ "- 頭"; "  - 耳: `fox_ears`" ],
-        rendered 0.3 [ "fox_ears", 0.8 ]
+        rendered 0.4 [ "fox_ears", 0.8 ]
     )
 
     Assert.Equal(
         String.concat "\n" [ "- 頭"; "  - 頭の装着物: `fake_animal_ears`"; "  - 付け耳の種類: `rabbit_ears`" ],
-        rendered 0.3 [ "rabbit_ears", 0.8; "fake_animal_ears", 0.7 ]
+        rendered 0.4 [ "rabbit_ears", 0.8; "fake_animal_ears", 0.7 ]
     )
 
 [<Fact>]
 let ``頭に上げた眼鏡と背中に下げたかぶり物は着方で枠を分ける`` () =
     let reading =
-        read 0.3 (observe [ "goggles_on_head", 0.8; "hat_on_back", 0.7; "mask", 0.6 ])
+        read 0.4 (observe [ "goggles_on_head", 0.8; "hat_on_back", 0.7; "mask", 0.6 ])
 
     Assert.Equal<Garment<FaceWearKind> list>(
         [ wear Goggles |> withWearing [ OnHead ] ],
@@ -173,28 +173,28 @@ let ``頭に上げた眼鏡と背中に下げたかぶり物は着方で枠を�
 
 [<Fact>]
 let ``頭に上げた眼鏡のタグが一緒にあれば眼鏡の種類を頭の側へ移す`` () =
-    // レイは帽子の上へ橙色のレンズのサングラスを上げている。
+    // レイのように、帽子の上へ橙色のレンズのサングラスを上げている姿。
     // 頭に上げていることと、眼鏡の種類と色は、別々のタグとして観測される。
     Assert.Equal(
         String.concat
             "\n"
             [ "- 頭"; "  - 頭に上げた眼鏡: `sunglasses_on_head, orange_tinted_eyewear_on_head`" ],
         rendered
-            0.3
+            0.4
             [ "eyewear_on_headwear", 0.56
               "sunglasses", 0.46
-              "tinted_eyewear", 0.39
-              "orange-tinted_eyewear", 0.34 ]
+              "tinted_eyewear", 0.44
+              "orange-tinted_eyewear", 0.42 ]
     )
 
     // 頭に上げたタグが無ければ、眼鏡は顔に着けているものとして読む。
     Assert.Equal(
         String.concat "\n" [ "- 顔"; "  - 顔の装着物: `sunglasses`" ],
-        rendered 0.3 [ "sunglasses", 0.46 ]
+        rendered 0.4 [ "sunglasses", 0.46 ]
     )
 
     // 種類の分かるタグが無ければ、種類を言わない眼鏡のまま残す。
     Assert.Equal(
         String.concat "\n" [ "- 頭"; "  - 頭に上げた眼鏡: `glasses_on_head`" ],
-        rendered 0.3 [ "eyewear_on_head", 0.5 ]
+        rendered 0.4 [ "eyewear_on_head", 0.5 ]
     )

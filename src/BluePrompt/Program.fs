@@ -87,7 +87,7 @@ module AppearanceSurveyArgs =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.3。"
+                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
                 | Top _ -> "読めなかったタグと決められなかったタグを、上から何件出すか。省略すると100。"
 
 /// wikiruのページ名と単一の出力先だけを取るコマンドの引数。
@@ -392,8 +392,10 @@ let private runDanbooru (args: ParseResults<DanbooruCommand.Args>) : int =
     | DanbooruCommand.Refresh sub -> runDanbooruRefresh sub
 
 /// 読むタグの頻度の下限の既定値。
+/// タグで拾い切れない特徴は、後で立ち絵を画像として読んで補うので、
+/// 取りこぼしを減らすよりも、一緒に描かれる他の生徒の特徴のような誤った値を拾わない方へ寄せる。
 [<Literal>]
-let private defaultThreshold = 0.3
+let private defaultThreshold = 0.4
 
 /// 集計で出すタグの件数の既定値。
 [<Literal>]
