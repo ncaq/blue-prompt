@@ -1,9 +1,12 @@
 module BluePrompt.Test.AppearanceSourceSpec
 
+open System.IO
+open System.Threading.Tasks
 open Microsoft.FSharp.Reflection
 open Xunit
 open BluePrompt
 open BluePrompt.Appearance
+open BluePrompt.Test.TestPaths
 
 [<Fact>]
 let ``見た目を手で書く時と同じ書き方のF#のソースにする`` () =
@@ -84,3 +87,60 @@ let ``見た目の型のケースの名前はモジュールの中で重なら�
         |> List.ofArray
 
     Assert.Equal<(string * string list) list>([], duplicated)
+
+/// 対象の名前だけが意味を持つ、書き出しのテストのための対象。
+let private target (name: string) : DanbooruSnapshot.Target = { Name = name; Query = name }
+
+[<Fact>]
+let ``対象に無くなった見た目のソースだけを消して、他のファイルを残す`` () : Task =
+    task {
+        // 以前の生成で書かれた対象の無いソースと、生成物ではないプロジェクトのファイル。
+        use directory =
+            new TemporaryDirectory([ "Old.fs", "古い見た目\n"; "Generated.fsproj", "<Project />\n" ])
+
+        let! written = AppearanceSource.writeAll directory.Path [ target "yuuka-track", empty ]
+
+        Assert.Equal<string list>(
+            [ (directory.File "YuukaTrack.fs").PathExport ],
+            written.Files |> List.map _.PathExport
+        )
+
+        Assert.Equal<string list>(
+            [ (directory.File "Old.fs").PathExport ],
+            written.Removed |> List.map _.PathExport
+        )
+
+        // 残るのは、今回書き出したソースと、F#のソースではないファイルだけ。
+        Assert.Equal<string list>(
+            [ "Generated.fsproj"; "YuukaTrack.fs" ],
+            directory.Path.GetChildFiles() |> Seq.map _.Name |> Seq.sort |> List.ofSeq
+        )
+
+        Assert.Equal(
+            AppearanceSource.render "yuuka-track" "yuuka-track" empty,
+            File.ReadAllText (directory.File "YuukaTrack.fs").PathExport
+        )
+    }
+
+[<Fact>]
+let ``同じモジュールの名前になる対象があれば何も書かずに止まる`` () : Task =
+    task {
+        use directory = new TemporaryDirectory([ "Old.fs", "古い見た目\n" ])
+
+        // 語の頭を大文字にするので、頭の大文字と小文字だけが違う名前は同じモジュールの名前になる。
+        let! error =
+            Assert.ThrowsAsync<AppearanceSource.ModuleNameConflict>(fun () ->
+                AppearanceSource.writeAll
+                    directory.Path
+                    [ target "ab-c", empty; target "Ab-c", empty ]
+                :> Task)
+
+        Assert.Equal("AbC", error.moduleName)
+        Assert.Equal<string list>([ "ab-c"; "Ab-c" ], error.names)
+
+        // 止まった時は、書き出しも削除もしていない。
+        Assert.Equal<string list>(
+            [ "Old.fs" ],
+            directory.Path.GetChildFiles() |> Seq.map _.Name |> List.ofSeq
+        )
+    }

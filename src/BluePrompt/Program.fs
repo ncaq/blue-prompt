@@ -439,10 +439,14 @@ let private runAppearance (args: ParseResults<AppearanceCommand.Args>) : int =
                         threshold
                         (AppearanceTarget.targets Manifest.students)
 
-                return!
+                let! written =
                     readings
                     |> List.map (fun (target, reading) -> target, reading.Appearance)
                     |> AppearanceSource.writeAll directory
+
+                // 他の生成物と同じく、書き出した直後に整形を済ませて、生成のコマンドだけで内容を確定させる。
+                do! Fmt.formatFiles written.Files
+                return written
             })
                 .GetAwaiter()
                 .GetResult()

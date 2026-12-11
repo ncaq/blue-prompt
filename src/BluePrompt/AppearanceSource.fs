@@ -13,7 +13,7 @@
 /// 型ごとの書き方を持たず、リフレクションで値の形を辿る。
 /// 枠や語彙を足しても、ここを直さずに書き出せる。
 ///
-/// 行の長さや折り返しは気にせずに書き出して、最後に`nix fmt`で整形する。
+/// 行の長さや折り返しは気にせずに書き出して、生成のコマンドが最後に`nix fmt`で整形する。
 /// 他の生成物と同じく、コミットする形を整形の結果に揃えるため。
 module BluePrompt.AppearanceSource
 
@@ -206,7 +206,10 @@ exception ModuleNameConflict of moduleName: string * names: string list with
         let names = String.concat ", " this.names
         $"複数の対象が同じモジュールの名前%s{this.moduleName}になります: %s{names}"
 
-/// 見た目のソースを、対象ごとに1つのファイルとしてディレクトリへ書き出して、`nix fmt`で整形する。
+/// 見た目のソースを、対象ごとに1つのファイルとしてディレクトリへ書き出す。
+/// 整形はしない。書き出したファイルを呼び出し側が`nix fmt`へ渡す。
+/// 整形をここで呼ぶと、flakeの無い一時ディレクトリでは実行できず、書き出しと削除をテストできないため。
+///
 /// ディレクトリにあるF#のソースのうち、今回書き出さなかったものは消す。
 /// 対象の名前が変わったり対象が無くなったりした時に、古い見た目がコンパイルされ続けないようにするため。
 /// ディレクトリは生成物だけを置く場所で、手で書いたソースを置かない。
@@ -244,8 +247,6 @@ let writeAll
 
         for file in stale do
             file.Delete()
-
-        do! Fmt.formatFiles (files |> List.map fst)
 
         return
             { Files = files |> List.map fst
