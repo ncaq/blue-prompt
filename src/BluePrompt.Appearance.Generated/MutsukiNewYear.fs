@@ -1,0 +1,33 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     mutsuki_(new_year)_(blue_archive) -mutsuki_(dress)_(blue_archive)
+module BluePrompt.Appearances.MutsukiNewYear
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Whole =
+            { empty.Whole with
+                OutfitStyle = [ wear JapaneseClothes ] }
+        Head =
+            { empty.Head with
+                Halo = [ untinted Halo ]
+                HairColor = [ White ]
+                HairLength = Some LongHair
+                Hairstyle = [ HairBun ]
+                HairOrnaments = [ wear HairFlower |> withColor Pink; wear HairOrnament ] }
+        Face =
+            { empty.Face with
+                EyeColor = [ Purple ] }
+        Chest =
+            { empty.Chest with
+                Tops = [ wear Kimono |> withColor White ] }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear WideSleeves; wear LongSleeves ] }
+        Waist =
+            { empty.Waist with
+                WaistAccessories = [ wear Sash; wear Obi ] } }

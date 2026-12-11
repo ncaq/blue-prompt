@@ -1,0 +1,25 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     aoba_(blue_archive)
+module BluePrompt.Appearances.Aoba
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Head =
+            { empty.Head with
+                Halo = [ tinted Yellow Halo ]
+                HairColor = [ Yellow ]
+                HairLength = Some LongHair
+                Hairstyle = [ Twintails; LowTwintails ]
+                Headwear = [ wear Hat; wear NewsboyCap ] }
+        Face = { empty.Face with EyeColor = [ Red ] }
+        Chest =
+            { empty.Chest with
+                Tops = [ wear Jacket ] }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear LongSleeves ] } }

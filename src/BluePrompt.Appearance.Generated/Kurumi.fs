@@ -1,0 +1,33 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     kurumi_(blue_archive)
+module BluePrompt.Appearances.Kurumi
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Whole =
+            { empty.Whole with
+                Species = [ FoxGirl ]
+                OutfitStyle = [ wear SchoolUniform; wear SailorUniform ] }
+        Head =
+            { empty.Head with
+                Halo = [ tinted Green Halo ]
+                HairColor = [ Yellow ]
+                HairLength = Some LongHair
+                Hairstyle = [ TwoSideUp ]
+                Ears = [ AnimalEars; FoxEars ]
+                EarTraits = [ AnimalEarFluff ] }
+        Face = { empty.Face with EyeColor = [ Green ] }
+        Neck =
+            { Collar = [ wear SailorCollar ]
+              Neckwear = [ wear Neckerchief |> withColor Red ] }
+        Chest =
+            { empty.Chest with
+                Tops = [ wear Shirt |> withColor White ] }
+        Waist =
+            { empty.Waist with
+                Bottoms = [ wear Skirt ] } }

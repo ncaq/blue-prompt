@@ -1,0 +1,35 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     mashiro_(swimsuit)_(blue_archive)
+module BluePrompt.Appearances.MashiroSwimsuit
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Whole =
+            { empty.Whole with
+                OutfitStyle = [ wear SwimsuitOutfit ] }
+        Head =
+            { empty.Head with
+                Halo = [ tinted Red Halo; untinted WingedHalo ]
+                HairColor = [ Black ]
+                HairLength = Some ShortHair
+                HairOrnaments = [ wear Hairband |> withColor White ] }
+        Face =
+            { empty.Face with
+                EyeColor = [ Purple ] }
+        Chest =
+            { empty.Chest with
+                BreastTraits = [ NotableBreasts ]
+                Tops = [ wear Bikini |> withColor Black |> withDetails [ Frilled ]; wear Jacket ] }
+        Back =
+            { empty.Back with
+                Wings = [ tinted Black Wings ] }
+        Belly = { BellyExposure = [ Navel ] }
+        Belongings = [ untinted Food; untinted Popsicle ]
+        Pending =
+            { empty.Pending with
+                Details = [ Frilled ] } }
