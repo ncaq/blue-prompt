@@ -2058,3 +2058,83 @@ type Appearance =
         /// 持ち物。体の上下の位置に結び付かないので最後に置く。
         Belongings: Belonging list
     }
+
+/// 全ての枠が空の見た目。
+/// 枠は50を超えるが、1つの姿が値を持つのはその一部なので、
+/// 見た目を書く時はここから`{ empty with ... }`で値のある枠だけを埋める。
+let empty: Appearance =
+    { Whole =
+        { Species = []
+          Build = []
+          Skin = None
+          OutfitStyle = [] }
+      Head =
+        { Halo = []
+          HairColor = []
+          HairColoring = []
+          HairLength = None
+          HairTexture = []
+          Hairstyle = []
+          Ahoge = None
+          Bangs = []
+          Sidelocks = None
+          Ears = []
+          EarTraits = []
+          Horns = []
+          Headwear = []
+          HatOrnaments = []
+          HairOrnaments = []
+          HeadGear = []
+          FakeEars = []
+          EyewearOnHead = [] }
+      Face =
+        { EyeShape = []
+          EyeColor = []
+          EyeColoring = []
+          FaceWear = []
+          Earrings = [] }
+      Neck = { Collar = []; Neckwear = [] }
+      Shoulders =
+        { ShoulderAccessories = []
+          ShoulderExposure = [] }
+      Chest =
+        { BreastSize = None
+          Tops = []
+          ChestAccessories = []
+          ChestExposure = [] }
+      Back =
+        { Wings = []
+          WingTraits = []
+          BackAccessories = []
+          HeadwearOnBack = []
+          BackExposure = [] }
+      Arms =
+        { Sleeves = []
+          ArmAccessories = []
+          Gloves = []
+          ArmExposure = [] }
+      Belly = { BellyExposure = [] }
+      Waist =
+        { Tail = []
+          TailCount = None
+          Bottoms = []
+          WaistAccessories = []
+          WaistExposure = [] }
+      Legs =
+        { Legwear = []
+          LegAccessories = []
+          LegExposure = [] }
+      Feet = { Shoes = [] }
+      Special =
+        { InhumanSkin = []
+          Pupils = []
+          Fangs = []
+          Moles = []
+          Markings = []
+          Injuries = []
+          Tattoos = []
+          InhumanParts = []
+          MechanicalParts = []
+          Makeup = []
+          SignatureProps = [] }
+      Belongings = [] }
