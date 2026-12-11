@@ -545,7 +545,14 @@
               shellcheck.enable = true;
               shfmt.enable = true;
               statix.enable = true;
-              typos.enable = true;
+              typos = {
+                enable = true;
+                # 綴りの誤りは報告するだけにして、書き換えさせない。
+                # danbooruのタグや固有の表記を別の語へ書き換えると、書かれている事実が黙って変わる。
+                # 実際に姫カットのタグのhime_cutがhim_cutへ書き換わり、気付かないままマージされていた。
+                # 報告を見て、本当の誤りなら手で直し、正しい表記なら_typos.tomlへ登録する。
+                autoFix = false;
+              };
               zizmor.enable = true;
             };
             settings.formatter = {
