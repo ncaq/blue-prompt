@@ -36,7 +36,8 @@ let private whole (value: Whole) : Slot list =
     [ slot "種族" species value.Species
       slot "体格" build value.Build
       single "肌の色" skin value.Skin
-      slot "衣装の系統" outfitStyle value.OutfitStyle ]
+      slot "衣装の系統" outfitStyle value.OutfitStyle
+      slot "重ね着" layering value.Layering ]
 
 let private head (value: Head) : Slot list =
     [ slot "光輪" halo value.Halo
@@ -141,7 +142,8 @@ let private partLines (label: string) (slots: Slot list) : string list =
 
 /// 見た目をMarkdownの入れ子のリストとして書き出す。
 /// 部位と枠の並びは型の定義の順で、頭から足へ読む順になる。
-/// 持ち物は部位に属さないので、一段目の項目として最後に置く。
+/// 持ち物は部位に属さないので、一段目の項目として部位の後に置く。
+/// 置き場所の保留は、決めていないことが読み手に伝わるように、最後に分けて置く。
 /// 全ての枠が空なら空文字を返す。
 let render (appearance: Appearance) : string =
     [ partLines "全体" (whole appearance.Whole)
@@ -157,6 +159,11 @@ let render (appearance: Appearance) : string =
       partLines "脚" (legs appearance.Legs)
       partLines "足" (feet appearance.Feet)
       partLines "特殊" (special appearance.Special)
-      slotLine "" (slot "持ち物" belonging appearance.Belongings) |> Option.toList ]
+      slotLine "" (slot "持ち物" belonging appearance.Belongings) |> Option.toList
+      partLines
+          "置き場所の保留"
+          [ slot "小物" pendingItem appearance.Pending.Items
+            slot "服の状態" pendingState appearance.Pending.States
+            slot "細部" detail appearance.Pending.Details ] ]
     |> List.concat
     |> String.concat "\n"

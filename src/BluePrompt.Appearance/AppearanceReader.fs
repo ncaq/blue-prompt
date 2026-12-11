@@ -202,6 +202,10 @@ let private slots: Slot list =
           whole (fun part ->
               { part with
                   OutfitStyle = append value part.OutfitStyle }))
+      slot "重ね着" layering (fun value ->
+          whole (fun part ->
+              { part with
+                  Layering = append value part.Layering }))
       slot "光輪" halo (fun value ->
           head (fun part ->
               { part with
@@ -464,6 +468,9 @@ let private moveFakeEars (appearance: Appearance) : Appearance =
 /// 種類だけのタグと色や細部を付けたタグが別々に観測されるため。
 let private merge (appearance: Appearance) : Appearance =
     { appearance with
+        Whole =
+            { appearance.Whole with
+                OutfitStyle = mergeGarments appearance.Whole.OutfitStyle }
         Head =
             { appearance.Head with
                 Halo = mergeColored appearance.Head.Halo
@@ -511,11 +518,52 @@ let private merge (appearance: Appearance) : Appearance =
             { appearance.Special with
                 InhumanSkin = mergeColored appearance.Special.InhumanSkin
                 Pupils = mergeColored appearance.Special.Pupils
-                Makeup = mergeColored appearance.Special.Makeup } }
+                Makeup = mergeColored appearance.Special.Makeup }
+        Pending =
+            { appearance.Pending with
+                Items = mergeGarments appearance.Pending.Items } }
+
+/// 置き場所の保留へ入れたタグの、結果での枠の名前。
+[<Literal>]
+let private pendingLabel = "置き場所の保留"
+
+/// どの枠の語彙でも読めなかったタグを、置き場所の保留として読む。
+/// 位置を言わない小物か、どの衣服の話なのかを言わない服の状態と細部なら読める。
+/// 枠の語彙を先に試すので、枠が決まるタグが保留へ入ることは無い。
+let private readPending (tag: string) : (Appearance -> Appearance) option =
+    let pending (update: Pending -> Pending) (appearance: Appearance) : Appearance =
+        { appearance with
+            Pending = update appearance.Pending }
+
+    let item () : (Appearance -> Appearance) option =
+        pendingItem.TryParse tag
+        |> Option.map (fun found ->
+            pending (fun part ->
+                { part with
+                    Items = append found part.Items }))
+
+    let state () : (Appearance -> Appearance) option =
+        pendingState.TryParse tag
+        |> Option.map (fun found ->
+            pending (fun part ->
+                { part with
+                    States = append found part.States }))
+
+    let floating () : (Appearance -> Appearance) option =
+        detail.TryParse tag
+        |> Option.map (fun found ->
+            pending (fun part ->
+                { part with
+                    Details = append found part.Details }))
+
+    // 服の状態の語は細部や着方の語を含むので、小物として読む前に試す。
+    state () |> Option.orElseWith item |> Option.orElseWith floating
 
 /// 頻度が閾値以上のタグを、頻度の高い順に読んで見た目にする。
 /// 1つの枠の語彙でだけ読めたタグを、その枠へ入れる。
 /// 複数の枠の語彙で読めたタグは、どの枠か決められないので入れずに残す。
+/// 語彙は1つのタグが1つの枠でだけ読めるように作っているので、ここへ来るのは語彙の作りの誤りになる。
+/// どの枠でも読めないが見た目の話だと分かるタグは、置き場所の保留へ入れる。
 let read (threshold: float) (observations: Observation list) : Reading =
     let initial =
         { Appearance = empty
@@ -535,18 +583,26 @@ let read (threshold: float) (observations: Observation list) : Reading =
                     |> List.choose (fun slot ->
                         slot.Read observation.Tag |> Option.map (fun add -> slot.Label, add))
 
-                match readers, Map.tryFind (key observation.Tag) ignoredReasons with
-                | [], Some reason ->
-                    { reading with
-                        Ignored = (observation, reason) :: reading.Ignored }
-                | [], None ->
-                    { reading with
-                        Unread = observation :: reading.Unread }
-                | [ label, add ], _ ->
+                let place (label: string) (add: Appearance -> Appearance) : Reading =
                     { reading with
                         Appearance = add reading.Appearance
                         Placed = (observation, label) :: reading.Placed }
-                | several, _ ->
+
+                match readers with
+                | [] ->
+                    match
+                        readPending observation.Tag,
+                        Map.tryFind (key observation.Tag) ignoredReasons
+                    with
+                    | Some add, _ -> place pendingLabel add
+                    | None, Some reason ->
+                        { reading with
+                            Ignored = (observation, reason) :: reading.Ignored }
+                    | None, None ->
+                        { reading with
+                            Unread = observation :: reading.Unread }
+                | [ label, add ] -> place label add
+                | several ->
                     { reading with
                         Ambiguous = (observation, List.map fst several) :: reading.Ambiguous })
             initial

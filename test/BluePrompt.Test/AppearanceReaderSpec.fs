@@ -47,11 +47,8 @@ let ``値が1つに決まる枠は最も頻度の高い値を残す`` () =
     )
 
 [<Fact>]
-let ``読めなかったタグと枠を決められなかったタグを結果へ残す`` () =
-    let reading =
-        read
-            0.3
-            (observe [ "halo", 0.9; "1girl", 0.8; "swimsuit", 0.7; "bow", 0.6; "jewelry", 0.5 ])
+let ``見た目ではないタグと読めなかったタグを分けて結果へ残す`` () =
+    let reading = read 0.3 (observe [ "halo", 0.9; "1girl", 0.8; "top_hat", 0.5 ])
 
     Assert.Equal<(string * string) list>(
         [ "halo", "光輪" ],
@@ -65,13 +62,81 @@ let ``読めなかったタグと枠を決められなかったタグを結果�
         |> List.map (fun (observation, reason) -> observation.Tag, reason)
     )
 
-    Assert.Equal<string list>([ "jewelry" ], reading.Unread |> List.map _.Tag)
+    // 語彙に無いタグは、読めなかったタグとして残る。
+    Assert.Equal<string list>([ "top_hat" ], reading.Unread |> List.map _.Tag)
 
-    // 複数の枠の語彙で読めるタグは、どの枠か決められないので入れない。
-    Assert.Equal<(string * string list) list>(
-        [ "swimsuit", [ "衣装の系統"; "上衣" ]; "bow", [ "髪飾り"; "胸の小物" ] ],
-        reading.Ambiguous
-        |> List.map (fun (observation, labels) -> observation.Tag, labels)
+[<Fact>]
+let ``水着とセーラー服とパジャマは色や細部が付いていても衣装の系統として読む`` () =
+    // 種類だけのタグと色の付いたタグは、1つの値に畳まれる。
+    Assert.Equal(
+        String.concat "\n" [ "- 全体"; "  - 衣装の系統: `black_swimsuit, serafuku, polka_dot_pajamas`" ],
+        rendered
+            0.3
+            [ "swimsuit", 0.9
+              "serafuku", 0.8
+              "pajamas", 0.7
+              "black_swimsuit", 0.6
+              "polka_dot_pajamas", 0.5 ]
+    )
+
+    // ビキニやワンピース水着のような具体的な形は、上衣の種類として読む。
+    Assert.Equal(
+        String.concat
+            "\n"
+            [ "- 全体"
+              "  - 衣装の系統: `swimsuit`"
+              "- 胸"
+              "  - 上衣: `black_bikini, school_swimsuit`" ],
+        rendered 0.3 [ "swimsuit", 0.9; "black_bikini", 0.8; "school_swimsuit", 0.7 ]
+    )
+
+[<Fact>]
+let ``衣装全体の話は全体の枠へ入れる`` () =
+    // 単独のハイレグは衣装全体の切れ込みの深さで、衣服に付いたハイレグはその衣服の細部になる。
+    Assert.Equal(
+        String.concat
+            "\n"
+            [ "- 全体"
+              "  - 衣装の系統: `highleg`"
+              "  - 重ね着: `bikini_under_clothes`"
+              "- 胸"
+              "  - 上衣: `highleg_leotard`" ],
+        rendered 0.3 [ "highleg", 0.9; "bikini_under_clothes", 0.8; "highleg_leotard", 0.7 ]
+    )
+
+[<Fact>]
+let ``置き場所をタグだけでは決められないものは保留へ入れる`` () =
+    // リボンと蝶結びは髪か首か胸かが決まらず、フリルと縞はどの衣服のものかが決まらない。
+    // 色と細部は、決まらないままでも保つ。
+    Assert.Equal(
+        String.concat
+            "\n"
+            [ "- 胸"
+              "  - 上衣: `striped_bikini`"
+              "- 置き場所の保留"
+              "  - 小物: `blue_striped_bow, ribbon, jewelry`"
+              "  - 服の状態: `open_clothes`"
+              "  - 細部: `frilled, striped, strapless`" ],
+        rendered
+            0.3
+            [ "bow", 0.9
+              "blue_bow", 0.85
+              "frills", 0.8
+              "striped_bow", 0.75
+              "ribbon", 0.7
+              "striped_clothes", 0.65
+              "jewelry", 0.6
+              "open_clothes", 0.55
+              "strapless", 0.5
+              // 衣服に付いた細部は、その衣服の値として読む。
+              "striped_bikini", 0.45 ]
+    )
+
+[<Fact>]
+let ``位置を言わない鈴は髪飾りとして読む`` () =
+    Assert.Equal(
+        String.concat "\n" [ "- 頭"; "  - 髪飾り: `hair_bell`"; "- 首"; "  - 首元: `neck_bell`" ],
+        rendered 0.3 [ "bell", 0.9; "neck_bell", 0.8 ]
     )
 
 [<Fact>]

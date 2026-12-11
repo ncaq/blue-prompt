@@ -123,6 +123,7 @@ type Detail =
     | Unbuttoned
     | DoubleBreasted
     | Zipper
+    | OpenFly
     // 形。丈と襟とフード。
     | Cropped
     | Collared
@@ -133,6 +134,9 @@ type Detail =
     | Backless
     | OffShoulder
     | Sideless
+    | Cutout
+    | SideCutout
+    | DiamondCutout
     // 形。腰と脚の切れ込みと、紐。
     | Highleg
     | HighWaist
@@ -142,6 +146,7 @@ type Detail =
     // 形。布の重なりとひだ。
     | Layered
     | Pleated
+    | SkinTight
     // 形。付いている耳。
     | AnimalEar
     | CatEar
@@ -149,9 +154,14 @@ type Detail =
     | Frilled
     | FurTrimmed
     | LaceTrimmed
+    | RibbonTrimmed
+    | CenterFrills
+    | ORing
     // 柄。模様。
     | Striped
     | VerticalStriped
+    | DiagonalStriped
+    | Pinstripe
     | Plaid
     | PolkaDot
     // 柄。絵柄。
@@ -178,6 +188,7 @@ let detail: Vocabulary<Detail> =
         | Unbuttoned -> names "unbuttoned" [ "partially_unbuttoned" ]
         | DoubleBreasted -> names "double-breasted" []
         | Zipper -> names "zipper" [ "zippered" ]
+        | OpenFly -> names "open_fly" []
         | Cropped -> names "cropped" []
         | Collared -> names "collared" []
         | Hooded -> names "hooded" []
@@ -186,6 +197,9 @@ let detail: Vocabulary<Detail> =
         | Backless -> names "backless" []
         | OffShoulder -> names "off-shoulder" []
         | Sideless -> names "sideless" []
+        | Cutout -> names "cutout" [ "clothing_cutout" ]
+        | SideCutout -> names "side_cutout" []
+        | DiamondCutout -> names "diamond_cutout" []
         | Highleg -> names "highleg" []
         | HighWaist -> names "high-waist" []
         | SideTie -> names "side-tie" []
@@ -193,14 +207,20 @@ let detail: Vocabulary<Detail> =
         | MultiStrapped -> names "multi-strapped" []
         | Layered -> names "layered" []
         | Pleated -> names "pleated" []
+        | SkinTight -> names "skin_tight" []
         | AnimalEar -> names "animal_ear" []
         | CatEar -> names "cat_ear" []
         | Frilled -> names "frilled" [ "frills" ]
         | FurTrimmed -> names "fur-trimmed" [ "fur_trim" ]
         | LaceTrimmed -> names "lace-trimmed" [ "lace_trim" ]
+        | RibbonTrimmed -> names "ribbon-trimmed" [ "ribbon_trim" ]
+        | CenterFrills -> names "center_frills" []
+        | ORing -> names "o-ring" []
         | Striped -> names "striped" [ "striped_clothes" ]
         | VerticalStriped -> names "vertical-striped" [ "vertical-striped_clothes" ]
-        | Plaid -> names "plaid" []
+        | DiagonalStriped -> names "diagonal-striped" [ "diagonal-striped_clothes" ]
+        | Pinstripe -> names "pinstripe" [ "pinstripe_pattern" ]
+        | Plaid -> names "plaid" [ "plaid_clothes" ]
         | PolkaDot -> names "polka_dot" []
         | Print -> names "print" []
         | FloralPrint -> names "floral_print" [ "floral" ]
@@ -210,8 +230,8 @@ let detail: Vocabulary<Detail> =
         | DragonPrint -> names "dragon_print" []
         | TwoTone -> names "two-tone" []
         | Multicolored -> names "multicolored" []
-        | SeeThrough -> names "see-through" []
-        | Fishnet -> names "fishnet" []
+        | SeeThrough -> names "see-through" [ "see-through_clothes" ]
+        | Fishnet -> names "fishnet" [ "fishnets" ]
         | Latex -> names "latex" []
         | Denim -> names "denim" []
         | Torn -> names "torn" [])
@@ -393,6 +413,14 @@ let skin: Vocabulary<Skin> =
         | Tan -> names "tan" [ "tanned" ])
 
 /// 衣装の系統。衣装全体の種類で、個々の衣服は部位の枠に書く。
+///
+/// 水着とセーラー服とパジャマは、衣服の種類ではなく系統として持つ。
+/// `black_swimsuit`のように色や細部が付いていても、言っているのは衣装全体のことなので、
+/// 系統が色と細部を持てるようにして、ここで受ける。
+/// ビキニやワンピース水着のような具体的な形は、上衣の種類が持つ。
+///
+/// ハイレグは衣服に付く細部でもあるが、単独で言う時は衣装全体の切れ込みの深さを表すので、
+/// 系統の1つとしても持つ。
 [<Struct>]
 type OutfitStyle =
     | SchoolUniform
@@ -414,9 +442,11 @@ type OutfitStyle =
     | Cheerleader
     | IdolOutfit
     | RevealingClothes
+    | HighlegOutfit
 
-let outfitStyle: Vocabulary<OutfitStyle> =
-    ofUnion (fun style ->
+let outfitStyle: Vocabulary<Garment<OutfitStyle>> =
+    garment
+    <| ofUnion (fun style ->
         match style with
         | SchoolUniform -> names "school_uniform" []
         | SailorUniform -> names "serafuku" [ "sailor_uniform" ]
@@ -436,7 +466,20 @@ let outfitStyle: Vocabulary<OutfitStyle> =
         | NinjaOutfit -> names "ninja" []
         | Cheerleader -> names "cheerleader" []
         | IdolOutfit -> names "idol" [ "idol_clothes" ]
-        | RevealingClothes -> names "revealing_clothes" [])
+        | RevealingClothes -> names "revealing_clothes" []
+        | HighlegOutfit -> names "highleg" [])
+
+/// 重ね着。何の下に何を着ているかという、衣装全体の重なり方。
+[<Struct>]
+type Layering =
+    | BikiniUnderClothes
+    | SwimsuitUnderClothes
+
+let layering: Vocabulary<Layering> =
+    ofUnion (fun layering ->
+        match layering with
+        | BikiniUnderClothes -> names "bikini_under_clothes" []
+        | SwimsuitUnderClothes -> names "swimsuit_under_clothes" [])
 
 /// 全体。体のどこか1箇所に結び付かないもの。
 /// 位置に依らないものを先に読ませるために、部位より前に置く。
@@ -449,7 +492,9 @@ type Whole =
         /// 肌の色。固有。
         Skin: Skin option
         /// 衣装の系統。衣装。
-        OutfitStyle: OutfitStyle list
+        OutfitStyle: Garment<OutfitStyle> list
+        /// 重ね着。衣装。
+        Layering: Layering list
     }
 
 /// 光輪の形。
@@ -775,13 +820,13 @@ let hairOrnament: Vocabulary<Garment<HairOrnamentKind>> =
             | Hairclip -> names "hairclip" [ "hair_clip" ]
             | Hairpin -> names "hairpin" [ "hair_pin" ]
             | Hairband -> names "hairband" [ "headband" ]
-            | HairRibbon -> names "hair_ribbon" [ "ribbon" ]
-            | HairBow -> names "hair_bow" [ "bow" ]
+            | HairRibbon -> names "hair_ribbon" []
+            | HairBow -> names "hair_bow" []
             | HairFlower -> names "hair_flower" [ "flower" ]
             | HairScrunchie -> names "hair_scrunchie" [ "scrunchie" ]
             | HairBobbles -> names "hair_bobbles" []
             | HairTubes -> names "hair_tubes" []
-            | HairBell -> names "hair_bell" []
+            | HairBell -> names "hair_bell" [ "bell"; "jingle_bell" ]
             | Kanzashi -> names "kanzashi" [])
     )
 
@@ -1004,7 +1049,7 @@ let neckwear: Vocabulary<Garment<NeckwearKind>> =
             | Necktie -> names "necktie" []
             | Neckerchief -> names "neckerchief" []
             | Bowtie -> names "bowtie" [ "bow_tie" ]
-            | NeckRibbon -> names "neck_ribbon" [ "ribbon" ]
+            | NeckRibbon -> names "neck_ribbon" []
             | Scarf -> names "scarf" []
             | Necklace -> names "necklace" []
             | BeadNecklace -> names "bead_necklace" []
@@ -1121,15 +1166,12 @@ type TopKind =
     | ChinaDress
     | PinaforeDress
     | Sundress
-    | Serafuku
     | Kimono
     | Yukata
     | Habit
-    | Pajamas
     | Leotard
     | Bodysuit
     | Bikini
-    | Swimsuit
     | OnePieceSwimsuit
     | CasualOnePieceSwimsuit
     | SchoolSwimsuit
@@ -1169,15 +1211,12 @@ let top: Vocabulary<Garment<TopKind>> =
             | ChinaDress -> names "china_dress" []
             | PinaforeDress -> names "pinafore_dress" []
             | Sundress -> names "sundress" []
-            | Serafuku -> names "serafuku" []
             | Kimono -> names "kimono" []
             | Yukata -> names "yukata" [ "bath_yukata" ]
             | Habit -> names "habit" []
-            | Pajamas -> names "pajamas" []
             | Leotard -> names "leotard" []
             | Bodysuit -> names "bodysuit" []
             | Bikini -> names "bikini" []
-            | Swimsuit -> names "swimsuit" []
             | OnePieceSwimsuit -> names "one-piece_swimsuit" []
             | CasualOnePieceSwimsuit -> names "casual_one-piece_swimsuit" []
             | SchoolSwimsuit -> names "school_swimsuit" [ "old_school_swimsuit" ]
@@ -1211,8 +1250,8 @@ let chestAccessory: Vocabulary<Garment<ChestAccessoryKind>> =
             | NameTag -> names "name_tag" []
             | Lanyard -> names "lanyard" []
             | ChestHarness -> names "chest_harness" []
-            | ChestBow -> names "chest_bow" [ "bow" ]
-            | ChestRibbon -> names "chest_ribbon" [ "ribbon" ]
+            | ChestBow -> names "chest_bow" []
+            | ChestRibbon -> names "chest_ribbon" []
             | Tassel -> names "tassel" [])
     )
 
@@ -1229,6 +1268,8 @@ type ChestExposure =
     | SeeThroughCleavage
     | Sideboob
     | Underboob
+    | LowNeckline
+    | FullCleavage
 
 let chestExposure: Vocabulary<ChestExposure> =
     ofUnion (fun exposure ->
@@ -1242,7 +1283,9 @@ let chestExposure: Vocabulary<ChestExposure> =
         | ButtonGap -> names "button_gap" []
         | SeeThroughCleavage -> names "see-through_cleavage" []
         | Sideboob -> names "sideboob" []
-        | Underboob -> names "underboob" [])
+        | Underboob -> names "underboob" []
+        | LowNeckline -> names "low_neckline" []
+        | FullCleavage -> names "full_cleavage" [])
 
 /// 胸。体の前側の、肩より下で腹より上の部分。
 type Chest =
@@ -1314,12 +1357,14 @@ let backAccessory: Vocabulary<Garment<BackAccessoryKind>> =
 type BackExposure =
     | BareBack
     | BackCutout
+    | BacklessOutfit
 
 let backExposure: Vocabulary<BackExposure> =
     ofUnion (fun exposure ->
         match exposure with
         | BareBack -> names "bare_back" []
-        | BackCutout -> names "back_cutout" [])
+        | BackCutout -> names "back_cutout" []
+        | BacklessOutfit -> names "backless_outfit" [])
 
 /// 背中。前を先に読むので胸の後に置く。
 type Back =
@@ -1352,6 +1397,7 @@ type SleeveKind =
     | SleevesPastWrists
     | SleevesPastFingers
     | SleevesRolledUp
+    | PuffySleeves
 
 let sleeves: Vocabulary<Garment<SleeveKind>> =
     garment
@@ -1369,7 +1415,8 @@ let sleeves: Vocabulary<Garment<SleeveKind>> =
         | DetachedSleeves -> names "detached_sleeves" []
         | SleevesPastWrists -> names "sleeves_past_wrists" []
         | SleevesPastFingers -> names "sleeves_past_fingers" []
-        | SleevesRolledUp -> names "sleeves_rolled_up" [])
+        | SleevesRolledUp -> names "sleeves_rolled_up" []
+        | PuffySleeves -> names "puffy_sleeves" [])
 
 /// 腕の装身具の種類。上腕から手首への順。
 [<Struct>]
@@ -1382,6 +1429,7 @@ type ArmAccessoryKind =
     | Bracelet
     | Wristwatch
     | WristScrunchie
+    | Cuffs
 
 let armAccessory: Vocabulary<Garment<ArmAccessoryKind>> =
     garment (
@@ -1394,7 +1442,8 @@ let armAccessory: Vocabulary<Garment<ArmAccessoryKind>> =
             | Wristband -> names "wristband" []
             | Bracelet -> names "bracelet" []
             | Wristwatch -> names "wristwatch" [ "watch" ]
-            | WristScrunchie -> names "wrist_scrunchie" [])
+            | WristScrunchie -> names "wrist_scrunchie" []
+            | Cuffs -> names "cuffs" [])
     )
 
 /// 手袋の種類。
@@ -1406,6 +1455,7 @@ type GloveKind =
     | HalfGloves
     | SingleGlove
     | BridalGauntlets
+    | AsymmetricalGloves
 
 let gloves: Vocabulary<Garment<GloveKind>> =
     garment (
@@ -1416,7 +1466,8 @@ let gloves: Vocabulary<Garment<GloveKind>> =
             | FingerlessGloves -> names "fingerless_gloves" []
             | HalfGloves -> names "half_gloves" []
             | SingleGlove -> names "single_glove" []
-            | BridalGauntlets -> names "bridal_gauntlets" [])
+            | BridalGauntlets -> names "bridal_gauntlets" []
+            | AsymmetricalGloves -> names "asymmetrical_gloves" [])
     )
 
 /// 腕の露出。
@@ -1617,6 +1668,7 @@ type LegwearKind =
     | Leggings
     | LegWarmers
     | MismatchedLegwear
+    | AsymmetricalLegwear
 
 let legwear: Vocabulary<Garment<LegwearKind>> =
     garment (
@@ -1630,7 +1682,8 @@ let legwear: Vocabulary<Garment<LegwearKind>> =
             | LooseSocks -> names "loose_socks" []
             | Leggings -> names "leggings" []
             | LegWarmers -> names "leg_warmers" []
-            | MismatchedLegwear -> names "mismatched_legwear" [])
+            | MismatchedLegwear -> names "mismatched_legwear" []
+            | AsymmetricalLegwear -> names "asymmetrical_legwear" [])
     )
 
 /// 脚の小物の種類。
@@ -2052,6 +2105,73 @@ let belonging: Vocabulary<Belonging> =
         | Popsicle -> names "popsicle" [ "holding_popsicle" ]
         | BagOfChips -> names "bag_of_chips" [ "potato_chips"; "chips_(food)" ])
 
+/// 置き場所を決めていないものの種類。
+/// どこに着けているのかや、何についての話なのかを、語そのものが言わないもの。
+[<Struct>]
+type PendingKind =
+    | Bow
+    | Ribbon
+    | Jewelry
+    | Piercing
+    | Emblem
+    | SchoolEmblem
+    | Sticker
+    | Beads
+    | Heart
+    | Crescent
+
+let pendingItem: Vocabulary<Garment<PendingKind>> =
+    garment (
+        ofUnion (fun kind ->
+            match kind with
+            | Bow -> names "bow" []
+            | Ribbon -> names "ribbon" []
+            | Jewelry -> names "jewelry" []
+            | Piercing -> names "piercing" []
+            | Emblem -> names "emblem" []
+            | SchoolEmblem -> names "school_emblem" []
+            | Sticker -> names "sticker" []
+            | Beads -> names "beads" []
+            | Heart -> names "heart" []
+            | Crescent -> names "crescent" [])
+    )
+
+/// どの衣服の話なのかを言わない、服の着方や重なり方。
+/// 表記が`open_clothes`のように細部や着方の語を含むので、色や細部を付けられる小物とは分けて、
+/// 語そのままの列挙にする。
+/// 一緒にすると、`open_clothes_around_waist`が、
+/// 前を開けた「腰に巻いた服」とも、腰に巻いた「前を開けた服」とも読めてしまう。
+[<Struct>]
+type PendingState =
+    | OpenClothes
+    | ClothesAroundWaist
+    | ClothesBetweenBreasts
+
+let pendingState: Vocabulary<PendingState> =
+    ofUnion (fun state ->
+        match state with
+        | OpenClothes -> names "open_clothes" []
+        | ClothesAroundWaist -> names "clothes_around_waist" []
+        | ClothesBetweenBreasts -> names "clothes_between_breasts" [ "between_breasts" ])
+
+/// 置き場所の保留。
+/// 見た目の話であることは分かっているが、どの枠へ入れるのかをタグだけでは決められないもの。
+/// リボンが髪なのか首なのか、フリルがどの服に付いているのかは、立ち絵を見ないと分からない。
+///
+/// 決められないものを黙って落とすと、その姿にリボンがあるという情報まで消える。
+/// 無理にどれかの枠へ入れると、誤った位置が正しい値と見分けの付かない形で残る。
+/// どちらも避けるために、決めていないことを型の上で分けて持つ。
+/// 立ち絵を見て決めたら、ここから本来の枠へ移す。
+type Pending =
+    {
+        /// 位置を言わない小物。
+        Items: Garment<PendingKind> list
+        /// どの衣服の話なのかを言わない、服の着方や重なり方。
+        States: PendingState list
+        /// どの衣服に付いているのかを言わない細部。`frills`、`striped_clothes`
+        Details: Detail list
+    }
+
 /// 1人のキャラクターの1つの姿の見た目。
 /// フィールドの順が読む順で、前を先に読むので胸の後に背中が、
 /// 手足は付け根を読み終えた後に来るので背中の後に腕が、腰の後に脚が来る。
@@ -2073,6 +2193,8 @@ type Appearance =
         Special: Special
         /// 持ち物。体の上下の位置に結び付かないので最後に置く。
         Belongings: Belonging list
+        /// 置き場所の保留。立ち絵を見て決めるまで、ここに置く。
+        Pending: Pending
     }
 
 /// 全ての枠が空の見た目。
@@ -2083,7 +2205,8 @@ let empty: Appearance =
         { Species = []
           Build = []
           Skin = None
-          OutfitStyle = [] }
+          OutfitStyle = []
+          Layering = [] }
       Head =
         { Halo = []
           HairColor = []
@@ -2154,7 +2277,11 @@ let empty: Appearance =
           MechanicalParts = []
           Makeup = []
           SignatureProps = [] }
-      Belongings = [] }
+      Belongings = []
+      Pending =
+        { Items = []
+          States = []
+          Details = [] } }
 
 /// 色を持てるものを、色を付けて作る。
 /// ColoredとGarmentはフィールドの名前が重なるので、レコード式のままでは型が決まらない。

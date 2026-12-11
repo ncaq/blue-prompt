@@ -213,7 +213,9 @@ let ``身に着けるものの表記は読み直すと元の値へ戻る`` () =
               unstable waistAccessory
               unstable legwear
               unstable legAccessory
-              unstable shoes ]
+              unstable shoes
+              unstable pendingItem
+              unstable outfitStyle ]
     )
 
 [<Fact>]
