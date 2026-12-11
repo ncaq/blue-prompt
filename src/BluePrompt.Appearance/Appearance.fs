@@ -260,6 +260,7 @@ type Wearing =
     | Untied
     | OnHead
     | OnBack
+    | PartiallyRemoved
 
 let wearing: Vocabulary<Wearing> =
     ofUnion (fun wearing ->
@@ -270,8 +271,9 @@ let wearing: Vocabulary<Wearing> =
         | PulledDown -> names "pull" [ "pulled_down" ]
         | BetweenBreasts -> names "between_breasts" []
         | Untied -> names "untied" [ "undone" ]
-        | OnHead -> names "on_head" []
-        | OnBack -> names "on_back" [])
+        | OnHead -> names "on_head" [ "on_headwear" ]
+        | OnBack -> names "on_back" []
+        | PartiallyRemoved -> names "partially_removed" [])
 
 /// 身に着けるもの1つ。種類と色と細部と着方の組で決まる。
 /// 衣服の本体にも、帽子や手袋や小物にも同じ型を使う。
@@ -370,6 +372,7 @@ type Species =
     | WeaselGirl
     | WolfGirl
     | DragonGirl
+    | Oni
 
 let species: Vocabulary<Species> =
     ofUnion (fun species ->
@@ -384,7 +387,8 @@ let species: Vocabulary<Species> =
         | TigerGirl -> names "tiger_girl" []
         | WeaselGirl -> names "weasel_girl" []
         | WolfGirl -> names "wolf_girl" []
-        | DragonGirl -> names "dragon_girl" [])
+        | DragonGirl -> names "dragon_girl" []
+        | Oni -> names "oni" [])
 
 /// 体格。腰幅や太ももの太さのような部分の形も、体全体の釣り合いの話としてここに入れる。
 [<Struct>]
@@ -398,6 +402,7 @@ type Build =
     | WideHips
     | ThickThighs
     | OppaiLoli
+    | Loli
 
 let build: Vocabulary<Build> =
     ofUnion (fun build ->
@@ -410,7 +415,8 @@ let build: Vocabulary<Build> =
         | Muscular -> names "muscular_female" [ "muscular" ]
         | WideHips -> names "wide_hips" []
         | ThickThighs -> names "thick_thighs" []
-        | OppaiLoli -> names "oppai_loli" [])
+        | OppaiLoli -> names "oppai_loli" []
+        | Loli -> names "loli" [])
 
 /// 肌の色。普通の肌色なら書かない。
 [<Struct>]
@@ -457,6 +463,18 @@ type OutfitStyle =
     | IdolOutfit
     | RevealingClothes
     | HighlegOutfit
+    | MagicalGirl
+    | RaceQueen
+    | WaMaid
+    | SantaCostume
+    | Nurse
+    | MechaMusume
+    | Gyaru
+    | SummerUniform
+    | TacticalSchoolUniform
+    | TokiwadaiSchoolUniform
+    | SakugawaSchoolUniform
+    | MillenniumCheerleaderOutfit
 
 let outfitStyle: Vocabulary<Garment<OutfitStyle>> =
     garment
@@ -476,12 +494,24 @@ let outfitStyle: Vocabulary<Garment<OutfitStyle>> =
         | TourGuide -> names "tour_guide" []
         | CyclingUniform -> names "cycling_uniform" []
         | MilitaryUniform -> names "military_uniform" []
-        | PoliceUniform -> names "police_uniform" [ "policewoman" ]
+        | PoliceUniform -> names "police_uniform" [ "policewoman"; "police" ]
         | NinjaOutfit -> names "ninja" []
         | Cheerleader -> names "cheerleader" []
         | IdolOutfit -> names "idol" [ "idol_clothes" ]
         | RevealingClothes -> names "revealing_clothes" []
-        | HighlegOutfit -> names "highleg" [])
+        | HighlegOutfit -> names "highleg" []
+        | MagicalGirl -> names "magical_girl" []
+        | RaceQueen -> names "race_queen" []
+        | WaMaid -> names "wa_maid" []
+        | SantaCostume -> names "santa_costume" []
+        | Nurse -> names "nurse" []
+        | MechaMusume -> names "mecha_musume" []
+        | Gyaru -> names "gyaru" []
+        | SummerUniform -> names "summer_uniform" []
+        | TacticalSchoolUniform -> names "tactical_school_uniform" []
+        | TokiwadaiSchoolUniform -> names "tokiwadai_school_uniform" []
+        | SakugawaSchoolUniform -> names "sakugawa_school_uniform" []
+        | MillenniumCheerleaderOutfit -> names "millennium_cheerleader_outfit_(blue_archive)" [])
 
 /// 重ね着。何の下に何を着ているかという、衣装全体の重なり方。
 [<Struct>]
@@ -627,6 +657,10 @@ type Hairstyle =
     | TwinDrills
     | HalfUpdo
     | WolfCut
+    | HairBehindEar
+    | HairOnHorn
+    | FeatherHair
+    | FlowerShapedHair
 
 let hairstyle: Vocabulary<Hairstyle> =
     ofUnion (fun style ->
@@ -654,7 +688,11 @@ let hairstyle: Vocabulary<Hairstyle> =
         | DrillHair -> names "drill_hair" []
         | TwinDrills -> names "twin_drills" []
         | HalfUpdo -> names "half_updo" []
-        | WolfCut -> names "wolf_cut" [])
+        | WolfCut -> names "wolf_cut" []
+        | HairBehindEar -> names "hair_behind_ear" []
+        | HairOnHorn -> names "hair_on_horn" []
+        | FeatherHair -> names "feather_hair" []
+        | FlowerShapedHair -> names "flower-shaped_hair" [])
 
 /// アホ毛。
 [<Struct>]
@@ -683,6 +721,7 @@ type Bangs =
     | HairIntakes
     | CrossedBangs
     | DoublePartedBangs
+    | Forehead
 
 let bangs: Vocabulary<Bangs> =
     ofUnion (fun bangs ->
@@ -696,7 +735,8 @@ let bangs: Vocabulary<Bangs> =
         | HairOverEyes -> names "hair_over_eyes" []
         | HairIntakes -> names "hair_intakes" []
         | CrossedBangs -> names "crossed_bangs" []
-        | DoublePartedBangs -> names "double-parted_bangs" [])
+        | DoublePartedBangs -> names "double-parted_bangs" []
+        | Forehead -> names "forehead" [])
 
 /// 横髪。
 [<Struct>]
@@ -749,13 +789,15 @@ type EarTrait =
     | AnimalEarFluff
     | ExtraEars
     | FloppyEars
+    | ColoredInnerAnimalEars
 
 let earTrait: Vocabulary<EarTrait> =
     ofUnion (fun earTrait ->
         match earTrait with
         | AnimalEarFluff -> names "animal_ear_fluff" []
         | ExtraEars -> names "extra_ears" []
-        | FloppyEars -> names "floppy_ears" [])
+        | FloppyEars -> names "floppy_ears" []
+        | ColoredInnerAnimalEars -> names "colored_inner_animal_ears" [])
 
 /// 角の種類。
 [<Struct>]
@@ -970,6 +1012,7 @@ type FaceWearKind =
     | TintedEyewear
     | UnderRimEyewear
     | TeardropFramedGlasses
+    | HeadMountedDisplay
 
 /// danbooruは眼鏡の縁の色を`black-framed_eyewear`と書くので、
 /// 色を剥がした残りの`framed_eyewear`を眼鏡の別の表記として読む。
@@ -991,7 +1034,8 @@ let faceWear: Vocabulary<Garment<FaceWearKind>> =
             | FoxMask -> names "fox_mask" []
             | TintedEyewear -> names "tinted_eyewear" []
             | UnderRimEyewear -> names "under-rim_eyewear" []
-            | TeardropFramedGlasses -> names "teardrop-framed_glasses" [])
+            | TeardropFramedGlasses -> names "teardrop-framed_glasses" []
+            | HeadMountedDisplay -> names "head-mounted_display" [])
     )
 
 /// 頭の装着物。かぶり物でも髪飾りでも眼鏡でもない、頭に着けるもの。
@@ -1006,6 +1050,8 @@ type HeadGear =
     | MechanicalHeadgear
     | EarTag
     | Earmuffs
+    | FakeAntlers
+    | FloatingHeadgear
 
 let headGear: Vocabulary<Garment<HeadGear>> =
     garment
@@ -1016,7 +1062,9 @@ let headGear: Vocabulary<Garment<HeadGear>> =
         | FakeAnimalEars -> names "fake_animal_ears" []
         | MechanicalHeadgear -> names "headgear" []
         | EarTag -> names "ear_tag" []
-        | Earmuffs -> names "earmuffs" [])
+        | Earmuffs -> names "earmuffs" []
+        | FakeAntlers -> names "fake_antlers" []
+        | FloatingHeadgear -> names "floating_headgear" [])
 
 /// 頭。
 /// 髪は全体にかかる色と長さと質を先に、アホ毛や前髪のような部分を後に書く。
@@ -1080,7 +1128,7 @@ let eyeShape: Vocabulary<EyeShape> =
         | Jitome -> names "jitome" []
         | ThickEyebrows -> names "thick_eyebrows" []
         | ShortEyebrows -> names "short_eyebrows" []
-        | ColoredEyelashes -> names "colored_eyelashes" [])
+        | ColoredEyelashes -> names "colored_eyelashes" [ "white_eyelashes" ])
 
 /// 瞳の配色。左右や上下で色が違う瞳の、色の入り方。
 /// 左右で色が違うことはキャラクターを特定する強い特徴なので、
@@ -1191,7 +1239,7 @@ let neckwear: Vocabulary<Garment<NeckwearKind>> =
             | Pendant -> names "pendant" []
             | NeckBell -> names "neck_bell" []
             | HeadphonesAroundNeck -> names "headphones_around_neck" []
-            | WhistleAroundNeck -> names "whistle_around_neck" []
+            | WhistleAroundNeck -> names "whistle_around_neck" [ "whistle" ]
             | Ascot -> names "ascot" []
             | TraditionalBowtie -> names "traditional_bowtie" [])
     )
@@ -1366,7 +1414,7 @@ let top: Vocabulary<Garment<TopKind>> =
             | Habit -> names "habit" []
             | Leotard -> names "leotard" []
             | Bodysuit -> names "bodysuit" []
-            | Bikini -> names "bikini" [ "bikini_top" ]
+            | Bikini -> names "bikini" [ "bikini_top"; "top" ]
             | OnePieceSwimsuit -> names "one-piece_swimsuit" []
             | CasualOnePieceSwimsuit -> names "casual_one-piece_swimsuit" []
             | SchoolSwimsuit -> names "school_swimsuit" [ "old_school_swimsuit" ]
@@ -1505,13 +1553,15 @@ let wingTrait: Vocabulary<WingTrait> =
 type BackAccessoryKind =
     | BackBow
     | HoodDown
+    | WingOrnament
 
 let backAccessory: Vocabulary<Garment<BackAccessoryKind>> =
     garment (
         ofUnion (fun kind ->
             match kind with
             | BackBow -> names "back_bow" []
-            | HoodDown -> names "hood_down" [])
+            | HoodDown -> names "hood_down" []
+            | WingOrnament -> names "wing_ornament" [])
     )
 
 /// 背中の露出。
@@ -1620,6 +1670,7 @@ type GloveKind =
     | AsymmetricalGloves
     | Mittens
     | SingleElbowGlove
+    | UnderElbowGloves
 
 let gloves: Vocabulary<Garment<GloveKind>> =
     garment (
@@ -1633,7 +1684,8 @@ let gloves: Vocabulary<Garment<GloveKind>> =
             | BridalGauntlets -> names "bridal_gauntlets" []
             | AsymmetricalGloves -> names "asymmetrical_gloves" []
             | Mittens -> names "mittens" []
-            | SingleElbowGlove -> names "single_elbow_glove" [])
+            | SingleElbowGlove -> names "single_elbow_glove" []
+            | UnderElbowGloves -> names "under-elbow_gloves" [])
     )
 
 /// 腕の露出。
@@ -1797,6 +1849,7 @@ type WaistAccessoryKind =
     | Holster
     | Obijime
     | PelvicCurtain
+    | FakeTail
 
 let waistAccessory: Vocabulary<Garment<WaistAccessoryKind>> =
     garment (
@@ -1811,7 +1864,8 @@ let waistAccessory: Vocabulary<Garment<WaistAccessoryKind>> =
             | BeltPouch -> names "belt_pouch" []
             | Holster -> names "holster" []
             | Obijime -> names "obijime" []
-            | PelvicCurtain -> names "pelvic_curtain" [])
+            | PelvicCurtain -> names "pelvic_curtain" []
+            | FakeTail -> names "fake_tail" [])
     )
 
 /// 腰の露出。
@@ -1995,6 +2049,7 @@ type PupilKind =
     | StarShapedPupils
     | CrossShapedPupils
     | RingedEyes
+    | BrightPupils
 
 let pupils: Vocabulary<Colored<PupilKind>> =
     colored (
@@ -2008,7 +2063,8 @@ let pupils: Vocabulary<Colored<PupilKind>> =
             | HeartShapedPupils -> names "heart-shaped_pupils" []
             | StarShapedPupils -> names "star-shaped_pupils" []
             | CrossShapedPupils -> names "cross-shaped_pupils" []
-            | RingedEyes -> names "ringed_eyes" [])
+            | RingedEyes -> names "ringed_eyes" []
+            | BrightPupils -> names "bright_pupils" [])
     )
 
 /// 牙。
@@ -2059,6 +2115,7 @@ type Marking =
     | StickerOnFace
     | StarStickerOnFace
     | Tanlines
+    | BagsUnderEyes
 
 let marking: Vocabulary<Marking> =
     ofUnion (fun marking ->
@@ -2073,7 +2130,8 @@ let marking: Vocabulary<Marking> =
         // danbooruは頬の星のシールを、星の形があることだけを表すstar_(symbol)で書くことがある。
         // 衣服の柄にも使われる語だが、この枠の中では顔の印として読む。
         | StarStickerOnFace -> names "star_sticker_on_face" [ "star_sticker"; "star_(symbol)" ]
-        | Tanlines -> names "tanlines" [ "tan_lines" ])
+        | Tanlines -> names "tanlines" [ "tan_lines" ]
+        | BagsUnderEyes -> names "bags_under_eyes" [])
 
 /// 傷と包帯と絆創膏。位置ごとに別の値にする。
 [<Struct>]
@@ -2165,6 +2223,7 @@ type MakeupKind =
     | Eyeshadow
     | Eyeliner
     | NailPolish
+    | LongFingernails
 
 /// danbooruは口紅と爪の色を`red_lips`と`black_nails`のように書くので、
 /// 色を剥がした残りの語を別の表記として読む。
@@ -2176,7 +2235,8 @@ let makeup: Vocabulary<Colored<MakeupKind>> =
             | Lipstick -> names "lipstick" [ "lips" ]
             | Eyeshadow -> names "eyeshadow" []
             | Eyeliner -> names "eyeliner" []
-            | NailPolish -> names "nail_polish" [ "nails" ])
+            | NailPolish -> names "nail_polish" [ "nails" ]
+            | LongFingernails -> names "long_fingernails" [])
     )
 
 /// そのキャラクターに固有の小道具。身に着けていて、持ち物とも衣服とも言えないもの。
@@ -2184,12 +2244,14 @@ let makeup: Vocabulary<Colored<MakeupKind>> =
 type SignatureProp =
     | FakeMustache
     | LeafOnHead
+    | FakeFacialHair
 
 let signatureProp: Vocabulary<SignatureProp> =
     ofUnion (fun prop ->
         match prop with
         | FakeMustache -> names "fake_mustache" []
-        | LeafOnHead -> names "leaf_on_head" [ "leaf" ])
+        | LeafOnHead -> names "leaf_on_head" [ "leaf" ]
+        | FakeFacialHair -> names "fake_facial_hair" [])
 
 /// 特殊な見た目。
 /// ごく少数のキャラクターにしか無い特徴で、部位の枠へ入れても大半が空になるものを分けている。
@@ -2265,9 +2327,13 @@ type Belonging =
     | Drumsticks
     | Staff
     | Chopsticks
+    | Nozzle
+    | Pendulum
+    | Instrument
 
-let belonging: Vocabulary<Belonging> =
-    ofUnion (fun belonging ->
+let belonging: Vocabulary<Colored<Belonging>> =
+    colored
+    <| ofUnion (fun belonging ->
         match belonging with
         | Gun -> names "gun" [ "holding_gun"; "weapon"; "holding_weapon" ]
         | Handgun -> names "handgun" [ "holding_handgun"; "pistol" ]
@@ -2307,7 +2373,10 @@ let belonging: Vocabulary<Belonging> =
         | Guitar -> names "guitar" []
         | Drumsticks -> names "drumsticks" []
         | Staff -> names "staff" [ "holding_staff" ]
-        | Chopsticks -> names "chopsticks" [ "holding_chopsticks" ])
+        | Chopsticks -> names "chopsticks" [ "holding_chopsticks" ]
+        | Nozzle -> names "nozzle" []
+        | Pendulum -> names "pendulum" []
+        | Instrument -> names "instrument" [])
 
 /// 置き場所を決めていないものの種類。
 /// どこに着けているのかや、何についての話なのかを、語そのものが言わないもの。
@@ -2323,6 +2392,7 @@ type PendingKind =
     | Beads
     | Heart
     | Crescent
+    | LightningBoltSymbol
 
 let pendingItem: Vocabulary<Garment<PendingKind>> =
     garment (
@@ -2337,7 +2407,8 @@ let pendingItem: Vocabulary<Garment<PendingKind>> =
             | Sticker -> names "sticker" []
             | Beads -> names "beads" []
             | Heart -> names "heart" []
-            | Crescent -> names "crescent" [])
+            | Crescent -> names "crescent" []
+            | LightningBoltSymbol -> names "lightning_bolt_symbol" [])
     )
 
 /// どの衣服の話なのかを言わない、服の着方や重なり方。
@@ -2396,7 +2467,7 @@ type Appearance =
         /// 特殊な見た目。部位の枠から離して書く。
         Special: Special
         /// 持ち物。体の上下の位置に結び付かないので最後に置く。
-        Belongings: Belonging list
+        Belongings: Colored<Belonging> list
         /// 置き場所の保留。立ち絵を見て決めるまで、ここに置く。
         Pending: Pending
     }

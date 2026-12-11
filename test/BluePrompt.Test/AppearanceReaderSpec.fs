@@ -156,7 +156,7 @@ let ``付け耳のタグが一緒にあれば耳の種類を付け耳として�
 [<Fact>]
 let ``頭に上げた眼鏡と背中に下げたかぶり物は着方で枠を分ける`` () =
     let reading =
-        read 0.3 (observe [ "goggles_on_head", 0.8; "hat_on_back", 0.7; "glasses", 0.6 ])
+        read 0.3 (observe [ "goggles_on_head", 0.8; "hat_on_back", 0.7; "mask", 0.6 ])
 
     Assert.Equal<Garment<FaceWearKind> list>(
         [ wear Goggles |> withWearing [ OnHead ] ],
@@ -168,4 +168,33 @@ let ``頭に上げた眼鏡と背中に下げたかぶり物は着方で枠を�
         reading.Appearance.Back.HeadwearOnBack
     )
 
-    Assert.Equal<Garment<FaceWearKind> list>([ wear Glasses ], reading.Appearance.Face.FaceWear)
+    // 仮面は頭へ上げる眼鏡ではないので、顔の装着物のまま残る。
+    Assert.Equal<Garment<FaceWearKind> list>([ wear Mask ], reading.Appearance.Face.FaceWear)
+
+[<Fact>]
+let ``頭に上げた眼鏡のタグが一緒にあれば眼鏡の種類を頭の側へ移す`` () =
+    // レイは帽子の上へ橙色のレンズのサングラスを上げている。
+    // 頭に上げていることと、眼鏡の種類と色は、別々のタグとして観測される。
+    Assert.Equal(
+        String.concat
+            "\n"
+            [ "- 頭"; "  - 頭に上げた眼鏡: `sunglasses_on_head, orange_tinted_eyewear_on_head`" ],
+        rendered
+            0.3
+            [ "eyewear_on_headwear", 0.56
+              "sunglasses", 0.46
+              "tinted_eyewear", 0.39
+              "orange-tinted_eyewear", 0.34 ]
+    )
+
+    // 頭に上げたタグが無ければ、眼鏡は顔に着けているものとして読む。
+    Assert.Equal(
+        String.concat "\n" [ "- 顔"; "  - 顔の装着物: `sunglasses`" ],
+        rendered 0.3 [ "sunglasses", 0.46 ]
+    )
+
+    // 種類の分かるタグが無ければ、種類を言わない眼鏡のまま残す。
+    Assert.Equal(
+        String.concat "\n" [ "- 頭"; "  - 頭に上げた眼鏡: `glasses_on_head`" ],
+        rendered 0.3 [ "eyewear_on_head", 0.5 ]
+    )

@@ -91,7 +91,12 @@ let private ignoredTags: (string * string list) list =
         "cleaning_&_clearing_(blue_archive)" ]
       "露出の過激な語", [ "nipples"; "ass"; "underwear" ]
       "銃の型番", [ "beretta_92"; "beretta_1301" ]
-      "一緒に写るもの", [ "bird"; "mouse_(animal)"; "bicycle"; "skateboard" ] ]
+      "一緒に写るもの", [ "bird"; "mouse_(animal)"; "bicycle"; "skateboard" ]
+      // 髪型が素の衣装と違うという印。見た目は姿ごとに独立して読むので、その姿の髪型のタグがあれば足りる。
+      "素の衣装と違うという印", [ "official_alternate_hairstyle" ]
+      "絵の雰囲気", [ "yume_kawaii" ]
+      // 爪が描かれているというだけの語。長い爪は別のタグが表す。
+      "体の部位が描かれているだけの語", [ "fingernails" ] ]
 
 /// 読まないタグから、読まない理由への対応。
 let private ignoredReasons: Map<string, string> =
@@ -463,6 +468,51 @@ let private moveFakeEars (appearance: Appearance) : Appearance =
     else
         appearance
 
+/// 眼鏡の種類。仮面や眼帯のような、頭へ上げて着けることの無いものを含まない。
+let private eyewearKinds: FaceWearKind list =
+    [ Glasses
+      SemiRimlessGlasses
+      RoundGlasses
+      Sunglasses
+      Goggles
+      SkiGoggles
+      TintedEyewear
+      UnderRimEyewear
+      TeardropFramedGlasses ]
+
+/// 頭に上げた眼鏡のタグが一緒にあれば、顔の装着物として読んだ眼鏡を頭の側へ移す。
+/// danbooruは頭に上げていることを`eyewear_on_head`で、眼鏡の種類を`sunglasses`で、
+/// 別々のタグとして書くので、種類のタグだけを読むと顔に着けていることになってしまう。
+/// 移した後は、種類を言わない眼鏡の値を、種類の分かる値があれば消す。同じ物を二重に数えないため。
+///
+/// 顔に眼鏡を掛けた上で、別の眼鏡を頭に上げている姿は正しく読めない。
+/// そういう姿は稀なので、頭に上げたものを顔に着けていると読む誤りを避ける方を採る。
+let private moveEyewearOnHead (appearance: Appearance) : Appearance =
+    match appearance.Head.EyewearOnHead with
+    | [] -> appearance
+    | onHead ->
+        let moving, staying =
+            appearance.Face.FaceWear
+            |> List.partition (fun item -> List.contains item.Kind eyewearKinds)
+
+        let all =
+            onHead
+            @ (moving
+               |> List.map (fun item ->
+                   { item with
+                       Wearing = OnHead :: item.Wearing |> List.distinct }))
+            |> mergeGarments
+
+        let specific = all |> List.filter (fun item -> item.Kind <> Glasses)
+
+        { appearance with
+            Head =
+                { appearance.Head with
+                    EyewearOnHead = if List.isEmpty specific then all else specific }
+            Face =
+                { appearance.Face with
+                    FaceWear = staying } }
+
 /// 同じ種類の値を1つに畳む。
 /// `halo`と`blue_halo`、`shirt`と`white_shirt`のように、
 /// 種類だけのタグと色や細部を付けたタグが別々に観測されるため。
@@ -519,6 +569,7 @@ let private merge (appearance: Appearance) : Appearance =
                 InhumanSkin = mergeColored appearance.Special.InhumanSkin
                 Pupils = mergeColored appearance.Special.Pupils
                 Makeup = mergeColored appearance.Special.Makeup }
+        Belongings = mergeColored appearance.Belongings
         Pending =
             { appearance.Pending with
                 Items = mergeGarments appearance.Pending.Items } }
@@ -607,7 +658,7 @@ let read (threshold: float) (observations: Observation list) : Reading =
                         Ambiguous = (observation, List.map fst several) :: reading.Ambiguous })
             initial
 
-    { Appearance = reading.Appearance |> moveFakeEars |> merge
+    { Appearance = reading.Appearance |> moveFakeEars |> moveEyewearOnHead |> merge
       Placed = List.rev reading.Placed
       Ambiguous = List.rev reading.Ambiguous
       Ignored = List.rev reading.Ignored

@@ -53,7 +53,7 @@ let ``値のある枠だけを部位ごとの入れ子のリストとして書�
             Special =
                 { empty.Special with
                     Markings = [ StarStickerOnFace ] }
-            Belongings = [ Phone ] }
+            Belongings = [ tinted Phone None ] }
 
     // 首と肩と背中と腹は枠が全て空なので、部位ごと書かれない。
     // 持ち物は部位に属さないので、一段目の項目になる。

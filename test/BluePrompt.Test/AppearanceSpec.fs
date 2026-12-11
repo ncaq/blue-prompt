@@ -133,8 +133,10 @@ let ``頭に上げた眼鏡と背中に下げた帽子は種類を保ったま�
 
 [<Fact>]
 let ``持ち物は持ち方を落として何を持っているかだけにする`` () =
-    Assert.Equal(Some Book, belonging.TryParse "holding_book")
-    Assert.Equal("book", belonging.Render Book)
+    Assert.Equal(Some(tinted Book None), belonging.TryParse "holding_book")
+    Assert.Equal("book", belonging.Render(tinted Book None))
+    // 持ち物も色を持てる。
+    Assert.Equal(Some(tinted Bag (Some Red)), belonging.TryParse "red_bag")
 
 [<Fact>]
 let ``1つの衣服を複数のタグで書いた入力は1つの正規の表記になる`` () =
