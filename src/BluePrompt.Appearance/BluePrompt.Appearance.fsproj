@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    見た目の型と語彙のライブラリ。
+
+    生成器(BluePrompt)と、生成された見た目のソースの両方から参照される。
+    生成器の中に型を置くと、生成されたソースが生成器を参照することになり、
+    生成器が生成物を使おうとした時に参照が循環する。
+    型だけを独立させておけば、生成物がコンパイルできなくなっても生成器はビルドできて、
+    生成し直せる。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Vocabulary.fs" />
+    <Compile Include="Appearance.fs" />
+    <Compile Include="AppearanceWriter.fs" />
+  </ItemGroup>
+</Project>

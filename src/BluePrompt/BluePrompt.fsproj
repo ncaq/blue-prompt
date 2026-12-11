@@ -28,9 +28,6 @@
     <Compile Include="Costume.fs" />
     <Compile Include="CostumeReader.fs" />
     <Compile Include="CostumeWriter.fs" />
-    <Compile Include="Vocabulary.fs" />
-    <Compile Include="Appearance.fs" />
-    <Compile Include="AppearanceWriter.fs" />
     <Compile Include="Danbooru.fs" />
     <Compile Include="Page.fs" />
     <Compile Include="Wikiru.fs" />
@@ -53,5 +50,9 @@
     <PackageReference Include="Singulink.IO.FileSystem" Version="3.3.0" />
     <PackageReference Include="XParsec" Version="1.0.0" />
     <PackageReference Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 見た目の型と語彙。生成された見た目のソースと共有するため、別のプロジェクトにしている。 -->
+    <ProjectReference Include="../BluePrompt.Appearance/BluePrompt.Appearance.fsproj" />
   </ItemGroup>
 </Project>
