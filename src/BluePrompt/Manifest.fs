@@ -457,10 +457,11 @@ let checkCoverage () : Task<Coverage> =
     }
 
 /// スナップショットとして取り込むwikiruのページ名。
-/// 生成の対象のページと、マニフェストの漏れを調べる出典の2つの一覧からなる。
-/// 生成が読むページはここから全て導出するので、取り忘れたページが生成の途中で見つかることは無い。
+/// 生成の対象が読むページと、マニフェストの漏れを調べる出典の2つの一覧からなる。
+/// 生成が読むページはTarget.wikiruPagesから導出するので、
+/// 取り忘れたページが生成の途中で見つかることは無い。
 let snapshotPages: string list =
-    (wikiruTargets |> List.map Target.wikiruName)
+    (wikiruTargets |> List.collect Target.wikiruPages)
     @ [ schoolPage; characterListPage ]
     |> List.distinct
 

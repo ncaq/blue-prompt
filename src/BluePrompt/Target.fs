@@ -79,7 +79,20 @@ let resolveRolePlay
       Costumes = skill.Costumes |> List.map (fun path -> root + path)
       Output = root + skill.Output }
 
+/// writeWikiruがスナップショットから読むwikiruのページ名。
+/// スナップショットへ取り込むページはここから導出するので、
+/// writeWikiruが読むページを増やした時は、ここにも同じページを挙げる。
+/// 挙げ忘れると、取り直した直後の生成がSnapshotPageMissingで止まる。
+let wikiruPages (target: WikiruTarget<'File>) : string list =
+    match target with
+    | Appellation(page = page)
+    | Knowledge(page = page)
+    | School(page = page)
+    | StudentSkill(page = page)
+    | UnplayableSkill(page = page) -> [ page ]
+
 /// 対象をwikiruのスナップショットから読んで書き出し、書いたパスを返す。整形は掛けない。
+/// 読むページはwikiruPagesと揃える。
 let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePath list> =
     match target with
     | Appellation(page, markdownOutput, jsonOutput) ->
