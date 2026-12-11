@@ -96,6 +96,16 @@ let ``生徒と衣装の組み合わせで表せない対象は決まった語�
     )
 
 [<Fact>]
+let ``一緒に描かれることが多すぎる相手の写った投稿を除外する`` () =
+    // トモエはチェリノと一緒に描かれることが多いので、チェリノのキャラクターのタグを除外する。
+    // キャラクターのタグは全ての衣装の投稿に付くので、チェリノのどの衣装の投稿も外れる。
+    Assert.Equal<(string * string) list>(
+        [ "tomoe", "tomoe_(blue_archive) -tomoe_(qipao)_(blue_archive) -cherino_(blue_archive)"
+          "tomoe-qipao", "tomoe_(qipao)_(blue_archive) -cherino_(blue_archive)" ],
+        queries (student "tomoe" [ "qipao" ])
+    )
+
+[<Fact>]
 let ``マニフェストの全ての対象が3タグに収まる`` () =
     // Memberのアカウントが検索に使えるタグは3つまでで、除外するタグも数に入る。
     let overflowing =

@@ -75,13 +75,32 @@ let term (student: Manifest.Student) : string =
         | None -> $"%s{character}_(%s{series})"
         | Some costume -> $"%s{character}_(%s{tagWord costumeOverrides costume})_(%s{series})"
 
+/// 一緒に描かれることが多すぎて、相手の特徴が自分の頻度へ混ざる生徒の組。
+/// キーが混ざる側の生徒のスラッグで、値が検索から除外する相手の生徒のスラッグ。
+///
+/// 投稿の少ない生徒が、決まった相手と一緒に描かれてばかりいると、
+/// 相手の見た目のタグが閾値を超える頻度で付いてしまう。
+/// 頻度の閾値では落とせないので、相手が写っている投稿を検索から外す。
+///
+/// トモエはチェリノと一緒に描かれることが多く、チェリノの付け髭がトモエの頻度へ0.4ほど混ざっていた。
+let private companionExclusions: Map<string, string list> =
+    Map [ "tomoe", [ "cherino" ] ]
+
+/// 生徒のスラッグから、その生徒の全ての衣装の投稿に付くキャラクターのタグを導く。
+let private characterTag (slug: string) : string =
+    $"%s{tagWord baseOverrides slug}_(%s{series})"
+
 /// 生徒の衣装1つ分の検索クエリ。
 /// 同じ生徒の他の衣装違いを除外して、他の衣装の特徴が頻度へ混ざるのを減らす。
 /// 素の衣装はキャラクターのタグから全ての衣装違いを除外したものになる。
 /// 衣装違いからは素の衣装を除外できない。素の衣装だけを表すタグが無いため。
 ///
+/// 一緒に描かれることが多すぎる相手が決まっている生徒は、相手の写っている投稿も除外する。
+/// 相手はキャラクターのタグで除外するので、相手のどの衣装の投稿も外れる。
+///
 /// 除外するタグも検索に使えるタグの数に数えられる。
-/// 衣装違いが2つまでの生徒なら、どのクエリも3タグに収まる。
+/// 衣装違いが2つまでで、相手の除外が無い生徒なら、どのクエリも3タグに収まる。
+/// 収まらない組み合わせを足すと、マニフェストの全ての対象を確かめるテストが落ちる。
 let query (students: Manifest.Student list) (student: Manifest.Student) : string =
     let others =
         students
@@ -91,7 +110,12 @@ let query (students: Manifest.Student list) (student: Manifest.Student) : string
             else
                 None)
 
-    term student :: others |> String.concat " "
+    let companions =
+        Map.tryFind student.Base companionExclusions
+        |> Option.defaultValue []
+        |> List.map (fun slug -> $"-%s{characterTag slug}")
+
+    term student :: others @ companions |> String.concat " "
 
 /// 生徒の一覧から、引く対象を導く。並びは生徒の一覧の順のまま。
 let targets (students: Manifest.Student list) : DanbooruSnapshot.Target list =
