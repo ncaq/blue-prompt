@@ -32,6 +32,7 @@
     <Compile Include="OpenWebuiKnowledgeSpec.fs" />
     <Compile Include="OpenWebuiSyncSpec.fs" />
     <Compile Include="ManifestSpec.fs" />
+    <Compile Include="AppearanceTargetSpec.fs" />
     <Compile Include="ProgramSpec.fs" />
   </ItemGroup>
   <ItemGroup>

@@ -62,6 +62,21 @@ module Refresh =
                 match this with
                 | Page _ -> "取り直すwikiruのページ名。繰り返せる。省略するとマニフェストが読む全てのページを取り直す。"
 
+/// danbooruのスナップショットを更新するコマンドの引数。
+/// 名前を渡さなければマニフェストの全ての生徒と衣装を取り直し、
+/// 渡せばその対象だけを取り直す。
+module DanbooruRefresh =
+    [<Struct>]
+    type Args =
+        | Name of name: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Name _ ->
+                    "取り直す対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
+                    + "繰り返せる。省略すると全ての生徒と衣装を取り直す。"
+
 /// wikiruのページ名と単一の出力先だけを取るコマンドの引数。
 module PageOutput =
     [<Struct>]
@@ -208,10 +223,23 @@ module OpenWebuiCommand =
                 | Model _ -> "SKILL.mdの本文をシステムプロンプトへ焼き込んだModelFormのJSONを書き出す。"
                 | Sync _ -> "生成したModelとKnowledgeをインスタンスへ同期する。差分が無ければ書き込まない。"
 
+module DanbooruCommand =
+    [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
+    type Args =
+        | Refresh of ParseResults<DanbooruRefresh.Args>
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Refresh _ ->
+                    "danbooruから生徒と衣装ごとの関連タグを取り直してスナップショットを更新する。"
+                    + "認証情報を環境変数から読む。danbooruへ取りに行くのはこのコマンドだけ。"
+
 module RootCommand =
     [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
     type Args =
         | Wikiru of ParseResults<WikiruCommand.Args>
+        | Danbooru of ParseResults<DanbooruCommand.Args>
         | Roleplay of ParseResults<RolePlayCommand.Args>
         | Open_Webui of ParseResults<OpenWebuiCommand.Args>
 
@@ -219,6 +247,7 @@ module RootCommand =
             member this.Usage =
                 match this with
                 | Wikiru _ -> "wikiruのページのスナップショットを更新し、そこから生成物を書き出す。"
+                | Danbooru _ -> "danbooruから見た目のタグのスナップショットを更新する。"
                 | Roleplay _ -> "リポジトリ内の生成物だけでrole-playスキルの本文を組み立てる。"
                 | Open_Webui _ -> "Open WebUI向けの定義を生成してインスタンスへ同期する。"
 
@@ -294,6 +323,47 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     | WikiruCommand.Check_Manifest -> runCheckManifest ()
     | WikiruCommand.Article sub -> run (pageOutput sub ||> Wikiru.writeArticleJson)
     | WikiruCommand.Costume sub -> run (pageOutput sub ||> Wikiru.writeCostumeJson)
+
+/// danbooruから関連タグを取り直して、進み具合と、投稿が1件も無かった対象を表示する。
+/// 投稿が1件も無い対象は、マニフェストのスラッグから導いたタグの名前がdanbooruと食い違っている。
+/// 取得そのものは成功しているが、直すべき対応の漏れなので非0にする。
+let private runDanbooruRefresh (sub: ParseResults<DanbooruRefresh.Args>) : int =
+    let all = AppearanceTarget.targets Manifest.students
+
+    let targets =
+        match sub.GetResults DanbooruRefresh.Name with
+        | [] -> all
+        | names ->
+            names
+            |> List.map (fun name ->
+                match all |> List.tryFind (fun target -> target.Name = name) with
+                | Some target -> target
+                | None -> sub.Raise $"%s{name}という名前の対象はマニフェストにありません。")
+
+    use client =
+        Danbooru.connect Danbooru.production (Danbooru.credentialFromEnvironment ())
+
+    let progress (target: DanbooruSnapshot.Target) (snapshot: DanbooruSnapshot.Snapshot) : unit =
+        printfn $"%s{target.Name}: %d{snapshot.Result.PostCount}件 %s{target.Query}"
+
+    let results =
+        (DanbooruSnapshot.refresh client (DanbooruSnapshot.defaultDirectory ()) progress targets)
+            .GetAwaiter()
+            .GetResult()
+
+    match results |> List.filter (fun (_, snapshot) -> snapshot.Result.PostCount = 0) with
+    | [] -> 0
+    | empties ->
+        stderr.WriteLine "投稿が1件も無い対象があります。タグの名前の対応を直してください:"
+
+        for target, _ in empties do
+            eprintfn $"- %s{target.Name}: %s{target.Query}"
+
+        1
+
+let private runDanbooru (args: ParseResults<DanbooruCommand.Args>) : int =
+    match args.GetSubCommand() with
+    | DanbooruCommand.Refresh sub -> runDanbooruRefresh sub
 
 let private runRolePlay (args: ParseResults<RolePlayCommand.Args>) : int =
     match args.GetSubCommand() with
@@ -380,6 +450,7 @@ let main argv =
         | _ ->
             match (parser.ParseCommandLine argv).GetSubCommand() with
             | RootCommand.Wikiru args -> runWikiru args
+            | RootCommand.Danbooru args -> runDanbooru args
             | RootCommand.Roleplay args -> runRolePlay args
             | RootCommand.Open_Webui args -> runOpenWebui args
     with

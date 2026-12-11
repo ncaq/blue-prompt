@@ -546,6 +546,43 @@ wikiruのHTMLの原文なので、リポジトリへは置きません。
 生成コマンドは読んだスナップショットのディレクトリと、
 ページを取得した時刻の範囲を標準エラーへ出します。
 
+### danbooruのスナップショット
+
+衣装ごとの見た目のタグは、
+[danbooru](https://danbooru.donmai.us/)の投稿で一緒に付いていることの多いタグと、
+その頻度から集めます。
+こちらもdanbooruへ取りに行くのはスナップショットの更新だけです。
+
+名前を渡さなければ、
+`Manifest.fs`の全ての生徒と衣装を1件ずつ取り直します。
+リクエストの間隔を1秒ずつ空けるので、数分かかります。
+
+```console
+blue-prompt danbooru refresh
+```
+
+一部だけを取り直す時は、対象の名前を渡します。
+名前は生徒のスラッグか、衣装のスラッグを`-`で繋いだものです。
+
+```console
+blue-prompt danbooru refresh --name yuuka --name yuuka-track
+```
+
+認証情報は環境変数から読みます。
+「シークレット」の節の通りに`secrets/danbooru.yaml`をdirenvが読み込んでいれば、
+そのまま実行できます。
+認証が要るのは、検索に使えるタグが匿名では2つまでで、
+素の衣装から衣装違いを2つ除外するクエリが通らないためです。
+
+衣装違いはdanbooruの衣装違いのタグで引き、
+素の衣装はキャラクターのタグから衣装違いのタグを除外して引きます。
+マニフェストのスラッグとdanbooruのタグの名前の食い違いは、
+`src/BluePrompt/AppearanceTarget.fs`の上書きの表に書きます。
+投稿が1件も無い対象があると、名前の対応の漏れとして一覧を表示して終了コード1で終わります。
+
+スナップショットは`$XDG_CACHE_HOME/blue-prompt/danbooru`に置きます。
+環境変数`BLUE_PROMPT_DANBOORU_SNAPSHOT`でディレクトリを指定すると、そちらを使います。
+
 ### 一括更新
 
 `src/BluePrompt/Manifest.fs`に書いた対象を全てスナップショットから読んで書き出し、
