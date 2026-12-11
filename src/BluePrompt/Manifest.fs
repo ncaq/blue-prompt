@@ -438,12 +438,13 @@ let coverageOf
       UnknownUnplayables = unplayablePages |> without schoolUnplayables
       Upcoming = pagesWhere (isUnplayable >> not) |> without (listed @ studentPages) }
 
-/// wikiruの2つの一覧を取得して、マニフェストとの食い違いを調べる。
+/// wikiruの2つの一覧をスナップショットから読んで、マニフェストとの食い違いを調べる。
+/// 新しく実装された生徒を見つけるには、先にスナップショットを更新しておく。
 /// リポジトリのファイルは読まず、何も書き出さない。
 let checkCoverage () : Task<Coverage> =
     task {
-        let characterList = Wikiru.fetchCharacterListPages characterListPage
-        let school = Wikiru.fetchSchoolEntries schoolPage
+        let characterList = Wikiru.readCharacterListPages characterListPage
+        let school = Wikiru.readSchoolEntries schoolPage
         let! characterList = characterList
         let! school = school
 
@@ -455,9 +456,21 @@ let checkCoverage () : Task<Coverage> =
                 school
     }
 
+/// スナップショットとして取り込むwikiruのページ名。
+/// 生成の対象が読むページと、マニフェストの漏れを調べる出典の2つの一覧からなる。
+/// 生成が読むページはTarget.wikiruPagesから導出するので、
+/// 取り忘れたページが生成の途中で見つかることは無い。
+let snapshotPages: string list =
+    (wikiruTargets |> List.collect Target.wikiruPages)
+    @ [ schoolPage; characterListPage ]
+    |> List.distinct
+
+/// マニフェストが読む全てのページをwikiruから取り直して、スナップショットを丸ごと入れ替える。
+/// マニフェストから外れたページはスナップショットから消える。
+let refreshSnapshot () : Task<unit> = Wikiru.refreshAllPages snapshotPages
+
 /// 同時に進める対象の数。
-/// wikiru側の負荷は1台のPCから送る量では誤差だが、
-/// 無駄に並べても利益が無いため、常識的な数に収める。
+/// 読むのはローカルのスナップショットなので、CPUの並列度の目安として常識的な数に収める。
 [<Literal>]
 let degreeOfParallelism: int = 16
 
@@ -572,23 +585,23 @@ let writeRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<IAbsoluteFilePath 
     }
 
 /// role-playスキルを全て生成し直してから、まとめてnix fmtを掛ける。
-/// wikiruへはアクセスしないため、テンプレートの変更の反映と生成物の検査に使う。
+/// wikiruのスナップショットも読まないため、テンプレートの変更の反映と生成物の検査に使う。
 let createRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<unit> =
     task {
         let! paths = writeRolePlaySkills root
         do! Fmt.formatFiles paths
     }
 
-/// wikiruの対象を全て並列に取得して書き出し、
+/// wikiruの対象を全て並列にスナップショットから読んで書き出し、
 /// 続けてrole-playスキルを生成し直してから、まとめてnix fmtを1回だけ掛ける。
+/// wikiruへは取りに行かないので、wikiの更新を取り込むには先にrefreshSnapshotを呼ぶ。
 /// 失敗した時の扱いはrunBoundedのとおりで、整形もrole-playスキルの生成もしない。
 /// role-playスキルは呼称表と生徒個別スキルが書いた型のJSONを読むため、
 /// それらが古いままかもしれない時には生成し直さない。
 let createAll (root: IAbsoluteDirectoryPath) : Task<unit> =
     task {
-        // ナレッジの検査はwikiruへアクセスせず手元のファイルだけで結果が決まるので、
-        // 取得より先に掛ける。
-        // 後段のwriteRolePlaySkillsでも走るが、そこまで進むと綴りの間違い1つで全ページの取得を待たされる上に、
+        // ナレッジの検査は手元のcharacter.mdだけで結果が決まるので、ページを読むより先に掛ける。
+        // 後段のwriteRolePlaySkillsでも走るが、そこまで進むと綴りの間違い1つで全ページの読み出しを待たされる上に、
         // 書き出したwikiruの生成物が整形されないままディスクへ残る。
         do! checkKnowledgeSkills root
 

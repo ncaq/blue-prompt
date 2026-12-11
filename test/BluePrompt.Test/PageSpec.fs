@@ -25,15 +25,21 @@ let private textResponse (text: string) : IResponseBuilder =
 let private statusResponse (status: int) (text: string) : IResponseBuilder =
     (textResponse text).WithStatusCode(status)
 
-/// 取得したDOM全体をHTMLの文字列にして返す。読み込みキャッシュは使わない。
-/// 取得の挙動を、返ってきた中身の文字で確かめるための足場。
+/// directoryの下へスナップショットを置く取得と読み出しのしかた。
 /// テストを待たせないために、やり直しの間隔は呼び出し側が0で渡す。
+let private settingsIn (directory: TemporaryDirectory) (delays: TimeSpan list) : Page.Settings =
+    { RetryDelays = delays
+      Snapshot = directory.Directory "snapshot" }
+
+/// URLを一時ディレクトリのスナップショットへ取り、そこから読んだDOM全体をHTMLの文字列にして返す。
+/// 取得の挙動を、返ってきた中身の文字で確かめるための足場。
 let private fetchHtml (delays: TimeSpan list) (url: Uri) : Task<string> =
-    Page.fetchWith
-        { RetryDelays = delays
-          CacheDirectory = None }
-        url
-        (fun document -> document.ToHtml())
+    task {
+        use directory = new TemporaryDirectory([])
+        let settings = settingsIn directory delays
+        do! Page.refreshAll settings [ url ]
+        return! Page.readWith settings url (fun document -> document.ToHtml())
+    }
 
 /// やり直しを1回だけ、待たずに行う間隔。
 let private retryOnce: TimeSpan list = [ TimeSpan.Zero ]
@@ -177,17 +183,30 @@ let ``リダイレクトを追跡して最終ページを取得する`` () : Tas
         Assert.Contains("redirected body", fetched)
     }
 
-/// 読み込みキャッシュをdirectoryへ置く、やり直しをしない取得のしかた。
-let private cachedIn (directory: TemporaryDirectory) : Page.Settings =
-    { RetryDelays = []
-      CacheDirectory = Some directory.Path }
+/// パスごとに別の本文を返すサーバ。pathsのパスはそれぞれ自分の名前を本文に持つ。
+let private servePaths (paths: string list) : WireMockServer =
+    let server = WireMockServer.Start()
+
+    for path in paths do
+        server.Given(Request.Create().WithPath(path)).RespondWith(textResponse path)
+        |> ignore
+
+    server
+
+/// サーバの上のパスのURL。
+let private pathUri (server: WireMockServer) (path: string) : Uri = Uri(baseUri server, path)
+
+/// スナップショットから読んだページの本文。
+let private bodyText (settings: Page.Settings) (url: Uri) : Task<string> =
+    Page.readWith settings url (fun document -> document.Body.TextContent)
 
 [<Fact>]
-let ``読み込みキャッシュがあれば2回目は取得しに行かず同じDOMになる`` () : Task =
+let ``スナップショットからの読み出しは取りに行かず取得した時と同じDOMになる`` () : Task =
     task {
-        // 変換の作りを直す間に同じページを何度も取りに行かないためのキャッシュ。
-        // キャッシュから作ったDOMでも、相対URLが取得元を基準に解決されて文字も化けないことを固定する。
+        // 変換の作りを直す間に同じページを何度読んでも、wikiruへは取りに行かない。
+        // スナップショットから作ったDOMでも、相対URLが取得元を基準に解決されて文字も化けないことを固定する。
         use directory = new TemporaryDirectory([])
+        let settings = settingsIn directory []
 
         use server =
             serveHtml (renderDocument [ Elem.a [ Attr.href "./?other" ] [ Text.raw "日本語のリンク" ] ])
@@ -198,8 +217,9 @@ let ``読み込みキャッシュがあれば2回目は取得しに行かず同�
             let anchor = document.QuerySelector "a" :?> IHtmlAnchorElement
             anchor.TextContent, anchor.Href
 
-        let! first = Page.fetchWith (cachedIn directory) url read
-        let! second = Page.fetchWith (cachedIn directory) url read
+        do! Page.refreshAll settings [ url ]
+        let! first = Page.readWith settings url read
+        let! second = Page.readWith settings url read
 
         Assert.Equal<string * string>(("日本語のリンク", Uri(url, "./?other").AbsoluteUri), first)
         Assert.Equal<string * string>(first, second)
@@ -207,16 +227,167 @@ let ``読み込みキャッシュがあれば2回目は取得しに行かず同�
     }
 
 [<Fact>]
-let ``読み込みキャッシュを使っても取得の失敗は保存されない`` () : Task =
+let ``リダイレクトしたページの相対リンクはリダイレクト後のURLを基準に解決される`` () : Task =
     task {
-        // 失敗した応答を保存すると、以後はキャッシュから空のページを読み続けてしまう。
+        // 取得した時のDOMはリダイレクト後のURLを持つので、スナップショットから読んだDOMも同じにする。
         use directory = new TemporaryDirectory([])
-        use server = serve (statusResponse 404 "not found")
+        let settings = settingsIn directory []
+        use server = WireMockServer.Start()
+
+        server
+            .Given(Request.Create().WithPath("/"))
+            .RespondWith(Response.Create().WithStatusCode(302).WithHeader("Location", "/moved/"))
+        |> ignore
+
+        server
+            .Given(Request.Create().WithPath("/moved/"))
+            .RespondWith(
+                htmlResponse (renderDocument [ Elem.a [ Attr.href "./x" ] [ Text.raw "link" ] ])
+            )
+        |> ignore
+
         let url = baseUri server
+        do! Page.refreshAll settings [ url ]
+
+        let! href =
+            Page.readWith settings url (fun document ->
+                (document.QuerySelector "a" :?> IHtmlAnchorElement).Href)
+
+        Assert.Equal(Uri(url, "/moved/x").AbsoluteUri, href)
+    }
+
+[<Fact>]
+let ``スナップショットが無ければ取りに行かずにSnapshotNotFoundになる`` () : Task =
+    task {
+        use directory = new TemporaryDirectory([])
+        use server = serveHtml (renderDocument [ Text.raw "body" ])
+        let settings = settingsIn directory []
 
         do!
-            Expect.raisesAsync (Page.FetchError(url, 404)) (fun () ->
-                Page.fetchWith (cachedIn directory) url ignore)
+            Expect.raisesAsync (Page.SnapshotNotFound settings.Snapshot) (fun () ->
+                Page.readWith settings (baseUri server) ignore)
 
-        Assert.Empty(directory.Path.GetChildFiles())
+        Assert.Empty(server.LogEntries)
+    }
+
+[<Fact>]
+let ``スナップショットに無いページは取りに行かずにSnapshotPageMissingになる`` () : Task =
+    task {
+        // 無いページだけを取りに行くと、生成の途中で一部のページだけが新しくなる。
+        use directory = new TemporaryDirectory([])
+        use server = servePaths [ "/a"; "/b" ]
+        let settings = settingsIn directory []
+
+        do! Page.refreshAll settings [ pathUri server "/a" ]
+        let missing = pathUri server "/b"
+
+        do!
+            Expect.raisesAsync (Page.SnapshotPageMissing missing) (fun () ->
+                bodyText settings missing)
+
+        Assert.Equal<string list>([ "/a" ], requestedPaths server)
+    }
+
+[<Fact>]
+let ``索引にあるのにファイルが無いスナップショットはSnapshotBrokenになる`` () : Task =
+    task {
+        use directory = new TemporaryDirectory([])
+        use server = servePaths [ "/a" ]
+        let settings = settingsIn directory []
+        let url = pathUri server "/a"
+
+        do! Page.refreshAll settings [ url ]
+
+        let html =
+            settings.Snapshot.GetChildFiles()
+            |> Seq.filter (fun file -> file.Extension = ".html")
+            |> Seq.exactlyOne
+
+        html.Delete()
+
+        do! Expect.raisesAsync (Page.SnapshotBroken(url, html)) (fun () -> bodyText settings url)
+    }
+
+[<Fact>]
+let ``取り直しに失敗しても前のスナップショットがそのまま残る`` () : Task =
+    task {
+        // 一部のページだけが新しいスナップショットにしない。
+        // 取りかけの一時ディレクトリも残さない。
+        use directory = new TemporaryDirectory([])
+        use server = servePaths [ "/a" ]
+        let settings = settingsIn directory []
+        let url = pathUri server "/a"
+        let broken = pathUri server "/missing"
+
+        do! Page.refreshAll settings [ url ]
+
+        do!
+            Expect.raisesAsync (Page.FetchError(broken, 404)) (fun () ->
+                Page.refreshAll settings [ url; broken ])
+
+        let! body = bodyText settings url
+        Assert.Equal("/a", body)
+
+        do!
+            Expect.raisesAsync (Page.FetchError(broken, 404)) (fun () ->
+                Page.refreshPages settings [ broken ])
+
+        Assert.Equal<string list>(
+            [ "snapshot" ],
+            directory.Path.GetChildDirectories() |> Seq.map _.Name |> List.ofSeq
+        )
+    }
+
+[<Fact>]
+let ``丸ごとの取り直しは渡さなかったページを消し一部の取り直しは他のページを残す`` () : Task =
+    task {
+        use directory = new TemporaryDirectory([])
+        use server = servePaths [ "/a"; "/b"; "/c" ]
+        let settings = settingsIn directory []
+        let a, b, c = pathUri server "/a", pathUri server "/b", pathUri server "/c"
+
+        do! Page.refreshAll settings [ a; b ]
+        do! Page.refreshAll settings [ a ]
+        do! Expect.raisesAsync (Page.SnapshotPageMissing b) (fun () -> bodyText settings b)
+
+        do! Page.refreshPages settings [ c ]
+        let! bodyA = bodyText settings a
+        let! bodyC = bodyText settings c
+        Assert.Equal<string list>([ "/a"; "/c" ], [ bodyA; bodyC ])
+    }
+
+[<Fact>]
+let ``スナップショットではないディレクトリは取り直しで消さない`` () : Task =
+    task {
+        // 環境変数で置き場所の親や作業ツリーを指すと、入れ替えでその中身が全て消える。
+        use directory = new TemporaryDirectory([ "snapshot/keep.txt", "残す" ])
+        use server = servePaths [ "/a" ]
+        let settings = settingsIn directory []
+
+        do!
+            Expect.raisesAsync (Page.SnapshotDirectoryUnexpected settings.Snapshot) (fun () ->
+                Page.refreshAll settings [ pathUri server "/a" ])
+
+        Assert.True (directory.File "snapshot/keep.txt").Exists
+        Assert.Empty(server.LogEntries)
+    }
+
+[<Fact>]
+let ``スナップショットではないディレクトリへはページだけの取り直しも書き込まない`` () : Task =
+    task {
+        // ページだけの取り直しが索引を置くと、次の丸ごとの取り直しがスナップショットと見なして中身ごと消す。
+        use directory = new TemporaryDirectory([ "snapshot/keep.txt", "残す" ])
+        use server = servePaths [ "/a" ]
+        let settings = settingsIn directory []
+
+        do!
+            Expect.raisesAsync (Page.SnapshotDirectoryUnexpected settings.Snapshot) (fun () ->
+                Page.refreshPages settings [ pathUri server "/a" ])
+
+        Assert.Equal<string list>(
+            [ "keep.txt" ],
+            settings.Snapshot.GetChildFiles() |> Seq.map _.Name |> List.ofSeq
+        )
+
+        Assert.Empty(server.LogEntries)
     }
