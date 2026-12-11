@@ -44,15 +44,24 @@ let report (top: int) (readings: (DanbooruSnapshot.Target * Reading) list) : str
     let all = readings |> List.map snd
     let placed = all |> List.collect _.Placed
     let ambiguous = all |> List.collect _.Ambiguous
+    let ignored = all |> List.collect _.Ignored
     let unread = all |> List.collect _.Unread
-    let total = placed.Length + ambiguous.Length + unread.Length
+
+    let total = placed.Length + ambiguous.Length + ignored.Length + unread.Length
 
     let summary =
         [ $"対象: %d{readings.Length}件"
           $"閾値以上のタグ: 延べ%d{total}件"
           $"- 枠へ入れた: %d{placed.Length}件"
           $"- 枠を決められなかった: %d{ambiguous.Length}件"
+          $"- 見た目ではないので読まなかった: %d{ignored.Length}件"
           $"- 読めなかった: %d{unread.Length}件" ]
+
+    let ignoredLines =
+        ignored
+        |> List.countBy snd
+        |> List.sortByDescending snd
+        |> List.map (fun (reason, count) -> $"- %s{reason}: %d{count}件")
 
     let slotLines =
         placed
@@ -85,5 +94,7 @@ let report (top: int) (readings: (DanbooruSnapshot.Target * Reading) list) : str
           slotLines
           [ ""; "枠を決められなかったタグ:" ]
           ambiguousLines
+          [ ""; "読まなかった理由ごとの数:" ]
+          ignoredLines
           [ ""; $"読めなかったタグ(%d{unreadTally.Length}種類のうち上位):" ]
           unreadLines ]

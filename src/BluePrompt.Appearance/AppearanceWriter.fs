@@ -74,6 +74,7 @@ let private shoulders (value: Shoulders) : Slot list =
 
 let private chest (value: Chest) : Slot list =
     [ single "胸の大きさ" breastSize value.BreastSize
+      slot "胸の特徴" breastTrait value.BreastTraits
       slot "上衣" top value.Tops
       slot "胸の小物" chestAccessory value.ChestAccessories
       slot "胸の露出" chestExposure value.ChestExposure ]

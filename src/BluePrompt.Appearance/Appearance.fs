@@ -538,6 +538,7 @@ type Hairstyle =
     | TwinBraids
     | BobCut
     | HimeCut
+    | HairPulledBack
 
 let hairstyle: Vocabulary<Hairstyle> =
     ofUnion (fun style ->
@@ -553,7 +554,8 @@ let hairstyle: Vocabulary<Hairstyle> =
         | Braid -> names "braid" []
         | TwinBraids -> names "twin_braids" []
         | BobCut -> names "bob_cut" []
-        | HimeCut -> names "hime_cut" [])
+        | HimeCut -> names "hime_cut" []
+        | HairPulledBack -> names "hair_pulled_back" [])
 
 /// アホ毛。
 [<Struct>]
@@ -1077,6 +1079,18 @@ let breastSize: Vocabulary<BreastSize> =
         | LargeBreasts -> names "large_breasts" []
         | HugeBreasts -> names "huge_breasts" [])
 
+/// 胸の大きさとは別に付く、胸の特徴。
+/// danbooruの`breasts`は大きさを言わない語で、胸が目立って描かれていることを表す。
+/// 大きさのタグと一緒に付くことが多いが、胸がそのキャラクターの特徴であることを示すので、
+/// 大きさとは別の値として持つ。
+[<Struct>]
+type BreastTrait = | NotableBreasts
+
+let breastTrait: Vocabulary<BreastTrait> =
+    ofUnion (fun breastTrait ->
+        match breastTrait with
+        | NotableBreasts -> names "breasts" [])
+
 /// 上衣の種類。上半身を覆う衣服の本体。
 /// ワンピース、着物、レオタード、ワンピース水着のような一続きの衣服もここに入れる。
 [<Struct>]
@@ -1235,6 +1249,8 @@ type Chest =
     {
         /// 胸の大きさ。固有。
         BreastSize: BreastSize option
+        /// 胸の特徴。固有。
+        BreastTraits: BreastTrait list
         /// 上衣。衣装。重ね着は内側から外側へ並べる。
         Tops: Garment<TopKind> list
         /// 胸の小物。衣装。
@@ -2099,6 +2115,7 @@ let empty: Appearance =
           ShoulderExposure = [] }
       Chest =
         { BreastSize = None
+          BreastTraits = []
           Tops = []
           ChestAccessories = []
           ChestExposure = [] }

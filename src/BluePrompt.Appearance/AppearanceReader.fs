@@ -28,9 +28,76 @@ type Reading =
         Placed: (Observation * string) list
         /// 複数の枠の語彙で読めて、どの枠か決められなかったタグと、読めた枠の名前。
         Ambiguous: (Observation * string list) list
-        /// どの枠の語彙でも読めなかったタグ。
+        /// 見た目ではないので読まなかったタグと、その理由。
+        Ignored: (Observation * string) list
+        /// どの枠の語彙でも読めず、読まない語の一覧にも無かったタグ。
         Unread: Observation list
     }
+
+/// 見た目ではないので読まないタグ。読まない理由ごとに分けて持つ。
+/// 理由で分けておくと、後で表情だけを別の用途に使う、のような見直しがしやすい。
+///
+/// ここへ入れるのは、キャラクターの姿ではなく、絵ごとに変わる事柄を表すタグだけにする。
+/// 見た目の話だが広すぎて枠へ入れられないタグや、扱いを決めていないタグは入れない。
+/// 入れてしまうと読めなかったタグの集計から消えて、決めていないことが見えなくなる。
+let private ignoredTags: (string * string list) list =
+    [ "人数と関係",
+      [ "1girl"
+        "solo"
+        "multiple_girls"
+        "2girls"
+        "3girls"
+        "1boy"
+        "twins"
+        "sisters"
+        "siblings" ]
+      "表情",
+      [ "blush"
+        "open_mouth"
+        "smile"
+        "closed_mouth"
+        "closed_eyes"
+        "grin"
+        "one_eye_closed"
+        "teeth"
+        "sweat"
+        "sparkling_eyes"
+        "unusually_open_eyes"
+        "+_+" ]
+      "視線と姿勢と仕草",
+      [ "looking_at_viewer"
+        "sitting"
+        "standing"
+        "v"
+        // 何を持っているかを言わない語。持ち物そのものは別のタグが表す。
+        "holding" ]
+      "構図と背景",
+      [ "simple_background"
+        "white_background"
+        "full_body"
+        "cowboy_shot"
+        "outdoors"
+        "beach"
+        "onsen" ]
+      "絵の中の状態", [ "wet"; "wet_clothes"; "wet_shirt"; "blood"; "electricity" ]
+      // 衣装違いのタグで引いた対象に付くのは当然で、姿については何も言っていない。
+      "衣装違いや企画の印", [ "official_alternate_costume"; "alternate_costume"; "crossover"; "christmas" ]
+      "所属",
+      [ "rabbit_platoon_(blue_archive)"
+        "problem_solver_68_(blue_archive)"
+        "prefect_team_(blue_archive)"
+        "gourmet_research_society_(blue_archive)"
+        "after-school_sweets_club_(blue_archive)"
+        "cleaning_&_clearing_(blue_archive)" ]
+      "露出の過激な語", [ "nipples"; "ass"; "underwear" ]
+      "銃の型番", [ "beretta_92"; "beretta_1301" ]
+      "一緒に写るもの", [ "bird"; "mouse_(animal)"; "bicycle"; "skateboard" ] ]
+
+/// 読まないタグから、読まない理由への対応。
+let private ignoredReasons: Map<string, string> =
+    ignoredTags
+    |> List.collect (fun (reason, tags) -> tags |> List.map (fun tag -> key tag, reason))
+    |> Map.ofList
 
 /// 枠1つの読み方。タグをその枠の語彙で読めたら、見た目へ値を足す関数を返す。
 type private Slot =
@@ -249,6 +316,10 @@ let private slots: Slot list =
           chest (fun part ->
               { part with
                   BreastSize = first value part.BreastSize }))
+      slot "胸の特徴" breastTrait (fun value ->
+          chest (fun part ->
+              { part with
+                  BreastTraits = append value part.BreastTraits }))
       slot "上衣" top (fun value ->
           chest (fun part ->
               { part with
@@ -450,6 +521,7 @@ let read (threshold: float) (observations: Observation list) : Reading =
         { Appearance = empty
           Placed = []
           Ambiguous = []
+          Ignored = []
           Unread = [] }
 
     let reading =
@@ -463,15 +535,18 @@ let read (threshold: float) (observations: Observation list) : Reading =
                     |> List.choose (fun slot ->
                         slot.Read observation.Tag |> Option.map (fun add -> slot.Label, add))
 
-                match readers with
-                | [] ->
+                match readers, Map.tryFind (key observation.Tag) ignoredReasons with
+                | [], Some reason ->
+                    { reading with
+                        Ignored = (observation, reason) :: reading.Ignored }
+                | [], None ->
                     { reading with
                         Unread = observation :: reading.Unread }
-                | [ label, add ] ->
+                | [ label, add ], _ ->
                     { reading with
                         Appearance = add reading.Appearance
                         Placed = (observation, label) :: reading.Placed }
-                | several ->
+                | several, _ ->
                     { reading with
                         Ambiguous = (observation, List.map fst several) :: reading.Ambiguous })
             initial
@@ -479,4 +554,5 @@ let read (threshold: float) (observations: Observation list) : Reading =
     { Appearance = reading.Appearance |> moveFakeEars |> merge
       Placed = List.rev reading.Placed
       Ambiguous = List.rev reading.Ambiguous
+      Ignored = List.rev reading.Ignored
       Unread = List.rev reading.Unread }

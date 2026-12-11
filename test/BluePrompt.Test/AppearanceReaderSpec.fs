@@ -49,14 +49,23 @@ let ``値が1つに決まる枠は最も頻度の高い値を残す`` () =
 [<Fact>]
 let ``読めなかったタグと枠を決められなかったタグを結果へ残す`` () =
     let reading =
-        read 0.3 (observe [ "halo", 0.9; "1girl", 0.8; "swimsuit", 0.7; "bow", 0.6 ])
+        read
+            0.3
+            (observe [ "halo", 0.9; "1girl", 0.8; "swimsuit", 0.7; "bow", 0.6; "jewelry", 0.5 ])
 
     Assert.Equal<(string * string) list>(
         [ "halo", "光輪" ],
         reading.Placed |> List.map (fun (observation, label) -> observation.Tag, label)
     )
 
-    Assert.Equal<string list>([ "1girl" ], reading.Unread |> List.map _.Tag)
+    // 見た目ではないタグは、読めなかったタグとは分けて、理由と一緒に残す。
+    Assert.Equal<(string * string) list>(
+        [ "1girl", "人数と関係" ],
+        reading.Ignored
+        |> List.map (fun (observation, reason) -> observation.Tag, reason)
+    )
+
+    Assert.Equal<string list>([ "jewelry" ], reading.Unread |> List.map _.Tag)
 
     // 複数の枠の語彙で読めるタグは、どの枠か決められないので入れない。
     Assert.Equal<(string * string list) list>(
