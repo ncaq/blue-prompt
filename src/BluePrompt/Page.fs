@@ -41,11 +41,11 @@ exception SnapshotNotFound of directory: IAbsoluteDirectoryPath with
         $"wikiruのスナップショットがありません: %s{this.directory.PathDisplay}"
         + "\nblue-prompt wikiru refreshで取得してください"
 
-/// 取り直しで丸ごと入れ替えようとしたディレクトリが、空でもスナップショットでもない時のディレクトリ。
-/// 環境変数で置き場所の親や作業ツリーを指した時に、その中身を消さないように止める。
+/// 取り直しで書き込もうとしたディレクトリが、空でもスナップショットでもない時のディレクトリ。
+/// 環境変数で置き場所の親や作業ツリーを指した時に、その中身を消したり索引を混ぜたりしないように止める。
 exception SnapshotDirectoryUnexpected of directory: IAbsoluteDirectoryPath with
     override this.Message =
-        $"スナップショットではないディレクトリなので入れ替えません: %s{this.directory.PathDisplay}"
+        $"スナップショットではないディレクトリなので書き込みません: %s{this.directory.PathDisplay}"
         + "\n取り直しはこのディレクトリを丸ごと入れ替えるので、スナップショットだけを置くディレクトリを指してください"
 
 /// スナップショットの索引を読めない時のファイルと理由。
@@ -344,6 +344,19 @@ let private store
                   FetchedAt = page.FetchedAt })
     }
 
+/// 取り直しで書き込むディレクトリが、まだ無いか、空か、索引を持つスナップショットであることを確かめる。
+/// そうでなければSnapshotDirectoryUnexpectedで止める。
+/// 丸ごとの取り直しだけでなくページだけの取り直しにも掛ける。
+/// ページだけの取り直しが無関係なディレクトリへ索引を置くと、
+/// 次の丸ごとの取り直しがそこをスナップショットと見なして中身ごと消すためである。
+let private ensureSnapshotDirectory (snapshot: IAbsoluteDirectoryPath) : unit =
+    if
+        snapshot.Exists
+        && not (indexFile snapshot).Exists
+        && not (Seq.isEmpty (snapshot.GetChildEntries()))
+    then
+        raise (SnapshotDirectoryUnexpected snapshot)
+
 /// 既存のスナップショットをpreviousへ退けて、stagingを入れ替わりに置き、previousを消す。
 /// 退けた後の置き換えに失敗すると、スナップショットが無い状態で終わるので、
 /// previousを元の名前へ戻してから失敗を伝える。
@@ -377,14 +390,7 @@ let private swapIn
 let refreshAll (settings: Settings) (urls: Uri list) : Task<unit> =
     task {
         let snapshot = settings.Snapshot
-
-        if
-            snapshot.Exists
-            && not (indexFile snapshot).Exists
-            && not (Seq.isEmpty (snapshot.GetChildEntries()))
-        then
-            raise (SnapshotDirectoryUnexpected snapshot)
-
+        ensureSnapshotDirectory snapshot
         snapshot.ParentDirectory.Create()
 
         let sibling (suffix: string) =
@@ -412,9 +418,12 @@ let refreshAll (settings: Settings) (urls: Uri list) : Task<unit> =
 /// 新しい生徒をマニフェストへ足した時のように、一部のページだけを足したり更新したりするために使う。
 /// 全てのページを取り終えてから書き込むので、取得に失敗すればスナップショットは変わらない。
 /// スナップショットがまだ無ければ、urlsのページだけを持つものとして作る。
+/// 書き込むディレクトリが空でもスナップショットでもなければ、
+/// 取りに行く前にSnapshotDirectoryUnexpectedで止める。
 let refreshPages (settings: Settings) (urls: Uri list) : Task<unit> =
     task {
         let snapshot = settings.Snapshot
+        ensureSnapshotDirectory snapshot
 
         let! previous =
             if (indexFile snapshot).Exists then
