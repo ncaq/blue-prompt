@@ -44,6 +44,7 @@ let private commands: (string * string list) list =
       "wikiru article", [ "wikiru"; "article"; "--page"; "ページ"; "--output"; "out.json" ]
       "wikiru costume", [ "wikiru"; "costume"; "--page"; "ページ"; "--output"; "out.json" ]
       "danbooru refresh", [ "danbooru"; "refresh"; "--name"; "yuuka-track" ]
+      "appearance survey", [ "appearance"; "survey"; "--threshold"; "0.4"; "--top"; "10" ]
       "roleplay all", [ "roleplay"; "all"; "--root"; "." ]
       "roleplay skill",
       [ "roleplay"
@@ -90,6 +91,9 @@ let private parsedName (argv: string list) : string =
     | Program.RootCommand.Danbooru sub ->
         match sub.GetSubCommand() with
         | Program.DanbooruCommand.Refresh _ -> "danbooru refresh"
+    | Program.RootCommand.Appearance sub ->
+        match sub.GetSubCommand() with
+        | Program.AppearanceCommand.Survey _ -> "appearance survey"
     | Program.RootCommand.Roleplay sub ->
         match sub.GetSubCommand() with
         | Program.RolePlayCommand.All _ -> "roleplay all"

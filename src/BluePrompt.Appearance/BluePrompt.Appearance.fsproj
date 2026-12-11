@@ -17,5 +17,6 @@
     <Compile Include="Vocabulary.fs" />
     <Compile Include="Appearance.fs" />
     <Compile Include="AppearanceWriter.fs" />
+    <Compile Include="AppearanceReader.fs" />
   </ItemGroup>
 </Project>

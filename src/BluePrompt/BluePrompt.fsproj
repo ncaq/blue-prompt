@@ -40,6 +40,7 @@
     <Compile Include="Target.fs" />
     <Compile Include="Manifest.fs" />
     <Compile Include="AppearanceTarget.fs" />
+    <Compile Include="AppearanceSurvey.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>

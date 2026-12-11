@@ -77,6 +77,19 @@ module DanbooruRefresh =
                     "取り直す対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
                     + "繰り返せる。省略すると全ての生徒と衣装を取り直す。"
 
+/// 見た目の読み取りを集計するコマンドの引数。
+module AppearanceSurveyArgs =
+    [<Struct>]
+    type Args =
+        | [<Unique>] Threshold of frequency: float
+        | [<Unique>] Top of count: int
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.3。"
+                | Top _ -> "読めなかったタグと決められなかったタグを、上から何件出すか。省略すると100。"
+
 /// wikiruのページ名と単一の出力先だけを取るコマンドの引数。
 module PageOutput =
     [<Struct>]
@@ -235,11 +248,23 @@ module DanbooruCommand =
                     "danbooruから生徒と衣装ごとの関連タグを取り直してスナップショットを更新する。"
                     + "認証情報を環境変数から読む。danbooruへ取りに行くのはこのコマンドだけ。"
 
+module AppearanceCommand =
+    [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
+    type Args =
+        | Survey of ParseResults<AppearanceSurveyArgs.Args>
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Survey _ ->
+                    "danbooruのスナップショットを全て見た目として読み、" + "枠へ入れたタグと、読めなかったタグと、枠を決められなかったタグを集計する。"
+
 module RootCommand =
     [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
     type Args =
         | Wikiru of ParseResults<WikiruCommand.Args>
         | Danbooru of ParseResults<DanbooruCommand.Args>
+        | Appearance of ParseResults<AppearanceCommand.Args>
         | Roleplay of ParseResults<RolePlayCommand.Args>
         | Open_Webui of ParseResults<OpenWebuiCommand.Args>
 
@@ -248,6 +273,7 @@ module RootCommand =
                 match this with
                 | Wikiru _ -> "wikiruのページのスナップショットを更新し、そこから生成物を書き出す。"
                 | Danbooru _ -> "danbooruから見た目のタグのスナップショットを更新する。"
+                | Appearance _ -> "danbooruのスナップショットを見た目として読む。"
                 | Roleplay _ -> "リポジトリ内の生成物だけでrole-playスキルの本文を組み立てる。"
                 | Open_Webui _ -> "Open WebUI向けの定義を生成してインスタンスへ同期する。"
 
@@ -365,6 +391,37 @@ let private runDanbooru (args: ParseResults<DanbooruCommand.Args>) : int =
     match args.GetSubCommand() with
     | DanbooruCommand.Refresh sub -> runDanbooruRefresh sub
 
+/// 読むタグの頻度の下限の既定値。
+[<Literal>]
+let private defaultThreshold = 0.3
+
+/// 集計で出すタグの件数の既定値。
+[<Literal>]
+let private defaultTop = 100
+
+let private runAppearance (args: ParseResults<AppearanceCommand.Args>) : int =
+    match args.GetSubCommand() with
+    | AppearanceCommand.Survey sub ->
+        let threshold =
+            sub.GetResult(AppearanceSurveyArgs.Threshold, defaultValue = defaultThreshold)
+
+        let top = sub.GetResult(AppearanceSurveyArgs.Top, defaultValue = defaultTop)
+
+        let readings =
+            (AppearanceSurvey.readAll
+                (DanbooruSnapshot.defaultDirectory ())
+                threshold
+                (AppearanceTarget.targets Manifest.students))
+                .GetAwaiter()
+                .GetResult()
+
+        printfn $"閾値: %.2f{threshold}"
+
+        for line in AppearanceSurvey.report top readings do
+            stdout.WriteLine line
+
+        0
+
 let private runRolePlay (args: ParseResults<RolePlayCommand.Args>) : int =
     match args.GetSubCommand() with
     | RolePlayCommand.All sub -> run (Manifest.createRolePlaySkills (root sub))
@@ -451,6 +508,7 @@ let main argv =
             match (parser.ParseCommandLine argv).GetSubCommand() with
             | RootCommand.Wikiru args -> runWikiru args
             | RootCommand.Danbooru args -> runDanbooru args
+            | RootCommand.Appearance args -> runAppearance args
             | RootCommand.Roleplay args -> runRolePlay args
             | RootCommand.Open_Webui args -> runOpenWebui args
     with
