@@ -5,7 +5,7 @@
 /// 型そのものが記入のテンプレートで、
 /// 部位のレコードの並びと、その中のフィールドの並びが、そのまま書く順になる。
 ///
-/// 枠に入る値は文字列ではなく、属性ごとの型にする。
+/// 枠に入る値は全て属性ごとの型で、文字列のまま持つ枠は無い。
 /// 型のすぐ後ろに同じ名前の語彙を置いて、値ごとの正規の表記を1つに定める。
 /// 表記はdanbooruのタグを土台にするが、このリポジトリの中で閉じた語彙なので、
 /// `white_collared_shirt`のように色と細部と種類を繋げた、danbooruには無い表記も正規の表記になる。
@@ -144,6 +144,11 @@ type Detail =
     | Latex
     | Denim
     | Torn
+    | Unbuttoned
+    | DoubleBreasted
+    | FloralPrint
+    | AnimalPrint
+    | AnimalEar
 
 let detail: Vocabulary<Detail> =
     ofUnion (fun detail ->
@@ -163,11 +168,11 @@ let detail: Vocabulary<Detail> =
         | Strings -> names "string" []
         | Layered -> names "layered" []
         | Pleated -> names "pleated" []
-        | Frilled -> names "frilled" []
-        | FurTrimmed -> names "fur-trimmed" []
-        | LaceTrimmed -> names "lace-trimmed" []
-        | Striped -> names "striped" []
-        | VerticalStriped -> names "vertical-striped" []
+        | Frilled -> names "frilled" [ "frills" ]
+        | FurTrimmed -> names "fur-trimmed" [ "fur_trim" ]
+        | LaceTrimmed -> names "lace-trimmed" [ "lace_trim" ]
+        | Striped -> names "striped" [ "striped_clothes" ]
+        | VerticalStriped -> names "vertical-striped" [ "vertical-striped_clothes" ]
         | Plaid -> names "plaid" []
         | PolkaDot -> names "polka_dot" []
         | Print -> names "print" []
@@ -177,17 +182,46 @@ let detail: Vocabulary<Detail> =
         | Fishnet -> names "fishnet" []
         | Latex -> names "latex" []
         | Denim -> names "denim" []
-        | Torn -> names "torn" [])
+        | Torn -> names "torn" []
+        | Unbuttoned -> names "unbuttoned" [ "partially_unbuttoned" ]
+        | DoubleBreasted -> names "double-breasted" []
+        | FloralPrint -> names "floral_print" [ "floral" ]
+        | AnimalPrint -> names "animal_print" []
+        | AnimalEar -> names "animal_ear" [])
 
-/// 衣服1つ。種類と色と細部の組で決まる。
-/// 正規の表記は`white_collared_shirt`のように、色、細部、種類の順に繋げた形になる。
+/// 着方。身に着けるものを、普通とは違う位置や状態で着けていること。
+/// 正規の表記ではこの並びの順に、種類の後ろへ付ける。
+[<Struct>]
+type Wearing =
+    | OnShoulders
+    | AroundWaist
+    | TuckedIn
+    | PulledDown
+    | BetweenBreasts
+    | Untied
+
+let wearing: Vocabulary<Wearing> =
+    ofUnion (fun wearing ->
+        match wearing with
+        | OnShoulders -> names "on_shoulders" []
+        | AroundWaist -> names "around_waist" []
+        | TuckedIn -> names "tucked_in" []
+        | PulledDown -> names "pull" [ "pulled_down" ]
+        | BetweenBreasts -> names "between_breasts" []
+        | Untied -> names "untied" [ "undone" ])
+
+/// 身に着けるもの1つ。種類と色と細部と着方の組で決まる。
+/// 衣服の本体にも、帽子や手袋や小物にも同じ型を使う。
+/// 正規の表記は`white_collared_shirt`や`black_coat_on_shoulders`のように、
+/// 色、細部、種類、着方の順に繋げた形になる。
 type Garment<'T> =
     { Kind: 'T
       Color: Color option
-      Details: Detail list }
+      Details: Detail list
+      Wearing: Wearing list }
 
-/// 種類の語彙から、衣服の語彙を作る。
-/// 種類の前に付いた色と細部を、付いているだけ読む。
+/// 種類の語彙から、身に着けるものの語彙を作る。
+/// 種類の前に付いた色と細部と、後ろに付いた着方を、付いているだけ読む。
 /// 種類の表記そのものを先に試すので、`track_jacket`のように種類の名前が複数の語からなっていても、
 /// 前の語を色や細部として剥がしてしまうことは無い。
 let garment (kind: Vocabulary<'T>) : Vocabulary<Garment<'T>> =
@@ -197,8 +231,17 @@ let garment (kind: Vocabulary<'T>) : Vocabulary<Garment<'T>> =
             Some
                 { Kind = parsed
                   Color = None
-                  Details = [] }
+                  Details = []
+                  Wearing = [] }
         | None ->
+            let withWearing () : Garment<'T> option =
+                splitSuffix wearing text
+                |> Option.bind (fun (rest, found) ->
+                    parse rest
+                    |> Option.map (fun parsed ->
+                        { parsed with
+                            Wearing = parsed.Wearing @ [ found ] }))
+
             let withColor () : Garment<'T> option =
                 splitPrefix color text
                 |> Option.bind (fun (tint, rest) ->
@@ -214,13 +257,14 @@ let garment (kind: Vocabulary<'T>) : Vocabulary<Garment<'T>> =
                         { parsed with
                             Details = found :: parsed.Details }))
 
-            withColor () |> Option.orElseWith withDetail
+            withWearing () |> Option.orElseWith withColor |> Option.orElseWith withDetail
 
     { Render =
         fun value ->
             (value.Color |> Option.map color.Render |> Option.toList)
             @ (value.Details |> List.distinct |> List.sort |> List.map detail.Render)
             @ [ kind.Render value.Kind ]
+            @ (value.Wearing |> List.distinct |> List.sort |> List.map wearing.Render)
             |> String.concat separator
       TryParse = parse }
 
@@ -234,7 +278,8 @@ let mergeGarments (garments: Garment<'T> list) : Garment<'T> list =
     |> List.map (fun (kind, group) ->
         { Kind = kind
           Color = group |> List.tryPick _.Color
-          Details = group |> List.collect _.Details |> List.distinct |> List.sort })
+          Details = group |> List.collect _.Details |> List.distinct |> List.sort
+          Wearing = group |> List.collect _.Wearing |> List.distinct |> List.sort })
 
 /// 種族。角や獣耳から分かることが多いが、まとめた呼び方があれば書く。
 [<Struct>]
@@ -606,11 +651,11 @@ type HeadwearKind =
     | Tiara
     | Crown
 
-let headwear: Vocabulary<Colored<HeadwearKind>> =
-    colored (
+let headwear: Vocabulary<Garment<HeadwearKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
-            | Hat -> names "hat" []
+            | Hat -> names "hat" [ "headwear" ]
             | Beret -> names "beret" []
             | PeakedCap -> names "peaked_cap" []
             | BaseballCap -> names "baseball_cap" []
@@ -636,6 +681,28 @@ let headwear: Vocabulary<Colored<HeadwearKind>> =
             | Crown -> names "crown" [])
     )
 
+/// かぶり物に付いている飾りの種類。
+[<Struct>]
+type HatOrnamentKind =
+    | HatOrnament
+    | StarHatOrnament
+    | HatFlower
+    | HatRibbon
+    | HatBow
+    | HatFeather
+
+let hatOrnament: Vocabulary<Garment<HatOrnamentKind>> =
+    garment (
+        ofUnion (fun kind ->
+            match kind with
+            | HatOrnament -> names "hat_ornament" []
+            | StarHatOrnament -> names "star_hat_ornament" []
+            | HatFlower -> names "hat_flower" []
+            | HatRibbon -> names "hat_ribbon" []
+            | HatBow -> names "hat_bow" []
+            | HatFeather -> names "hat_feather" [])
+    )
+
 /// 髪飾りの種類。
 [<Struct>]
 type HairOrnamentKind =
@@ -655,8 +722,8 @@ type HairOrnamentKind =
 /// 花とリボンと蝶結びは、danbooruでは`hair_flower, white_flower`のように、
 /// 髪飾りであることと色を別のタグで書く。
 /// この枠の中では髪飾りだと分かっているので、色を付けた側の語も別の表記として読む。
-let hairOrnament: Vocabulary<Colored<HairOrnamentKind>> =
-    colored (
+let hairOrnament: Vocabulary<Garment<HairOrnamentKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | HairOrnament -> names "hair_ornament" []
@@ -687,8 +754,9 @@ type HeadGear =
     | MechanicalHeadgear
     | EarTag
 
-let headGear: Vocabulary<HeadGear> =
-    ofUnion (fun gear ->
+let headGear: Vocabulary<Garment<HeadGear>> =
+    garment
+    <| ofUnion (fun gear ->
         match gear with
         | Headphones -> names "headphones" []
         | Headset -> names "headset" []
@@ -729,11 +797,13 @@ type Head =
         /// 角。固有。
         Horns: Colored<HornKind> list
         /// かぶり物。衣装。
-        Headwear: Colored<HeadwearKind> list
+        Headwear: Garment<HeadwearKind> list
+        /// かぶり物の飾り。衣装。
+        HatOrnaments: Garment<HatOrnamentKind> list
         /// 髪飾り。衣装。
-        HairOrnaments: Colored<HairOrnamentKind> list
+        HairOrnaments: Garment<HairOrnamentKind> list
         /// 頭の装着物。衣装。
-        HeadGear: HeadGear list
+        HeadGear: Garment<HeadGear> list
     }
 
 /// 目と眉の形。まつ毛の色もここに入れる。
@@ -772,8 +842,8 @@ type FaceWearKind =
 
 /// danbooruは眼鏡の縁の色を`black-framed_eyewear`と書くので、
 /// 色を剥がした残りの`framed_eyewear`を眼鏡の別の表記として読む。
-let faceWear: Vocabulary<Colored<FaceWearKind>> =
-    colored (
+let faceWear: Vocabulary<Garment<FaceWearKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | Glasses -> names "glasses" [ "framed_eyewear"; "eyewear" ]
@@ -798,8 +868,9 @@ type Earrings =
     | EarPiercing
     | Earclip
 
-let earrings: Vocabulary<Earrings> =
-    ofUnion (fun earrings ->
+let earrings: Vocabulary<Garment<Earrings>> =
+    garment
+    <| ofUnion (fun earrings ->
         match earrings with
         | PlainEarrings -> names "earrings" []
         | HoopEarrings -> names "hoop_earrings" []
@@ -816,9 +887,9 @@ type Face =
         /// 瞳の色。固有。語彙はeyeColor。左右で色が違う時は2色を並べる。
         EyeColor: Color list
         /// 顔の装着物。衣装。
-        FaceWear: Colored<FaceWearKind> list
+        FaceWear: Garment<FaceWearKind> list
         /// 耳飾り。衣装。耳たぶは顔の横にあるので顔に書く。
-        Earrings: Earrings list
+        Earrings: Garment<Earrings> list
     }
 
 /// 襟の種類。
@@ -831,8 +902,8 @@ type CollarKind =
     | Halterneck
     | CrissCrossHalter
 
-let collar: Vocabulary<Colored<CollarKind>> =
-    colored (
+let collar: Vocabulary<Garment<CollarKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | SailorCollar -> names "sailor_collar" []
@@ -858,8 +929,8 @@ type NeckwearKind =
     | NeckBell
     | HeadphonesAroundNeck
 
-let neckwear: Vocabulary<Colored<NeckwearKind>> =
-    colored (
+let neckwear: Vocabulary<Garment<NeckwearKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | Choker -> names "choker" []
@@ -880,9 +951,9 @@ let neckwear: Vocabulary<Colored<NeckwearKind>> =
 type Neck =
     {
         /// 襟。衣装。
-        Collar: Colored<CollarKind> list
+        Collar: Garment<CollarKind> list
         /// 首元。衣装。
-        Neckwear: Colored<NeckwearKind> list
+        Neckwear: Garment<NeckwearKind> list
     }
 
 /// 肩の小物。肩に羽織った上着は衣服の本体なので胸の上衣に入れる。
@@ -892,8 +963,9 @@ type ShoulderAccessory =
     | ShoulderArmor
     | ShoulderPads
 
-let shoulderAccessory: Vocabulary<ShoulderAccessory> =
-    ofUnion (fun accessory ->
+let shoulderAccessory: Vocabulary<Garment<ShoulderAccessory>> =
+    garment
+    <| ofUnion (fun accessory ->
         match accessory with
         | Epaulettes -> names "epaulettes" []
         | ShoulderArmor -> names "shoulder_armor" [ "pauldrons" ]
@@ -917,7 +989,7 @@ let shoulderExposure: Vocabulary<ShoulderExposure> =
 type Shoulders =
     {
         /// 肩の小物。衣装。
-        ShoulderAccessories: ShoulderAccessory list
+        ShoulderAccessories: Garment<ShoulderAccessory> list
         /// 肩の露出。衣装。
         ShoulderExposure: ShoulderExposure list
     }
@@ -1048,8 +1120,8 @@ type ChestAccessoryKind =
     | ChestRibbon
     | Tassel
 
-let chestAccessory: Vocabulary<Colored<ChestAccessoryKind>> =
-    colored (
+let chestAccessory: Vocabulary<Garment<ChestAccessoryKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | Brooch -> names "brooch" []
@@ -1072,6 +1144,7 @@ type ChestExposure =
     | PlungingNeckline
     | CenterOpening
     | BreastCurtain
+    | ButtonGap
     | Sideboob
     | Underboob
 
@@ -1084,6 +1157,7 @@ let chestExposure: Vocabulary<ChestExposure> =
         | PlungingNeckline -> names "plunging_neckline" []
         | CenterOpening -> names "center_opening" []
         | BreastCurtain -> names "breast_curtain" []
+        | ButtonGap -> names "button_gap" []
         | Sideboob -> names "sideboob" []
         | Underboob -> names "underboob" [])
 
@@ -1095,7 +1169,7 @@ type Chest =
         /// 上衣。衣装。重ね着は内側から外側へ並べる。
         Tops: Garment<TopKind> list
         /// 胸の小物。衣装。
-        ChestAccessories: Colored<ChestAccessoryKind> list
+        ChestAccessories: Garment<ChestAccessoryKind> list
         /// 胸の露出。衣装。
         ChestExposure: ChestExposure list
     }
@@ -1143,8 +1217,8 @@ type BackAccessoryKind =
     | HoodDown
     | HatOnBack
 
-let backAccessory: Vocabulary<Colored<BackAccessoryKind>> =
-    colored (
+let backAccessory: Vocabulary<Garment<BackAccessoryKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | BackBow -> names "back_bow" []
@@ -1172,7 +1246,7 @@ type Back =
         /// 翼の特徴。固有。
         WingTraits: WingTrait list
         /// 背中の小物。衣装。
-        BackAccessories: Colored<BackAccessoryKind> list
+        BackAccessories: Garment<BackAccessoryKind> list
         /// 背中の露出。衣装。
         BackExposure: BackExposure list
     }
@@ -1221,8 +1295,8 @@ type ArmAccessoryKind =
     | Wristwatch
     | WristScrunchie
 
-let armAccessory: Vocabulary<Colored<ArmAccessoryKind>> =
-    colored (
+let armAccessory: Vocabulary<Garment<ArmAccessoryKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | Armband -> names "armband" []
@@ -1245,8 +1319,8 @@ type GloveKind =
     | SingleGlove
     | BridalGauntlets
 
-let gloves: Vocabulary<Colored<GloveKind>> =
-    colored (
+let gloves: Vocabulary<Garment<GloveKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | Gloves -> names "gloves" []
@@ -1276,9 +1350,9 @@ type Arms =
         /// 袖。衣装。
         Sleeves: Sleeves list
         /// 腕の装身具。衣装。
-        ArmAccessories: Colored<ArmAccessoryKind> list
+        ArmAccessories: Garment<ArmAccessoryKind> list
         /// 手袋。衣装。
-        Gloves: Colored<GloveKind> list
+        Gloves: Garment<GloveKind> list
         /// 腕の露出。衣装。
         ArmExposure: ArmExposure list
     }
@@ -1401,8 +1475,8 @@ type WaistAccessoryKind =
     | BeltPouch
     | Holster
 
-let waistAccessory: Vocabulary<Colored<WaistAccessoryKind>> =
-    colored (
+let waistAccessory: Vocabulary<Garment<WaistAccessoryKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | Belt -> names "belt" []
@@ -1437,7 +1511,7 @@ type Waist =
         /// 下衣。衣装。上衣が一続きの衣服の時は空になる。
         Bottoms: Garment<BottomKind> list
         /// 腰の小物。衣装。
-        WaistAccessories: Colored<WaistAccessoryKind> list
+        WaistAccessories: Garment<WaistAccessoryKind> list
         /// 腰の露出。衣装。
         WaistExposure: WaistExposure list
     }
@@ -1481,8 +1555,8 @@ type LegAccessoryKind =
     | KneePads
     | Anklet
 
-let legAccessory: Vocabulary<Colored<LegAccessoryKind>> =
-    colored (
+let legAccessory: Vocabulary<Garment<LegAccessoryKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | ThighStrap -> names "thigh_strap" []
@@ -1513,7 +1587,7 @@ type Legs =
         /// レッグウェア。衣装。
         Legwear: Garment<LegwearKind> list
         /// 脚の小物。衣装。
-        LegAccessories: Colored<LegAccessoryKind> list
+        LegAccessories: Garment<LegAccessoryKind> list
         /// 脚の露出。衣装。
         LegExposure: LegExposure list
     }
@@ -1536,8 +1610,8 @@ type ShoeKind =
     | Zouri
     | Barefoot
 
-let shoes: Vocabulary<Colored<ShoeKind>> =
-    colored (
+let shoes: Vocabulary<Garment<ShoeKind>> =
+    garment (
         ofUnion (fun kind ->
             match kind with
             | Shoes -> names "shoes" [ "footwear" ]
@@ -1560,66 +1634,329 @@ let shoes: Vocabulary<Colored<ShoeKind>> =
 type Feet =
     {
         /// 靴。衣装。
-        Shoes: Colored<ShoeKind> list
+        Shoes: Garment<ShoeKind> list
     }
 
-/// 語彙の閉じていない枠に書くタグ。`mole_under_eye`のようなdanbooruのタグをそのまま持つ。
-/// 特殊な見た目と持ち物は種類が多く1つ1つが稀なので、型にせずタグのまま持つ。
-type Tag = string
-
-/// 部位の名前。上から下への順。
-/// 特殊な見た目がどの部位にあるのかを示すのに使う。
+/// 人外の肌の種類。色は肌そのものの色を表す。
+/// 人の肌の濃淡は全体の肌の色に書く。
 [<Struct>]
-type Part =
-    | Whole
-    | Head
-    | Face
-    | Neck
-    | Shoulders
-    | Chest
-    | Back
-    | Arms
-    | Belly
-    | Waist
-    | Legs
-    | Feet
+type InhumanSkinKind =
+    | ColoredSkin
+    | ColoredExtremities
 
-/// 特殊な見た目の種類。
-/// ごく少数のキャラクターにしか無い特徴で、全員に枠を用意しても大半が空になるものを分けている。
-/// 固有を先に、衣装を後に並べる。
+let inhumanSkin: Vocabulary<Colored<InhumanSkinKind>> =
+    colored (
+        ofUnion (fun kind ->
+            match kind with
+            | ColoredSkin -> names "colored_skin" [ "skin" ]
+            | ColoredExtremities -> names "colored_extremities" [ "extremities" ])
+    )
+
+/// 特殊な瞳の種類。色は瞳孔の色を表す。
 [<Struct>]
-type SpecialKind =
-    /// 人外の肌。固有。`colored_skin`, `colored_extremities`
-    | InhumanSkin
-    /// 特殊な瞳。固有。`slit_pupils`, `ringed_eyes`
-    | SpecialEyes
-    /// 牙。固有。`fang`, `skin_fang`, `sharp_teeth`
-    | Fangs
-    /// ほくろ。固有。`mole_under_eye`, `mole_on_breast`
-    | Moles
-    /// そばかす、模様、日焼け跡。固有。`freckles`, `facial_mark`, `tanlines`
-    | Markings
-    /// 傷と包帯と絆創膏。`scar`, `bandages`, `bandaid_on_face`
-    /// 怪我として描かれていれば固有で、衣装の一部なら衣装として扱う。
-    | Injuries
-    /// 刺青。固有。`tattoo`, `arm_tattoo`
-    | Tattoos
-    /// その他の人外の部位。固有。`head_wings`, `snake_hair`, `fins`
-    | InhumanParts
-    /// 機械の部位。固有。`mechanical_arms`, `robot_joints`
-    /// 機械の光輪や尾は、光輪や尾の枠の値として書く。
-    | MechanicalParts
-    /// 化粧とネイル。衣装。`makeup`, `lipstick`, `nail_polish`
+type PupilKind =
+    | Pupils
+    | SlitPupils
+    | HorizontalPupils
+    | MismatchedPupils
+    | SymbolShapedPupils
+    | HeartShapedPupils
+    | StarShapedPupils
+    | CrossShapedPupils
+    | RingedEyes
+
+let pupils: Vocabulary<Colored<PupilKind>> =
+    colored (
+        ofUnion (fun kind ->
+            match kind with
+            | Pupils -> names "pupils" [ "colored_pupils" ]
+            | SlitPupils -> names "slit_pupils" []
+            | HorizontalPupils -> names "horizontal_pupils" []
+            | MismatchedPupils -> names "mismatched_pupils" []
+            | SymbolShapedPupils -> names "symbol-shaped_pupils" []
+            | HeartShapedPupils -> names "heart-shaped_pupils" []
+            | StarShapedPupils -> names "star-shaped_pupils" []
+            | CrossShapedPupils -> names "cross-shaped_pupils" []
+            | RingedEyes -> names "ringed_eyes" [])
+    )
+
+/// 牙。
+[<Struct>]
+type Fang =
+    | SingleFang
+    | BothFangs
+    | SkinFang
+    | SharpTeeth
+
+let fang: Vocabulary<Fang> =
+    ofUnion (fun fang ->
+        match fang with
+        | SingleFang -> names "fang" []
+        | BothFangs -> names "fangs" []
+        | SkinFang -> names "skin_fang" []
+        | SharpTeeth -> names "sharp_teeth" [])
+
+/// ほくろ。位置ごとに別の値にする。
+[<Struct>]
+type Mole =
+    | PlainMole
+    | MoleUnderEye
+    | MoleUnderMouth
+    | MoleOnNeck
+    | MoleOnBreast
+    | MoleOnThigh
+
+let mole: Vocabulary<Mole> =
+    ofUnion (fun mole ->
+        match mole with
+        | PlainMole -> names "mole" []
+        | MoleUnderEye -> names "mole_under_eye" []
+        | MoleUnderMouth -> names "mole_under_mouth" []
+        | MoleOnNeck -> names "mole_on_neck" []
+        | MoleOnBreast -> names "mole_on_breast" []
+        | MoleOnThigh -> names "mole_on_thigh" [])
+
+/// そばかす、模様、日焼け跡。
+[<Struct>]
+type Marking =
+    | Freckles
+    | WhiskerMarkings
+    | FacialMark
+    | ForeheadMark
+    | ForeheadJewel
+    | BlushStickers
+    | Tanlines
+
+let marking: Vocabulary<Marking> =
+    ofUnion (fun marking ->
+        match marking with
+        | Freckles -> names "freckles" []
+        | WhiskerMarkings -> names "whisker_markings" []
+        | FacialMark -> names "facial_mark" []
+        | ForeheadMark -> names "forehead_mark" []
+        | ForeheadJewel -> names "forehead_jewel" []
+        | BlushStickers -> names "blush_stickers" []
+        | Tanlines -> names "tanlines" [ "tan_lines" ])
+
+/// 傷と包帯と絆創膏。位置ごとに別の値にする。
+[<Struct>]
+type Injury =
+    | Scar
+    | ScarOnFace
+    | ScarAcrossEye
+    | Bandages
+    | BandagedHead
+    | BandagedNeck
+    | BandagedArm
+    | BandagedLeg
+    | Bandaid
+    | BandaidOnFace
+    | BandaidOnNose
+
+let injury: Vocabulary<Injury> =
+    ofUnion (fun injury ->
+        match injury with
+        | Scar -> names "scar" []
+        | ScarOnFace -> names "scar_on_face" []
+        | ScarAcrossEye -> names "scar_across_eye" []
+        | Bandages -> names "bandages" []
+        | BandagedHead -> names "bandaged_head" []
+        | BandagedNeck -> names "bandaged_neck" []
+        | BandagedArm -> names "bandaged_arm" []
+        | BandagedLeg -> names "bandaged_leg" []
+        | Bandaid -> names "bandaid" []
+        | BandaidOnFace -> names "bandaid_on_face" []
+        | BandaidOnNose -> names "bandaid_on_nose" [])
+
+/// 刺青。位置ごとに別の値にする。
+[<Struct>]
+type Tattoo =
+    | PlainTattoo
+    | FacialTattoo
+    | ArmTattoo
+    | ThighTattoo
+
+let tattoo: Vocabulary<Tattoo> =
+    ofUnion (fun tattoo ->
+        match tattoo with
+        | PlainTattoo -> names "tattoo" []
+        | FacialTattoo -> names "facial_tattoo" []
+        | ArmTattoo -> names "arm_tattoo" []
+        | ThighTattoo -> names "thigh_tattoo" [])
+
+/// 部位の枠には収まらない、人外の部位。
+[<Struct>]
+type InhumanPart =
+    | HeadWings
+    | SingleHeadWing
+    | SnakeHair
+    | Fins
+    | HeadFins
+    | ExtraEyes
+
+let inhumanPart: Vocabulary<InhumanPart> =
+    ofUnion (fun part ->
+        match part with
+        | HeadWings -> names "head_wings" []
+        | SingleHeadWing -> names "single_head_wing" []
+        | SnakeHair -> names "snake_hair" []
+        | Fins -> names "fins" []
+        | HeadFins -> names "head_fins" []
+        | ExtraEyes -> names "extra_eyes" [])
+
+/// 機械の部位。機械の光輪や尾は、光輪や尾の枠の値として書く。
+[<Struct>]
+type MechanicalPart =
+    | MechanicalArms
+    | MechanicalHands
+    | MechanicalLegs
+    | RobotJoints
+
+let mechanicalPart: Vocabulary<MechanicalPart> =
+    ofUnion (fun part ->
+        match part with
+        | MechanicalArms -> names "mechanical_arms" []
+        | MechanicalHands -> names "mechanical_hands" []
+        | MechanicalLegs -> names "mechanical_legs" []
+        | RobotJoints -> names "robot_joints" [])
+
+/// 化粧とネイルの種類。
+[<Struct>]
+type MakeupKind =
     | Makeup
-    /// 固有の小道具。衣装。`fake_mustache`, `leaf_on_head`
-    | SignatureProps
+    | Lipstick
+    | Eyeshadow
+    | Eyeliner
+    | NailPolish
 
-/// 特殊な見た目1つ。
-/// どの部位にあるのかを一緒に持つので、部位の枠の位置へ差し込んで読むこともできる。
+/// danbooruは口紅と爪の色を`red_lips`と`black_nails`のように書くので、
+/// 色を剥がした残りの語を別の表記として読む。
+let makeup: Vocabulary<Colored<MakeupKind>> =
+    colored (
+        ofUnion (fun kind ->
+            match kind with
+            | Makeup -> names "makeup" []
+            | Lipstick -> names "lipstick" [ "lips" ]
+            | Eyeshadow -> names "eyeshadow" []
+            | Eyeliner -> names "eyeliner" []
+            | NailPolish -> names "nail_polish" [ "nails" ])
+    )
+
+/// そのキャラクターに固有の小道具。身に着けていて、持ち物とも衣服とも言えないもの。
+[<Struct>]
+type SignatureProp =
+    | FakeMustache
+    | LeafOnHead
+
+let signatureProp: Vocabulary<SignatureProp> =
+    ofUnion (fun prop ->
+        match prop with
+        | FakeMustache -> names "fake_mustache" []
+        | LeafOnHead -> names "leaf_on_head" [ "leaf" ])
+
+/// 特殊な見た目。
+/// ごく少数のキャラクターにしか無い特徴で、部位の枠へ入れても大半が空になるものを分けている。
+/// どの部位にあるのかは、`mole_under_eye`のように値そのものが表す。
+/// 固有を先に、衣装を後に並べる。
 type Special =
-    { Part: Part
-      Kind: SpecialKind
-      Tags: Tag list }
+    {
+        /// 人外の肌。固有。
+        InhumanSkin: Colored<InhumanSkinKind> list
+        /// 特殊な瞳。固有。
+        Pupils: Colored<PupilKind> list
+        /// 牙。固有。
+        Fangs: Fang list
+        /// ほくろ。固有。
+        Moles: Mole list
+        /// そばかす、模様、日焼け跡。固有。
+        Markings: Marking list
+        /// 傷と包帯と絆創膏。怪我として描かれていれば固有で、衣装の一部なら衣装として扱う。
+        Injuries: Injury list
+        /// 刺青。固有。
+        Tattoos: Tattoo list
+        /// その他の人外の部位。固有。
+        InhumanParts: InhumanPart list
+        /// 機械の部位。固有。
+        MechanicalParts: MechanicalPart list
+        /// 化粧とネイル。衣装。
+        Makeup: Colored<MakeupKind> list
+        /// 固有の小道具。衣装。
+        SignatureProps: SignatureProp list
+    }
+
+/// 持ち物。手に持つものと、背負うものと、提げるもの。
+/// danbooruは手に持っていることを`holding_book`のように書くが、
+/// 持ち方は姿勢の話なので、何を持っているかだけを値にする。
+[<Struct>]
+type Belonging =
+    | Gun
+    | Handgun
+    | Rifle
+    | AssaultRifle
+    | SniperRifle
+    | SubmachineGun
+    | MachineGun
+    | Shotgun
+    | Sword
+    | Shield
+    | Bag
+    | Backpack
+    | Randoseru
+    | ShoulderBag
+    | Handbag
+    | Book
+    | Phone
+    | Tablet
+    | Stylus
+    | Megaphone
+    | PomPoms
+    | Handcuffs
+    | Hose
+    | Umbrella
+    | HandFan
+    | Broom
+    | Tray
+    | Cup
+    | Food
+    | Doughnut
+    | Popsicle
+    | BagOfChips
+
+let belonging: Vocabulary<Belonging> =
+    ofUnion (fun belonging ->
+        match belonging with
+        | Gun -> names "gun" [ "holding_gun"; "weapon"; "holding_weapon" ]
+        | Handgun -> names "handgun" [ "holding_handgun"; "pistol" ]
+        | Rifle -> names "rifle" [ "holding_rifle" ]
+        | AssaultRifle -> names "assault_rifle" [ "holding_assault_rifle" ]
+        | SniperRifle -> names "sniper_rifle" [ "holding_sniper_rifle" ]
+        | SubmachineGun -> names "submachine_gun" [ "holding_submachine_gun" ]
+        | MachineGun -> names "machine_gun" [ "holding_machine_gun" ]
+        | Shotgun -> names "shotgun" [ "holding_shotgun" ]
+        | Sword -> names "sword" [ "holding_sword" ]
+        | Shield -> names "shield" [ "holding_shield" ]
+        | Bag -> names "bag" [ "holding_bag" ]
+        | Backpack -> names "backpack" []
+        | Randoseru -> names "randoseru" []
+        | ShoulderBag -> names "shoulder_bag" []
+        | Handbag -> names "handbag" []
+        | Book -> names "book" [ "holding_book" ]
+        | Phone -> names "phone" [ "holding_phone"; "cellphone"; "smartphone" ]
+        | Tablet -> names "tablet_pc" [ "holding_tablet_pc"; "tablet" ]
+        | Stylus -> names "stylus" [ "holding_stylus" ]
+        | Megaphone -> names "megaphone" [ "holding_megaphone" ]
+        | PomPoms -> names "pom_poms" [ "holding_pom_poms"; "pom_pom_(cheerleading)" ]
+        | Handcuffs -> names "handcuffs" [ "holding_handcuffs" ]
+        | Hose -> names "hose" [ "holding_hose" ]
+        | Umbrella -> names "umbrella" [ "holding_umbrella" ]
+        | HandFan -> names "hand_fan" [ "holding_fan"; "folding_fan" ]
+        | Broom -> names "broom" [ "holding_broom" ]
+        | Tray -> names "tray" [ "holding_tray" ]
+        | Cup -> names "cup" [ "holding_cup" ]
+        | Food -> names "food" [ "holding_food" ]
+        | Doughnut -> names "doughnut" [ "donut" ]
+        | Popsicle -> names "popsicle" [ "holding_popsicle" ]
+        | BagOfChips -> names "bag_of_chips" [ "potato_chips"; "chips_(food)" ])
 
 /// 1人のキャラクターの1つの姿の見た目。
 /// フィールドの順が読む順で、前を先に読むので胸の後に背中が、
@@ -1638,9 +1975,8 @@ type Appearance =
         Waist: Waist
         Legs: Legs
         Feet: Feet
-        /// 特殊な見た目。部位の上から下への順に並べる。
-        Special: Special list
-        /// 持ち物。武器や鞄など。`holding_food`
-        /// 体の上下の位置に結び付かないので最後に置く。
-        Belongings: Tag list
+        /// 特殊な見た目。部位の枠から離して書く。
+        Special: Special
+        /// 持ち物。体の上下の位置に結び付かないので最後に置く。
+        Belongings: Belonging list
     }

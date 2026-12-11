@@ -12,6 +12,22 @@ type Clash =
     | First
     | Second
 
+/// 色を持てるものを作る。
+/// ColoredとGarmentはフィールドの名前が重なるので、レコード式のままでは型が決まらない。
+let private tinted (kind: 'T) (color: Color option) : Colored<'T> = { Kind = kind; Color = color }
+
+/// 身に着けるものを作る。
+let private worn
+    (kind: 'T)
+    (color: Color option)
+    (details: Detail list)
+    (wearing: Wearing list)
+    : Garment<'T> =
+    { Kind = kind
+      Color = color
+      Details = details
+      Wearing = wearing }
+
 [<Fact>]
 let ``別の表記で読んだ値は正規の表記で書き出される`` () =
     Assert.Equal(Some Grey, hairColor.TryParse "gray_hair")
@@ -39,61 +55,68 @@ let ``2つのケースが同じ表記を持つ語彙は作れない`` () =
 
 [<Fact>]
 let ``色を持てるものは種類だけでも色付きでも読める`` () =
-    Assert.Equal(Some { Kind = Halo; Color = None }, halo.TryParse "halo")
-    Assert.Equal(Some { Kind = Halo; Color = Some Blue }, halo.TryParse "blue_halo")
-    Assert.Equal("blue_halo", halo.Render { Kind = Halo; Color = Some Blue })
+    Assert.Equal(Some(tinted Halo None), halo.TryParse "halo")
+    Assert.Equal(Some(tinted Halo (Some Blue)), halo.TryParse "blue_halo")
+    Assert.Equal("blue_halo", halo.Render(tinted Halo (Some Blue)))
+
+[<Fact>]
+let ``種類だけの値と色付きの値は1つに畳まれる`` () =
+    let values = [ "halo"; "green_halo"; "winged_halo" ] |> List.choose halo.TryParse
+
+    Assert.Equal<Colored<HaloKind> list>(
+        [ tinted Halo (Some Green); tinted WingedHalo None ],
+        mergeColored values
+    )
 
 [<Fact>]
 let ``枠の中でだけ通じる語も色付きで読んで正規の表記にする`` () =
     // danbooruは髪飾りの花の色をwhite_flowerと書く。
     let flower = hairOrnament.TryParse "white_flower"
-
-    Assert.Equal(
-        Some
-            { Kind = HairFlower
-              Color = Some White },
-        flower
-    )
-
+    Assert.Equal(Some(worn HairFlower (Some White) [] []), flower)
     Assert.Equal(Some "white_hair_flower", flower |> Option.map hairOrnament.Render)
 
     // 眼鏡の縁の色は色の後ろがハイフンで繋がる。
-    Assert.Equal(
-        Some { Kind = Glasses; Color = Some Black },
-        faceWear.TryParse "black-framed_eyewear"
-    )
+    Assert.Equal(Some(worn Glasses (Some Black) [] []), faceWear.TryParse "black-framed_eyewear")
+
+    // 口紅の色は唇の色として書かれる。
+    Assert.Equal(Some(tinted Lipstick (Some Red)), makeup.TryParse "red_lips")
 
 [<Fact>]
-let ``種類だけの値と色付きの値は1つに畳まれる`` () =
-    let values =
-        [ "necktie"; "blue_necktie"; "black_choker" ] |> List.choose neckwear.TryParse
-
-    Assert.Equal<Colored<NeckwearKind> list>(
-        [ { Kind = Necktie; Color = Some Blue }; { Kind = Choker; Color = Some Black } ],
-        mergeColored values
-    )
-
-[<Fact>]
-let ``衣服は色と細部を付いているだけ読む`` () =
+let ``身に着けるものは色と細部と着方を付いているだけ読む`` () =
     Assert.Equal(
-        Some
-            { Kind = Bikini
-              Color = Some Black
-              Details = [ SideTie; Frilled ] },
+        Some(worn Bikini (Some Black) [ SideTie; Frilled ] []),
         top.TryParse "black_side-tie_frilled_bikini"
     )
 
     // 種類の名前が複数の語からなっていても、前の語を細部として剥がさない。
     Assert.Equal(
-        Some
-            { Kind = OnePieceSwimsuit
-              Color = Some White
-              Details = [] },
+        Some(worn OnePieceSwimsuit (Some White) [] []),
         top.TryParse "white_one-piece_swimsuit"
     )
 
     // 色を2つ重ねた表記は読まない。
     Assert.Equal(None, top.TryParse "white_black_shirt")
+
+    // 着方は種類の後ろに付く。
+    Assert.Equal(Some(worn Coat None [] [ OnShoulders ]), top.TryParse "coat_on_shoulders")
+
+    Assert.Equal(
+        Some(worn Mask (Some Black) [] [ PulledDown ]),
+        faceWear.TryParse "black_mask_pull"
+    )
+
+    Assert.Equal(
+        "black_fur-trimmed_coat_on_shoulders",
+        top.Render(worn Coat (Some Black) [ FurTrimmed ] [ OnShoulders ])
+    )
+
+    // 小物も衣服と同じく細部を持てる。
+    Assert.Equal(Some(worn Hairband None [ Striped ] []), hairOrnament.TryParse "striped_hairband")
+
+[<Fact>]
+let ``持ち物は持ち方を落として何を持っているかだけにする`` () =
+    Assert.Equal(Some Book, belonging.TryParse "holding_book")
+    Assert.Equal("book", belonging.Render Book)
 
 [<Fact>]
 let ``1つの衣服を複数のタグで書いた入力は1つの正規の表記になる`` () =
@@ -117,4 +140,4 @@ let ``1つの衣服を複数のタグで書いた入力は1つの正規の表記
 let ``全ての語彙が表記の重なり無く作れる`` () =
     // 語彙はモジュールの初期化で作られるので、どれか1つでも表記が重なっていれば、
     // このモジュールの値に触った時点で初期化が失敗する。
-    Assert.Equal("shoes", shoes.Render { Kind = Shoes; Color = None })
+    Assert.Equal("shoes", shoes.Render(worn Shoes None [] []))

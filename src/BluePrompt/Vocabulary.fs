@@ -95,3 +95,15 @@ let splitPrefix (prefix: Vocabulary<'P>) (text: string) : ('P * string) option =
     |> Seq.tryPick (fun length ->
         prefix.TryParse(String.concat separator (Array.take length words))
         |> Option.map (fun value -> value, String.concat separator (Array.skip length words)))
+
+/// 表記の末尾から、後置きの語彙で読める語を剥がす。
+/// 残りの表記と剥がした値を返し、後置きとして読める語が無ければNone。
+/// `coat_on_shoulders`の`on_shoulders`のように、後ろへ付く語を読むのに使う。
+let splitSuffix (suffix: Vocabulary<'S>) (text: string) : (string * 'S) option =
+    let words = (key text).Split separator
+
+    seq { words.Length - 1 .. -1 .. 1 }
+    |> Seq.tryPick (fun length ->
+        suffix.TryParse(String.concat separator (Array.skip (words.Length - length) words))
+        |> Option.map (fun value ->
+            String.concat separator (Array.take (words.Length - length) words), value))
