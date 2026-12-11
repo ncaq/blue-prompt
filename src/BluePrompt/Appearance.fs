@@ -149,6 +149,7 @@ type Detail =
     | FloralPrint
     | AnimalPrint
     | AnimalEar
+    | CatEar
     | StarPrint
     | LeafPrint
     | DragonPrint
@@ -193,6 +194,7 @@ let detail: Vocabulary<Detail> =
         | FloralPrint -> names "floral_print" [ "floral" ]
         | AnimalPrint -> names "animal_print" []
         | AnimalEar -> names "animal_ear" []
+        | CatEar -> names "cat_ear" []
         | StarPrint -> names "star_print" []
         | LeafPrint -> names "leaf_print" []
         | DragonPrint -> names "dragon_print" []
@@ -804,12 +806,12 @@ let faceWear: Vocabulary<Garment<FaceWearKind>> =
 
 /// 頭の装着物。かぶり物でも髪飾りでも眼鏡でもない、頭に着けるもの。
 /// 付け耳もここに入れる。
+/// 獣耳の付いたヘッドホンは種類を分けずに、ヘッドホンへ細部のAnimalEarかCatEarを付けて表す。
+/// 種類としても持つと、`animal_ear_headphones`が2つの値の表記になってしまう。
 [<Struct>]
 type HeadGear =
     | Headphones
     | Headset
-    | AnimalEarHeadphones
-    | CatEarHeadphones
     | FakeAnimalEars
     | MechanicalHeadgear
     | EarTag
@@ -820,8 +822,6 @@ let headGear: Vocabulary<Garment<HeadGear>> =
         match gear with
         | Headphones -> names "headphones" []
         | Headset -> names "headset" []
-        | AnimalEarHeadphones -> names "animal_ear_headphones" []
-        | CatEarHeadphones -> names "cat_ear_headphones" []
         | FakeAnimalEars -> names "fake_animal_ears" []
         | MechanicalHeadgear -> names "headgear" []
         | EarTag -> names "ear_tag" [])

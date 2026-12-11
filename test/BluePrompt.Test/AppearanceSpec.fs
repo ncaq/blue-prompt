@@ -181,6 +181,15 @@ let private unstable (vocabulary: Vocabulary<Garment<'T>>) : string list =
             Some text)
 
 [<Fact>]
+let ``獣耳の付いたヘッドホンはヘッドホンへ細部を付けた値として読む`` () =
+    Assert.Equal(
+        Some(worn Headphones None [ AnimalEar ] []),
+        headGear.TryParse "animal_ear_headphones"
+    )
+
+    Assert.Equal("cat_ear_headphones", headGear.Render(worn Headphones None [ CatEar ] []))
+
+[<Fact>]
 let ``身に着けるものの表記は読み直すと元の値へ戻る`` () =
     Assert.Equal<string list>(
         [],
