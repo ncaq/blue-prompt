@@ -6,7 +6,6 @@ module BluePrompt.Html
 open System
 open AngleSharp.Dom
 open AngleSharp.Html.Dom
-open XParsec
 open BluePrompt.Article
 
 /// 呼び出し側が決める読み方。
@@ -125,24 +124,13 @@ let private videoReference (video: IElement) : string option =
         |> Seq.toList)
     |> List.tryFind (String.IsNullOrWhiteSpace >> not)
 
-/// HTMLが1つの空白として扱う文字か。
-/// HTMLの規則ではASCIIの空白だけが潰れるが、
-/// ノーブレークスペースも幅を取るための詰め物としてしか現れないので、同じく空白として潰す。
-/// 全角空白は本文の文字なので潰さない。
-let private isCollapsible (c: char) : bool =
-    c = ' ' || c = '\t' || c = '\n' || c = '\r' || c = '\f' || c = ' '
-
-/// 空白の連なりを1つの空白へ潰す。
-let private collapseSpaces (text: string) : string =
-    Parse.replace (skipMany1Satisfies isCollapsible >>% " ") text
-
 /// 隣り合う文字を1つへまとめ、まとめた後に重なった空白を潰す。空の文字は落とす。
 let private mergeText (inlines: Inline list) : Inline list =
     List.foldBack
         (fun inlineNode merged ->
             match inlineNode, merged with
             | Text Str.NullOrEmpty, _ -> merged
-            | Text left, Text right :: rest -> Text(collapseSpaces (left + right)) :: rest
+            | Text left, Text right :: rest -> Text(Parse.collapseSpaces (left + right)) :: rest
             // 隣り合う同じ強調は1つへまとめる。別々に書くと記号が連なって強調として読めなくなる。
             | Strong left, Strong right :: rest -> Strong(left @ right) :: rest
             | Emphasis left, Emphasis right :: rest -> Emphasis(left @ right) :: rest
@@ -214,7 +202,7 @@ let rec private tidy (inlines: Inline list) : Inline list =
     inlines
     |> List.collect (fun inlineNode ->
         match inlineNode with
-        | Text text -> [ Text(collapseSpaces text) ]
+        | Text text -> [ Text(Parse.collapseSpaces text) ]
         | Strong content -> wrap Strong false content
         | Emphasis content -> wrap Emphasis false content
         | Strikethrough content -> wrap Strikethrough false content

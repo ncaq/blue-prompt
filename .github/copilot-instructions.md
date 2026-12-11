@@ -96,6 +96,20 @@ character.mdのような手で書く生成の入力は、
 生成し直したコマンドと、
 何が変わったのかを書きます。
 
+## 手で書き足す補足
+
+偽名や二つ名を持つ人物のように、
+wikiruのページからは作れない事情は、
+ナレッジのスキルのディレクトリへsupplement.mdとして手で置きます。
+置かなくても構いません。
+
+フロントマターの`aliases:`へカンマ区切りで並べた別名は、
+スキルのdescriptionへ添えられ、
+その名前で尋ねられた時にもスキルが引かれるようにします。
+本文は生成するSKILL.mdの「補足」の節として、ナレッジの手前に置かれます。
+
+置いた後は、そのスキルを個別のコマンドで生成し直してください。
+
 ## 代表的な発言
 
 作中で実際に話した長めの発言を、
@@ -134,6 +148,9 @@ descriptionは本文を読み込まなくても、
 - 生徒個別のスキル: `Facts about Blue Archive student 栗村アイリ.`
 - プレイアブルではない登場人物のスキル: `Facts about Blue Archive character 七神リン.`
 - role-playのスキル: `Role-play as 栗村アイリ of Blue Archive.`
+
+偽名や二つ名で知られる人物は、
+supplement.mdの`aliases:`から`Facts about Blue Archive character 清澄アキラ, also known as ミリア, 慈愛の怪盗.`のように別名を添えます。
 
 生徒のスキルで何が載っているかは、
 本文の「データの構造」が実際の節の一覧として持っているため、

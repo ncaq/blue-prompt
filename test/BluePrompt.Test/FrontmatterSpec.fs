@@ -62,6 +62,25 @@ let ``読めないフロントマターはSkillFormatErrorになる`` () =
     )
 
 [<Fact>]
+let ``補足は別名と本文を持つ`` () =
+    let expected: Frontmatter.Supplement =
+        { Aliases = [ "ミリア"; "慈愛の怪盗" ]
+          Body = "本文" }
+
+    Assert.Equal(expected, Frontmatter.parseSupplement path "---\naliases: ミリア, 慈愛の怪盗\n---\n\n本文\n")
+
+[<Fact>]
+let ``補足の項目は全て省略できる`` () =
+    let expected: Frontmatter.Supplement = { Aliases = []; Body = "" }
+    Assert.Equal(expected, Frontmatter.parseSupplement path "---\n---\n")
+
+[<Fact>]
+let ``区切り行の無い補足はSkillFormatErrorになる`` () =
+    Assert.Throws<SkillFile.SkillFormatError>(fun () ->
+        Frontmatter.parseSupplement path "本文だけ\n" |> ignore)
+    |> ignore
+
+[<Fact>]
 let ``stripはフロントマターを落として本文だけを残す`` () =
     Assert.Equal("本文", Frontmatter.strip "---\nname: yuuka\n---\n\n本文\n")
     // フロントマターの無い内容はそのまま返す。

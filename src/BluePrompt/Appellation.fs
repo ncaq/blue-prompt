@@ -89,7 +89,9 @@ let private parseCell
     (cell: IElement)
     : (string * string option) list =
     let finalize (text: string, noteTexts: string list) segments =
-        let name = text.Trim()
+        // ネタバレ隠しのプラグインのように、マークアップの改行と字下げをテキストノードに持つ要素がある。
+        // 名前に改行が残るとMarkdownの表の行が切れるため、ブラウザの表示と同じく1つの空白にする。
+        let name = (Parse.collapseSpaces text).Trim()
 
         // 名前も注釈も無い区切りは捨てるが、
         // 翻訳版の呼称のように注釈だけで説明される呼称もあるため、

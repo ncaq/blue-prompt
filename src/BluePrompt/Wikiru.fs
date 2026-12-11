@@ -566,12 +566,14 @@ let sectionTitles (article: Article) : string list =
 /// user-invocable: falseでコマンドの一覧からは外す。
 /// 文面だけを組み立てる。節の名前の並びと説明に載せる名前と本文は、呼び出し側が記事から作って渡す。
 /// 本文の作り方が変わっても、文面のテストが巻き込まれないようにするためである。
+/// 手で書いた補足があれば、別名を説明へ並べ、本文をナレッジの手前へ置く。
 let costumeSkillMarkdown
     (englishNoun: string)
     (japaneseNoun: string)
     (skillName: string)
     (pageName: string)
     (displayName: string)
+    (supplement: Frontmatter.Supplement option)
     (sections: string list)
     (body: string)
     : string =
@@ -585,7 +587,18 @@ let costumeSkillMarkdown
     // スキルの説明は本文を読み込まなくても一覧としてモデルのコンテキストへ載るため、
     // 300人分が積み上がる長さにはせず、誰の事実を引けるかだけを述べる。
     // 何が載っているかは下の「データの構造」が節の一覧として持っている。
-    let description = $"Facts about Blue Archive %s{englishNoun} %s{displayName}."
+    // 偽名や二つ名で知られる人物は、その名前で尋ねられてもスキルが引かれるように別名を添える。
+    let description =
+        match supplement |> Option.map _.Aliases |> Option.defaultValue [] with
+        | [] -> $"Facts about Blue Archive %s{englishNoun} %s{displayName}."
+        | aliases ->
+            let aliases = String.concat ", " aliases
+            $"Facts about Blue Archive %s{englishNoun} %s{displayName}, also known as %s{aliases}."
+
+    let supplementSection =
+        match supplement |> Option.map _.Body with
+        | Some(Str.NonEmpty body) -> $"# 補足\n\n%s{body}\n\n"
+        | _ -> ""
 
     $"""---
 name: %s{skillName}
@@ -606,7 +619,7 @@ user-invocable: false
 - データに無い情報は、別バージョンの生徒のスキルや出典のページで確認してください。似た名前の生徒の性能を混ぜないでください
 - 小ネタはゲーム内外の事実のまとめです。一方、wiki執筆者による解説や運用考察は著作権方針により含めていません。必要な場合は出典のページを直接参照してください
 
-# ナレッジ
+%s{supplementSection}# ナレッジ
 
 %s{knowledgeHeader pageName}%s{body}"""
 
@@ -618,6 +631,7 @@ let private pageSkillMarkdown
     (displayNameOf: string -> string option -> string)
     (skillName: string)
     (pageName: string)
+    (supplement: Frontmatter.Supplement option)
     (article: Article)
     : string =
     let sections = sectionTitles article
@@ -634,26 +648,53 @@ let private pageSkillMarkdown
         skillName
         pageName
         displayName
+        supplement
         sections
         (render article)
 
 /// 生徒スキルのSKILL.md全体を組み立てる。説明には姓を補った名前を載せる。
-let studentSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
-    pageSkillMarkdown "student" "生徒" familyNamedPageName skillName pageName article
+let studentSkillMarkdown
+    (skillName: string)
+    (pageName: string)
+    (supplement: Frontmatter.Supplement option)
+    (article: Article)
+    : string =
+    pageSkillMarkdown "student" "生徒" familyNamedPageName skillName pageName supplement article
 
 /// プレイアブルではない登場人物のスキルのSKILL.md全体を組み立てる。
 /// ロールプレイの対象にせず、生徒の会話で話題に上った時に設定を引くためのナレッジだけを持つ。
 /// 生徒個別ページと同じ形のページなので、本文の組み立ては生徒と共有する。
 /// 未実装の生徒も生徒なので、wikiruのレアリティの表記のNPCとは呼ばない。
 /// アロナのように生徒ではない人物も含むため、説明と本文ではcharacterと登場人物と呼ぶ。
-let unplayableSkillMarkdown (skillName: string) (pageName: string) (article: Article) : string =
-    pageSkillMarkdown "character" "登場人物" unplayableDisplayName skillName pageName article
+let unplayableSkillMarkdown
+    (skillName: string)
+    (pageName: string)
+    (supplement: Frontmatter.Supplement option)
+    (article: Article)
+    : string =
+    pageSkillMarkdown "character" "登場人物" unplayableDisplayName skillName pageName supplement article
+
+/// スキルのディレクトリに手で置いた補足を読む。置かれていなければNone。
+/// 取得したページより先に読むので、補足が壊れていればwikiruへアクセスする前に止まる。
+let private readSupplement
+    (skillDirectory: IAbsoluteDirectoryPath)
+    : Task<Frontmatter.Supplement option> =
+    task {
+        let path = skillDirectory + SkillFile.supplement
+
+        if path.Exists then
+            let! content = File.ReadAllTextAsync path.PathExport
+            return Some(Frontmatter.parseSupplement path content)
+        else
+            return None
+    }
 
 /// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONのskill.jsonとして書き出す。
 /// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
 /// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
 /// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
 /// SKILL.mdと同じ1回の取得から書くので、2つの生成物が別の版のページから作られることは無い。
+/// スキルのディレクトリに手で書いた補足があれば、SKILL.mdの説明と本文へ反映する。
 /// 整形は掛けず、書き出したパスを返す。
 let writeStudentSkill
     (pageName: string)
@@ -663,10 +704,15 @@ let writeStudentSkill
         let skillDirectory = outputPath.ParentDirectory
         let jsonPath = skillDirectory + SkillFile.skillJson
 
+        let! supplement = readSupplement skillDirectory
         let! costume = fetchCostume WikiruDom.costumeNoise studentSectionTitles pageName
         let article = CostumeWriter.toArticle costume
 
-        do! writeFile outputPath (studentSkillMarkdown skillDirectory.Name pageName article)
+        do!
+            writeFile
+                outputPath
+                (studentSkillMarkdown skillDirectory.Name pageName supplement article)
+
         do! writeFile jsonPath (JsonCodec.serialize costume)
         return [ outputPath; jsonPath ]
     }
@@ -678,17 +724,23 @@ let ofSkillJson (json: string) : Costume.Costume =
 /// wikiruのプレイアブルではない登場人物のページを読み、SKILL.mdとして書き出す。
 /// 生徒個別ページと同じ読み方で、事実を載せているセクションだけへ選別する。
 /// role-playの対象ではないので、skill.jsonは書かない。
+/// 補足の扱いは生徒個別ページと同じ。
 /// 整形は掛けず、書き出したパスを返す。
 let writeUnplayableSkill
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
+        let skillDirectory = outputPath.ParentDirectory
+        let! supplement = readSupplement skillDirectory
         let! costume = fetchCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
         let article = CostumeWriter.toArticle costume
-        let skillName = outputPath.ParentDirectory.Name
 
-        do! writeFile outputPath (unplayableSkillMarkdown skillName pageName article)
+        do!
+            writeFile
+                outputPath
+                (unplayableSkillMarkdown skillDirectory.Name pageName supplement article)
+
         return [ outputPath ]
     }
 

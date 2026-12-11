@@ -20,6 +20,10 @@ let skill: IRelativeFilePath = Paths.parseRelativeFile "SKILL.md"
 /// 本文を生成するための入力で、フロントマターと本文を持つ。
 let character: IRelativeFilePath = Paths.parseRelativeFile "character.md"
 
+/// 生徒個別スキルとプレイアブルではない登場人物のスキルへ、手で書き足す補足。
+/// wikiruのページからは作れない別名と使う時の注意を書く、生成の入力で、置かなくてもよい。
+let supplement: IRelativeFilePath = Paths.parseRelativeFile "supplement.md"
+
 /// 代表的な発言を1つ1つのMarkdownとして置くディレクトリ。
 /// 本文を生成するための入力で、生徒ごとに0個以上を手で書く。
 let quote: IRelativeDirectoryPath = Paths.parseRelativeDirectory "quote"

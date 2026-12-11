@@ -79,6 +79,8 @@ let removeNoise (selectors: string list) (document: IDocument) : unit =
 /// 見出しのテキストを、ページ内アンカー(†)と編集リンクを除いて取り出す。
 /// wikiruの見出しにはアンカーと編集リンクが同じ要素の中へ並んでいて、
 /// TextContentをそのまま読むと見出しの一部として混ざる。
+/// ネタバレ隠しのプラグインのように改行と字下げをテキストノードに持つ要素が入っても、
+/// 見出しが1行に収まるように空白の連なりは1つへ潰す。
 let headingText (heading: IElement) : string =
     heading.ChildNodes
     |> Seq.choose (fun node ->
@@ -86,6 +88,7 @@ let headingText (heading: IElement) : string =
         | :? IElement as element when element.ClassList.Contains "anchor_super" -> None
         | node -> Some node.TextContent)
     |> String.concat ""
+    |> Parse.collapseSpaces
     |> _.Trim()
 
 /// 編集フォームへのリンクを片付ける。どの経路でも、DOMを読む前に掛ける。
