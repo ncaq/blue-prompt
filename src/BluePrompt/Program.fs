@@ -399,6 +399,7 @@ let main argv =
     | Page.FetchError _ as e -> reportMessage e
     | Page.SnapshotNotFound _ as e -> reportMessage e
     | Page.SnapshotDirectoryUnexpected _ as e -> reportMessage e
+    | Page.SnapshotIndexUnreadable _ as e -> reportMessage e
     | Page.SnapshotPageMissing _ as e -> reportMessage e
     | Page.SnapshotBroken _ as e -> reportMessage e
     // 一括更新の失敗は、どの対象で落ちたのかを理由に添えて表示する。

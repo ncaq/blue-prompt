@@ -16,6 +16,7 @@ open System
 open System.IO
 open System.Security.Cryptography
 open System.Text
+open System.Text.Json
 open System.Threading
 open System.Threading.Tasks
 open AngleSharp
@@ -46,6 +47,13 @@ exception SnapshotDirectoryUnexpected of directory: IAbsoluteDirectoryPath with
     override this.Message =
         $"スナップショットではないディレクトリなので入れ替えません: %s{this.directory.PathDisplay}"
         + "\n取り直しはこのディレクトリを丸ごと入れ替えるので、スナップショットだけを置くディレクトリを指してください"
+
+/// スナップショットの索引を読めない時のファイルと理由。
+/// 索引の形が変わった後に、古い形のスナップショットを読むと起きる。
+exception SnapshotIndexUnreadable of file: IAbsoluteFilePath * reason: string with
+    override this.Message =
+        $"wikiruのスナップショットの索引を読めません: %s{this.file.PathDisplay}: %s{this.reason}"
+        + "\nblue-prompt wikiru refreshで取得し直してください"
 
 /// スナップショットに読もうとしたページが無い時のURL。
 /// 新しい生徒をマニフェストへ足した直後のように、まだ取得していないページを読むと起きる。
@@ -193,7 +201,8 @@ let private ensureFetched (url: Uri) (document: IDocument) : unit =
 /// スキームの検査はやり直しても結果が変わらないため、リトライの外で1回だけ行う。
 /// ブラウジングコンテキストは開いているドキュメントを持つ状態機械なので、
 /// 共有せず呼び出しごとに作って破棄する。
-let private download (delays: TimeSpan list) (url: Uri) : Task<string> =
+/// 原文と一緒に、リダイレクトを追った後の文書のURLを返す。
+let private download (delays: TimeSpan list) (url: Uri) : Task<Uri * string> =
     task {
         if url.Scheme <> Uri.UriSchemeHttp && url.Scheme <> Uri.UriSchemeHttps then
             raise (ArgumentException($"http/https以外のスキームは扱えません: %O{url}", nameof url))
@@ -201,22 +210,36 @@ let private download (delays: TimeSpan list) (url: Uri) : Task<string> =
         return!
             (retryPipeline delays)
                 .ExecuteAsync(fun (_: CancellationToken) ->
-                    ValueTask<string>(
+                    ValueTask<Uri * string>(
                         task {
                             use context = BrowsingContext.New configuration
                             use! document = context.OpenAsync url.AbsoluteUri
                             ensureFetched url document
-                            return document.Source.Text
+                            return Uri document.Url, document.Source.Text
                         }
                     ))
                 .AsTask()
     }
 
+/// 取得した1ページ。スナップショットへ書く前の、メモリの上の形。
+type private Downloaded =
+    {
+        /// 要求したURL。スナップショットはこのURLで引く。
+        Url: Uri
+        /// リダイレクトを追った後の文書のURL。
+        Address: Uri
+        FetchedAt: DateTimeOffset
+        Html: string
+    }
+
 /// スナップショットに含まれる1ページ。
 type SnapshotPage =
     {
-        /// 取得したURL。
+        /// 要求したURL。スナップショットはこのURLで引く。
         Url: string
+        /// リダイレクトを追った後の文書のURL。
+        /// 読み出す時はこれを文書のアドレスにして、相対リンクを取得した時と同じ基準で解決する。
+        Address: string
         /// 取得した時刻。
         FetchedAt: DateTimeOffset
     }
@@ -258,7 +281,13 @@ let private readIndex (directory: IAbsoluteDirectoryPath) : Task<SnapshotIndex> 
             raise (SnapshotNotFound directory)
 
         let! json = File.ReadAllTextAsync path.PathExport
-        return JsonCodec.deserialize<SnapshotIndex> json
+
+        // 索引の形を変えた後に古い形の索引を読むと、ここで読めなくなる。
+        // 推し量って読み替えずに、取り直しを促して止める。
+        try
+            return JsonCodec.deserialize<SnapshotIndex> json
+        with :? JsonException as error ->
+            return raise (SnapshotIndexUnreadable(path, error.Message))
     }
 
 /// 取得したページを、索引の並びが安定するようにURLの順へ並べて索引を書く。
@@ -267,12 +296,9 @@ let private writeIndex (directory: IAbsoluteDirectoryPath) (pages: SnapshotPage 
         (indexFile directory)
         (JsonCodec.serialize { Pages = pages |> List.sortBy _.Url })
 
-/// URLの並びを同時実行数を絞って取得し、取得した時刻と原文の組を入力の並びで返す。
+/// URLの並びを同時実行数を絞って取得し、入力の並びで返す。
 /// 失敗したページがあれば新しい取得を始めず、そのページの失敗をそのまま送出する。
-let private downloadAll
-    (settings: Settings)
-    (urls: Uri list)
-    : Task<(Uri * DateTimeOffset * string) list> =
+let private downloadAll (settings: Settings) (urls: Uri list) : Task<Downloaded list> =
     task {
         let urls = urls |> List.distinctBy _.AbsoluteUri |> Array.ofList
         let results = Array.zeroCreate urls.Length
@@ -285,8 +311,13 @@ let private downloadAll
                     ValueTask(
                         task {
                             let url = urls[index]
-                            let! html = download settings.RetryDelays url
-                            results[index] <- (url, DateTimeOffset.Now, html)
+                            let! address, html = download settings.RetryDelays url
+
+                            results[index] <-
+                                { Url = url
+                                  Address = address
+                                  FetchedAt = DateTimeOffset.Now
+                                  Html = html }
                         }
                     )
             )
@@ -297,19 +328,20 @@ let private downloadAll
 /// 取得したページをdirectoryへHTMLとして書き、索引の要素を返す。
 let private store
     (directory: IAbsoluteDirectoryPath)
-    (pages: (Uri * DateTimeOffset * string) list)
+    (pages: Downloaded list)
     : Task<SnapshotPage list> =
     task {
         directory.Create()
 
-        for url, _, html in pages do
-            do! writeAtomically (htmlFile directory url) html
+        for page in pages do
+            do! writeAtomically (htmlFile directory page.Url) page.Html
 
         return
             pages
-            |> List.map (fun (url, fetchedAt, _) ->
-                { Url = url.AbsoluteUri
-                  FetchedAt = fetchedAt })
+            |> List.map (fun page ->
+                { Url = page.Url.AbsoluteUri
+                  Address = page.Address.AbsoluteUri
+                  FetchedAt = page.FetchedAt })
     }
 
 /// 既存のスナップショットをpreviousへ退けて、stagingを入れ替わりに置き、previousを消す。
@@ -429,8 +461,10 @@ let readWith (settings: Settings) (url: Uri) (action: IDocument -> 'T) : Task<'T
         let! index = readIndex snapshot
         announceSnapshot snapshot index
 
-        if not (index.Pages |> List.exists (fun page -> page.Url = url.AbsoluteUri)) then
-            raise (SnapshotPageMissing url)
+        let page =
+            match index.Pages |> List.tryFind (fun page -> page.Url = url.AbsoluteUri) with
+            | Some page -> page
+            | None -> raise (SnapshotPageMissing url)
 
         let path = htmlFile snapshot url
 
@@ -442,12 +476,12 @@ let readWith (settings: Settings) (url: Uri) (action: IDocument -> 'T) : Task<'T
 
         // 文字列で渡した本文には応答ヘッダの文字コードが無いため、
         // ページのmetaに頼らずに済むように明示する。
-        // 取得元のURLを文書のアドレスにして、相対リンクを取得した時と同じく解決する。
+        // リダイレクトを追った後のURLを文書のアドレスにして、相対リンクを取得した時と同じく解決する。
         use! document =
             context.OpenAsync(fun (response: VirtualResponse) ->
                 response
                     .Content(html)
-                    .Address(url)
+                    .Address(Uri page.Address)
                     .Header("Content-Type", "text/html; charset=utf-8")
                 |> ignore)
 
