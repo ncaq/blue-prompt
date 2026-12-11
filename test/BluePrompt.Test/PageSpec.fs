@@ -325,3 +325,20 @@ let ``丸ごとの取り直しは渡さなかったページを消し一部の�
         let! bodyC = bodyText settings c
         Assert.Equal<string list>([ "/a"; "/c" ], [ bodyA; bodyC ])
     }
+
+[<Fact>]
+let ``スナップショットではないディレクトリは取り直しで消さない`` () : Task =
+    task {
+        // 環境変数で置き場所の親や作業ツリーを指すと、入れ替えでその中身が全て消える。
+        use directory = new TemporaryDirectory([ "snapshot/keep.txt", "残す" ])
+        use server = servePaths [ "/a" ]
+        let settings = settingsIn directory []
+
+        try
+            do! Page.refreshAll settings [ pathUri server "/a" ]
+        with _ ->
+            ()
+
+        Assert.True (directory.File "snapshot/keep.txt").Exists
+        Assert.Empty(server.LogEntries)
+    }
