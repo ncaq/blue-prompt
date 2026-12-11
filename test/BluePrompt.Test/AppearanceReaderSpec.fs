@@ -198,3 +198,13 @@ let ``頭に上げた眼鏡のタグが一緒にあれば眼鏡の種類を頭�
         String.concat "\n" [ "- 頭"; "  - 頭に上げた眼鏡: `glasses_on_head`" ],
         rendered 0.4 [ "eyewear_on_head", 0.5 ]
     )
+
+[<Fact>]
+let ``頭に上げた仮面は眼鏡として読まず、顔の眼鏡も頭へ移さない`` () =
+    // 仮面を頭に上げて、顔には眼鏡を掛けている姿。
+    // 頭に上げているのは眼鏡ではないので、顔の眼鏡は顔に残る。
+    // 仮面は頭に上げた眼鏡の枠へ入れず、着方を付けたまま顔の装着物に残す。
+    Assert.Equal(
+        String.concat "\n" [ "- 顔"; "  - 顔の装着物: `glasses, fox_mask, mask_on_head`" ],
+        rendered 0.4 [ "glasses", 0.8; "fox_mask", 0.7; "mask_on_head", 0.6 ]
+    )
