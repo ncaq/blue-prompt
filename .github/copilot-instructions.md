@@ -86,6 +86,13 @@ wikiの更新を取り込む時だけ、先に`blue-prompt wikiru refresh`でス
 個別のコマンドで生成してから、
 一括更新の対象の`src/BluePrompt/Manifest.fs`へも足してください。
 
+`Manifest.fs`へ生徒や衣装を足した後は、見た目のソースも生成し直します。
+`blue-prompt danbooru refresh --name <対象の名前>`でdanbooruのスナップショットを取り、
+`blue-prompt appearance generate --root .`で生成します。
+スナップショットの無い対象が1つでもあると、見た目の生成は全体が止まります。
+マニフェストのスラッグから導いたタグの名前がdanbooruと食い違う時は、
+`src/BluePrompt/AppearanceTarget.fs`の上書きの表へ足してください。
+
 role-playスキルの本文は、
 全生徒で共通の`plugins/role-play/SKILL.template.md`へ生徒ごとの値を差し込んで生成します。
 全生徒に効く指示はテンプレートを、
