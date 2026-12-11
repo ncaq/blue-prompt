@@ -584,6 +584,12 @@ let main argv =
     | Page.SnapshotIndexUnreadable _ as e -> reportMessage e
     | Page.SnapshotPageMissing _ as e -> reportMessage e
     | Page.SnapshotBroken _ as e -> reportMessage e
+    // danbooruの認証情報と取得とスナップショットの失敗も、理由と次にすることがメッセージに載っている。
+    | Danbooru.CredentialNotFound _ as e -> reportMessage e
+    | Danbooru.UserIdMalformed _ as e -> reportMessage e
+    | Danbooru.RequestError _ as e -> reportMessage e
+    | DanbooruSnapshot.SnapshotNotFound _ as e -> reportMessage e
+    | AppearanceSource.ModuleNameConflict _ as e -> reportMessage e
     // 一括更新の失敗は、どの対象で落ちたのかを理由に添えて表示する。
     | Manifest.GenerationFailed(name, error) ->
         eprintfn $"%s{name}: %s{error.Message}"
