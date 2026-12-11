@@ -149,6 +149,11 @@ type Detail =
     | FloralPrint
     | AnimalPrint
     | AnimalEar
+    | StarPrint
+    | LeafPrint
+    | DragonPrint
+    | Zipper
+    | MultiStrapped
 
 let detail: Vocabulary<Detail> =
     ofUnion (fun detail ->
@@ -187,7 +192,12 @@ let detail: Vocabulary<Detail> =
         | DoubleBreasted -> names "double-breasted" []
         | FloralPrint -> names "floral_print" [ "floral" ]
         | AnimalPrint -> names "animal_print" []
-        | AnimalEar -> names "animal_ear" [])
+        | AnimalEar -> names "animal_ear" []
+        | StarPrint -> names "star_print" []
+        | LeafPrint -> names "leaf_print" []
+        | DragonPrint -> names "dragon_print" []
+        | Zipper -> names "zipper" [ "zippered" ]
+        | MultiStrapped -> names "multi-strapped" [])
 
 /// 着方。身に着けるものを、普通とは違う位置や状態で着けていること。
 /// 正規の表記ではこの並びの順に、種類の後ろへ付ける。
@@ -199,6 +209,8 @@ type Wearing =
     | PulledDown
     | BetweenBreasts
     | Untied
+    | OnHead
+    | OnBack
 
 let wearing: Vocabulary<Wearing> =
     ofUnion (fun wearing ->
@@ -208,7 +220,9 @@ let wearing: Vocabulary<Wearing> =
         | TuckedIn -> names "tucked_in" []
         | PulledDown -> names "pull" [ "pulled_down" ]
         | BetweenBreasts -> names "between_breasts" []
-        | Untied -> names "untied" [ "undone" ])
+        | Untied -> names "untied" [ "undone" ]
+        | OnHead -> names "on_head" []
+        | OnBack -> names "on_back" [])
 
 /// 身に着けるもの1つ。種類と色と細部と着方の組で決まる。
 /// 衣服の本体にも、帽子や手袋や小物にも同じ型を使う。
@@ -740,16 +754,50 @@ let hairOrnament: Vocabulary<Garment<HairOrnamentKind>> =
             | Kanzashi -> names "kanzashi" [])
     )
 
-/// 頭の装着物。かぶり物でも髪飾りでもない、頭に着けるもの。
-/// 頭に上げた眼鏡やゴーグルと、付け耳もここに入れる。
+/// 眼鏡と仮面の種類。眼鏡の色は縁の色を表す。
+/// 顔に着けていれば顔の装着物に、頭に上げていれば頭の枠に入れるので、頭の枠より前に置く。
+[<Struct>]
+type FaceWearKind =
+    | Glasses
+    | SemiRimlessGlasses
+    | RoundGlasses
+    | Sunglasses
+    | Goggles
+    | SkiGoggles
+    | Monocle
+    | Eyepatch
+    | Mask
+    | MouthMask
+    | FoxMask
+
+/// danbooruは眼鏡の縁の色を`black-framed_eyewear`と書くので、
+/// 色を剥がした残りの`framed_eyewear`を眼鏡の別の表記として読む。
+/// 頭に上げたものは`ski_goggles_on_head`のように、着方を後ろへ付けた表記になる。
+let faceWear: Vocabulary<Garment<FaceWearKind>> =
+    garment (
+        ofUnion (fun kind ->
+            match kind with
+            | Glasses -> names "glasses" [ "framed_eyewear"; "eyewear" ]
+            | SemiRimlessGlasses -> names "semi-rimless_eyewear" [ "semi-rimless_glasses" ]
+            | RoundGlasses -> names "round_eyewear" [ "round_glasses" ]
+            | Sunglasses -> names "sunglasses" []
+            | Goggles -> names "goggles" []
+            | SkiGoggles -> names "ski_goggles" []
+            | Monocle -> names "monocle" []
+            | Eyepatch -> names "eyepatch" []
+            | Mask -> names "mask" []
+            | MouthMask -> names "mouth_mask" []
+            | FoxMask -> names "fox_mask" [])
+    )
+
+/// 頭の装着物。かぶり物でも髪飾りでも眼鏡でもない、頭に着けるもの。
+/// 付け耳もここに入れる。
 [<Struct>]
 type HeadGear =
     | Headphones
     | Headset
     | AnimalEarHeadphones
     | CatEarHeadphones
-    | EyewearOnHead
-    | GogglesOnHead
     | FakeAnimalEars
     | MechanicalHeadgear
     | EarTag
@@ -762,8 +810,6 @@ let headGear: Vocabulary<Garment<HeadGear>> =
         | Headset -> names "headset" []
         | AnimalEarHeadphones -> names "animal_ear_headphones" []
         | CatEarHeadphones -> names "cat_ear_headphones" []
-        | EyewearOnHead -> names "eyewear_on_head" [ "sunglasses_on_head"; "glasses_on_head" ]
-        | GogglesOnHead -> names "goggles_on_head" []
         | FakeAnimalEars -> names "fake_animal_ears" []
         | MechanicalHeadgear -> names "headgear" []
         | EarTag -> names "ear_tag" [])
@@ -804,6 +850,12 @@ type Head =
         HairOrnaments: Garment<HairOrnamentKind> list
         /// 頭の装着物。衣装。
         HeadGear: Garment<HeadGear> list
+        /// 付け耳の動物の種類。衣装。語彙はears。
+        /// 付け耳であることは頭の装着物のFakeAnimalEarsが表し、ここには何の耳なのかだけを書く。
+        /// 体の耳の枠と分けてあるので、付け耳が固有の耳として読まれることは無い。
+        FakeEars: Ears list
+        /// 頭に上げた眼鏡やゴーグル。衣装。着方にOnHeadを持たせる。
+        EyewearOnHead: Garment<FaceWearKind> list
     }
 
 /// 目と眉の形。まつ毛の色もここに入れる。
@@ -826,37 +878,21 @@ let eyeShape: Vocabulary<EyeShape> =
         | ShortEyebrows -> names "short_eyebrows" []
         | ColoredEyelashes -> names "colored_eyelashes" [])
 
-/// 顔の装着物の種類。眼鏡の色は縁の色を表す。
+/// 瞳の配色。左右や上下で色が違う瞳の、色の入り方。
+/// 左右で色が違うことはキャラクターを特定する強い特徴なので、
+/// 瞳の色を2つ並べるだけで済ませずに、ここへ必ず書く。
 [<Struct>]
-type FaceWearKind =
-    | Glasses
-    | SemiRimlessGlasses
-    | RoundGlasses
-    | Sunglasses
-    | Goggles
-    | Monocle
-    | Eyepatch
-    | Mask
-    | MouthMask
-    | FoxMask
+type EyeColoring =
+    | Heterochromia
+    | MulticoloredEyes
+    | GradientEyes
 
-/// danbooruは眼鏡の縁の色を`black-framed_eyewear`と書くので、
-/// 色を剥がした残りの`framed_eyewear`を眼鏡の別の表記として読む。
-let faceWear: Vocabulary<Garment<FaceWearKind>> =
-    garment (
-        ofUnion (fun kind ->
-            match kind with
-            | Glasses -> names "glasses" [ "framed_eyewear"; "eyewear" ]
-            | SemiRimlessGlasses -> names "semi-rimless_eyewear" [ "semi-rimless_glasses" ]
-            | RoundGlasses -> names "round_eyewear" [ "round_glasses" ]
-            | Sunglasses -> names "sunglasses" []
-            | Goggles -> names "goggles" []
-            | Monocle -> names "monocle" []
-            | Eyepatch -> names "eyepatch" []
-            | Mask -> names "mask" []
-            | MouthMask -> names "mouth_mask" []
-            | FoxMask -> names "fox_mask" [])
-    )
+let eyeColoring: Vocabulary<EyeColoring> =
+    ofUnion (fun coloring ->
+        match coloring with
+        | Heterochromia -> names "heterochromia" [ "odd_eyes" ]
+        | MulticoloredEyes -> names "multicolored_eyes" []
+        | GradientEyes -> names "gradient_eyes" [])
 
 /// 耳飾り。
 [<Struct>]
@@ -884,8 +920,10 @@ type Face =
     {
         /// 目と眉の形。固有。
         EyeShape: EyeShape list
-        /// 瞳の色。固有。語彙はeyeColor。左右で色が違う時は2色を並べる。
+        /// 瞳の色。固有。語彙はeyeColor。左右で色が違う時は2色を並べ、瞳の配色にも書く。
         EyeColor: Color list
+        /// 瞳の配色。固有。
+        EyeColoring: EyeColoring list
         /// 顔の装着物。衣装。
         FaceWear: Garment<FaceWearKind> list
         /// 耳飾り。衣装。耳たぶは顔の横にあるので顔に書く。
@@ -1055,6 +1093,7 @@ type TopKind =
     | CasualOnePieceSwimsuit
     | SchoolSwimsuit
     | CompetitionSwimsuit
+    | AbydosHighSchoolSwimsuit
     | RashGuard
     | Bra
     | SportsBra
@@ -1102,6 +1141,7 @@ let top: Vocabulary<Garment<TopKind>> =
             | CasualOnePieceSwimsuit -> names "casual_one-piece_swimsuit" []
             | SchoolSwimsuit -> names "school_swimsuit" [ "old_school_swimsuit" ]
             | CompetitionSwimsuit -> names "competition_swimsuit" []
+            | AbydosHighSchoolSwimsuit -> names "abydos_high_school_swimsuit" []
             | RashGuard -> names "rash_guard" []
             | Bra -> names "bra" []
             | SportsBra -> names "sports_bra" [])
@@ -1145,6 +1185,7 @@ type ChestExposure =
     | CenterOpening
     | BreastCurtain
     | ButtonGap
+    | SeeThroughCleavage
     | Sideboob
     | Underboob
 
@@ -1158,6 +1199,7 @@ let chestExposure: Vocabulary<ChestExposure> =
         | CenterOpening -> names "center_opening" []
         | BreastCurtain -> names "breast_curtain" []
         | ButtonGap -> names "button_gap" []
+        | SeeThroughCleavage -> names "see-through_cleavage" []
         | Sideboob -> names "sideboob" []
         | Underboob -> names "underboob" [])
 
@@ -1215,15 +1257,13 @@ let wingTrait: Vocabulary<WingTrait> =
 type BackAccessoryKind =
     | BackBow
     | HoodDown
-    | HatOnBack
 
 let backAccessory: Vocabulary<Garment<BackAccessoryKind>> =
     garment (
         ofUnion (fun kind ->
             match kind with
             | BackBow -> names "back_bow" []
-            | HoodDown -> names "hood_down" []
-            | HatOnBack -> names "hat_on_back" [])
+            | HoodDown -> names "hood_down" [])
     )
 
 /// 背中の露出。
@@ -1247,13 +1287,16 @@ type Back =
         WingTraits: WingTrait list
         /// 背中の小物。衣装。
         BackAccessories: Garment<BackAccessoryKind> list
+        /// 背中に下げたかぶり物。衣装。語彙はheadwearで、着方にOnBackを持たせる。
+        HeadwearOnBack: Garment<HeadwearKind> list
         /// 背中の露出。衣装。
         BackExposure: BackExposure list
     }
 
 /// 袖。上衣の一部だが、腕の位置にあるので腕の枠に入れる。
 [<Struct>]
-type Sleeves =
+type SleeveKind =
+    | PlainSleeves
     | LongSleeves
     | ShortSleeves
     | NoSleeves
@@ -1267,9 +1310,11 @@ type Sleeves =
     | SleevesPastFingers
     | SleevesRolledUp
 
-let sleeves: Vocabulary<Sleeves> =
-    ofUnion (fun sleeves ->
+let sleeves: Vocabulary<Garment<SleeveKind>> =
+    garment
+    <| ofUnion (fun sleeves ->
         match sleeves with
+        | PlainSleeves -> names "sleeves" []
         | LongSleeves -> names "long_sleeves" []
         | ShortSleeves -> names "short_sleeves" []
         | NoSleeves -> names "sleeveless" []
@@ -1348,7 +1393,7 @@ let armExposure: Vocabulary<ArmExposure> =
 type Arms =
     {
         /// 袖。衣装。
-        Sleeves: Sleeves list
+        Sleeves: Garment<SleeveKind> list
         /// 腕の装身具。衣装。
         ArmAccessories: Garment<ArmAccessoryKind> list
         /// 手袋。衣装。
@@ -1716,7 +1761,7 @@ let mole: Vocabulary<Mole> =
         | MoleOnBreast -> names "mole_on_breast" []
         | MoleOnThigh -> names "mole_on_thigh" [])
 
-/// そばかす、模様、日焼け跡。
+/// そばかす、模様、日焼け跡。顔に貼ったシールもここに入れる。
 [<Struct>]
 type Marking =
     | Freckles
@@ -1725,6 +1770,8 @@ type Marking =
     | ForeheadMark
     | ForeheadJewel
     | BlushStickers
+    | StickerOnFace
+    | StarStickerOnFace
     | Tanlines
 
 let marking: Vocabulary<Marking> =
@@ -1736,6 +1783,10 @@ let marking: Vocabulary<Marking> =
         | ForeheadMark -> names "forehead_mark" []
         | ForeheadJewel -> names "forehead_jewel" []
         | BlushStickers -> names "blush_stickers" []
+        | StickerOnFace -> names "sticker_on_face" []
+        // danbooruは頬の星のシールを、星の形があることだけを表すstar_(symbol)で書くことがある。
+        // 衣服の柄にも使われる語だが、この枠の中では顔の印として読む。
+        | StarStickerOnFace -> names "star_sticker_on_face" [ "star_sticker"; "star_(symbol)" ]
         | Tanlines -> names "tanlines" [ "tan_lines" ])
 
 /// 傷と包帯と絆創膏。位置ごとに別の値にする。

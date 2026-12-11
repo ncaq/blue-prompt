@@ -114,6 +114,15 @@ let ``身に着けるものは色と細部と着方を付いているだけ読�
     Assert.Equal(Some(worn Hairband None [ Striped ] []), hairOrnament.TryParse "striped_hairband")
 
 [<Fact>]
+let ``頭に上げた眼鏡と背中に下げた帽子は種類を保ったまま着方で表す`` () =
+    Assert.Equal(Some(worn SkiGoggles None [] [ OnHead ]), faceWear.TryParse "ski_goggles_on_head")
+
+    // danbooruの種類を言わない表記も、同じ形の値として読む。
+    Assert.Equal(Some(worn Glasses None [] [ OnHead ]), faceWear.TryParse "eyewear_on_head")
+
+    Assert.Equal("straw_hat_on_back", headwear.Render(worn StrawHat None [] [ OnBack ]))
+
+[<Fact>]
 let ``持ち物は持ち方を落として何を持っているかだけにする`` () =
     Assert.Equal(Some Book, belonging.TryParse "holding_book")
     Assert.Equal("book", belonging.Render Book)
