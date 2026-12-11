@@ -183,6 +183,19 @@ let private special (update: Special -> Special) (appearance: Appearance) : Appe
     { appearance with
         Special = update appearance.Special }
 
+/// 眼鏡の種類。仮面や眼帯のような、眼鏡ではない顔の装着物を含まない。
+/// 頭に上げた眼鏡の枠へ入れるのは、この種類だけにする。
+let private eyewearKinds: FaceWearKind list =
+    [ Glasses
+      SemiRimlessGlasses
+      RoundGlasses
+      Sunglasses
+      Goggles
+      SkiGoggles
+      TintedEyewear
+      UnderRimEyewear
+      TeardropFramedGlasses ]
+
 /// 全ての枠の読み方。並びはAppearanceの枠の順。
 ///
 /// 付け耳の種類の枠は、体の耳と同じ語彙なのでここには置かない。
@@ -190,6 +203,7 @@ let private special (update: Special -> Special) (appearance: Appearance) : Appe
 ///
 /// 頭に上げた眼鏡と背中に下げたかぶり物も、専用の読み方を置かない。
 /// 顔の装着物とかぶり物として読んで、着方がOnHeadかOnBackなら、そちらの枠へ入れる。
+/// 頭に上げた仮面のような眼鏡ではないものは、着方を付けたまま顔の装着物に残す。
 let private slots: Slot list =
     [ slot "種族" species (fun value ->
           whole (fun part ->
@@ -293,7 +307,7 @@ let private slots: Slot list =
               { part with
                   EyeColoring = append value part.EyeColoring }))
       slot "顔の装着物" faceWear (fun value ->
-          if List.contains OnHead value.Wearing then
+          if List.contains OnHead value.Wearing && List.contains value.Kind eyewearKinds then
               head (fun part ->
                   { part with
                       EyewearOnHead = append value part.EyewearOnHead })
@@ -468,22 +482,13 @@ let private moveFakeEars (appearance: Appearance) : Appearance =
     else
         appearance
 
-/// 眼鏡の種類。仮面や眼帯のような、頭へ上げて着けることの無いものを含まない。
-let private eyewearKinds: FaceWearKind list =
-    [ Glasses
-      SemiRimlessGlasses
-      RoundGlasses
-      Sunglasses
-      Goggles
-      SkiGoggles
-      TintedEyewear
-      UnderRimEyewear
-      TeardropFramedGlasses ]
-
 /// 頭に上げた眼鏡のタグが一緒にあれば、顔の装着物として読んだ眼鏡を頭の側へ移す。
 /// danbooruは頭に上げていることを`eyewear_on_head`で、眼鏡の種類を`sunglasses`で、
 /// 別々のタグとして書くので、種類のタグだけを読むと顔に着けていることになってしまう。
 /// 移した後は、種類を言わない眼鏡の値を、種類の分かる値があれば消す。同じ物を二重に数えないため。
+///
+/// 頭に上げた眼鏡の枠には眼鏡の種類の値しか入らないので、
+/// 頭に上げた仮面のような眼鏡ではないものをきっかけに、顔の眼鏡が移ることは無い。
 ///
 /// 顔に眼鏡を掛けた上で、別の眼鏡を頭に上げている姿は正しく読めない。
 /// そういう姿は稀なので、頭に上げたものを顔に着けていると読む誤りを避ける方を採る。
