@@ -2138,3 +2138,33 @@ let empty: Appearance =
           Makeup = []
           SignatureProps = [] }
       Belongings = [] }
+
+/// 色を持てるものを、色を付けて作る。
+/// ColoredとGarmentはフィールドの名前が重なるので、レコード式のままでは型が決まらない。
+/// 見た目を書く時はレコード式ではなく、ここからの関数で値を作る。
+let tinted (color: Color) (kind: 'T) : Colored<'T> = { Kind = kind; Color = Some color }
+
+/// 色を持てるものを、色を言わずに作る。
+let untinted (kind: 'T) : Colored<'T> = { Kind = kind; Color = None }
+
+/// 身に着けるものを、種類だけで作る。
+/// 色と細部と着方は、後ろへwithColorなどをパイプで繋いで足す。
+///
+///     wear TrackJacket |> withColor Blue |> withDetails [ Open; OffShoulder ]
+let wear (kind: 'T) : Garment<'T> =
+    { Kind = kind
+      Color = None
+      Details = []
+      Wearing = [] }
+
+/// 身に着けるものへ色を付ける。
+let withColor (color: Color) (garment: Garment<'T>) : Garment<'T> =
+    { garment with Color = Some color }
+
+/// 身に着けるものへ細部を付ける。並びは書いた順がそのまま値になる。
+let withDetails (details: Detail list) (garment: Garment<'T>) : Garment<'T> =
+    { garment with Details = details }
+
+/// 身に着けるものへ着方を付ける。
+let withWearing (wearing: Wearing list) (garment: Garment<'T>) : Garment<'T> =
+    { garment with Wearing = wearing }
