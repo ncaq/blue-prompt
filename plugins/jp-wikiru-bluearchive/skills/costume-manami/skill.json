@@ -2223,7 +2223,7 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["454"]
+                        "Fields": ["455"]
                       }
                     ]
                   ],
@@ -2241,7 +2241,7 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["681"]
+                        "Fields": ["682"]
                       }
                     ]
                   ],
@@ -2250,7 +2250,7 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["795"]
+                        "Fields": ["796"]
                       }
                     ]
                   ],
@@ -2314,7 +2314,7 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["8496"]
+                        "Fields": ["8497"]
                       }
                     ]
                   ],
@@ -2351,7 +2351,7 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["507"]
+                        "Fields": ["508"]
                       }
                     ]
                   ],
@@ -2378,7 +2378,7 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["887"]
+                        "Fields": ["888"]
                       }
                     ]
                   ],
@@ -2544,50 +2544,11 @@
                           "応用WB",
                           "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
                         ]
-                      }
-                    ]
-                  ],
-                  [
-                    "",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": [
-                          "&ref(): File not found: \"Item_Material_{主素材系統}_0.png\" at page \"img\";"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "クレジットポイント",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["100,000"]
                       },
                       {
                         "Case": "Text",
-                        "Fields": ["(500,000)"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "Lv",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["1-5"]
-                      }
-                    ]
-                  ],
-                  [
-                    "素材",
-                    [
+                        "Fields": [" "]
+                      },
                       {
                         "Case": "Text",
                         "Fields": ["x2(10)"]
@@ -2597,6 +2558,17 @@
                   [
                     "",
                     [
+                      {
+                        "Case": "Image",
+                        "Fields": [
+                          "アンティキティラ装置の欠片",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_4974656D5F4D6174657269616C5F416E74696B7974686572615F302E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
                       {
                         "Case": "Text",
                         "Fields": ["x10(50)"]
@@ -2608,52 +2580,6 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["100,000(500,000)"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "Lv",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["6-10"]
-                      }
-                    ]
-                  ],
-                  [
-                    "素材",
-                    [
-                      {
-                        "Case": "Image",
-                        "Fields": [
-                          "応用WB",
-                          "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": [
-                          "&ref(): File not found: \"Item_Material_{主素材系統}_0.png\" at page \"img\";"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "クレジットポイント",
-                    [
-                      {
-                        "Case": "Text",
                         "Fields": ["100,000"]
                       },
                       {
@@ -2680,6 +2606,17 @@
                     "素材",
                     [
                       {
+                        "Case": "Image",
+                        "Fields": [
+                          "応用WB",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
+                      {
                         "Case": "Text",
                         "Fields": ["x2(10)"]
                       }
@@ -2688,6 +2625,17 @@
                   [
                     "",
                     [
+                      {
+                        "Case": "Image",
+                        "Fields": [
+                          "アンティキティラ装置の欠片",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_4974656D5F4D6174657269616C5F416E74696B7974686572615F302E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
                       {
                         "Case": "Text",
                         "Fields": ["x15(75)"]
@@ -2699,52 +2647,6 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["100,000(500,000)"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "Lv",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["11-15"]
-                      }
-                    ]
-                  ],
-                  [
-                    "素材",
-                    [
-                      {
-                        "Case": "Image",
-                        "Fields": [
-                          "応用WB",
-                          "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": [
-                          "&ref(): File not found: \"Item_Material_{主素材系統}_0.png\" at page \"img\";"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "クレジットポイント",
-                    [
-                      {
-                        "Case": "Text",
                         "Fields": ["100,000"]
                       },
                       {
@@ -2771,6 +2673,17 @@
                     "素材",
                     [
                       {
+                        "Case": "Image",
+                        "Fields": [
+                          "応用WB",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
+                      {
                         "Case": "Text",
                         "Fields": ["x2(10)"]
                       }
@@ -2779,6 +2692,17 @@
                   [
                     "",
                     [
+                      {
+                        "Case": "Image",
+                        "Fields": [
+                          "アンティキティラ装置の欠片",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_4974656D5F4D6174657269616C5F416E74696B7974686572615F302E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
                       {
                         "Case": "Text",
                         "Fields": ["x20(100)"]
@@ -2790,7 +2714,11 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["100,000(500,000)"]
+                        "Fields": ["100,000"]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": ["(500,000)"]
                       }
                     ]
                   ]
@@ -2817,50 +2745,11 @@
                           "応用WB",
                           "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
                         ]
-                      }
-                    ]
-                  ],
-                  [
-                    "",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": [
-                          "&ref(): File not found: \"Item_Material_{主素材系統}_1.png\" at page \"img\";"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "クレジットポイント",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["200,000"]
                       },
                       {
                         "Case": "Text",
-                        "Fields": ["(1,000,000)"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "Lv",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["16-20"]
-                      }
-                    ]
-                  ],
-                  [
-                    "素材",
-                    [
+                        "Fields": [" "]
+                      },
                       {
                         "Case": "Text",
                         "Fields": ["x4(20)"]
@@ -2870,6 +2759,17 @@
                   [
                     "",
                     [
+                      {
+                        "Case": "Image",
+                        "Fields": [
+                          "壊れたアンティキティラ装置",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_4974656D5F4D6174657269616C5F416E74696B7974686572615F312E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
                       {
                         "Case": "Text",
                         "Fields": ["x6(30)"]
@@ -2881,52 +2781,6 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["200,000(1,000,000)"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "Lv",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["21-25"]
-                      }
-                    ]
-                  ],
-                  [
-                    "素材",
-                    [
-                      {
-                        "Case": "Image",
-                        "Fields": [
-                          "応用WB",
-                          "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": [
-                          "&ref(): File not found: \"Item_Material_{主素材系統}_1.png\" at page \"img\";"
-                        ]
-                      }
-                    ]
-                  ],
-                  [
-                    "クレジットポイント",
-                    [
-                      {
-                        "Case": "Text",
                         "Fields": ["200,000"]
                       },
                       {
@@ -2953,6 +2807,17 @@
                     "素材",
                     [
                       {
+                        "Case": "Image",
+                        "Fields": [
+                          "応用WB",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_E5BF9CE794A857422E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
+                      {
                         "Case": "Text",
                         "Fields": ["x4(20)"]
                       }
@@ -2961,6 +2826,17 @@
                   [
                     "",
                     [
+                      {
+                        "Case": "Image",
+                        "Fields": [
+                          "壊れたアンティキティラ装置",
+                          "https://bluearchive.wikiru.jp/attach2/696D67_4974656D5F4D6174657269616C5F416E74696B7974686572615F312E706E67.png"
+                        ]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": [" "]
+                      },
                       {
                         "Case": "Text",
                         "Fields": ["x8(40)"]
@@ -2972,7 +2848,11 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["200,000(1,000,000)"]
+                        "Fields": ["200,000"]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": ["(1,000,000)"]
                       }
                     ]
                   ]
@@ -4464,7 +4344,15 @@
                   "value": [
                     {
                       "Case": "Text",
-                      "Fields": ["「[[イベント名>イベント○○_イベント名#生徒名Voices]]」"]
+                      "Fields": ["「"]
+                    },
+                    {
+                      "Case": "Text",
+                      "Fields": ["踊らされし芸術～象牙の塔と招かれざる客～"]
+                    },
+                    {
+                      "Case": "Text",
+                      "Fields": ["」"]
                     }
                   ]
                 }
@@ -4616,6 +4504,64 @@
                     "Fields": [
                       "くらいしか鳥類系の羽持ちはおらず、こちらも珍しい。トリニティとは特に縁はないようだ。"
                     ]
+                  },
+                  {
+                    "Case": "LineBreak"
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["最前線で戦う\"生徒会長\"の一人でもある。"]
+                  },
+                  {
+                    "Case": "LineBreak"
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["（他には"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["アビドスのおじさん"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["や"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["アリウスのお姫様"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["といったタンク、射程が短い"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["セミナーの合理主義者"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["や"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["ティーパーティー"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["のリーダーたち"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["等と、意外にも多数派だったりする"]
+                  },
+                  {
+                    "Case": "FootnoteReference",
+                    "Fields": ["2"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": ["）"]
                   }
                 ]
               ]
@@ -4890,13 +4836,6 @@
                 [
                   {
                     "Case": "Text",
-                    "Fields": ["彼女はモモフレンズの大ファンである。"]
-                  },
-                  {
-                    "Case": "LineBreak"
-                  },
-                  {
-                    "Case": "Text",
                     "Fields": [
                       "\"会長の秘蔵の美術保管庫\"であることから、オカルト研究会等は侵入を狙っていたりする。"
                     ]
@@ -4935,6 +4874,32 @@
                     "Case": "LineBreak"
                   },
                   {
+                    "Case": "Text",
+                    "Fields": ["また、彼女はモモフレンズの大ファンである。特に「"]
+                  },
+                  {
+                    "Case": "Ruby",
+                    "Fields": ["見る", "・・"]
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": [
+                      "だけですべての真実を見抜くフクロウ」のビッグブラザーがお気に入りのようだ。"
+                    ]
+                  },
+                  {
+                    "Case": "LineBreak"
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": [
+                      "ビッグブラザーの大きな目を見ていると、自身の抱える悲しみを見抜き、応援してくれている気がしてくる、とのこと。（絆ストーリーより）"
+                    ]
+                  },
+                  {
+                    "Case": "LineBreak"
+                  },
+                  {
                     "Case": "Image",
                     "Fields": [
                       "マナミ_個人美術館.jpg",
@@ -4962,7 +4927,7 @@
                   {
                     "Case": "Text",
                     "Fields": [
-                      "ゲルマン人によって広く信仰された北欧神話の神「オーディン」だと思われる。オーディンが主導していた狩猟団こそが「ワイルドハント」である。"
+                      "バレエ作品『白鳥の湖』における黒鳥(オディール)を元ネタとする要素が数多く取り入れられたキャラクターである。"
                     ]
                   },
                   {
@@ -4971,69 +4936,36 @@
                   {
                     "Case": "Text",
                     "Fields": [
-                      "また、フギンとムニンというオーディンに付き添う一対のワタリガラスもおり、黒鳥の由来の一つかもしれない。"
+                      "黒鳥オディールは悪魔ロットバルトの娘であり、白鳥オデットに扮してジークフリート王子を惑わす魅惑的な存在。"
+                    ]
+                  },
+                  {
+                    "Case": "LineBreak"
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": [
+                      "多くの公演では、純粋な白鳥オデット（主人公）と黒鳥オディールをひとりのバレリーナが一人二役で踊り分ける。"
+                    ]
+                  },
+                  {
+                    "Case": "LineBreak"
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": [
+                      "マナミが初登場したイベントのBGMが『白鳥の湖』のアレンジ曲になっているほか、ロビー画面での先生との会話でも『白鳥の湖』を題材にした問いかけがある。"
+                    ]
+                  },
+                  {
+                    "Case": "LineBreak"
+                  },
+                  {
+                    "Case": "Text",
+                    "Fields": [
+                      "スキル名でも黒鳥を名乗っており、愛銃のロートバルトは父親である邪悪な魔法使い（悪魔、魔王、黒魔術師）の\"ロットバルト\"が由来となっている。"
                     ]
                   }
-                ]
-              ]
-            },
-            {
-              "Case": "BulletList",
-              "Fields": [
-                [
-                  [
-                    {
-                      "Case": "Paragraph",
-                      "Fields": [
-                        [
-                          {
-                            "Case": "Text",
-                            "Fields": ["「ワイルドハント」が北欧神話を元にしたものである"]
-                          },
-                          {
-                            "Case": "Text",
-                            "Fields": ["こと"]
-                          }
-                        ]
-                      ]
-                    }
-                  ],
-                  [
-                    {
-                      "Case": "Paragraph",
-                      "Fields": [
-                        [
-                          {
-                            "Case": "Text",
-                            "Fields": [
-                              "ヘイローが槍先であること(オーディンはグングニルという槍を愛用していた)"
-                            ]
-                          }
-                        ]
-                      ]
-                    }
-                  ],
-                  [
-                    {
-                      "Case": "Paragraph",
-                      "Fields": [
-                        [
-                          {
-                            "Case": "Text",
-                            "Fields": ["ピックアップ名が「"]
-                          },
-                          {
-                            "Case": "Ruby",
-                            "Fields": ["猛き狩人", "ワイルドハント"]
-                          },
-                          {
-                            "Case": "Text",
-                            "Fields": ["の先導者」であること"]
-                          }
-                        ]
-                      ]
-                    }
-                  ]
                 ]
               ]
             },
@@ -5044,7 +4976,7 @@
                   {
                     "Case": "Text",
                     "Fields": [
-                      "また、バレエ『白鳥の湖』における黒鳥（オディール）は、ロットバルトの娘であり、白鳥オデットに扮してジークフリート王子を惑わす魅惑的な存在。"
+                      "また、ワイルドハントの会長である事やピックアップ名「猛き狩人の先導者」から、伝承上のワイルドハントを率いた神や王がイメージされているという考察もある。"
                     ]
                   },
                   {
@@ -5052,29 +4984,18 @@
                   },
                   {
                     "Case": "Text",
-                    "Fields": ["多くの公演では、純粋な白鳥オデット（主人公）と黒鳥オディールを"]
-                  },
-                  {
-                    "Case": "Strong",
                     "Fields": [
-                      [
-                        {
-                          "Case": "Text",
-                          "Fields": ["ひとりのバレリーナが一人二役で踊り分ける"]
-                        }
-                      ]
+                      "ワイルドハントの先導者とされる人物は国や地域によって異なり、アーサー王やギリシャ神話のヘカテー、その他実在した歴史上の王など様々な伝承が存在した。"
                     ]
                   },
                   {
-                    "Case": "Text",
-                    "Fields": ["。"]
-                  },
-                  {
                     "Case": "LineBreak"
                   },
                   {
                     "Case": "Text",
-                    "Fields": ["こちらにも黒鳥の元ネタが存在している。"]
+                    "Fields": [
+                      "その中で最も古典的かつ代表的な伝承は「北欧神話の主神オーディンが率いている」というもの。"
+                    ]
                   },
                   {
                     "Case": "LineBreak"
@@ -5082,7 +5003,7 @@
                   {
                     "Case": "Text",
                     "Fields": [
-                      "また、愛銃の名前は、この邪悪な魔法使い（悪魔、魔王、黒魔術師）の\"ロットバルト\"から来ている。"
+                      "このことから実装前はマナミ＝オーディン説なども唱えられていたが、実装後のゲーム内描写は上記の『白鳥の湖』にまつわるものが中心となっている。"
                     ]
                   }
                 ]
@@ -5211,6 +5132,33 @@
         {
           "Case": "Text",
           "Fields": ["スナップショット。他のブルアカの計算は1f参照。"]
+        }
+      ]
+    },
+    {
+      "label": "2",
+      "content": [
+        {
+          "Case": "Text",
+          "Fields": [
+            "ゲーム内での実際の戦闘立ち位置や射程を考慮。というより実装当時にSPECIAL配置でしか実装されていなかった生徒会長は"
+          ]
+        },
+        {
+          "Case": "Text",
+          "Fields": ["ナギサ"]
+        },
+        {
+          "Case": "Text",
+          "Fields": ["・"]
+        },
+        {
+          "Case": "Text",
+          "Fields": ["ニヤ"]
+        },
+        {
+          "Case": "Text",
+          "Fields": ["のみだったりする"]
         }
       ]
     }

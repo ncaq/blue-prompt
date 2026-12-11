@@ -120,7 +120,7 @@ knowledge: costume-shimiko, appellation
 - イラスト: あやみ
 - CV: 富田美憂
 - ちびキャラ: ![シミコ(小).png](https://bluearchive.wikiru.jp/attach2/E382B7E3839FE382B3_E382B7E3839FE382B328E5B08F292E706E67.png)
-- 各バージョン一覧: ★1 シミコ
+- 各バージョン一覧: ★1 シミコ、★3 シミコ（マジカル）
 
 **基本情報**
 
