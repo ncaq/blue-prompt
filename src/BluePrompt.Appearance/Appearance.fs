@@ -1414,6 +1414,10 @@ let top: Vocabulary<Garment<TopKind>> =
             | Habit -> names "habit" []
             | Leotard -> names "leotard" []
             | Bodysuit -> names "bodysuit" []
+            // 種類を言わない`top`をビキニとして読むのは、観測に基づく読み替え。
+            // 今のスナップショットで頻度0.2以上の`top`は`front-tie_top`と`o-ring_top`だけで、
+            // どれも服の間からビキニの上を見せている水着の衣装に付いている。
+            // 水着ではない汎用の上衣の`white_top`のようなタグが現れたら、この読み替えを見直す。
             | Bikini -> names "bikini" [ "bikini_top"; "top" ]
             | OnePieceSwimsuit -> names "one-piece_swimsuit" []
             | CasualOnePieceSwimsuit -> names "casual_one-piece_swimsuit" []
