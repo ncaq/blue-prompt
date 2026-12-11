@@ -40,6 +40,13 @@ exception SnapshotNotFound of directory: IAbsoluteDirectoryPath with
         $"wikiruのスナップショットがありません: %s{this.directory.PathDisplay}"
         + "\nblue-prompt wikiru refreshで取得してください"
 
+/// 取り直しで丸ごと入れ替えようとしたディレクトリが、空でもスナップショットでもない時のディレクトリ。
+/// 環境変数で置き場所の親や作業ツリーを指した時に、その中身を消さないように止める。
+exception SnapshotDirectoryUnexpected of directory: IAbsoluteDirectoryPath with
+    override this.Message =
+        $"スナップショットではないディレクトリなので入れ替えません: %s{this.directory.PathDisplay}"
+        + "\n取り直しはこのディレクトリを丸ごと入れ替えるので、スナップショットだけを置くディレクトリを指してください"
+
 /// スナップショットに読もうとしたページが無い時のURL。
 /// 新しい生徒をマニフェストへ足した直後のように、まだ取得していないページを読むと起きる。
 /// 無いページだけを取りに行くと、生成の途中で一部のページだけが新しくなるので、取りに行かずに止める。
@@ -309,9 +316,19 @@ let private store
 /// 全てのページを一時ディレクトリへ取り終えてから入れ替えるので、
 /// 途中で失敗しても古いスナップショットがそのまま残り、古いページと新しいページが混ざらない。
 /// urlsに無いページは、入れ替えでスナップショットから消える。
+/// 入れ替えるディレクトリが空でもスナップショットでもなければ、
+/// 取りに行く前にSnapshotDirectoryUnexpectedで止める。
 let refreshAll (settings: Settings) (urls: Uri list) : Task<unit> =
     task {
         let snapshot = settings.Snapshot
+
+        if
+            snapshot.Exists
+            && not (indexFile snapshot).Exists
+            && not (Seq.isEmpty (snapshot.GetChildEntries()))
+        then
+            raise (SnapshotDirectoryUnexpected snapshot)
+
         snapshot.ParentDirectory.Create()
 
         let sibling (suffix: string) =

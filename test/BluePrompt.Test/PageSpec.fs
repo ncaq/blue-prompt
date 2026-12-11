@@ -334,10 +334,9 @@ let ``スナップショットではないディレクトリは取り直しで�
         use server = servePaths [ "/a" ]
         let settings = settingsIn directory []
 
-        try
-            do! Page.refreshAll settings [ pathUri server "/a" ]
-        with _ ->
-            ()
+        do!
+            Expect.raisesAsync (Page.SnapshotDirectoryUnexpected settings.Snapshot) (fun () ->
+                Page.refreshAll settings [ pathUri server "/a" ])
 
         Assert.True (directory.File "snapshot/keep.txt").Exists
         Assert.Empty(server.LogEntries)
