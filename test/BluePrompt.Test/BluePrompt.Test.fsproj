@@ -39,6 +39,16 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
   <ItemGroup>
+    <!--
+      WireMock.Net.MinimalがMicrosoft.IdentityModel.Tokens経由で推移的に引く
+      Microsoft.Bcl.Cryptographyを、脆弱性(GHSA-jhxf-6qff-p2jg)の修正版へ引き上げる。
+      Microsoft.IdentityModel.Tokensは最新版でも修正前の10.0.2を要求していて、
+      依存元を上げるだけでは解消しないため、直接参照して版を固定する。
+      依存元が修正版を要求するようになったら、この参照は消してよい。
+    -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/BluePrompt/BluePrompt.fsproj" />
   </ItemGroup>
 </Project>
