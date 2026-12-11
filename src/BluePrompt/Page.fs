@@ -46,7 +46,7 @@ exception SnapshotNotFound of directory: IAbsoluteDirectoryPath with
 exception SnapshotDirectoryUnexpected of directory: IAbsoluteDirectoryPath with
     override this.Message =
         $"スナップショットではないディレクトリなので書き込みません: %s{this.directory.PathDisplay}"
-        + "\n取り直しはこのディレクトリを丸ごと入れ替えるので、スナップショットだけを置くディレクトリを指してください"
+        + "\n全てのページの取り直しはこのディレクトリを丸ごと入れ替えるので、スナップショットだけを置くディレクトリを指してください"
 
 /// スナップショットの索引を読めない時のファイルと理由。
 /// 索引の形が変わった後に、古い形のスナップショットを読むと起きる。
