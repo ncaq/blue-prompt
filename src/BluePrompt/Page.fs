@@ -312,9 +312,33 @@ let private store
                   FetchedAt = fetchedAt })
     }
 
+/// 既存のスナップショットをpreviousへ退けて、stagingを入れ替わりに置き、previousを消す。
+/// 退けた後の置き換えに失敗すると、スナップショットが無い状態で終わるので、
+/// previousを元の名前へ戻してから失敗を伝える。
+/// 置き換えた後は更新が済んでいるので、previousを消せなくても警告に留める。
+/// 失敗として報告すると、取り直しをやり直す必要があるように見えてしまう。
+let private swapIn
+    (snapshot: IAbsoluteDirectoryPath)
+    (staging: IAbsoluteDirectoryPath)
+    (previous: IAbsoluteDirectoryPath)
+    : unit =
+    Directory.Move(snapshot.PathExport, previous.PathExport)
+
+    try
+        Directory.Move(staging.PathExport, snapshot.PathExport)
+    with _ ->
+        Directory.Move(previous.PathExport, snapshot.PathExport)
+        reraise ()
+
+    try
+        previous.Delete(recursive = true)
+    with error ->
+        eprintfn $"前のスナップショットを消せませんでした: %s{previous.PathDisplay}: %s{error.Message}"
+
 /// スナップショットを、urlsのページだけを持つものへ丸ごと取り直す。
 /// 全てのページを一時ディレクトリへ取り終えてから入れ替えるので、
-/// 途中で失敗しても古いスナップショットがそのまま残り、古いページと新しいページが混ざらない。
+/// 取得や入れ替えに失敗しても古いスナップショットがそのまま残り、古いページと新しいページが混ざらない。
+/// 入れ替えた後に古いスナップショットを消せなかった時は、警告を出して成功にする。
 /// urlsに無いページは、入れ替えでスナップショットから消える。
 /// 入れ替えるディレクトリが空でもスナップショットでもなければ、
 /// 取りに行く前にSnapshotDirectoryUnexpectedで止める。
@@ -344,10 +368,7 @@ let refreshAll (settings: Settings) (urls: Uri list) : Task<unit> =
             do! writeIndex staging index
 
             if snapshot.Exists then
-                let previous = sibling "previous"
-                Directory.Move(snapshot.PathExport, previous.PathExport)
-                Directory.Move(staging.PathExport, snapshot.PathExport)
-                previous.Delete(recursive = true)
+                swapIn snapshot staging (sibling "previous")
             else
                 Directory.Move(staging.PathExport, snapshot.PathExport)
         finally
