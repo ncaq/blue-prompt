@@ -149,6 +149,22 @@ wikiruのページからは作れない事情は、
 生成では作れません。
 書き手が発言の本文と一緒に書きます。
 
+# キャッシュのリポジトリ
+
+キャッシュディレクトリ(`$XDG_CACHE_HOME/blue-prompt`)は、
+このリポジトリとは別のGitリポジトリ(<https://forgejo.ncaq.net/ncaq/blue-prompt-cache>)です。
+wikiruとdanbooruのスナップショットや、立ち絵と見た目の記述が、
+取り直しや書かせ直しでどう変わったのかを差分で見るために置いています。
+
+キャッシュのリポジトリは、コミットとpushの決まりの例外です。
+確認を取らずにコミットして、`master`へ直接pushして構いません。
+キャッシュを書き換えるコマンド(`wikiru refresh`や`blue-prompt-appearance`の`refresh`、`portrait`、`describe`)を実行した後は、
+キャッシュのリポジトリでコミットしてpushしてください。
+詳しい決まりは、キャッシュのリポジトリの`AGENTS.md`にあります。
+
+この例外はキャッシュのリポジトリだけのもので、
+このリポジトリのコミットとpushの決まりは変わりません。
+
 # スキルの呼び出し制御
 
 `plugins/jp-wikiru-bluearchive/`配下のナレッジのスキルは、
