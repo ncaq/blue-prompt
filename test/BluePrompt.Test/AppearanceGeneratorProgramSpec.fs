@@ -10,6 +10,7 @@ let private parser = ArgumentParser.Create<Program.RootCommand.Args>()
 let private commands: (string * string list) list =
     [ "refresh", [ "refresh"; "--name"; "yuuka-track" ]
       "generate", [ "generate"; "--root"; "."; "--threshold"; "0.4" ]
+      "portrait", [ "portrait"; "--root"; "."; "--name"; "yuuka-track" ]
       "survey", [ "survey"; "--threshold"; "0.4"; "--top"; "10" ] ]
 
 /// パースの結果を、表のコマンド名と突き合わせられる文字列にする。
@@ -17,6 +18,7 @@ let private parsedName (argv: string list) : string =
     match (parser.ParseCommandLine(Array.ofList argv)).GetSubCommand() with
     | Program.RootCommand.Refresh _ -> "refresh"
     | Program.RootCommand.Generate _ -> "generate"
+    | Program.RootCommand.Portrait _ -> "portrait"
     | Program.RootCommand.Survey _ -> "survey"
 
 [<Fact>]

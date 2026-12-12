@@ -35,6 +35,7 @@
     <Compile Include="ManifestSpec.fs" />
     <Compile Include="AppearanceTargetSpec.fs" />
     <Compile Include="AppearanceSourceSpec.fs" />
+    <Compile Include="PortraitSpec.fs" />
     <Compile Include="ProgramSpec.fs" />
     <Compile Include="AppearanceGeneratorProgramSpec.fs" />
   </ItemGroup>

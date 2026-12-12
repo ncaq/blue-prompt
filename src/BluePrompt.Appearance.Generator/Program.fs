@@ -49,6 +49,22 @@ module Generate =
                 | Root _ -> "生成物のプロジェクトの場所の基準にするリポジトリのルート。"
                 | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
 
+/// 立ち絵を取得するコマンドの引数。
+/// 名前を渡さなければ全ての生徒と衣装の立ち絵を取り、渡せばその対象だけを取る。
+module PortraitArgs =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
+    type Args =
+        | [<ExactlyOnce>] Root of directory: string
+        | Name of name: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Root _ -> "生徒個別スキルのskill.jsonの場所の基準にするリポジトリのルート。"
+                | Name _ ->
+                    "立ち絵を取る対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
+                    + "繰り返せる。省略すると全ての生徒と衣装の立ち絵を取る。"
+
 // CliPrefixを型へ適用するとArguが用意するヘルプのフラグからも接頭辞が落ちるため、
 // サブコマンドの階層でも`--help`が通るように明示する。
 // 並びは、取り込みから書き出しへの流れの順で、生成物を作らない確認用を末尾へ置く。
@@ -57,6 +73,7 @@ module RootCommand =
     type Args =
         | Refresh of ParseResults<Refresh.Args>
         | Generate of ParseResults<Generate.Args>
+        | Portrait of ParseResults<PortraitArgs.Args>
         | Survey of ParseResults<Survey.Args>
 
         interface IArgParserTemplate with
@@ -68,6 +85,8 @@ module RootCommand =
                 | Generate _ ->
                     "danbooruのスナップショットを全て見た目として読み、"
                     + "1つの姿につき1つのF#のソースと、名前から見た目を引く索引を、生成物のプロジェクトへ書き出す。"
+                | Portrait _ ->
+                    "生徒個別スキルのskill.jsonが持つURLから立ち絵を取って、見た目ごとの作業ディレクトリへ置く。" + "取得済みの立ち絵は取り直さない。"
                 | Survey _ ->
                     "danbooruのスナップショットを全て見た目として読み、" + "枠へ入れたタグと、読めなかったタグと、枠を決められなかったタグを集計する。"
 
@@ -164,6 +183,47 @@ let private runGenerate (sub: ParseResults<Generate.Args>) : int =
 
     0
 
+/// 立ち絵を取って、進み具合と、取った件数と飛ばした件数を表示する。
+let private runPortrait (sub: ParseResults<PortraitArgs.Args>) : int =
+    let all =
+        Portrait.targets
+            (sub.PostProcessResult(PortraitArgs.Root, Paths.resolveDirectory))
+            Roster.students
+
+    let targets =
+        match sub.GetResults PortraitArgs.Name with
+        | [] -> all
+        | names ->
+            names
+            |> List.map (fun name ->
+                match all |> List.tryFind (fun target -> target.Name = name) with
+                | Some target -> target
+                | None -> sub.Raise $"%s{name}という名前の対象は生徒の一覧にありません。")
+
+    let directory = Portrait.defaultDirectory ()
+
+    // 取得済みの対象は1件ずつ表示しない。全件を取り直さずに実行した時に、件数分の行が流れるため。
+    let progress (target: Portrait.Target) (outcome: Portrait.Outcome) : unit =
+        match outcome with
+        | Portrait.Fetched -> printfn $"%s{target.Name}: 取得"
+        | Portrait.Skipped -> ()
+
+    use http = new System.Net.Http.HttpClient()
+
+    let results =
+        (Portrait.refresh http directory progress targets).GetAwaiter().GetResult()
+
+    let fetched =
+        results
+        |> List.filter (fun (_, outcome) -> outcome = Portrait.Fetched)
+        |> List.length
+
+    let skipped = results.Length - fetched
+    printfn $"立ち絵: %d{results.Length}件中取得%d{fetched}件、取得済み%d{skipped}件"
+    printfn $"置き場所: %s{directory.PathDisplay}"
+
+    0
+
 let private runSurvey (sub: ParseResults<Survey.Args>) : int =
     let threshold = sub.GetResult(Survey.Threshold, defaultValue = defaultThreshold)
     let top = sub.GetResult(Survey.Top, defaultValue = defaultTop)
@@ -208,6 +268,7 @@ let main argv =
             match (parser.ParseCommandLine argv).GetSubCommand() with
             | RootCommand.Refresh args -> runRefresh args
             | RootCommand.Generate args -> runGenerate args
+            | RootCommand.Portrait args -> runPortrait args
             | RootCommand.Survey args -> runSurvey args
     with
     | :? ArguParseException as e ->
@@ -224,3 +285,8 @@ let main argv =
     | Danbooru.RequestError _ as e -> reportMessage e
     | DanbooruSnapshot.SnapshotNotFound _ as e -> reportMessage e
     | Source.ModuleNameConflict _ as e -> reportMessage e
+    // 立ち絵の取得の失敗も、どの対象の何が無いのかがメッセージに載っている。
+    | Portrait.SkillJsonNotFound _ as e -> reportMessage e
+    | Portrait.PortraitNotFound _ as e -> reportMessage e
+    | Portrait.PortraitFormatUnsupported _ as e -> reportMessage e
+    | Portrait.RequestError _ as e -> reportMessage e

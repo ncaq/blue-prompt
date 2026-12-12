@@ -622,6 +622,31 @@ role-playスキルの本文の衣装ごとの節へ載せます。
 blue-prompt-appearance survey
 ```
 
+### 立ち絵の取得
+
+見た目を文章で書かせる時の入力にする立ち絵を、
+wikiruから取って、見た目ごとの作業ディレクトリへ置きます。
+立ち絵のURLは、生徒個別スキルのskill.jsonの基本情報から読みます。
+
+```console
+blue-prompt-appearance portrait --root .
+```
+
+一部だけを取る時は、対象の名前を渡します。
+
+```console
+blue-prompt-appearance portrait --root . --name yuuka --name yuuka-track
+```
+
+取得済みの立ち絵は取り直さないので、途中で止まっても続きから再開できます。
+取り直したい時は、作業ディレクトリの立ち絵のファイルを消してから実行してください。
+wikiruへは接続を使い回して1件ずつ、
+前の応答を受け取り終えてから次を取りに行きます。
+
+作業ディレクトリは`$XDG_CACHE_HOME/blue-prompt/appearance/<対象の名前>/`で、
+立ち絵は`portrait.png`のように、URLの拡張子を保った名前で置きます。
+環境変数`BLUE_PROMPT_APPEARANCE_WORK`でディレクトリを指定すると、そちらを使います。
+
 ### 一括更新
 
 `src/BluePrompt/Manifest.fs`に書いた対象と、

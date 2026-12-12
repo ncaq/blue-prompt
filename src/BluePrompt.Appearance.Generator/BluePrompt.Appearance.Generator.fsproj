@@ -16,8 +16,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Cache.fs" />
     <Compile Include="Danbooru.fs" />
     <Compile Include="DanbooruSnapshot.fs" />
+    <Compile Include="Portrait.fs" />
     <Compile Include="Target.fs" />
     <Compile Include="Survey.fs" />
     <Compile Include="Source.fs" />

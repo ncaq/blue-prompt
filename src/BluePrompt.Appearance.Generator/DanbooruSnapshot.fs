@@ -38,19 +38,7 @@ let directoryVariable = "BLUE_PROMPT_DANBOORU_SNAPSHOT"
 /// 環境変数で指していればそこを、無ければXDG Base Directoryのキャッシュの下を使う。
 /// 取り直せば得られるものなので、wikiruのスナップショットと同じくリポジトリへは置かない。
 let defaultDirectory () : IAbsoluteDirectoryPath =
-    match Environment.GetEnvironmentVariable directoryVariable with
-    | Str.NonEmpty directory -> Paths.resolveDirectory directory
-    | Str.NullOrEmpty ->
-        let cacheHome =
-            match Environment.GetEnvironmentVariable "XDG_CACHE_HOME" with
-            | Str.NonEmpty directory -> Paths.resolveDirectory directory
-            | Str.NullOrEmpty ->
-                Paths.resolveDirectory (
-                    Environment.GetFolderPath Environment.SpecialFolder.UserProfile
-                )
-                + Paths.parseRelativeDirectory ".cache"
-
-        cacheHome + Paths.parseRelativeDirectory "blue-prompt/danbooru"
+    Cache.directory directoryVariable "danbooru"
 
 /// 対象の名前からスナップショットのファイルのパスを決める。
 let path (directory: IAbsoluteDirectoryPath) (name: string) : IAbsoluteFilePath =
