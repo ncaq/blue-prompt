@@ -111,7 +111,7 @@ let private upToDate
 
 /// 立ち絵を読む。取得されていなければ、取得のコマンドを伝えて止まる。
 let private readPortrait (directory: IAbsoluteDirectoryPath) (name: string) : Task<byte array> =
-    match Portrait.existing directory name with
+    match Portrait.existing Portrait.Standing directory name with
     | Some file -> File.ReadAllBytesAsync file.PathExport
     | None -> raise (PortraitMissing name)
 

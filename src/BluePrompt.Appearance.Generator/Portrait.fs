@@ -131,9 +131,64 @@ let url (costume: Costume.Costume) : Uri option =
             portraitInBlocks blocks
         | _ -> None)
 
-/// 立ち絵のファイルの、拡張子を除いた名前。
+/// プロフィールの表で、ちびキャラの行の見出しになっている文字。
 [<Literal>]
-let private stem = "portrait"
+let private chibiKey = "ちびキャラ"
+
+/// 汎用の木のままの基本情報から、最初のちびキャラのURLを探す。
+/// プロフィールの表の、行の見出しが「ちびキャラ」の行が持つ画像である。
+/// 立ち絵と同じく、タブの中身まで降りて、先頭のタブのものを取る。
+let rec private chibiInBlocks (blocks: Block list) : Uri option =
+    blocks
+    |> List.tryPick (fun block ->
+        match block with
+        | Items groups ->
+            groups
+            |> List.tryPick (fun group ->
+                group.Items
+                |> List.tryPick (fun row ->
+                    match row with
+                    | Key key :: values when (plainText key.Inlines).Trim() = chibiKey ->
+                        values
+                        |> List.tryPick (fun part ->
+                            match part with
+                            | Value(_, content) -> firstImage content.Inlines
+                            | Key _ -> None)
+                    | _ -> None))
+        | Tabs panels -> panels |> List.tryPick (snd >> chibiInBlocks)
+        | _ -> None)
+
+/// 衣装からちびキャラのURLを取り出す。ちびキャラを持たない衣装ではNone。
+/// ちびキャラは、基本情報のプロフィールの表の「ちびキャラ」の項目が持つ。
+/// 立ち絵とは画風の違う、同じ衣装の公式の画像で、立ち絵の1枚では紛らわしい所を確かめる資料になる。
+let chibiUrl (costume: Costume.Costume) : Uri option =
+    costume.Sections
+    |> List.tryPick (fun section ->
+        match section.Content with
+        | Costume.Basic basic ->
+            basic.Profile
+            |> List.tryPick (fun entry ->
+                if (plainText entry.Key).Trim() = chibiKey then
+                    firstImage entry.Value
+                else
+                    None)
+        | Costume.Other(blocks, _) when (plainText section.Title).Trim() = basicTitle ->
+            chibiInBlocks blocks
+        | _ -> None)
+
+/// 取ってくる画像の種類。
+[<Struct>]
+type Kind =
+    /// 立ち絵。
+    | Standing
+    /// ちびキャラ。
+    | Chibi
+
+/// 画像のファイルの、拡張子を除いた名前。
+let private stem (kind: Kind) : string =
+    match kind with
+    | Standing -> "portrait"
+    | Chibi -> "chibi"
 
 /// 中身の先頭のシグネチャから、画像の形式の拡張子を決める。画像と分からなければNone。
 ///
@@ -166,53 +221,65 @@ let extension (content: byte array) : string option =
 /// 取ってきた中身から、保存するファイルの名前を決める。
 /// 画像を読む側が形式を拡張子から決めるので、画像と分からない中身なら止める。
 /// mediaTypeは応答が申告したメディアタイプで、止めた時の報告にだけ使う。
-let fileName (source: Uri) (mediaType: string) (content: byte array) : IRelativeFilePath =
+let fileName
+    (kind: Kind)
+    (source: Uri)
+    (mediaType: string)
+    (content: byte array)
+    : IRelativeFilePath =
     match extension content with
-    | Some extension -> Paths.parseRelativeFile (stem + extension)
+    | Some extension -> Paths.parseRelativeFile (stem kind + extension)
     | None -> raise (PortraitFormatUnsupported(source, mediaType))
 
-/// 作業ディレクトリにある取得済みの立ち絵。無ければNone。
-let existing (directory: IAbsoluteDirectoryPath) (name: string) : IAbsoluteFilePath option =
+/// 作業ディレクトリにある取得済みの画像。無ければNone。
+let existing
+    (kind: Kind)
+    (directory: IAbsoluteDirectoryPath)
+    (name: string)
+    : IAbsoluteFilePath option =
     let work = workDirectory directory name
 
     if work.Exists then
-        work.GetChildFiles $"%s{stem}.*" |> Seq.tryHead
+        work.GetChildFiles $"%s{stem kind}.*" |> Seq.tryHead
     else
         None
 
-/// 対象1つの結果。
+/// 画像1つの結果。
 [<Struct>]
 type Outcome =
     /// wikiruから取って保存した。
     | Fetched
     /// 取得済みだったので取りに行かなかった。
     | Skipped
+    /// その衣装のページが持っていなかった。ちびキャラにだけ起きる。
+    | Absent
 
-/// skill.jsonを読んで立ち絵のURLを取り出す。
-let private readUrl (target: Target) : Task<Uri> =
+/// 対象1つの結果。
+[<Struct>]
+type Outcomes = { Portrait: Outcome; Chibi: Outcome }
+
+/// skill.jsonを衣装として読む。
+let private readCostume (target: Target) : Task<Costume.Costume> =
     task {
         if not target.SkillJson.Exists then
             raise (SkillJsonNotFound target.SkillJson)
 
         let! json = File.ReadAllTextAsync target.SkillJson.PathExport
-        let costume = JsonCodec.deserialize<Costume.Costume> json
-
-        return
-            url costume
-            |> Option.defaultWith (fun () -> raise (PortraitNotFound costume.PageName))
+        return JsonCodec.deserialize<Costume.Costume> json
     }
 
-/// 立ち絵を1つ取って、作業ディレクトリへ保存する。
+/// 画像を1つ取って、作業ディレクトリへ保存する。
 /// 途中で失敗した時に壊れたファイルが取得済みとして残らないように、
-/// 別の名前で書き終えてから立ち絵の名前へ移す。
-let private fetch
+/// 別の名前で書き終えてから画像の名前へ移す。
+let private download
     (http: HttpClient)
     (directory: IAbsoluteDirectoryPath)
-    (target: Target)
+    (name: string)
+    (kind: Kind)
+    (source: Uri)
     : Task<unit> =
     task {
-        let! source = readUrl target
-        let work = workDirectory directory target.Name
+        let work = workDirectory directory name
         let partial = work + Paths.parseRelativeFile "download.partial"
         use! response = http.GetAsync source
 
@@ -226,7 +293,7 @@ let private fetch
             |> Option.defaultValue ""
 
         let! bytes = response.Content.ReadAsByteArrayAsync()
-        let file = work + fileName source mediaType bytes
+        let file = work + fileName kind source mediaType bytes
         work.Create()
         do! File.WriteAllBytesAsync(partial.PathExport, bytes)
         File.Move(partial.PathExport, file.PathExport, overwrite = true)
@@ -239,27 +306,54 @@ let private fetch
 /// 同じHttpClientを使い回すので、接続は張り直さずに再利用される。
 /// 取るのは静的な画像で、相手の応答の速さがそのまま取得の速さの上限になるため。
 /// progressは1件終わるたびに呼ばれる。
+///
+/// 立ち絵と一緒に、ちびキャラも取る。
+/// 立ち絵は全ての衣装が持つはずのものなので、無ければ止まる。
+/// ちびキャラは持たない衣装があっても構わないので、無ければ無かったことだけを結果に残して進む。
 let refresh
     (http: HttpClient)
     (directory: IAbsoluteDirectoryPath)
-    (progress: Target -> Outcome -> unit)
+    (progress: Target -> Outcomes -> unit)
     (targets: Target list)
-    : Task<(Target * Outcome) list> =
+    : Task<(Target * Outcomes) list> =
+    /// 画像を1つ取る。取得済みなら取りに行かず、URLが無ければ無かったことを返す。
+    let fetch (target: Target) (kind: Kind) (source: Uri option) : Task<Outcome> =
+        task {
+            match existing kind directory target.Name, source with
+            | Some _, _ -> return Skipped
+            | None, None -> return Absent
+            | None, Some source ->
+                do! download http directory target.Name kind source
+                return Fetched
+        }
+
+    /// 立ち絵のURL。立ち絵の無い衣装は、ページの読み方が合っていないので止める。
+    let portraitUrl (costume: Costume.Costume) : Uri option =
+        match url costume with
+        | Some source -> Some source
+        | None -> raise (PortraitNotFound costume.PageName)
+
     task {
         let results = ResizeArray()
 
         for target in targets do
-            let! outcome =
+            let! outcomes =
                 task {
-                    if (existing directory target.Name).IsSome then
-                        return Skipped
+                    let present (kind: Kind) : bool =
+                        (existing kind directory target.Name).IsSome
+
+                    // どちらも取得済みなら、skill.jsonも読まない。
+                    if present Standing && present Chibi then
+                        return { Portrait = Skipped; Chibi = Skipped }
                     else
-                        do! fetch http directory target
-                        return Fetched
+                        let! costume = readCostume target
+                        let! portrait = fetch target Standing (portraitUrl costume)
+                        let! chibi = fetch target Chibi (chibiUrl costume)
+                        return { Portrait = portrait; Chibi = chibi }
                 }
 
-            progress target outcome
-            results.Add(target, outcome)
+            progress target outcomes
+            results.Add(target, outcomes)
 
         return List.ofSeq results
     }

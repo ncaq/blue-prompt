@@ -107,7 +107,9 @@ module RootCommand =
                     "danbooruのスナップショットを全て見た目として読み、"
                     + "1つの姿につき1つのF#のソースと、名前から見た目を引く索引を、生成物のプロジェクトへ書き出す。"
                 | Portrait _ ->
-                    "生徒個別スキルのskill.jsonが持つURLから立ち絵を取って、見た目ごとの作業ディレクトリへ置く。" + "取得済みの立ち絵は取り直さない。"
+                    "生徒個別スキルのskill.jsonが持つURLから立ち絵とちびキャラを取って、"
+                    + "見た目ごとの作業ディレクトリへ置く。"
+                    + "取得済みの画像は取り直さない。"
                 | Describe _ ->
                     "立ち絵をOllamaのモデルへ見せて、見えているものを文章で書かせる。"
                     + "出力は見た目ごとの作業ディレクトリへ、モデルごとに別のファイルとして置く。"
@@ -208,7 +210,7 @@ let private runGenerate (sub: ParseResults<Generate.Args>) : int =
 
     0
 
-/// 立ち絵を取って、進み具合と、取った件数と飛ばした件数を表示する。
+/// 立ち絵とちびキャラを取って、進み具合と、取った件数と飛ばした件数を表示する。
 let private runPortrait (sub: ParseResults<PortraitArgs.Args>) : int =
     let all =
         Portrait.targets
@@ -227,25 +229,37 @@ let private runPortrait (sub: ParseResults<PortraitArgs.Args>) : int =
 
     let directory = Portrait.defaultDirectory ()
 
-    // 取得済みの対象は1件ずつ表示しない。全件を取り直さずに実行した時に、件数分の行が流れるため。
-    let progress (target: Portrait.Target) (outcome: Portrait.Outcome) : unit =
-        match outcome with
-        | Portrait.Fetched -> printfn $"%s{target.Name}: 取得"
-        | Portrait.Skipped -> ()
+    // 取ったものだけを1件ずつ表示する。全件を取り直さずに実行した時に、件数分の行が流れるため。
+    let progress (target: Portrait.Target) (outcomes: Portrait.Outcomes) : unit =
+        if outcomes.Portrait = Portrait.Fetched then
+            printfn $"%s{target.Name}: 立ち絵を取得"
+
+        if outcomes.Chibi = Portrait.Fetched then
+            printfn $"%s{target.Name}: ちびキャラを取得"
 
     use http = new System.Net.Http.HttpClient()
 
     let results =
         (Portrait.refresh http directory progress targets).GetAwaiter().GetResult()
 
-    let fetched =
-        results
-        |> List.filter (fun (_, outcome) -> outcome = Portrait.Fetched)
-        |> List.length
+    /// 画像の種類ごとの集計の1行。
+    let summary (label: string) (select: Portrait.Outcomes -> Portrait.Outcome) : string =
+        let count (outcome: Portrait.Outcome) : int =
+            results
+            |> List.filter (fun (_, outcomes) -> select outcomes = outcome)
+            |> List.length
 
-    let skipped = results.Length - fetched
-    printfn $"立ち絵: %d{results.Length}件中取得%d{fetched}件、取得済み%d{skipped}件"
+        $"%s{label}: %d{results.Length}件中取得%d{count Portrait.Fetched}件、"
+        + $"取得済み%d{count Portrait.Skipped}件、無し%d{count Portrait.Absent}件"
+
+    stdout.WriteLine(summary "立ち絵" _.Portrait)
+    stdout.WriteLine(summary "ちびキャラ" _.Chibi)
     printfn $"置き場所: %s{directory.PathDisplay}"
+
+    // ちびキャラを持たない衣装は、取り直しても変わらないので、名前を挙げて知らせるだけにする。
+    for target, outcomes in results do
+        if outcomes.Chibi = Portrait.Absent then
+            printfn $"ちびキャラの無い対象: %s{target.Name}"
 
     0
 
