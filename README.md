@@ -784,3 +784,12 @@ blue-prompt open-webui sync --model <モデル定義ディレクトリ> --base-u
   [--base-model-id <id>] [--api-key-file <パス>] \
   [--knowledge <ディレクトリ>] [--rag-template-file <パス>]
 ```
+
+登録先へ書き込んだ項目だけを1行ずつ表示して、
+変更の無い項目は表示しません。
+最後に、対象の総数と書き込んだ件数を1行で表示します。
+この行が出ていれば、同期は最後まで走っています。
+
+```text
+同期完了: Model 152件中変更0件、Knowledge 336件中変更0件、RAGテンプレート変更なし
+```
