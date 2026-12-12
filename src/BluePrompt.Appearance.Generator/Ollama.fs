@@ -113,6 +113,9 @@ let private attempts: Options list =
           ContextLength = contextLength
           OutputLimit = outputLimit })
 
+/// ベースURLから、文章を書かせる要求の先のURLを作る。
+let chatUri (baseUri: Uri) : Uri = Uri(baseUri, "/api/chat")
+
 /// 画像を1枚見せて、文章を1回書かせる。
 let private chat
     (http: HttpClient)
@@ -123,7 +126,7 @@ let private chat
     (options: Options)
     : Task<string> =
     task {
-        let url = Uri(baseUri, "/api/chat")
+        let url = chatUri baseUri
 
         let body: ChatRequest =
             { Model = model

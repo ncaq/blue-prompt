@@ -18,6 +18,15 @@ let private model = "gemma4-31b-mtp:q4_k_m"
 /// 立ち絵の中身として渡すバイト列。
 let private imageBytes: byte array = [| 1uy; 2uy; 3uy |]
 
+[<Theory>]
+[<InlineData("http://localhost:11434", "http://localhost:11434/api/chat")>]
+[<InlineData("http://localhost:11434/", "http://localhost:11434/api/chat")>]
+[<InlineData("http://host/ollama", "http://host/ollama/api/chat")>]
+[<InlineData("http://host/ollama/", "http://host/ollama/api/chat")>]
+let ``要求の先のURLはベースURLのパスを保つ`` (baseUrl: string, expected: string) =
+    // リバースプロキシの配下に置いたOllamaは、ベースURLがパスを持つ。
+    Assert.Equal(Uri expected, Ollama.chatUri (Uri baseUrl))
+
 [<Fact>]
 let ``Ollamaへは指示と立ち絵を1件のメッセージとして送り、本文だけを受け取る`` () : Task =
     task {
