@@ -76,7 +76,9 @@ wikiruへ取りに行くのは`wikiru refresh`だけです。
 既存のナレッジをwikiの今の内容でまとめて更新する時は、
 リポジトリルートで以下を実行します。
 `wikiru refresh`でスナップショットを取り直し、
-`wikiru all`で`src/BluePrompt/Manifest.fs`に書いた対象をスナップショットから並列に書き出して、
+`wikiru all`で`src/BluePrompt/Manifest.fs`に書いた対象と、
+`src/BluePrompt.Shared/Roster.fs`の生徒の一覧から導いた対象を、
+スナップショットから並列に書き出して、
 最後に`nix fmt`を1回だけ掛けます。
 `blue-prompt`はdevShellが置くコマンドで、
 手元のソースをReleaseでビルドして起動します。
