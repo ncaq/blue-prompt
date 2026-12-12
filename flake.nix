@@ -65,7 +65,7 @@
       # その経路では一緒に配られる。
       # 読ませる意味は無いが害も無いので許容している。
       #
-      # F#側で同じ名前を持つのはsrc/BluePrompt/SkillFile.fsで、
+      # F#側で同じ名前を持つのはsrc/BluePrompt.Shared/SkillFile.fsで、
       # Nixへ定数を渡す手段が無いので重複は仕組み上残る。
       # どちらかの名前を変える時はもう片方も直す。
       nonSkillNames = [
