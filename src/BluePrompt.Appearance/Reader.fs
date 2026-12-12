@@ -225,7 +225,7 @@ let private slots: Slot list =
           whole (fun part ->
               { part with
                   Layering = append value part.Layering }))
-      slot "光輪" halo (fun value ->
+      slot "ヘイロー" halo (fun value ->
           head (fun part ->
               { part with
                   Halo = append value part.Halo }))

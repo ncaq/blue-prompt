@@ -49,6 +49,42 @@ module Generate =
                 | Root _ -> "生成物のプロジェクトの場所の基準にするリポジトリのルート。"
                 | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
 
+/// 立ち絵を取得するコマンドの引数。
+/// 名前を渡さなければ全ての生徒と衣装の立ち絵を取り、渡せばその対象だけを取る。
+module PortraitArgs =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
+    type Args =
+        | [<ExactlyOnce>] Root of directory: string
+        | Name of name: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Root _ -> "生徒個別スキルのskill.jsonの場所の基準にするリポジトリのルート。"
+                | Name _ ->
+                    "立ち絵を取る対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
+                    + "繰り返せる。省略すると全ての生徒と衣装の立ち絵を取る。"
+
+/// モデルに見た目を文章で書かせるコマンドの引数。
+/// 名前を渡さなければ全ての生徒と衣装を回し、渡せばその対象だけを回す。
+module DescribeArgs =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
+    type Args =
+        | [<ExactlyOnce>] Root of directory: string
+        | [<ExactlyOnce>] Model of name: string
+        | Name of name: string
+        | [<Unique>] Base_Url of url: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Root _ -> "指示のファイルの場所の基準にするリポジトリのルート。"
+                | Model _ -> "書かせるOllamaのモデルの名前。画像を読めるモデルを渡す。"
+                | Name _ ->
+                    "書かせる対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
+                    + "繰り返せる。省略すると全ての生徒と衣装を回す。"
+                | Base_Url _ -> "OllamaのベースURL。省略するとhttp://localhost:11434。"
+
 // CliPrefixを型へ適用するとArguが用意するヘルプのフラグからも接頭辞が落ちるため、
 // サブコマンドの階層でも`--help`が通るように明示する。
 // 並びは、取り込みから書き出しへの流れの順で、生成物を作らない確認用を末尾へ置く。
@@ -57,6 +93,8 @@ module RootCommand =
     type Args =
         | Refresh of ParseResults<Refresh.Args>
         | Generate of ParseResults<Generate.Args>
+        | Portrait of ParseResults<PortraitArgs.Args>
+        | Describe of ParseResults<DescribeArgs.Args>
         | Survey of ParseResults<Survey.Args>
 
         interface IArgParserTemplate with
@@ -68,6 +106,14 @@ module RootCommand =
                 | Generate _ ->
                     "danbooruのスナップショットを全て見た目として読み、"
                     + "1つの姿につき1つのF#のソースと、名前から見た目を引く索引を、生成物のプロジェクトへ書き出す。"
+                | Portrait _ ->
+                    "生徒個別スキルのskill.jsonが持つURLから立ち絵とちびキャラを取って、"
+                    + "見た目ごとの作業ディレクトリへ置く。"
+                    + "取得済みの画像は取り直さない。"
+                | Describe _ ->
+                    "立ち絵をOllamaのモデルへ見せて、見えているものを文章で書かせる。"
+                    + "出力は見た目ごとの作業ディレクトリへ、モデルごとに別のファイルとして置く。"
+                    + "今の入力から作った出力が既にある見た目は書かせない。"
                 | Survey _ ->
                     "danbooruのスナップショットを全て見た目として読み、" + "枠へ入れたタグと、読めなかったタグと、枠を決められなかったタグを集計する。"
 
@@ -164,6 +210,124 @@ let private runGenerate (sub: ParseResults<Generate.Args>) : int =
 
     0
 
+/// 立ち絵とちびキャラを取って、進み具合と、取った件数と飛ばした件数を表示する。
+let private runPortrait (sub: ParseResults<PortraitArgs.Args>) : int =
+    let all =
+        Portrait.targets
+            (sub.PostProcessResult(PortraitArgs.Root, Paths.resolveDirectory))
+            Roster.students
+
+    let targets =
+        match sub.GetResults PortraitArgs.Name with
+        | [] -> all
+        | names ->
+            names
+            |> List.map (fun name ->
+                match all |> List.tryFind (fun target -> target.Name = name) with
+                | Some target -> target
+                | None -> sub.Raise $"%s{name}という名前の対象は生徒の一覧にありません。")
+
+    let directory = Portrait.defaultDirectory ()
+
+    // 取ったものだけを1件ずつ表示する。全件を取り直さずに実行した時に、件数分の行が流れるため。
+    let progress (target: Portrait.Target) (outcomes: Portrait.Outcomes) : unit =
+        if outcomes.Portrait = Portrait.Fetched then
+            printfn $"%s{target.Name}: 立ち絵を取得"
+
+        if outcomes.Chibi = Portrait.Fetched then
+            printfn $"%s{target.Name}: ちびキャラを取得"
+
+    use http = new System.Net.Http.HttpClient()
+
+    let results =
+        (Portrait.refresh http directory progress targets).GetAwaiter().GetResult()
+
+    /// 画像の種類ごとの集計の1行。
+    let summary (label: string) (select: Portrait.Outcomes -> Portrait.Outcome) : string =
+        let count (outcome: Portrait.Outcome) : int =
+            results
+            |> List.filter (fun (_, outcomes) -> select outcomes = outcome)
+            |> List.length
+
+        $"%s{label}: %d{results.Length}件中取得%d{count Portrait.Fetched}件、"
+        + $"取得済み%d{count Portrait.Skipped}件、無し%d{count Portrait.Absent}件"
+
+    stdout.WriteLine(summary "立ち絵" _.Portrait)
+    stdout.WriteLine(summary "ちびキャラ" _.Chibi)
+    printfn $"置き場所: %s{directory.PathDisplay}"
+
+    // ちびキャラを持たない衣装は、取り直しても変わらないので、名前を挙げて知らせるだけにする。
+    for target, outcomes in results do
+        if outcomes.Chibi = Portrait.Absent then
+            printfn $"ちびキャラの無い対象: %s{target.Name}"
+
+    0
+
+/// リポジトリのルートから見た、立ち絵を見て書く時の指示のファイル。
+let private describePrompt = Paths.parseRelativeFile "prompt/appearance/describe.md"
+
+/// モデルに見た目を文章で書かせて、進み具合と、書かせた件数と飛ばした件数を表示する。
+let private runDescribe (sub: ParseResults<DescribeArgs.Args>) : int =
+    let root = sub.PostProcessResult(DescribeArgs.Root, Paths.resolveDirectory)
+    let model = sub.GetResult DescribeArgs.Model
+
+    let baseUri =
+        sub.TryPostProcessResult(DescribeArgs.Base_Url, System.Uri)
+        |> Option.defaultValue Ollama.defaultBaseUri
+
+    let all = Roster.students |> List.map Roster.slug
+
+    let names =
+        match sub.GetResults DescribeArgs.Name with
+        | [] -> all
+        | names ->
+            names
+            |> List.map (fun name ->
+                if List.contains name all then
+                    name
+                else
+                    sub.Raise $"%s{name}という名前の対象は生徒の一覧にありません。")
+
+    let directory = Portrait.defaultDirectory ()
+
+    let progress (name: string) (outcome: Describe.Outcome) : unit =
+        match outcome with
+        | Describe.Described -> printfn $"%s{name}: 記述"
+        | Describe.Skipped -> ()
+        | Describe.Failed reason -> eprintfn $"%s{name}: 失敗 %s{reason}"
+
+    use http = Ollama.connect ()
+
+    let results =
+        (task {
+            let! prompt = System.IO.File.ReadAllTextAsync (root + describePrompt).PathExport
+
+            return!
+                Describe.describe
+                    (Ollama.describeImage http baseUri model)
+                    model
+                    prompt
+                    directory
+                    progress
+                    names
+        })
+            .GetAwaiter()
+            .GetResult()
+
+    /// 結果がその種類だった対象の数。
+    let count (isKind: Describe.Outcome -> bool) : int =
+        results |> List.filter (snd >> isKind) |> List.length
+
+    let described = count ((=) Describe.Described)
+    let skipped = count ((=) Describe.Skipped)
+    let failed = results.Length - described - skipped
+
+    printfn $"%s{model}: %d{results.Length}件中記述%d{described}件、記述済み%d{skipped}件、失敗%d{failed}件"
+
+    printfn $"置き場所: %s{directory.PathDisplay}"
+    // 書けなかった見た目が残っている時は非0にする。もう一度実行すれば、残りだけが試される。
+    if failed = 0 then 0 else 1
+
 let private runSurvey (sub: ParseResults<Survey.Args>) : int =
     let threshold = sub.GetResult(Survey.Threshold, defaultValue = defaultThreshold)
     let top = sub.GetResult(Survey.Top, defaultValue = defaultTop)
@@ -208,6 +372,8 @@ let main argv =
             match (parser.ParseCommandLine argv).GetSubCommand() with
             | RootCommand.Refresh args -> runRefresh args
             | RootCommand.Generate args -> runGenerate args
+            | RootCommand.Portrait args -> runPortrait args
+            | RootCommand.Describe args -> runDescribe args
             | RootCommand.Survey args -> runSurvey args
     with
     | :? ArguParseException as e ->
@@ -224,3 +390,11 @@ let main argv =
     | Danbooru.RequestError _ as e -> reportMessage e
     | DanbooruSnapshot.SnapshotNotFound _ as e -> reportMessage e
     | Source.ModuleNameConflict _ as e -> reportMessage e
+    // 立ち絵の取得の失敗も、どの対象の何が無いのかがメッセージに載っている。
+    | Portrait.SkillJsonNotFound _ as e -> reportMessage e
+    | Portrait.PortraitNotFound _ as e -> reportMessage e
+    | Portrait.PortraitFormatUnsupported _ as e -> reportMessage e
+    | Portrait.RequestError _ as e -> reportMessage e
+    // 立ち絵が無くてモデルに書かせられない時も、足りないものと次にすることがメッセージに載っている。
+    // Ollamaへの要求の失敗はDescribe.describeが見た目ごとの結果にするので、ここへは届かない。
+    | Describe.PortraitMissing _ as e -> reportMessage e

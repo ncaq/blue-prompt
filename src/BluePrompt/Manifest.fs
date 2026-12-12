@@ -15,10 +15,6 @@ open BluePrompt.Roster
 /// 原因の例外だけではどの対象で落ちたのか分からないことがあるため、表示名を添える。
 exception GenerationFailed of name: string * error: exn
 
-/// ナレッジのスキルを置くディレクトリ。パスはリポジトリのルートからの相対。
-let private knowledgeSkillsDirectory: IRelativeDirectoryPath =
-    Paths.parseRelativeDirectory "plugins/jp-wikiru-bluearchive/skills"
-
 /// ナレッジのスキルのディレクトリ。パスはリポジトリのルートからの相対。
 let private knowledgeSkillDirectory (name: string) : IRelativeDirectoryPath =
     knowledgeSkillsDirectory + Paths.parseRelativeDirectory name
@@ -30,18 +26,6 @@ let private rolePlayDirectory: IRelativeDirectoryPath =
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson: IRelativeFilePath =
     knowledgeSkillDirectory "appellation" + Paths.parseRelativeFile "reference.json"
-
-/// 生徒個別のナレッジのスキル名。
-/// スキルはwikiruのページ1つ、つまり衣装1つごとに分かれるので、costumeを接頭辞にする。
-/// 素はcostume-<base>、衣装違いはcostume-<base>-<costume>。
-let studentSkillName (student: Student) : string =
-    match student.Costume with
-    | None -> $"costume-%s{student.Base}"
-    | Some costume -> $"costume-%s{student.Base}-%s{costume}"
-
-/// 生徒個別のナレッジのスキルのディレクトリ。パスはリポジトリのルートからの相対。
-let private studentSkillDirectory (student: Student) : IRelativeDirectoryPath =
-    knowledgeSkillDirectory (studentSkillName student)
 
 
 /// プレイアブルではない登場人物。

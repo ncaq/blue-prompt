@@ -27,7 +27,7 @@ module BluePrompt.Appearance.Type
 
 open BluePrompt.Appearance.Vocabulary
 
-/// 色。髪、瞳、光輪、衣服のどれにも同じ色の型を使う。
+/// 色。髪、瞳、ヘイロー、衣服のどれにも同じ色の型を使う。
 [<Struct>]
 type Color =
     | Black
@@ -76,7 +76,7 @@ let hairColor: Vocabulary<Color> =
 /// 瞳の色の語彙。`blue_eyes`
 let eyeColor: Vocabulary<Color> = ofUnion (colorNames >> withSuffix "_eyes")
 
-/// 色を持てるもの。光輪や首元の小物のように、種類と色の組で決まる値。
+/// 色を持てるもの。ヘイローや首元の小物のように、種類と色の組で決まる値。
 /// 正規の表記は色を前へ付けた`blue_necktie`の形になる。
 type Colored<'T> = { Kind: 'T; Color: Color option }
 
@@ -541,7 +541,7 @@ type Whole =
         Layering: Layering list
     }
 
-/// 光輪の形。
+/// ヘイローの形。
 [<Struct>]
 type HaloKind =
     | Halo
@@ -1070,7 +1070,7 @@ let headGear: Vocabulary<Garment<HeadGear>> =
 /// 髪は全体にかかる色と長さと質を先に、アホ毛や前髪のような部分を後に書く。
 type Head =
     {
-        /// 光輪。固有。頭より上に浮かんでいるので先頭に置く。
+        /// ヘイロー。固有。頭より上に浮かんでいるので先頭に置く。
         Halo: Colored<HaloKind> list
         /// 髪色。固有。語彙はhairColor。2色以上の髪は色を並べ、入り方を髪の配色に書く。
         HairColor: Color list
@@ -2203,7 +2203,7 @@ let inhumanPart: Vocabulary<InhumanPart> =
         | HeadFins -> names "head_fins" []
         | ExtraEyes -> names "extra_eyes" [])
 
-/// 機械の部位。機械の光輪や尾は、光輪や尾の枠の値として書く。
+/// 機械の部位。機械のヘイローや尾は、ヘイローや尾の枠の値として書く。
 [<Struct>]
 type MechanicalPart =
     | MechanicalArms

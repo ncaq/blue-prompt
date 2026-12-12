@@ -93,6 +93,7 @@ wikiの更新を取り込む時だけ、先に`blue-prompt wikiru refresh`でス
 スナップショットの無い対象が1つでもあると、見た目の生成は全体が止まります。
 生徒の一覧のスラッグから導いたタグの名前がdanbooruと食い違う時は、
 `src/BluePrompt.Appearance.Generator/Target.fs`の上書きの表へ足してください。
+足した衣装の見た目の文章も、後の「見た目の文章」の節の通りに書きます。
 
 見た目の生成器(`blue-prompt-appearance`)は、本体(`blue-prompt`)とは別の実行ファイルです。
 本体は生成した見た目のソースを参照して、role-playスキルの本文へ見た目を載せます。
@@ -148,6 +149,40 @@ wikiruのページからは作れない事情は、
 出典はwikiruではなくメインストーリーなので、
 生成では作れません。
 書き手が発言の本文と一緒に書きます。
+
+## 見た目の文章
+
+衣装ごとの姿を書いた日本語の文章を、
+スキルのディレクトリのappearance/へ1つ1つのMarkdownとして手で置きます。
+danbooruのタグは多くの絵に共通する特徴しか拾わないので、
+服の重なりや小物や左右のような、その衣装の姿はこちらが担います。
+
+ファイルの名前は対象の名前(`Roster.slug`)です。
+素の衣装は`yuuka.md`、衣装違いは`yuuka-track.md`になります。
+そのスキルの生徒の衣装ではない名前のファイルと、空のファイルは、エラーで止まります。
+
+文章は`prompt/appearance/integrate.md`の指示で書きます。
+資料にする立ち絵とモデルの記述は、
+`blue-prompt-appearance`の`portrait`と`describe`でキャッシュへ用意します。
+
+置いた後は、role-playスキルの本文を生成し直してください。
+本文の見た目の節へ、danbooruのタグの手前に載ります。
+
+# キャッシュのリポジトリ
+
+キャッシュディレクトリ(`$XDG_CACHE_HOME/blue-prompt`)は、
+このリポジトリとは別のGitリポジトリ(<https://forgejo.ncaq.net/ncaq/blue-prompt-cache>)です。
+wikiruとdanbooruのスナップショットや、立ち絵と見た目の記述が、
+取り直しや書かせ直しでどう変わったのかを差分で見るために置いています。
+
+キャッシュのリポジトリは、コミットとpushの決まりの例外です。
+確認を取らずにコミットして、`master`へ直接pushして構いません。
+キャッシュを書き換えるコマンド(`wikiru refresh`や`blue-prompt-appearance`の`refresh`、`portrait`、`describe`)を実行した後は、
+キャッシュのリポジトリでコミットしてpushしてください。
+詳しい決まりは、キャッシュのリポジトリの`AGENTS.md`にあります。
+
+この例外はキャッシュのリポジトリだけのもので、
+このリポジトリのコミットとpushの決まりは変わりません。
 
 # スキルの呼び出し制御
 

@@ -30,6 +30,21 @@ let slug (student: Student) : string =
     | None -> student.Base
     | Some costume -> $"%s{student.Base}-%s{costume}"
 
+/// ナレッジのスキルを置くディレクトリ。パスはリポジトリのルートからの相対。
+let knowledgeSkillsDirectory: Singulink.IO.IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "plugins/jp-wikiru-bluearchive/skills"
+
+/// 生徒個別のナレッジのスキル名。
+/// スキルはwikiruのページ1つ、つまり衣装1つごとに分かれるので、costumeを接頭辞にする。
+/// 素はcostume-<base>、衣装違いはcostume-<base>-<costume>。
+let studentSkillName (student: Student) : string = $"costume-%s{slug student}"
+
+/// 生徒個別のナレッジのスキルのディレクトリ。パスはリポジトリのルートからの相対。
+/// 本体はここへSKILL.mdとskill.jsonを書き出し、見た目の生成器はskill.jsonから立ち絵のURLを読む。
+let studentSkillDirectory (student: Student) : Singulink.IO.IRelativeDirectoryPath =
+    knowledgeSkillsDirectory
+    + Paths.parseRelativeDirectory (studentSkillName student)
+
 /// ベースの生徒1人分の行を、素の衣装を先頭にして衣装違いを続けた並びにする。
 /// 衣装違いは、wikiruのページ名の括弧の中の衣装名と、それを英語へ訳したスラッグの組で書く。
 /// 衣装違いのページ名は全て「生徒名（衣装名）」の形なので、生徒名を繰り返さずに済む。

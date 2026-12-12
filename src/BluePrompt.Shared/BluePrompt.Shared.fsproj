@@ -6,6 +6,9 @@
     生成器が本体を参照すると、生成物がコンパイルできなくなった時に生成器もビルドできず、
     生成し直せなくなる。
     両方が要る生徒の一覧と、パスや整形の道具だけをここへ出して、生成器が本体に依存しないようにしている。
+
+    生徒個別スキルのskill.jsonの型(CostumeとArticle)もここに置く。
+    書き出すのは本体だが、生成器も立ち絵のURLを読むために同じ型で読み戻す。
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -14,9 +17,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Str.fs" />
+    <Compile Include="Lists.fs" />
     <Compile Include="Paths.fs" />
     <Compile Include="Fmt.fs" />
     <Compile Include="JsonCodec.fs" />
+    <Compile Include="SkillFile.fs" />
+    <Compile Include="Article.fs" />
+    <Compile Include="Costume.fs" />
     <Compile Include="Roster.fs" />
   </ItemGroup>
   <ItemGroup>

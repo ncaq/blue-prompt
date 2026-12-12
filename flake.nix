@@ -55,7 +55,7 @@
       ) (map (skill: skill.skillName) (lib.filter (skill: skill.pluginName == "role-play") skills));
 
       # リポジトリにはあるが、スキルとしては配布しないファイルとディレクトリの名前。
-      # character.mdとquoteは本文を生成するための入力で、
+      # character.mdとquoteとappearanceは本文を生成するための入力で、
       # supplement.mdは生徒個別スキルなどのSKILL.mdへ別名と補足を書き足すための入力で、
       # skill.jsonは生徒個別スキルの横へ置いた、role-playスキルの本文を組み立てるための入力で、
       # SKILL.template.mdは全生徒で共通の骨格なので、
@@ -65,7 +65,7 @@
       # その経路では一緒に配られる。
       # 読ませる意味は無いが害も無いので許容している。
       #
-      # F#側で同じ名前を持つのはsrc/BluePrompt/SkillFile.fsで、
+      # F#側で同じ名前を持つのはsrc/BluePrompt.Shared/SkillFile.fsで、
       # Nixへ定数を渡す手段が無いので重複は仕組み上残る。
       # どちらかの名前を変える時はもう片方も直す。
       nonSkillNames = [
@@ -73,6 +73,7 @@
         "character.md"
         "supplement.md"
         "quote"
+        "appearance"
         "SKILL.template.md"
       ];
 

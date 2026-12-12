@@ -2,7 +2,7 @@
 /// 部位を一段目、枠を二段目にした入れ子のリストにする。
 ///
 ///     - 頭
-///       - 光輪: `blue_halo`
+///       - ヘイロー: `blue_halo`
 ///       - 髪色: `black_hair`
 ///     - 胸
 ///       - 上衣: `white_collared_shirt, blue_track_jacket`
@@ -40,7 +40,7 @@ let private whole (value: Whole) : Slot list =
       slot "重ね着" layering value.Layering ]
 
 let private head (value: Head) : Slot list =
-    [ slot "光輪" halo value.Halo
+    [ slot "ヘイロー" halo value.Halo
       slot "髪色" hairColor value.HairColor
       slot "髪の配色" hairColoring value.HairColoring
       single "髪の長さ" hairLength value.HairLength

@@ -6,7 +6,8 @@
 /// 生徒個別スキルの型から作った衣装ごとの参照データと、
 /// キャラ呼称表のJSONから読んだ事実と、
 /// quote/へ手で置いた代表的な発言を差し込む。
-/// 衣装ごとの参照データには、danbooruのタグから生成した見た目も載せる。
+/// 衣装ごとの参照データには、appearance/へ手で置いた見た目の文章と、
+/// danbooruのタグから生成した見た目も載せる。
 /// wikiruへもdanbooruへもアクセスせず、リポジトリへ併置した生成物だけで完結する。
 module BluePrompt.RolePlay
 
@@ -39,21 +40,85 @@ let generatedAppearances: Map<string, Appearance> =
         |> Option.map (fun appearance -> student.Page, appearance))
     |> Map.ofList
 
-/// 衣装の見た目の節。値が1つも無い見た目なら、節ごと書かない。
+/// 見た目の文章が、そのスキルの衣装ではない対象の名前のファイルだった時のパス。
+exception DescriptionTargetUnknown of path: IAbsoluteFilePath
+
+/// 見た目の文章が空だった時のファイルのパス。
+exception DescriptionEmpty of path: IAbsoluteFilePath
+
+/// スキルのディレクトリから、衣装ごとの見た目の文章を読んで、wikiruのページ名から引く表にする。
+/// 文章は立ち絵などの資料を突き合わせて手で書くもので、
+/// まだ書いていない衣装もあるので、ディレクトリが無ければ0件として扱う。
+/// ファイルの名前は対象の名前(Roster.slug)なので、生徒の一覧を通してページ名へ対応させる。
+/// costumePagesは、そのスキルが持つ衣装のページ名。
+/// そのスキルの衣装ではない名前のファイルと空のファイルは、
+/// 書いたはずの文章が本文へ黙って載らないことになるので止める。
+/// 生徒の一覧にある名前でも、別の生徒のスキルへ置き間違えたファイルは同じく載らないので、
+/// 一覧の全体ではなくそのスキルの衣装と照らす。
+let readDescriptions
+    (costumePages: Set<string>)
+    (directory: IAbsoluteDirectoryPath)
+    : Task<Map<string, string>> =
+    task {
+        let descriptionDirectory = directory + SkillFile.appearance
+
+        if not descriptionDirectory.Exists then
+            return Map.empty
+        else
+            let pages =
+                Roster.students
+                |> List.choose (fun student ->
+                    if Set.contains student.Page costumePages then
+                        Some(Roster.slug student, student.Page)
+                    else
+                        None)
+                |> Map.ofList
+
+            let paths = descriptionDirectory.GetChildFiles "*.md" |> List.ofSeq
+
+            let! contents =
+                paths
+                |> List.map (fun path -> File.ReadAllTextAsync path.PathExport)
+                |> Task.WhenAll
+
+            return
+                List.zip paths (List.ofArray contents)
+                |> List.map (fun (path, markdown) ->
+                    match Map.tryFind path.NameWithoutExtension pages, markdown.Trim() with
+                    | None, _ -> raise (DescriptionTargetUnknown path)
+                    | Some _, Str.NullOrEmpty -> raise (DescriptionEmpty path)
+                    | Some page, Str.NonEmpty description -> page, description)
+                |> Map.ofList
+    }
+
+/// 衣装の見た目の節。文章もタグも無ければ、節ごと書かない。
 ///
 /// 見た目の節の下を、出どころごとの小節に分ける。
-/// 今はdanbooruのタグだけだが、立ち絵を画像として読んだ自然言語の説明を後で並べて置けるようにするため。
+/// 資料を突き合わせて書いた文章を先に、danbooruのタグを後に置く。
+/// 文章の方が姿をそのまま述べていて、タグはそれを補う一覧のため。
 /// 読み方の説明は全ての衣装で同じなので、ここへは書かずにテンプレートが持つ。
 ///
-/// タグの一覧は記事の木を通さずに、書き出したMarkdownをそのまま差し込む。
+/// 文章とタグの一覧は記事の木を通さずに、Markdownをそのまま差し込む。
 /// 記事の木はインラインコードを持たず、文字として書くと表記の`_`がエスケープされるため。
-let private appearanceBlocks (appearance: Appearance) : Block list =
-    match Writer.render appearance with
-    | Str.NullOrEmpty -> []
-    | Str.NonEmpty tags ->
-        [ Heading(2, [ Text "見た目" ])
-          Heading(3, [ Text "danbooruのタグ" ])
-          Verbatim tags ]
+/// 文章も手で書いたMarkdownなので、同じく書いたままを載せる。
+let private appearanceBlocks
+    (description: string option)
+    (appearance: Appearance option)
+    : Block list =
+    let descriptionBlocks =
+        match description with
+        | None -> []
+        | Some description -> [ Heading(3, [ Text "文章" ]); Verbatim description ]
+
+    let tagBlocks =
+        match appearance |> Option.map Writer.render with
+        | None
+        | Some Str.NullOrEmpty -> []
+        | Some(Str.NonEmpty tags) -> [ Heading(3, [ Text "danbooruのタグ" ]); Verbatim tags ]
+
+    match descriptionBlocks @ tagBlocks with
+    | [] -> []
+    | blocks -> Heading(2, [ Text "見た目" ]) :: blocks
 
 /// 立ち絵の画像を持つ、プロフィールの節の見出し。
 [<Literal>]
@@ -92,15 +157,19 @@ let private costumeHeadingPrefix: string = "衣装: "
 
 /// 衣装1つを、一段目の見出しを立てた記事の木にする。
 /// どの衣装なのかは出典のページ名がそのまま表す。
-/// appearancesにその衣装のページ名の見た目があれば、プロフィールの節の直後へ見た目の節を足す。
-/// 見た目はwikiruではなくdanbooruから作っているが、出どころは小節の見出しが表す。
+/// descriptionsかappearancesにその衣装のページ名の見た目があれば、プロフィールの節の直後へ見た目の節を足す。
+/// 見た目はwikiruではなく、手で書いた文章とdanbooruから作っているが、出どころは小節の見出しが表す。
 ///
 /// 中身が一段目の見出しを持っていないことも確かめる。
 /// 中身に一段目の見出しが現れると衣装の節の切れ目が消えて、
 /// 以降の内容が別の衣装の兄弟として並ぶ。
 /// ページの読み方を変えた時にしか起きないが、生成物を目で追わない限り気付けない壊れ方なので、
 /// 組み立てた時点で止める。
-let costumeArticle (appearances: Map<string, Appearance>) (costume: Costume.Costume) : Article =
+let costumeArticle
+    (descriptions: Map<string, string>)
+    (appearances: Map<string, Appearance>)
+    (costume: Costume.Costume)
+    : Article =
     let body = Wikiru.rolePlayArticle costume
 
     if
@@ -117,9 +186,9 @@ let costumeArticle (appearances: Map<string, Appearance>) (costume: Costume.Cost
             Heading(1, [ Text(costumeHeadingPrefix + costume.PageName) ])
             :: Wikiru.sourceBlock costume.Source
             :: insertAfterProfile
-                (Map.tryFind costume.PageName appearances
-                 |> Option.map appearanceBlocks
-                 |> Option.defaultValue [])
+                (appearanceBlocks
+                    (Map.tryFind costume.PageName descriptions)
+                    (Map.tryFind costume.PageName appearances))
                 body.Blocks }
 
 /// 衣装ごとの参照データを節として組み立てる。
@@ -132,11 +201,12 @@ let costumeArticle (appearances: Map<string, Appearance>) (costume: Costume.Cost
 /// その前提なので、別ファイルとして開かせても読ませる量は変わらず、
 /// 開くかどうかの判断とファイルを開く往復だけが増えるため、中身は本文へ直接入れる。
 let costumesMarkdown
+    (descriptions: Map<string, string>)
     (appearances: Map<string, Appearance>)
     (costumes: Costume.Costume list)
     : string =
     costumes
-    |> List.map (costumeArticle appearances)
+    |> List.map (costumeArticle descriptions appearances)
     |> concatArticles
     |> MarkdownWriter.render
     |> _.TrimEnd()
@@ -298,6 +368,8 @@ type RolePlay =
         Costumes: Costume.Costume list
         /// 衣装のwikiruのページ名から引く、生成した見た目。見た目の無い衣装は持たない。
         Appearances: Map<string, Appearance>
+        /// 衣装のwikiruのページ名から引く、手で書いた見た目の文章。まだ書いていない衣装は持たない。
+        Descriptions: Map<string, string>
         /// 代表的な発言。用意していない生徒では空になる。
         Quotes: string list
         /// キャラ呼称表。
@@ -345,7 +417,7 @@ let renderSkill (templatePath: IAbsoluteFilePath) (template: string) (rolePlay: 
           Character = rolePlay.Character.Body
           Playing = playingRules
           Appellation = appellation
-          Costumes = costumesMarkdown rolePlay.Appearances rolePlay.Costumes
+          Costumes = costumesMarkdown rolePlay.Descriptions rolePlay.Appearances rolePlay.Costumes
           Quotes = quotesMarkdown rolePlay.Caller rolePlay.Quotes
           KnowledgeSkills =
             knowledgeSkillsMarkdown rolePlay.CharacterPath rolePlay.Character.Knowledge }
@@ -355,9 +427,9 @@ let renderSkill (templatePath: IAbsoluteFilePath) (template: string) (rolePlay: 
     + Template.renderOrFail templatePath (templateValueMap values) template
 
 /// 全生徒で共通のテンプレートと、リポジトリに併置された生成物から、SKILL.mdを書き出す。
-/// 生徒に固有の手書きの部分と代表的な発言はスキルのディレクトリから、
+/// 生徒に固有の手書きの部分と代表的な発言と見た目の文章はスキルのディレクトリから、
 /// 衣装は生徒個別スキルのディレクトリに置いた型のJSONから、与えられた順に読む。
-/// 見た目はファイルから読まず、衣装のページ名から引く表を受け取る。
+/// 見た目のタグはファイルから読まず、衣装のページ名から引く表を受け取る。
 /// テンプレートも出力もファイル名が決まっているため、受け取るのはそれぞれのディレクトリになる。
 /// 整形は掛けず、書き出したパスを返す。
 /// 整形の呼び出しは一括生成で1回にまとめられるように書き出しと分けてTargetが持つ。
@@ -377,6 +449,12 @@ let writeSkill
         // WhenAllは結果を渡した順に返すので、衣装の並びは引数の順のまま保たれる。
         let! costumes = costumePaths |> List.map readCostume |> Task.WhenAll
         let! quotes = readQuotes skillDirectory
+
+        let! descriptions =
+            readDescriptions
+                (costumes |> Seq.map (fun costume -> costume.PageName) |> Set.ofSeq)
+                skillDirectory
+
         let! json = File.ReadAllTextAsync jsonPath.PathExport
         let! template = File.ReadAllTextAsync templatePath.PathExport
 
@@ -389,6 +467,7 @@ let writeSkill
                   Character = Frontmatter.parse characterPath character
                   Costumes = List.ofArray costumes
                   Appearances = appearances
+                  Descriptions = descriptions
                   Quotes = quotes
                   Appellation = Appellation.ofJson json }
 
