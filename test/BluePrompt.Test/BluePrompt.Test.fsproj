@@ -25,11 +25,16 @@
     <Compile Include="WikiruSpec.fs" />
     <Compile Include="CostumeSpec.fs" />
     <Compile Include="AppearanceSpec.fs" />
+    <Compile Include="AppearanceWriterSpec.fs" />
+    <Compile Include="AppearanceReaderSpec.fs" />
+    <Compile Include="DanbooruSpec.fs" />
     <Compile Include="RolePlaySpec.fs" />
     <Compile Include="OpenWebuiSpec.fs" />
     <Compile Include="OpenWebuiKnowledgeSpec.fs" />
     <Compile Include="OpenWebuiSyncSpec.fs" />
     <Compile Include="ManifestSpec.fs" />
+    <Compile Include="AppearanceTargetSpec.fs" />
+    <Compile Include="AppearanceSourceSpec.fs" />
     <Compile Include="ProgramSpec.fs" />
   </ItemGroup>
   <ItemGroup>

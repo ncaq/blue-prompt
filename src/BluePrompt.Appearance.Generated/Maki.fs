@@ -1,0 +1,22 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     maki_(blue_archive) -maki_(camp)_(blue_archive)
+module BluePrompt.Appearances.Maki
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Head =
+            { empty.Head with
+                Halo = [ tinted Red Halo ]
+                HairColor = [ Red ]
+                HairLength = Some LongHair
+                Hairstyle = [ HairBun; DoubleBun ]
+                Ahoge = Some PlainAhoge }
+        Face = { empty.Face with EyeColor = [ Blue ] }
+        Chest =
+            { empty.Chest with
+                Tops = [ wear Shirt; wear Jacket ] } }

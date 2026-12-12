@@ -1,0 +1,32 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     natsu_(band)_(blue_archive)
+module BluePrompt.Appearances.NatsuBand
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Head =
+            { empty.Head with
+                Halo = [ tinted Pink Halo ]
+                HairColor = [ Pink ]
+                HairLength = Some LongHair
+                Ahoge = Some PlainAhoge }
+        Face = { empty.Face with EyeColor = [ Red ] }
+        Chest =
+            { empty.Chest with
+                Tops =
+                    [ wear Shirt |> withColor White
+                      wear Jacket |> withColor Yellow |> withDetails [ Open ] ] }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear LongSleeves ] }
+        Waist =
+            { empty.Waist with
+                Bottoms = [ wear Skirt |> withDetails [ Pleated ] ] }
+        Pending =
+            { empty.Pending with
+                States = [ OpenClothes ] } }

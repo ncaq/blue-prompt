@@ -1,0 +1,32 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     sakurako_(idol)_(blue_archive)
+module BluePrompt.Appearances.SakurakoIdol
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Head =
+            { empty.Head with
+                Halo = [ untinted Halo ]
+                HairColor = [ Grey ]
+                HairLength = Some LongHair
+                Bangs = [ CrossedBangs ]
+                Headwear =
+                    [ wear Hat |> withColor Black; wear TopHat; wear MiniHat; wear MiniTopHat ]
+                HairOrnaments = [ wear HairFlower ] }
+        Face =
+            { empty.Face with
+                EyeColor = [ Purple ] }
+        Chest =
+            { empty.Chest with
+                BreastSize = Some LargeBreasts
+                BreastTraits = [ NotableBreasts ]
+                Tops = [ wear Dress ] }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear DetachedSleeves ]
+                Gloves = [ wear Gloves |> withColor Black ] } }

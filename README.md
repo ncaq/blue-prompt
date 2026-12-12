@@ -468,6 +468,29 @@ nix run .#update-deps
 RenovateのPRでは、
 `.github/workflows/update-deps.yml`が同じ再生成をRenovateのブランチへコミットします。
 
+## シークレット
+
+外部のAPIの認証情報は、
+[sops](https://getsops.io/)で暗号化して`secrets/`配下にYAMLとして置きます。
+暗号化に使う鍵は`.sops.yaml`が決めていて、
+復号できるのはそこに載っているGPG鍵の持ち主だけです。
+
+ファイルは環境変数の名前をキーにした、ネストの無いYAMLにします。
+`.envrc`が復号して、キーをそのまま環境変数として読み込みます。
+
+新しく作る時も値を変える時も、以下でエディタを開いて編集します。
+保存した時に暗号化されます。
+
+```console
+sops secrets/danbooru.yaml
+```
+
+`.sops.yaml`の鍵を変えた時は、既存のファイルへ以下で反映します。
+
+```console
+sops updatekeys secrets/danbooru.yaml
+```
+
 ## 生成コマンド
 
 生成コマンドを手元のソースから実行する時は、
@@ -522,6 +545,68 @@ wikiruのHTMLの原文なので、リポジトリへは置きません。
 取りに行かずに理由を表示して終了コード1で止まります。
 生成コマンドは読んだスナップショットのディレクトリと、
 ページを取得した時刻の範囲を標準エラーへ出します。
+
+### danbooruのスナップショット
+
+衣装ごとの見た目のタグは、
+[danbooru](https://danbooru.donmai.us/)の投稿で一緒に付いていることの多いタグと、
+その頻度から集めます。
+こちらもdanbooruへ取りに行くのはスナップショットの更新だけです。
+
+名前を渡さなければ、
+`Manifest.fs`の全ての生徒と衣装を1件ずつ取り直します。
+リクエストの間隔を1秒ずつ空けるので、数分かかります。
+
+```console
+blue-prompt danbooru refresh
+```
+
+一部だけを取り直す時は、対象の名前を渡します。
+名前は生徒のスラッグか、衣装のスラッグを`-`で繋いだものです。
+
+```console
+blue-prompt danbooru refresh --name yuuka --name yuuka-track
+```
+
+認証情報は環境変数から読みます。
+「シークレット」の節の通りに`secrets/danbooru.yaml`をdirenvが読み込んでいれば、
+そのまま実行できます。
+認証が要るのは、検索に使えるタグが匿名では2つまでで、
+素の衣装から衣装違いを2つ除外するクエリが通らないためです。
+
+衣装違いはdanbooruの衣装違いのタグで引き、
+素の衣装はキャラクターのタグから衣装違いのタグを除外して引きます。
+マニフェストのスラッグとdanbooruのタグの名前の食い違いは、
+`src/BluePrompt/AppearanceTarget.fs`の上書きの表に書きます。
+投稿が1件も無い対象があると、名前の対応の漏れとして一覧を表示して終了コード1で終わります。
+
+スナップショットは`$XDG_CACHE_HOME/blue-prompt/danbooru`に置きます。
+環境変数`BLUE_PROMPT_DANBOORU_SNAPSHOT`でディレクトリを指定すると、そちらを使います。
+
+### 見た目の生成
+
+danbooruのスナップショットを全て見た目として読み、
+1つの姿につき1つのF#のソースとして、
+`src/BluePrompt.Appearance.Generated/`へ書き出します。
+danbooruへは取りに行きません。
+
+```console
+blue-prompt appearance generate --root .
+```
+
+頻度が閾値以上のタグだけを読みます。
+閾値は`--threshold`で渡せて、省略すると0.4です。
+対象に無くなった見た目のソースは消します。
+
+書き出したソースは、最後に`nix fmt`を1回だけ実行して整形します。
+
+語彙に無くて読めなかったタグと、
+置き場所を決められなかったタグは、
+生成の前に集計で確かめられます。
+
+```console
+blue-prompt appearance survey
+```
 
 ### 一括更新
 

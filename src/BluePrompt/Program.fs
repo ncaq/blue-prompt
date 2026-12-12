@@ -62,6 +62,47 @@ module Refresh =
                 match this with
                 | Page _ -> "取り直すwikiruのページ名。繰り返せる。省略するとマニフェストが読む全てのページを取り直す。"
 
+/// danbooruのスナップショットを更新するコマンドの引数。
+/// 名前を渡さなければマニフェストの全ての生徒と衣装を取り直し、
+/// 渡せばその対象だけを取り直す。
+module DanbooruRefresh =
+    [<Struct>]
+    type Args =
+        | Name of name: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Name _ ->
+                    "取り直す対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
+                    + "繰り返せる。省略すると全ての生徒と衣装を取り直す。"
+
+/// 見た目の読み取りを集計するコマンドの引数。
+module AppearanceSurveyArgs =
+    [<Struct>]
+    type Args =
+        | [<Unique>] Threshold of frequency: float
+        | [<Unique>] Top of count: int
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
+                | Top _ -> "読めなかったタグと決められなかったタグを、上から何件出すか。省略すると100。"
+
+/// 見た目のソースを生成するコマンドの引数。
+module AppearanceGenerateArgs =
+    // fsharpanalyzer: ignore-line-next IONIDE-012
+    type Args =
+        | [<ExactlyOnce>] Root of directory: string
+        | [<Unique>] Threshold of frequency: float
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Root _ -> "生成物のプロジェクトの場所の基準にするリポジトリのルート。"
+                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
+
 /// wikiruのページ名と単一の出力先だけを取るコマンドの引数。
 module PageOutput =
     [<Struct>]
@@ -208,10 +249,38 @@ module OpenWebuiCommand =
                 | Model _ -> "SKILL.mdの本文をシステムプロンプトへ焼き込んだModelFormのJSONを書き出す。"
                 | Sync _ -> "生成したModelとKnowledgeをインスタンスへ同期する。差分が無ければ書き込まない。"
 
+module DanbooruCommand =
+    [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
+    type Args =
+        | Refresh of ParseResults<DanbooruRefresh.Args>
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Refresh _ ->
+                    "danbooruから生徒と衣装ごとの関連タグを取り直してスナップショットを更新する。"
+                    + "認証情報を環境変数から読む。danbooruへ取りに行くのはこのコマンドだけ。"
+
+module AppearanceCommand =
+    [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
+    type Args =
+        | Survey of ParseResults<AppearanceSurveyArgs.Args>
+        | Generate of ParseResults<AppearanceGenerateArgs.Args>
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Generate _ ->
+                    "danbooruのスナップショットを全て見た目として読み、" + "1つの姿につき1つのF#のソースとして、生成物のプロジェクトへ書き出す。"
+                | Survey _ ->
+                    "danbooruのスナップショットを全て見た目として読み、" + "枠へ入れたタグと、読めなかったタグと、枠を決められなかったタグを集計する。"
+
 module RootCommand =
     [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
     type Args =
         | Wikiru of ParseResults<WikiruCommand.Args>
+        | Danbooru of ParseResults<DanbooruCommand.Args>
+        | Appearance of ParseResults<AppearanceCommand.Args>
         | Roleplay of ParseResults<RolePlayCommand.Args>
         | Open_Webui of ParseResults<OpenWebuiCommand.Args>
 
@@ -219,6 +288,8 @@ module RootCommand =
             member this.Usage =
                 match this with
                 | Wikiru _ -> "wikiruのページのスナップショットを更新し、そこから生成物を書き出す。"
+                | Danbooru _ -> "danbooruから見た目のタグのスナップショットを更新する。"
+                | Appearance _ -> "danbooruのスナップショットを見た目として読む。"
                 | Roleplay _ -> "リポジトリ内の生成物だけでrole-playスキルの本文を組み立てる。"
                 | Open_Webui _ -> "Open WebUI向けの定義を生成してインスタンスへ同期する。"
 
@@ -294,6 +365,119 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     | WikiruCommand.Check_Manifest -> runCheckManifest ()
     | WikiruCommand.Article sub -> run (pageOutput sub ||> Wikiru.writeArticleJson)
     | WikiruCommand.Costume sub -> run (pageOutput sub ||> Wikiru.writeCostumeJson)
+
+/// danbooruから関連タグを取り直して、進み具合と、投稿が1件も無かった対象を表示する。
+/// 投稿が1件も無い対象は、マニフェストのスラッグから導いたタグの名前がdanbooruと食い違っている。
+/// 取得そのものは成功しているが、直すべき対応の漏れなので非0にする。
+let private runDanbooruRefresh (sub: ParseResults<DanbooruRefresh.Args>) : int =
+    let all = AppearanceTarget.targets Manifest.students
+
+    let targets =
+        match sub.GetResults DanbooruRefresh.Name with
+        | [] -> all
+        | names ->
+            names
+            |> List.map (fun name ->
+                match all |> List.tryFind (fun target -> target.Name = name) with
+                | Some target -> target
+                | None -> sub.Raise $"%s{name}という名前の対象はマニフェストにありません。")
+
+    use client =
+        Danbooru.connect Danbooru.production (Danbooru.credentialFromEnvironment ())
+
+    let progress (target: DanbooruSnapshot.Target) (snapshot: DanbooruSnapshot.Snapshot) : unit =
+        printfn $"%s{target.Name}: %d{snapshot.Result.PostCount}件 %s{target.Query}"
+
+    let results =
+        (DanbooruSnapshot.refresh client (DanbooruSnapshot.defaultDirectory ()) progress targets)
+            .GetAwaiter()
+            .GetResult()
+
+    match results |> List.filter (fun (_, snapshot) -> snapshot.Result.PostCount = 0) with
+    | [] -> 0
+    | empties ->
+        stderr.WriteLine "投稿が1件も無い対象があります。タグの名前の対応を直してください:"
+
+        for target, _ in empties do
+            eprintfn $"- %s{target.Name}: %s{target.Query}"
+
+        1
+
+let private runDanbooru (args: ParseResults<DanbooruCommand.Args>) : int =
+    match args.GetSubCommand() with
+    | DanbooruCommand.Refresh sub -> runDanbooruRefresh sub
+
+/// 読むタグの頻度の下限の既定値。
+/// タグで拾い切れない特徴は、後で立ち絵を画像として読んで補うので、
+/// 取りこぼしを減らすよりも、一緒に描かれる他の生徒の特徴のような誤った値を拾わない方へ寄せる。
+[<Literal>]
+let private defaultThreshold = 0.4
+
+/// 集計で出すタグの件数の既定値。
+[<Literal>]
+let private defaultTop = 100
+
+/// リポジトリのルートから見た、生成した見た目のソースを置くプロジェクトのディレクトリ。
+let private generatedAppearanceDirectory =
+    Paths.parseRelativeDirectory "src/BluePrompt.Appearance.Generated"
+
+let private runAppearance (args: ParseResults<AppearanceCommand.Args>) : int =
+    match args.GetSubCommand() with
+    | AppearanceCommand.Generate sub ->
+        let threshold =
+            sub.GetResult(AppearanceGenerateArgs.Threshold, defaultValue = defaultThreshold)
+
+        let directory =
+            sub.PostProcessResult(AppearanceGenerateArgs.Root, Paths.resolveDirectory)
+            + generatedAppearanceDirectory
+
+        let written =
+            (task {
+                let! readings =
+                    AppearanceSurvey.readAll
+                        (DanbooruSnapshot.defaultDirectory ())
+                        threshold
+                        (AppearanceTarget.targets Manifest.students)
+
+                let! written =
+                    readings
+                    |> List.map (fun (target, reading) -> target, reading.Appearance)
+                    |> AppearanceSource.writeAll directory
+
+                // 他の生成物と同じく、書き出した直後に整形を済ませて、生成のコマンドだけで内容を確定させる。
+                do! Fmt.formatFiles written.Files
+                return written
+            })
+                .GetAwaiter()
+                .GetResult()
+
+        printfn $"閾値: %.2f{threshold}"
+        printfn $"書き出した見た目: %d{written.Files.Length}件 %s{directory.PathDisplay}"
+
+        for file in written.Removed do
+            printfn $"対象に無くなったので消した見た目: %s{file.PathDisplay}"
+
+        0
+    | AppearanceCommand.Survey sub ->
+        let threshold =
+            sub.GetResult(AppearanceSurveyArgs.Threshold, defaultValue = defaultThreshold)
+
+        let top = sub.GetResult(AppearanceSurveyArgs.Top, defaultValue = defaultTop)
+
+        let readings =
+            (AppearanceSurvey.readAll
+                (DanbooruSnapshot.defaultDirectory ())
+                threshold
+                (AppearanceTarget.targets Manifest.students))
+                .GetAwaiter()
+                .GetResult()
+
+        printfn $"閾値: %.2f{threshold}"
+
+        for line in AppearanceSurvey.report top readings do
+            stdout.WriteLine line
+
+        0
 
 let private runRolePlay (args: ParseResults<RolePlayCommand.Args>) : int =
     match args.GetSubCommand() with
@@ -380,6 +564,8 @@ let main argv =
         | _ ->
             match (parser.ParseCommandLine argv).GetSubCommand() with
             | RootCommand.Wikiru args -> runWikiru args
+            | RootCommand.Danbooru args -> runDanbooru args
+            | RootCommand.Appearance args -> runAppearance args
             | RootCommand.Roleplay args -> runRolePlay args
             | RootCommand.Open_Webui args -> runOpenWebui args
     with
@@ -402,6 +588,12 @@ let main argv =
     | Page.SnapshotIndexUnreadable _ as e -> reportMessage e
     | Page.SnapshotPageMissing _ as e -> reportMessage e
     | Page.SnapshotBroken _ as e -> reportMessage e
+    // danbooruの認証情報と取得とスナップショットの失敗も、理由と次にすることがメッセージに載っている。
+    | Danbooru.CredentialNotFound _ as e -> reportMessage e
+    | Danbooru.UserIdMalformed _ as e -> reportMessage e
+    | Danbooru.RequestError _ as e -> reportMessage e
+    | DanbooruSnapshot.SnapshotNotFound _ as e -> reportMessage e
+    | AppearanceSource.ModuleNameConflict _ as e -> reportMessage e
     // 一括更新の失敗は、どの対象で落ちたのかを理由に添えて表示する。
     | Manifest.GenerationFailed(name, error) ->
         eprintfn $"%s{name}: %s{error.Message}"

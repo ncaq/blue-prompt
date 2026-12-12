@@ -1,0 +1,26 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     rio_(armed)_(blue_archive)
+module BluePrompt.Appearances.RioBattle
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Head =
+            { empty.Head with
+                Halo = [ untinted Halo ]
+                HairColor = [ Black ]
+                HairLength = Some LongHair
+                Hairstyle = [ Ponytail ] }
+        Face = { empty.Face with EyeColor = [ Red ] }
+        Chest =
+            { empty.Chest with
+                BreastSize = Some LargeBreasts
+                BreastTraits = [ NotableBreasts ]
+                Tops = [ wear Bodysuit |> withColor Black ] }
+        Special =
+            { empty.Special with
+                Pupils = [ untinted BrightPupils ] } }

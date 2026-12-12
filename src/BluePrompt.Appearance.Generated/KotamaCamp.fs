@@ -1,0 +1,39 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     kotama_(camp)_(blue_archive)
+module BluePrompt.Appearances.KotamaCamp
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Head =
+            { empty.Head with
+                Halo = [ tinted Purple Halo ]
+                HairColor = [ Yellow ]
+                HairLength = Some LongHair
+                Hairstyle = [ Ponytail ]
+                Ahoge = Some PlainAhoge
+                Headwear = [ wear Hat ] }
+        Face =
+            { empty.Face with
+                EyeColor = [ Purple ]
+                FaceWear = [ wear Glasses ] }
+        Neck =
+            { empty.Neck with
+                Neckwear = [ wear Scarf |> withColor White ] }
+        Chest =
+            { empty.Chest with
+                Tops = [ wear Jacket |> withColor Yellow |> withDetails [ Open ] ] }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear LongSleeves ]
+                Gloves = [ wear Gloves ] }
+        Legs =
+            { empty.Legs with
+                Legwear = [ wear Pantyhose |> withColor Black ] }
+        Pending =
+            { empty.Pending with
+                States = [ OpenClothes ] } }

@@ -1,0 +1,7 @@
+# sopsが新しいシークレットをどの鍵で暗号化するかの規則。
+# 鍵を変えた時は、既存のファイルへ`sops updatekeys`で反映します。
+creation_rules:
+  # secrets/配下のYAMLをncaqのGPG鍵で暗号化します。
+  # 鍵はフィンガープリントの全体で指定します。
+  - path_regex: secrets/.*\.yaml$
+    pgp: "7DDE3BC405DC58D94BF661D342248C7D0FB73D57"

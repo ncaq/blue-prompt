@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    生成した見た目のデータ。1つの姿につき1つのF#のソースを持つ。
+
+    ソースは全て`blue-prompt appearance generate`が書き出す生成物で、手で編集しない。
+    数が多く、生成器や型のコードの変更に埋もれさせたくないので、独立したプロジェクトにしている。
+    生成器(BluePrompt)からは参照しない。
+    生成物がコンパイルできなくなっても、生成器をビルドして生成し直せるようにするため。
+
+    ソースは生成の最後にFantomasで整形するが、editorconfig-checkerの検査からは外している
+    (.editorconfig-checker.json)。
+    Fantomasは行を閉じる括弧の分を数え損ねて、上限の100桁を1、2桁だけ超える行を残すことがある。
+    手で書いたソースなら書き方を変えて避けるが、生成物は手で直せないため。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!--
+      見た目のソースは互いに依存しないので、並びを問わない。
+      生成するだけで取り込まれるように、1つずつ挙げずにワイルドカードで取り込む。
+    -->
+    <Compile Include="*.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BluePrompt.Appearance/BluePrompt.Appearance.fsproj" />
+  </ItemGroup>
+</Project>

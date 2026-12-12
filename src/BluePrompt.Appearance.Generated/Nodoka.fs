@@ -1,0 +1,20 @@
+/// danbooruで一緒に付いていることの多いタグから生成した見た目。
+/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// タグを集めた検索クエリ:
+///
+///     nodoka_(blue_archive) -nodoka_(hot_spring)_(blue_archive)
+module BluePrompt.Appearances.Nodoka
+
+open BluePrompt.Appearance
+
+let appearance: Appearance =
+    { empty with
+        Head =
+            { empty.Head with
+                Halo = [ untinted Halo ]
+                HairColor = [ Yellow ]
+                HairLength = Some LongHair
+                Hairstyle = [ Braid ]
+                Ears = [ AnimalEars ]
+                Headwear = [ wear Hat ] }
+        Face = { empty.Face with EyeColor = [ Red ] } }

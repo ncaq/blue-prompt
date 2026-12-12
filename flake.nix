@@ -264,9 +264,12 @@
             # BluePrompt.Analyzersはリント専用の自作アナライザーで配布物ではないが、
             # NuGet依存をdeps.jsonへ含めてサンドボックス内でビルドできるようにするため、
             # projectFileの一覧に含める。
+            # BluePrompt.Appearance.Generatedは生成した見た目のデータで、どこからも参照されない。
+            # 生成物がコンパイルできることを統合チェックで確かめるために含める。
             projectFile = [
               "src/BluePrompt/BluePrompt.fsproj"
               "src/BluePrompt.Analyzers/BluePrompt.Analyzers.fsproj"
+              "src/BluePrompt.Appearance.Generated/BluePrompt.Appearance.Generated.fsproj"
             ];
             testProjectFile = "test/BluePrompt.Test/BluePrompt.Test.fsproj";
             nugetDeps = ./deps.json;
@@ -545,7 +548,14 @@
               shellcheck.enable = true;
               shfmt.enable = true;
               statix.enable = true;
-              typos.enable = true;
+              typos = {
+                enable = true;
+                # 綴りの誤りは報告するだけにして、書き換えさせない。
+                # danbooruのタグや固有の表記を別の語へ書き換えると、書かれている事実が黙って変わる。
+                # 実際に姫カットのタグのhime_cutがhim_cutへ書き換わり、気付かないままマージされていた。
+                # 報告を見て、本当の誤りなら手で直し、正しい表記なら_typos.tomlへ登録する。
+                autoFix = false;
+              };
               zizmor.enable = true;
             };
             settings.formatter = {
@@ -757,6 +767,9 @@
 
               # GitHub関連ツール。
               gh
+
+              # secrets/配下の暗号化と復号。
+              sops
 
               # F#開発ツール。
               dotnet-sdk_10
