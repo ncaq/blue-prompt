@@ -65,7 +65,7 @@ let ``基本情報の無い衣装は、中身の後へ出どころごとに分�
         + "## 見た目\n\n"
         + "### danbooruのタグ\n\n"
         + "- 頭\n"
-        + "  - 光輪: `black_halo`\n"
+        + "  - ヘイロー: `black_halo`\n"
         + "  - 髪の長さ: `very_long_hair`\n\n"
         + "[^1]: 注",
         costumesMarkdown appearances [ costume "ユウカ" "おはよう" "注" ]

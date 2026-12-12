@@ -18,7 +18,7 @@ let ``閾値以上のタグを枠へ入れ、同じ種類の値を畳む`` () =
         String.concat
             "\n"
             [ "- 頭"
-              "  - 光輪: `black_halo`"
+              "  - ヘイロー: `black_halo`"
               "  - 髪色: `purple_hair`"
               "- 胸"
               "  - 上衣: `black_shirt, blue_track_jacket`"
@@ -53,7 +53,7 @@ let ``見た目ではないタグと読めなかったタグを分けて結果�
         read 0.4 (observe [ "halo", 0.9; "1girl", 0.8; "word_outside_vocabulary", 0.5 ])
 
     Assert.Equal<(string * string) list>(
-        [ "halo", "光輪" ],
+        [ "halo", "ヘイロー" ],
         reading.Placed |> List.map (fun (observation, label) -> observation.Tag, label)
     )
 

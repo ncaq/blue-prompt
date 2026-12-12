@@ -61,7 +61,7 @@ let ``値のある枠だけを部位ごとの入れ子のリストとして書�
         String.concat
             "\n"
             [ "- 頭"
-              "  - 光輪: `black_halo`"
+              "  - ヘイロー: `black_halo`"
               "  - 髪色: `purple_hair`"
               "  - 髪の長さ: `very_long_hair`"
               "  - 髪型: `ponytail`"
