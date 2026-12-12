@@ -343,11 +343,11 @@ let private syncKnowledge
     (url: string)
     (existing: Collection option)
     (desired: DesiredKnowledge)
-    : Task<string> =
+    : Task<string * bool> =
     task {
         let name = desired.Form.Name
 
-        let! id =
+        let! id, collectionChanged =
             task {
                 match existing with
                 | Some collection ->
@@ -356,13 +356,14 @@ let private syncKnowledge
                     if collection.Description <> desired.Form.Description then
                         do! postOnly client $"%s{url}/api/v1/knowledge/%s{id}/update" desired.Form
                         printfn $"%s{name}: 説明を更新"
-
-                    return id
+                        return id, true
+                    else
+                        return id, false
                 | None ->
                     let createUrl = $"%s{url}/api/v1/knowledge/create"
                     let! (created: Collection) = postJson client createUrl desired.Form
                     printfn $"%s{name}: 作成"
-                    return requireId createUrl created.Id
+                    return requireId createUrl created.Id, true
             }
 
         // コレクション単体を取るAPIのfilesはnullで返るため、
@@ -393,10 +394,11 @@ let private syncKnowledge
         for fileName, content in plan.Additions do
             do! addFile fileName content
 
+        // 変更の無いコレクションは表示しない。件数は最後の要約に載る。
         match plan with
         | { Stale = []
             Updates = []
-            Additions = [] } -> printfn $"%s{name}: ファイルの変更なし"
+            Additions = [] } -> return id, collectionChanged
         | { Stale = stale
             Updates = updates
             Additions = additions } ->
@@ -404,29 +406,65 @@ let private syncKnowledge
             let updated = updates.Length
             let removed = stale.Length
             printfn $"%s{name}: ファイルを追加%d{added}件、更新%d{updated}件、削除%d{removed}件"
-
-        return id
+            return id, true
     }
 
-/// Knowledgeコレクションを先頭から順に同期して、名前からidへの対応を組み立てる。
+/// 同期した項目の総数と、そのうち登録先へ書き込んだ件数。
+[<Struct>]
+type Tally = { Total: int; Changed: int }
+
+/// 同期の結果の集計。
+/// 同期の対象にしなかったKnowledgeとRAGテンプレートはNoneになる。
+type Summary =
+    {
+        Models: Tally
+        Knowledge: Tally option
+        /// RAGテンプレートを書き換えたかどうか。
+        RagTemplateUpdated: bool option
+    }
+
+/// 同期の最後に出す、集計の1行。
+///
+/// 変更の無い項目は1件ずつ表示しない。
+/// 同期の対象は数百件あり、変更が何も無い同期でも件数分の行がジャーナルへ流れていたため。
+/// 代わりにこの行を最後に必ず出して、同期が最後まで走ったことの印にする。
+/// 途中で失敗した同期はこの行を出さないので、変更が無かった同期と見分けられる。
+let summaryLine (summary: Summary) : string =
+    let tally (label: string) (value: Tally) : string =
+        $"%s{label} %d{value.Total}件中変更%d{value.Changed}件"
+
+    [ Some(tally "Model" summary.Models)
+      summary.Knowledge |> Option.map (tally "Knowledge")
+      summary.RagTemplateUpdated
+      |> Option.map (fun updated -> if updated then "RAGテンプレート更新" else "RAGテンプレート変更なし") ]
+    |> List.choose id
+    |> String.concat "、"
+    |> fun body -> $"同期完了: %s{body}"
+
+/// Knowledgeコレクションを先頭から順に同期して、名前からidへの対応と、書き込んだコレクションの数を組み立てる。
 /// 採番されたidは次のコレクションの同期へ持ち越す状態なので、畳み込みの状態として持ち回る。
 /// 状態を`Task`にして各段が前の段を待つことで、畳み込みのまま逐次に同期する。
+/// 書き込んだ数はコレクションの単位で数える。
+/// 作成したコレクションへのファイルの追加を、別の変更として二重に数えないため。
 let private syncKnowledgeCollections
     (client: HttpClient)
     (url: string)
     (existingByName: Map<string, Collection>)
     (knowledge: DesiredKnowledge list)
-    : Task<Map<string, string>> =
+    : Task<Map<string, string> * int> =
     knowledge
     |> List.fold
-        (fun (previous: Task<Map<string, string>>) desired ->
+        (fun (previous: Task<Map<string, string> * int>) desired ->
             task {
-                let! ids = previous
+                let! ids, changed = previous
                 let existing = Map.tryFind desired.Form.Name existingByName
-                let! id = syncKnowledge client url existing desired
-                return Map.add desired.Form.Name id ids
+                let! id, collectionChanged = syncKnowledge client url existing desired
+
+                return
+                    Map.add desired.Form.Name id ids,
+                    changed + (if collectionChanged then 1 else 0)
             })
-        (Task.FromResult Map.empty)
+        (Task.FromResult(Map.empty, 0))
 
 /// Modelのmeta.knowledgeへ、同期したコレクションのidを埋める。
 /// 生成の時点ではインスタンスが採番するidが分からないため、
@@ -467,15 +505,18 @@ let private resolveKnowledge
 /// backend/open_webui/routers/retrieval.pyのupdate_rag_configは、
 /// 全てのフィールドを`form_data.X if form_data.X is not None else config.X`で当てていて、
 /// 送らなかった埋め込みモデルやWeb検索の設定は現在の値のまま残る。
-let private syncRagTemplate (client: HttpClient) (url: string) (template: string) : Task<unit> =
+///
+/// 書き換えたかどうかを返す。変更が無ければ表示しない。
+let private syncRagTemplate (client: HttpClient) (url: string) (template: string) : Task<bool> =
     task {
         let! (config: RagConfig) = getJson client $"%s{url}/api/v1/retrieval/config"
 
         if config.RagTemplate = template then
-            stdout.WriteLine "RAGテンプレート: 変更なし"
+            return false
         else
             do! postOnly client $"%s{url}/api/v1/retrieval/config/update" { RagTemplate = template }
             stdout.WriteLine "RAGテンプレート: 更新"
+            return true
     }
 
 /// ModelForm1件を同期する。
@@ -491,11 +532,13 @@ let private syncRagTemplate (client: HttpClient) (url: string) (template: string
 /// nullを送ると未設定へ上書きされる。
 /// 書き出しはNoneもnullとして送るため、
 /// 登録済みの値を保ちたい時は送る前にその値で埋める。
+///
+/// 登録先へ書き込んだかどうかを返す。変更が無ければ表示しない。
 let private syncModel
     (client: HttpClient)
     (options: Options)
     (desired: OpenWebui.ModelForm)
-    : Task<unit> =
+    : Task<bool> =
     task {
         let id = desired.Id
 
@@ -518,13 +561,14 @@ let private syncModel
                         BaseModelId = current.BaseModelId }
 
             if current = desired then
-                printfn $"%s{id}: 変更なし"
+                return false
             else
                 let updateUrl =
                     $"%s{options.Url}/api/v1/models/model/update?id=%s{Uri.EscapeDataString id}"
 
                 do! postOnly client updateUrl desired
                 printfn $"%s{id}: 更新"
+                return true
         elif
             // Open WebUIは未登録のidへ401を返す。404も未登録相当として扱う。
             response.StatusCode = HttpStatusCode.Unauthorized
@@ -532,15 +576,17 @@ let private syncModel
         then
             do! postOnly client $"%s{options.Url}/api/v1/models/create" desired
             printfn $"%s{id}: 作成"
+            return true
         else
             // サーバエラーやプロキシエラーを未登録とみなして作成へ進むと、
             // 真因の分かりにくい失敗や意図しない作成につながるため理由を明示して止める。
             let! body = response.Content.ReadAsStringAsync()
-            raise (SyncError $"%s{id}の存在確認に失敗しました: %d{int response.StatusCode} %s{body}")
+            return raise (SyncError $"%s{id}の存在確認に失敗しました: %d{int response.StatusCode} %s{body}")
     }
 
 /// Modelの定義のディレクトリにある全てのModelFormと、
 /// 指定されていればKnowledgeコレクションの定義とRAGテンプレートを同期する。
+/// 書き込んだ項目だけをその場で表示して、最後に集計を1行で表示する。
 let sync (options: Options) : Task<unit> =
     task {
         // パスは文字列の連結で組み立てるため、末尾スラッシュが残ると`//health`になる。
@@ -628,9 +674,14 @@ let sync (options: Options) : Task<unit> =
 
         client.DefaultRequestHeaders.Authorization <- AuthenticationHeaderValue("Bearer", token)
 
-        match ragTemplate with
-        | Some template -> do! syncRagTemplate client options.Url template
-        | None -> ()
+        let! ragTemplateUpdated =
+            task {
+                match ragTemplate with
+                | Some template ->
+                    let! updated = syncRagTemplate client options.Url template
+                    return Some updated
+                | None -> return None
+            }
 
         // Modelの紐付けにはコレクションのidが要るため、Knowledgeを先に同期する。
         // 一覧はコレクションごとに取り直さず1度だけ取る。
@@ -648,8 +699,28 @@ let sync (options: Options) : Task<unit> =
             |> List.map (fun collection -> collection.Name, collection)
             |> Map.ofList
 
-        let! knowledgeIds = syncKnowledgeCollections client options.Url existingByName knowledge
+        let! knowledgeIds, changedKnowledge =
+            syncKnowledgeCollections client options.Url existingByName knowledge
+
+        let mutable changedModels = 0
 
         for _, desired in forms do
-            do! syncModel client options (resolveKnowledge knowledgeIds desired)
+            let! changed = syncModel client options (resolveKnowledge knowledgeIds desired)
+
+            if changed then
+                changedModels <- changedModels + 1
+
+        stdout.WriteLine(
+            summaryLine
+                { Models =
+                    { Total = forms.Length
+                      Changed = changedModels }
+                  // Knowledgeを同期の対象にしなかった時は、0件ではなく要約から省く。
+                  Knowledge =
+                    options.KnowledgeDirectory
+                    |> Option.map (fun _ ->
+                        { Total = knowledge.Length
+                          Changed = changedKnowledge })
+                  RagTemplateUpdated = ragTemplateUpdated }
+        )
     }

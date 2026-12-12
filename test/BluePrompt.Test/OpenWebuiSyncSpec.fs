@@ -491,3 +491,33 @@ let ``登録済みのコレクションのidが空だとSyncErrorで止まる`` 
             do! assertSyncError [ "/api/v1/knowledge/の応答のidが空です" ] options
             Assert.Equal(0, filesRequestCount server)
         })
+
+[<Fact>]
+let ``要約は対象の総数と書き込んだ件数を1行にまとめる`` () =
+    Assert.Equal(
+        "同期完了: Model 152件中変更1件、Knowledge 336件中変更0件、RAGテンプレート変更なし",
+        summaryLine
+            { Models = { Total = 152; Changed = 1 }
+              Knowledge = Some { Total = 336; Changed = 0 }
+              RagTemplateUpdated = Some false }
+    )
+
+[<Fact>]
+let ``要約は同期の対象にしなかったKnowledgeとRAGテンプレートを省く`` () =
+    Assert.Equal(
+        "同期完了: Model 2件中変更2件",
+        summaryLine
+            { Models = { Total = 2; Changed = 2 }
+              Knowledge = None
+              RagTemplateUpdated = None }
+    )
+
+[<Fact>]
+let ``要約はRAGテンプレートを書き換えたことを伝える`` () =
+    Assert.Equal(
+        "同期完了: Model 0件中変更0件、RAGテンプレート更新",
+        summaryLine
+            { Models = { Total = 0; Changed = 0 }
+              Knowledge = None
+              RagTemplateUpdated = Some true }
+    )

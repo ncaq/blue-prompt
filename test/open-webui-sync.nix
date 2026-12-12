@@ -264,7 +264,13 @@ in
     )
     machine.succeed("systemctl is-active blue-prompt-open-webui-sync")
     journal = machine.succeed("journalctl --unit=blue-prompt-open-webui-sync --output=cat")
-    for line in ["yuuka: 作成", "kotori: 作成", "appellation: 作成", "RAGテンプレート: 更新"]:
+    for line in [
+        "yuuka: 作成",
+        "kotori: 作成",
+        "appellation: 作成",
+        "RAGテンプレート: 更新",
+        "同期完了: Model 2件中変更2件、Knowledge 2件中変更2件、RAGテンプレート更新",
+    ]:
         assert line in journal, f"{line}が同期の出力にありません: {journal}"
 
     # 認証を無効にしたインスタンスのadminとしてトークンを得る。
@@ -348,14 +354,10 @@ in
 
     with subtest("同じ内容での再実行では何も書き込まない"):
         output = sync("${initialModels}", "${initialKnowledge}")
-        for line in [
-            "yuuka: 変更なし",
-            "kotori: 変更なし",
-            "appellation: ファイルの変更なし",
-            "costume-yuuka: ファイルの変更なし",
-            "RAGテンプレート: 変更なし",
-        ]:
-            assert line in output, f"{line}が同期の出力にありません: {output}"
+        # 変更の無い項目は1件ずつ表示せず、最後の要約の1行だけを出す。
+        assert output.splitlines() == [
+            "同期完了: Model 2件中変更0件、Knowledge 2件中変更0件、RAGテンプレート変更なし"
+        ], output
 
     with subtest("更新しても管理対象ではない設定が残る"):
         # 登録後にUIで上流モデルと公開範囲を選んだ状況を作る。
@@ -388,8 +390,12 @@ in
 
         output = sync("${improvedModels}", "${improvedKnowledge}")
         assert "yuuka: 更新" in output, output
-        assert "kotori: 変更なし" in output, output
         assert "costume-yuuka: 説明を更新" in output, output
+        # 変更の無いModelは表示しない。
+        assert "kotori" not in output, output
+        # 説明だけが変わったコレクションは、ファイルの件数の行を表示しない。
+        assert "costume-yuuka: ファイルを" not in output, output
+        assert "同期完了: Model 2件中変更1件、Knowledge 2件中変更2件、RAGテンプレート変更なし" in output, output
 
         yuuka = model("yuuka")
         assert yuuka["params"]["system"] == "改良したプロンプト", yuuka["params"]
@@ -405,6 +411,7 @@ in
     with subtest("base-model-idを指定すると上流モデルが上書きされる"):
         output = sync("${improvedModels}", "${improvedKnowledge}", "--base-model-id", "specified-model")
         assert "yuuka: 更新" in output, output
+        assert "同期完了: Model 2件中変更2件、Knowledge 2件中変更0件、RAGテンプレート変更なし" in output, output
         assert model("yuuka")["base_model_id"] == "specified-model"
         assert model("kotori")["base_model_id"] == "specified-model"
   '';
