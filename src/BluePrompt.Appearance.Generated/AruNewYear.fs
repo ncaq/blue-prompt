@@ -1,11 +1,11 @@
 /// danbooruで一緒に付いていることの多いタグから生成した見た目。
-/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
 ///     aru_(new_year)_(blue_archive) -aru_(dress)_(blue_archive)
-module BluePrompt.Appearances.AruNewYear
+module BluePrompt.Appearance.Generated.AruNewYear
 
-open BluePrompt.Appearance
+open BluePrompt.Appearance.Type
 
 let appearance: Appearance =
     { empty with
