@@ -2,9 +2,9 @@
   <!--
     見た目の型と語彙のライブラリ。
 
-    生成器(BluePrompt)と、生成された見た目のソースの両方から参照される。
-    生成器の中に型を置くと、生成されたソースが生成器を参照することになり、
-    生成器が生成物を使おうとした時に参照が循環する。
+    本体(BluePrompt)と、見た目の生成器(BluePrompt.Appearance.Generator)と、
+    生成された見た目のソースから参照される。
+    生成器の中に型を置くと、生成されたソースが生成器を参照することになる。
     型だけを独立させておけば、生成物がコンパイルできなくなっても生成器はビルドできて、
     生成し直せる。
   -->
@@ -15,8 +15,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Vocabulary.fs" />
-    <Compile Include="Appearance.fs" />
-    <Compile Include="AppearanceWriter.fs" />
-    <Compile Include="AppearanceReader.fs" />
+    <Compile Include="Type.fs" />
+    <Compile Include="Writer.fs" />
+    <Compile Include="Reader.fs" />
   </ItemGroup>
 </Project>

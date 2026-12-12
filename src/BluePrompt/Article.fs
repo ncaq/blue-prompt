@@ -31,6 +31,11 @@ type Block =
     | Quote of Block list
     | CodeBlock of string
     | ThematicBreak
+    /// 書き出すMarkdownをそのまま持つ。
+    /// wikiruのページから読んだ内容ではなく、Markdownとして組み立て済みの内容を記事へ差し込むためのもの。
+    /// インラインコードのように、この木では表せない書き方を含められる。
+    /// 中身は書き出す時にエスケープも折り返しもしない。
+    | Verbatim of markdown: string
     /// ラベルを選んで中身を切り替える並び。ラベルと、その中身の組を表示の順に持つ。
     /// 中身の見出しは節を分けない。切り替えの全体が、置かれた節の中身である。
     | Tabs of (Inline list * Block list) list
@@ -142,7 +147,8 @@ let rec isBlankBlock (block: Block) : bool =
     | OrderedList items -> items |> List.forall (List.forall isBlankBlock)
     | Quote blocks -> List.forall isBlankBlock blocks
     | Tabs panels -> panels |> List.forall (snd >> List.forall isBlankBlock)
-    | CodeBlock text -> String.IsNullOrWhiteSpace text
+    | CodeBlock text
+    | Verbatim text -> String.IsNullOrWhiteSpace text
     | ThematicBreak -> false
     | Table table ->
         table.Rows
@@ -190,6 +196,7 @@ let rec mapInlines (f: Inline list -> Inline list) (blocks: Block list) : Block 
                         ) })
             |> Items
         | CodeBlock _
+        | Verbatim _
         | ThematicBreak -> block)
 
 /// 全てのブロックをfで書き換える。fは1つのブロックを0個以上のブロックへ写す。
@@ -210,6 +217,7 @@ let rec collectBlocks (f: Block -> Block list) (blocks: Block list) : Block list
         | Paragraph _
         | Caption _
         | CodeBlock _
+        | Verbatim _
         | ThematicBreak
         | Table _
         | Items _ -> f block)
@@ -276,6 +284,7 @@ let rec private allInlines (blocks: Block list) : Inline list list =
                         | Value(_, cellContent) -> content cellContent)
                 ))
         | CodeBlock _
+        | Verbatim _
         | ThematicBreak -> [])
 
 /// ブロックの並びから参照されている脚注のラベル。

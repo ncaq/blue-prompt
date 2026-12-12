@@ -89,7 +89,9 @@ blue-prompt wikiru all --root .
 新しいスキルを足す時は、
 `wikiru refresh --page`でそのページをスナップショットへ足し、
 以下の個別コマンドで生成してから、
-以後の一括更新に含めるために`Manifest.fs`へも対象を足します。
+以後の一括更新に含めるために、
+生徒は`src/BluePrompt.Shared/Roster.fs`へ、
+それ以外の対象は`Manifest.fs`へ足します。
 
 ```console
 blue-prompt wikiru refresh --page '<ページ名>'

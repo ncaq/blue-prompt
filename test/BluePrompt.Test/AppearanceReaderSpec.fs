@@ -1,8 +1,8 @@
 module BluePrompt.Test.AppearanceReaderSpec
 
 open Xunit
-open BluePrompt.Appearance
-open BluePrompt.AppearanceReader
+open BluePrompt.Appearance.Type
+open BluePrompt.Appearance.Reader
 
 /// タグと頻度の組を観測にする。
 let private observe (pairs: (string * float) list) : Observation list =
@@ -10,7 +10,7 @@ let private observe (pairs: (string * float) list) : Observation list =
 
 /// 読み取った見た目を書き出して、枠と値の並びとして見比べられるようにする。
 let private rendered (threshold: float) (pairs: (string * float) list) : string =
-    BluePrompt.AppearanceWriter.render (read threshold (observe pairs)).Appearance
+    BluePrompt.Appearance.Writer.render (read threshold (observe pairs)).Appearance
 
 [<Fact>]
 let ``閾値以上のタグを枠へ入れ、同じ種類の値を畳む`` () =

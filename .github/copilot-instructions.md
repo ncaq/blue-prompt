@@ -84,14 +84,22 @@ wikiの更新を取り込む時だけ、先に`blue-prompt wikiru refresh`でス
 
 新しい生徒を足す時は`wikiru refresh --page`でページをスナップショットへ足し、
 個別のコマンドで生成してから、
-一括更新の対象の`src/BluePrompt/Manifest.fs`へも足してください。
+生徒の一覧の`src/BluePrompt.Shared/Roster.fs`へも足してください。
+生徒ではない対象は`src/BluePrompt/Manifest.fs`へ足します。
 
-`Manifest.fs`へ生徒や衣装を足した後は、見た目のソースも生成し直します。
-`blue-prompt danbooru refresh --name <対象の名前>`でdanbooruのスナップショットを取り、
-`blue-prompt appearance generate --root .`で生成します。
+`Roster.fs`へ生徒や衣装を足した後は、見た目のソースも生成し直します。
+`blue-prompt-appearance refresh --name <対象の名前>`でdanbooruのスナップショットを取り、
+`blue-prompt-appearance generate --root .`で生成します。
 スナップショットの無い対象が1つでもあると、見た目の生成は全体が止まります。
-マニフェストのスラッグから導いたタグの名前がdanbooruと食い違う時は、
-`src/BluePrompt/AppearanceTarget.fs`の上書きの表へ足してください。
+生徒の一覧のスラッグから導いたタグの名前がdanbooruと食い違う時は、
+`src/BluePrompt.Appearance.Generator/Target.fs`の上書きの表へ足してください。
+
+見た目の生成器(`blue-prompt-appearance`)は、本体(`blue-prompt`)とは別の実行ファイルです。
+本体は生成した見た目のソースを参照して、role-playスキルの本文へ見た目を載せます。
+生成器は生成物を書き出すだけで参照しないので、
+語彙のケースの改名などで生成物がコンパイルできなくなっても、生成器をビルドして生成し直せます。
+生成器から本体や生成物を参照しないでください。
+両方が使うものは`src/BluePrompt.Shared/`へ置きます。
 
 role-playスキルの本文は、
 全生徒で共通の`plugins/role-play/SKILL.template.md`へ生徒ごとの値を差し込んで生成します。

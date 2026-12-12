@@ -38,15 +38,98 @@ let ``衣装は出典のページ名の見出しと出典の行の下へ中身�
         + "## ボイス\n\n"
         + "- ログイン: おはよう[^1]\n\n"
         + "[^1]: 注",
-        costumesMarkdown [ costume "ユウカ" "おはよう" "注" ]
+        costumesMarkdown Map.empty [ costume "ユウカ" "おはよう" "注" ]
     )
+
+[<Fact>]
+let ``基本情報の無い衣装は、中身の後へ出どころごとに分けた見た目の節を持つ`` () =
+    // タグは記事の木を通さずに差し込むので、表記の`_`がエスケープされない。
+    // 脚注の定義は全ての衣装の後にまとまるので、見た目の節はその手前に入る。
+    let appearances =
+        Map
+            [ "ユウカ",
+              { Appearance.Type.empty with
+                  Head =
+                      { Appearance.Type.empty.Head with
+                          Halo =
+                              [ Appearance.Type.tinted Appearance.Type.Black Appearance.Type.Halo ]
+                          HairLength = Some Appearance.Type.VeryLongHair } } ]
+
+    let url = (Wikiru.pageUri "ユウカ").AbsoluteUri
+
+    Assert.Equal(
+        "# 衣装: ユウカ\n\n"
+        + $"出典: [ユウカ - ブルーアーカイブ(ブルアカ)攻略有志Wiki](%s{url})\n\n"
+        + "## ボイス\n\n"
+        + "- ログイン: おはよう[^1]\n\n"
+        + "## 見た目\n\n"
+        + "### danbooruのタグ\n\n"
+        + "- 頭\n"
+        + "  - 光輪: `black_halo`\n"
+        + "  - 髪の長さ: `very_long_hair`\n\n"
+        + "[^1]: 注",
+        costumesMarkdown appearances [ costume "ユウカ" "おはよう" "注" ]
+    )
+
+[<Fact>]
+let ``見た目の節は、立ち絵の画像を持つ基本情報の節の直後に入る`` () =
+    let appearances =
+        Map
+            [ "ユウカ",
+              { Appearance.Type.empty with
+                  Feet = { Shoes = [ Appearance.Type.wear Appearance.Type.Sneakers ] } } ]
+
+    let withProfile =
+        { costume "ユウカ" "おはよう" "注" with
+            Preamble =
+                [ Heading(2, [ Text "基本情報" ])
+                  Paragraph [ Text "プロフィール" ]
+                  Heading(3, [ Text "紹介" ])
+                  Paragraph [ Text "紹介文" ] ] }
+
+    let markdown = costumesMarkdown appearances [ withProfile ]
+
+    // 基本情報の下の小見出しは基本情報の節の一部なので、その後ろへ入る。
+    Assert.Contains(
+        "### 紹介\n\n紹介文\n\n"
+        + "## 見た目\n\n### danbooruのタグ\n\n- 足\n  - 靴: `sneakers`\n\n"
+        + "## ボイス\n\n",
+        markdown
+    )
+
+[<Fact>]
+let ``見た目が無い衣装と、値が1つも無い見た目の衣装は、見た目の節を持たない`` () =
+    // ページ名が表に無い衣装と、表にあっても値を1つも持たない衣装。
+    let appearances = Map [ "ユウカ（体操服）", Appearance.Type.empty ]
+
+    let markdown =
+        costumesMarkdown
+            appearances
+            [ costume "ユウカ" "通常のセリフ" "通常の注"; costume "ユウカ（体操服）" "体操服のセリフ" "体操服の注" ]
+
+    Assert.DoesNotContain("見た目", markdown)
+
+[<Fact>]
+let ``生徒の一覧の全ての衣装が、生成した見た目を持つ`` () =
+    // 生徒を足した後に見た目を生成し直していないと、その衣装だけ見た目の節が黙って付かない。
+    let missing =
+        Roster.students
+        |> List.choose (fun student ->
+            if Map.containsKey student.Page generatedAppearances then
+                None
+            else
+                Some student.Page)
+
+    Assert.Equal<string list>([], missing)
 
 [<Fact>]
 let ``衣装を繋ぐと脚注のラベルが全体の通し番号になる`` () =
     // 衣装はどれも脚注を1から数えるので、そのまま繋ぐと定義が重なり、
     // GFMでは後の衣装の脚注が捨てられて、参照が前の衣装の脚注を指してしまう。
     let markdown =
-        costumesMarkdown [ costume "ユウカ" "通常のセリフ" "通常の注"; costume "ユウカ（体操服）" "体操服のセリフ" "体操服の注" ]
+        costumesMarkdown
+            Map.empty
+            [ costume "ユウカ" "通常のセリフ" "通常の注"; costume "ユウカ（体操服）" "体操服のセリフ" "体操服の注" ]
 
     Assert.Contains("通常のセリフ[^1]", markdown)
     Assert.Contains("体操服のセリフ[^2]", markdown)
@@ -67,7 +150,7 @@ let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =
         { costume "ユウカ" "おはよう" "注" with
             Preamble = [ Heading(1, [ Text "基本情報" ]) ] }
 
-    Expect.raises (CostumeHeadingError "ユウカ") (fun () -> costumesMarkdown [ broken ])
+    Expect.raises (CostumeHeadingError "ユウカ") (fun () -> costumesMarkdown Map.empty [ broken ])
 
 [<Fact>]
 let ``readQuotesはファイル名の順に発言を読む`` () : Task =
@@ -174,6 +257,7 @@ let private yuuka: RolePlay =
       CharacterPath = characterPath
       Character = characterOf "costume-yuuka, appellation" "\n早瀬ユウカの位置付け。\n"
       Costumes = [ costume "ユウカ" "おはよう" "注" ]
+      Appearances = Map.empty
       Quotes = [ "## 予算の話\n\n本文" ]
       Appellation = appellationOf "ユウカ" }
 
@@ -186,7 +270,7 @@ let ``renderSkillはフロントマターと差し込んだ本文を並べる`` 
         + playingRules
         + $"\n出典: [キャラ呼称表 - ブルーアーカイブ(ブルアカ)攻略有志Wiki](%s{appellationSource})\n"
         + "\n| 相手 | 呼称 |\n| --- | --- |\n| 先生 | 先生 |\n\n"
-        + costumesMarkdown yuuka.Costumes
+        + costumesMarkdown yuuka.Appearances yuuka.Costumes
         + "\n"
         + quotesMarkdown "ユウカ" yuuka.Quotes
         + "\n- costume-yuuka\n",

@@ -106,7 +106,13 @@ let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePa
 let writeRolePlay
     (skill: RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath>)
     : Task<IAbsoluteFilePath list> =
-    RolePlay.writeSkill skill.Caller skill.Template skill.Appellation skill.Costumes skill.Output
+    RolePlay.writeSkill
+        skill.Caller
+        skill.Template
+        skill.Appellation
+        skill.Costumes
+        RolePlay.generatedAppearances
+        skill.Output
 
 /// 書き出した直後にnix fmtを掛けて、生成コマンドだけで内容が確定するようにする。
 /// nixの起動とtreefmtの評価が所要時間の支配項なので、

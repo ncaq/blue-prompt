@@ -23,9 +23,9 @@
 /// 写っていない部位も空にする。
 ///
 /// 表情、視線、姿勢、背景は画像ごとに変わるもので、見た目ではないので持たない。
-module BluePrompt.Appearance
+module BluePrompt.Appearance.Type
 
-open BluePrompt.Vocabulary
+open BluePrompt.Appearance.Vocabulary
 
 /// 色。髪、瞳、光輪、衣服のどれにも同じ色の型を使う。
 [<Struct>]

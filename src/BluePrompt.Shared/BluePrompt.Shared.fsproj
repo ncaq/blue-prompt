@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    本体(BluePrompt)と、見た目の生成器(BluePrompt.Appearance.Generator)が共有するライブラリ。
+
+    本体は生成した見た目のソース(BluePrompt.Appearance.Generated)を参照する。
+    生成器が本体を参照すると、生成物がコンパイルできなくなった時に生成器もビルドできず、
+    生成し直せなくなる。
+    両方が要る生徒の一覧と、パスや整形の道具だけをここへ出して、生成器が本体に依存しないようにしている。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Str.fs" />
+    <Compile Include="Paths.fs" />
+    <Compile Include="Fmt.fs" />
+    <Compile Include="JsonCodec.fs" />
+    <Compile Include="Roster.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CliWrap" Version="3.12.0" />
+    <PackageReference Include="FSharp.SystemTextJson" Version="1.4.36" />
+    <PackageReference Include="Singulink.IO.FileSystem" Version="3.3.0" />
+  </ItemGroup>
+</Project>

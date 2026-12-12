@@ -3,7 +3,7 @@
 /// 入力は正規の表記に加えて別の表記も受け付けるので、
 /// 書き手や出どころによる表記の揺れは、読んだ時点で1つの値へ畳まれる。
 /// 知らない表記は読めずに落ちるので、語彙を増やす時は型へケースを足すことになる。
-module BluePrompt.Vocabulary
+module BluePrompt.Appearance.Vocabulary
 
 open Microsoft.FSharp.Reflection
 

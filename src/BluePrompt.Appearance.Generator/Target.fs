@@ -1,27 +1,29 @@
 /// 見た目のタグをdanbooruから引く対象の導出。
-/// マニフェストの生徒と衣装から、danbooruのタグと検索クエリを決める。
+/// 生徒の一覧の生徒と衣装から、danbooruのタグと検索クエリを決める。
 ///
 /// danbooruはキャラクターを`yuuka_(blue_archive)`、
 /// 衣装違いを`yuuka_(track)_(blue_archive)`のタグで表す。
 /// 衣装違いのタグが付いた投稿にはキャラクターのタグも付くので、通常衣装だけを表すタグは無い。
-module BluePrompt.AppearanceTarget
+module BluePrompt.Appearance.Generator.Target
+
+open BluePrompt
 
 /// 作品を表す、タグの末尾の括弧。
 [<Literal>]
 let private series = "blue_archive"
 
-/// マニフェストのスラッグは語を`-`で繋ぎ、danbooruのタグは`_`で繋ぐ。
+/// 生徒の一覧のスラッグは語を`-`で繋ぎ、danbooruのタグは`_`で繋ぐ。
 let private toTagWord (slug: string) : string = slug.Replace('-', '_')
 
 /// 生徒のスラッグのうち、danbooruのタグでの名前が機械的に導けないもの。
-/// キーがマニフェストのスラッグで、値がdanbooruの名前。
+/// キーが生徒の一覧のスラッグで、値がdanbooruの名前。
 /// danbooruはローマ字の綴りを独自に決めている。
 let private baseOverrides: Map<string, string> =
     Map [ "fina", "pina"; "love", "rabu" ]
 
 /// 衣装のスラッグのうち、danbooruのタグでの名前が機械的に導けないもの。
-/// キーがマニフェストのスラッグで、値がdanbooruの名前。
-/// マニフェストのスラッグはwikiruの衣装名を訳したもので、danbooruの命名とは別に決まっている。
+/// キーが生徒の一覧のスラッグで、値がdanbooruの名前。
+/// 生徒の一覧のスラッグはwikiruの衣装名を訳したもので、danbooruの命名とは別に決まっている。
 let private costumeOverrides: Map<string, string> =
     Map
         [ "battle", "armed"
@@ -35,14 +37,7 @@ let private costumeOverrides: Map<string, string> =
 let private tagWord (overrides: Map<string, string>) (slug: string) : string =
     Map.tryFind slug overrides |> Option.defaultValue (toTagWord slug)
 
-/// スナップショットのファイルの名前になる、対象を見分ける名前。
-/// 素の衣装は生徒のスラッグそのままで、衣装違いは衣装のスラッグを`-`で繋ぐ。
-let name (student: Manifest.Student) : string =
-    match student.Costume with
-    | None -> student.Base
-    | Some costume -> $"%s{student.Base}-%s{costume}"
-
-/// 生徒と衣装の組み合わせの形では表せない対象の、検索に使う語。キーは対象の名前。
+/// 生徒と衣装の組み合わせの形では表せない対象の、検索に使う語。キーは対象の名前(Roster.slug)。
 ///
 /// シュン(幼女)は同じ人物だが、衣装違いではなく別の名前のキャラクターのタグとして登録されている。
 ///
@@ -65,8 +60,8 @@ let private termOverrides: Map<string, string> =
 
 /// 生徒の衣装1つ分を表す、検索に使う語。
 /// 衣装違いは衣装違いのタグで、素の衣装は全ての衣装の投稿に付くキャラクターのタグになる。
-let term (student: Manifest.Student) : string =
-    match Map.tryFind (name student) termOverrides with
+let term (student: Roster.Student) : string =
+    match Map.tryFind (Roster.slug student) termOverrides with
     | Some term -> term
     | None ->
         let character = tagWord baseOverrides student.Base
@@ -100,8 +95,8 @@ let private characterTag (slug: string) : string =
 ///
 /// 除外するタグも検索に使えるタグの数に数えられる。
 /// 衣装違いが2つまでで、相手の除外が無い生徒なら、どのクエリも3タグに収まる。
-/// 収まらない組み合わせを足すと、マニフェストの全ての対象を確かめるテストが落ちる。
-let query (students: Manifest.Student list) (student: Manifest.Student) : string =
+/// 収まらない組み合わせを足すと、生徒の一覧の全ての対象を確かめるテストが落ちる。
+let query (students: Roster.Student list) (student: Roster.Student) : string =
     let others =
         students
         |> List.choose (fun other ->
@@ -118,8 +113,8 @@ let query (students: Manifest.Student list) (student: Manifest.Student) : string
     term student :: others @ companions |> String.concat " "
 
 /// 生徒の一覧から、引く対象を導く。並びは生徒の一覧の順のまま。
-let targets (students: Manifest.Student list) : DanbooruSnapshot.Target list =
+let targets (students: Roster.Student list) : DanbooruSnapshot.Target list =
     students
     |> List.map (fun student ->
-        { Name = name student
+        { Name = Roster.slug student
           Query = query students student })

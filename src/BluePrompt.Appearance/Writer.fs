@@ -15,10 +15,10 @@
 /// 記事の木(Article)を経由せずに文字列を直接組み立てる。
 /// 記事の木はインラインコードを持たず、文字として書くと表記の`_`がエスケープされるため。
 /// 表記は語彙が定めた英数字と記号だけなので、エスケープは要らない。
-module BluePrompt.AppearanceWriter
+module BluePrompt.Appearance.Writer
 
-open BluePrompt.Appearance
-open BluePrompt.Vocabulary
+open BluePrompt.Appearance.Type
+open BluePrompt.Appearance.Vocabulary
 
 /// 枠1つ。日本語の名前と、正規の表記にした値。
 type private Slot = { Label: string; Tags: string list }

@@ -9,7 +9,7 @@
 
 実装済みの生徒を、衣装違いをまとめて1人につき1つのスキルとして収録しています。
 一覧は[skills](./skills)のディレクトリと、
-`src/BluePrompt/Manifest.fs`の`students`がそのまま持っているので、ここには並べません。
+`src/BluePrompt.Shared/Roster.fs`の`students`がそのまま持っているので、ここには並べません。
 
 | スキルの例 | キャラクター | 所属                                      |
 | ---------- | ------------ | ----------------------------------------- |
@@ -129,7 +129,7 @@ blue-prompt roleplay skill --character 'ユウカ' \
 ```
 
 テンプレートを直した時のように全生徒分をまとめて生成し直す時は、
-`src/BluePrompt/Manifest.fs`に書いた生徒を全て書き出して`nix fmt`を1回で掛ける以下を使います。
+`src/BluePrompt.Shared/Roster.fs`に書いた生徒を全て書き出して`nix fmt`を1回で掛ける以下を使います。
 統合チェックの`roleplay-generated`もこれを実行して生成物の鮮度を確かめます。
 
 ```console
@@ -137,11 +137,13 @@ blue-prompt roleplay all --root .
 ```
 
 新しい生徒を足す時は、
-character.mdを書いた上で`src/BluePrompt/Manifest.fs`の`students`へその生徒の行を足してください。
+character.mdを書いた上で`src/BluePrompt.Shared/Roster.fs`の`students`へその生徒の行を足してください。
 衣装違いが増えた時は、その生徒の行の衣装の並びへ足します。
 生徒個別スキルの`StudentSkill`と、
 role-playスキルの`rolePlaySkills`は、どちらもこの行から導かれます。
 role-playスキルの衣装は、同じ生徒の全ての衣装の生徒個別スキルが書いたskill.jsonです。
+衣装ごとの節の基本情報の直後には、danbooruのタグから生成した見た目(`src/BluePrompt.Appearance.Generated/`)も載ります。
+生徒や衣装を足した後は、`blue-prompt-appearance`で見た目も生成してから本文を生成し直してください。
 
 行を足し忘れると統合チェックの`roleplay-generated`が、
 生成し直されない生成物の差分として止まります。
