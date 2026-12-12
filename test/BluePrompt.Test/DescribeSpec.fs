@@ -2,6 +2,7 @@ module BluePrompt.Test.DescribeSpec
 
 open System
 open System.IO
+open System.Text.Json.Serialization
 open System.Threading.Tasks
 open WireMock.ResponseBuilders
 open Xunit
@@ -26,9 +27,12 @@ let ``Ollamaへは指示と立ち絵を1件のメッセージとして送り、�
         use server = MockServer.serve (Response.Create().WithBody response)
         use http = Ollama.connect ()
 
-        let! answer = Ollama.describeImage http (MockServer.baseUri server) model "指示" imageBytes
+        let! answer, options =
+            Ollama.describeImage http (MockServer.baseUri server) model "指示" imageBytes
 
         Assert.Equal("## 髪\n\n- 本文", answer)
+        // 最初の試行で書けた文章には、温度0のオプションが添えられる。
+        Assert.Equal(0., options.Temperature)
         Assert.Equal<string list>([ "/api/chat" ], MockServer.requestedPaths server)
 
         let body = (Seq.exactlyOne server.LogEntries).RequestMessage.Body
@@ -156,14 +160,21 @@ let private workWithPortrait () : TemporaryDirectory =
     File.WriteAllBytes(portrait.PathExport, imageBytes)
     directory
 
+/// 書き手が文章に添えて返す、やり直しで書けたことを表すオプション。
+let private options: Ollama.Options =
+    { Temperature = 0.5
+      Seed = 1
+      ContextLength = 16384
+      OutputLimit = 8192 }
+
 /// 呼ばれた回数と受け取った指示を覚えながら、決まった文章を返す書き手。
 type private Writer(text: string) =
     let mutable prompts: string list = []
     member _.Prompts: string list = List.rev prompts
 
-    member _.Write (prompt: string) (_: byte array) : Task<string> =
+    member _.Write (prompt: string) (_: byte array) : Task<string * Ollama.Options> =
         prompts <- prompt :: prompts
-        Task.FromResult text
+        Task.FromResult(text, options)
 
 /// 進み具合を捨てて、1件を書かせる。
 let private describe
@@ -199,11 +210,36 @@ let ``書かせた文章と記録を作業ディレクトリへ置き、同じ�
 
         Assert.Equal(model, record.Model)
         Assert.Equal(Describe.digest model "指示" imageBytes, record.Digest)
+        // 書かせた時のオプションも記録に残る。
+        Assert.Equal(Include options, record.Options)
 
         let! second = describe writer "指示" directory
         Assert.Equal<Describe.Outcome list>([ Describe.Skipped ], second)
         // モデルへ渡るのは指示だけで、対象の名前は渡らない。
         Assert.Equal<string list>([ "指示" ], writer.Prompts)
+    }
+
+[<Fact>]
+let ``オプションの欄を足す前に書いた記録がある見た目も、同じ入力では書かせ直さない`` () : Task =
+    task {
+        use directory = workWithPortrait ()
+        let digest = Describe.digest model "指示" imageBytes
+        let stem = $"%s{name}/gemma4-31b-mtp-q4_k_m"
+        File.WriteAllText((directory.File $"%s{stem}.md").PathExport, "以前の本文\n")
+
+        File.WriteAllText(
+            (directory.File $"%s{stem}.json").PathExport,
+            String.concat
+                ""
+                [ $"""{{"model":"%s{model}","digest":"%s{digest}","""
+                  """"describedAt":"2026-12-12T15:00:00+09:00"}""" ]
+        )
+
+        let writer = Writer "本文"
+        let! outcomes = describe writer "指示" directory
+
+        Assert.Equal<Describe.Outcome list>([ Describe.Skipped ], outcomes)
+        Assert.Empty writer.Prompts
     }
 
 [<Fact>]
@@ -230,13 +266,13 @@ let ``モデルが書けなかった見た目は理由を持って返り、出�
         /// 最初の1回だけ失敗する書き手。
         let mutable calls = 0
 
-        let write (_: string) (_: byte array) : Task<string> =
+        let write (_: string) (_: byte array) : Task<string * Ollama.Options> =
             calls <- calls + 1
 
             if calls = 1 then
-                Task.FromException<string>(Ollama.EmptyResponse model)
+                Task.FromException<string * Ollama.Options>(Ollama.EmptyResponse model)
             else
-                Task.FromResult "本文"
+                Task.FromResult("本文", options)
 
         let! results =
             Describe.describe write model "指示" directory.Path (fun _ _ -> ()) [ name; "yuuka" ]

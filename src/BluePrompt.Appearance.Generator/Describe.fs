@@ -18,6 +18,7 @@ open System
 open System.IO
 open System.Security.Cryptography
 open System.Text
+open System.Text.Json.Serialization
 open System.Threading.Tasks
 open Singulink.IO
 open BluePrompt
@@ -31,6 +32,10 @@ type Record =
         Digest: string
         /// 書かせた時刻。
         DescribedAt: DateTimeOffset
+        /// 書かせた時に、モデルへ渡したオプション。
+        /// モデルの側の失敗でやり直した出力は、温度が0ではない。
+        /// この欄を足す前に書いた記録も読めるように、無いことを表せる型で持つ。
+        Options: Skippable<Ollama.Options>
     }
 
 /// 立ち絵がまだ取得されていなかった時の、対象の名前。
@@ -111,7 +116,7 @@ let private readPortrait (directory: IAbsoluteDirectoryPath) (name: string) : Ta
     | None -> raise (PortraitMissing name)
 
 /// 見た目を先頭から順に、モデルに文章で書かせて保存する。
-/// writeは、指示と立ち絵を受け取って、モデルが書いた文章を返す。
+/// writeは、指示と立ち絵を受け取って、モデルが書いた文章と、その時にモデルへ渡したオプションを返す。
 /// modelは出力のファイルの名前と記録に使う、そのモデルの名前。
 /// promptは全ての見た目で共通の指示。
 /// namesは対象の名前(Roster.slug)。
@@ -124,7 +129,7 @@ let private readPortrait (directory: IAbsoluteDirectoryPath) (name: string) : Ta
 /// 書けなかった見た目は結果に理由を持たせて返す。出力は置かないので、次の実行でもう一度試される。
 /// progressは1件終わるたびに呼ばれる。
 let describe
-    (write: string -> byte array -> Task<string>)
+    (write: string -> byte array -> Task<string * Ollama.Options>)
     (model: string)
     (prompt: string)
     (directory: IAbsoluteDirectoryPath)
@@ -149,15 +154,15 @@ let describe
                         let! written =
                             task {
                                 try
-                                    let! text = write prompt image
-                                    return Ok text
+                                    let! answer = write prompt image
+                                    return Ok answer
                                 with error ->
                                     return Error error.Message
                             }
 
                         match written with
                         | Error reason -> return Failed reason
-                        | Ok text ->
+                        | Ok(text, options) ->
                             // 記録を後から書く。途中で止まった時に、古い文章へ新しい記録が付かないようにする。
                             do! File.WriteAllTextAsync(output.PathExport, text + "\n")
 
@@ -167,7 +172,8 @@ let describe
                                     JsonCodec.serialize
                                         { Model = model
                                           Digest = current
-                                          DescribedAt = DateTimeOffset.Now }
+                                          DescribedAt = DateTimeOffset.Now
+                                          Options = Include options }
                                 )
 
                             return Described

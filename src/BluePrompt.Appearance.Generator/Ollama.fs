@@ -21,8 +21,9 @@ type private Message =
       Images: string list }
 
 /// モデルへ渡すオプション。
+/// 出力を作った時の記録にも、そのまま残す。欄の名前はOllamaのオプションの名前に合わせる。
 [<Struct>]
-type private Options =
+type Options =
     { Temperature: float
       Seed: int
       [<JsonPropertyName "num_ctx">]
@@ -171,21 +172,31 @@ let private isRetryable (error: exn) : bool =
 ///
 /// モデルの側で失敗した時は、温度を上げてやり直す。
 /// 全て失敗した時は、最後の失敗をそのまま伝える。
+///
+/// 書けた文章と、その時のオプションを返す。
+/// やり直しで書けた文章は温度が0ではないので、どの条件の出力なのかを後から確かめられるようにする。
 let describeImage
     (http: HttpClient)
     (baseUri: Uri)
     (model: string)
     (prompt: string)
     (image: byte array)
-    : Task<string> =
-    let rec attempt (remaining: Options list) : Task<string> =
+    : Task<string * Options> =
+    /// オプションを1つ決めて書かせて、書けた文章へそのオプションを添える。
+    let write (options: Options) : Task<string * Options> =
+        task {
+            let! answer = chat http baseUri model prompt image options
+            return answer, options
+        }
+
+    let rec attempt (remaining: Options list) : Task<string * Options> =
         task {
             match remaining with
             | [] -> return raise (EmptyResponse model)
-            | [ last ] -> return! chat http baseUri model prompt image last
+            | [ last ] -> return! write last
             | options :: rest ->
                 try
-                    return! chat http baseUri model prompt image options
+                    return! write options
                 with error when isRetryable error ->
                     return! attempt rest
         }
