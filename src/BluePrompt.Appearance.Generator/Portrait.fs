@@ -58,9 +58,12 @@ exception SkillJsonNotFound of file: IAbsoluteFilePath with
 exception PortraitNotFound of pageName: string with
     override this.Message = $"%s{this.pageName}: 基本情報に立ち絵の画像がありません。"
 
-/// 立ち絵のURLの拡張子が、画像として扱える形式ではなかった時の、そのURL。
-exception PortraitFormatUnsupported of url: Uri with
-    override this.Message = $"立ち絵の画像の形式を拡張子から決められません: %s{this.url.AbsoluteUri}"
+/// 立ち絵として取ってきた中身が、画像として扱える形式ではなかった時の、URLと応答が申告したメディアタイプ。
+/// 応答がメディアタイプを持たなかった時は空文字になる。
+exception PortraitFormatUnsupported of url: Uri * mediaType: string with
+    override this.Message =
+        "立ち絵として取ってきた中身が画像ではありません。"
+        + $"応答のメディアタイプ: 「%s{this.mediaType}」 %s{this.url.AbsoluteUri}"
 
 /// 立ち絵の取得が失敗の応答で返ってきた時の、URLとステータスコード。
 exception RequestError of url: Uri * status: int with
@@ -81,33 +84,92 @@ let rec private firstImage (inlines: Inline list) : Uri option =
         | FootnoteReference _
         | LineBreak -> None)
 
+/// 基本情報の節の見出し。
+[<Literal>]
+let private basicTitle = "基本情報"
+
+/// プロフィールの表で、立ち絵の行に付いている列名。
+[<Literal>]
+let private portraitLabel = "画像"
+
+/// 汎用の木のままの基本情報から、最初の立ち絵のURLを探す。
+/// プロフィールの表の、列名が「画像」の値だけからなる行が立ち絵である。
+/// 姿を切り替える生徒のページは、基本情報を姿ごとのタブに分けているので、タブの中身まで降りる。
+/// 先頭のタブが、そのページの名前になっている姿である。
+///
+/// 2つ目以降のタブの姿の立ち絵は取らない。
+/// 生徒の一覧が1つのページを1つの衣装として持っていて、姿ごとの対象の名前が無いための回避である。
+/// 姿ごとに扱うようにする作業は https://github.com/ncaq/blue-prompt/issues/324 にある。
+let rec private portraitInBlocks (blocks: Block list) : Uri option =
+    blocks
+    |> List.tryPick (fun block ->
+        match block with
+        | Items groups ->
+            groups
+            |> List.tryPick (fun group ->
+                group.Items
+                |> List.tryPick (fun row ->
+                    match row with
+                    | [ Value(label, content) ] when label = portraitLabel ->
+                        firstImage content.Inlines
+                    | _ -> None))
+        | Tabs panels -> panels |> List.tryPick (snd >> portraitInBlocks)
+        | _ -> None)
+
 /// 衣装から立ち絵のURLを取り出す。
 /// 立ち絵は基本情報のプロフィールの表が専用の欄として持つ。
 /// 同じ表にあるちびキャラや、他の節の武器のアイコンとは別の欄なので、取り違えない。
+///
+/// 基本情報を専用の型で読めなかったページでは、汎用の木のままの基本情報から探す。
+/// 姿を切り替える生徒のページがこれにあたる。
 let url (costume: Costume.Costume) : Uri option =
     costume.Sections
     |> List.tryPick (fun section ->
         match section.Content with
-        | Costume.Basic basic -> basic.Portrait
+        | Costume.Basic basic -> basic.Portrait |> Option.bind firstImage
+        | Costume.Other(blocks, _) when (plainText section.Title).Trim() = basicTitle ->
+            portraitInBlocks blocks
         | _ -> None)
-    |> Option.bind firstImage
 
 /// 立ち絵のファイルの、拡張子を除いた名前。
 [<Literal>]
 let private stem = "portrait"
 
-/// 画像として扱う拡張子。
-let private extensions = Set.ofList [ ".png"; ".jpg"; ".jpeg"; ".webp"; ".gif" ]
+/// 中身の先頭のシグネチャから、画像の形式の拡張子を決める。画像と分からなければNone。
+///
+/// 形式は、URLからも応答のメディアタイプからも決めない。
+/// wikiruの添付ファイルのURLには、`/attach2/....png`のようにパスが拡張子で終わる形と、
+/// `?plugin=ref&page=...&src=....png`のようにファイルの名前をクエリに持つ形があり、
+/// URLからは決められない。
+/// メディアタイプは相手の申告で、エラーのページのような画像ではない中身に付いていても気付けない。
+/// 中身そのものを見れば、取ってきたものが本当に画像なのかも一緒に確かめられる。
+let extension (content: byte array) : string option =
+    /// 中身のoffsetからが、signatureと一致するかどうか。
+    let hasAt (offset: int) (signature: byte array) : bool =
+        offset + signature.Length <= content.Length
+        && content.AsSpan(offset, signature.Length).SequenceEqual signature
 
-/// 立ち絵のURLから、保存するファイルの名前を決める。拡張子はURLのものを保つ。
-/// 画像を読む側が形式を拡張子から決めるので、画像と分かる拡張子でなければ止める。
-let fileName (source: Uri) : IRelativeFilePath =
-    let extension = (Path.GetExtension source.AbsolutePath).ToLowerInvariant()
+    let ascii (text: string) : byte array = Text.Encoding.ASCII.GetBytes text
 
-    if not (Set.contains extension extensions) then
-        raise (PortraitFormatUnsupported source)
+    if hasAt 0 [| 0x89uy; 0x50uy; 0x4Euy; 0x47uy; 0x0Duy; 0x0Auy; 0x1Auy; 0x0Auy |] then
+        Some ".png"
+    elif hasAt 0 [| 0xFFuy; 0xD8uy; 0xFFuy |] then
+        Some ".jpg"
+    elif hasAt 0 (ascii "GIF87a") || hasAt 0 (ascii "GIF89a") then
+        Some ".gif"
+    // WebPはRIFFのコンテナで、先頭の4バイトの後に大きさの4バイトを挟んで形式の名前が来る。
+    elif hasAt 0 (ascii "RIFF") && hasAt 8 (ascii "WEBP") then
+        Some ".webp"
+    else
+        None
 
-    Paths.parseRelativeFile (stem + extension)
+/// 取ってきた中身から、保存するファイルの名前を決める。
+/// 画像を読む側が形式を拡張子から決めるので、画像と分からない中身なら止める。
+/// mediaTypeは応答が申告したメディアタイプで、止めた時の報告にだけ使う。
+let fileName (source: Uri) (mediaType: string) (content: byte array) : IRelativeFilePath =
+    match extension content with
+    | Some extension -> Paths.parseRelativeFile (stem + extension)
+    | None -> raise (PortraitFormatUnsupported(source, mediaType))
 
 /// 作業ディレクトリにある取得済みの立ち絵。無ければNone。
 let existing (directory: IAbsoluteDirectoryPath) (name: string) : IAbsoluteFilePath option =
@@ -151,14 +213,20 @@ let private fetch
     task {
         let! source = readUrl target
         let work = workDirectory directory target.Name
-        let file = work + fileName source
         let partial = work + Paths.parseRelativeFile "download.partial"
         use! response = http.GetAsync source
 
         if not response.IsSuccessStatusCode then
             raise (RequestError(source, int response.StatusCode))
 
+        let mediaType =
+            response.Content.Headers.ContentType
+            |> Option.ofObj
+            |> Option.bind (fun contentType -> Option.ofObj contentType.MediaType)
+            |> Option.defaultValue ""
+
         let! bytes = response.Content.ReadAsByteArrayAsync()
+        let file = work + fileName source mediaType bytes
         work.Create()
         do! File.WriteAllBytesAsync(partial.PathExport, bytes)
         File.Move(partial.PathExport, file.PathExport, overwrite = true)

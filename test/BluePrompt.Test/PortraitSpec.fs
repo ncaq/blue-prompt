@@ -45,20 +45,78 @@ let ``立ち絵の欄が無い衣装からはURLを取れない`` () =
     Assert.Equal(None, Portrait.url (costume None))
 
 [<Fact>]
-let ``保存するファイルの名前はURLの拡張子を保つ`` () =
-    Assert.Equal(
-        "portrait.png",
-        (Portrait.fileName (Uri "https://example.com/attach2/E383A6.PNG")).Name
-    )
+let ``姿をタブで切り替える基本情報からは、先頭のタブの立ち絵のURLを取る`` () =
+    // 姿を切り替える生徒のページは基本情報を専用の型で読めず、汎用の木のまま持つ。
+    let first = Uri "https://example.com/first.png"
+
+    /// 立ち絵の行と、ちびキャラを含む行を持つ、姿1つ分のプロフィールの表。
+    let profile (portrait: Uri) : Block =
+        let cell (inlines: Inline list) : CellContent = { Inlines = inlines; Blocks = [] }
+
+        Items
+            [ { Title = None
+                Items =
+                  [ [ Value("画像", cell [ Image("立ち絵.png", portrait) ]) ]
+                    [ Key(cell [ Text "ちびキャラ" ])
+                      Value("値", cell [ Image("SD.png", Uri "https://example.com/sd.png") ]) ] ] } ]
+
+    let tabbed: Costume.Costume =
+        { costume None with
+            Sections =
+                [ { Title = [ Text "基本情報" ]
+                    Content =
+                      Costume.Other(
+                          [ Paragraph [ Text "前置き" ]
+                            Tabs
+                                [ [ Text "シュン（水着）" ], [ profile first ]
+                                  [ Text "シュエリン（水着）" ],
+                                  [ profile (Uri "https://example.com/second.png") ] ] ],
+                          None
+                      ) } ] }
+
+    Assert.Equal(Some first, Portrait.url tabbed)
+
+/// ファイルの名前をクエリに持つ、パスが拡張子で終わらない形の立ち絵のURL。
+let private querySource =
+    Uri "https://example.com/?plugin=ref&page=%E3%82%A8%E3%83%AA&src=CH0304_spr.png"
+
+/// PNGのシグネチャから始まる、立ち絵の中身として返すバイト列。
+let private imageBytes: byte array =
+    [| 0x89uy
+       0x50uy
+       0x4Euy
+       0x47uy
+       0x0Duy
+       0x0Auy
+       0x1Auy
+       0x0Auy
+       1uy
+       2uy
+       3uy |]
 
 [<Fact>]
-let ``画像と分からない拡張子のURLはPortraitFormatUnsupportedになる`` () =
-    let source = Uri "https://example.com/attach2/portrait"
+let ``画像の形式は中身の先頭のシグネチャから決める`` () =
+    let ascii (text: string) : byte array = Text.Encoding.ASCII.GetBytes text
 
-    Expect.raises (Portrait.PortraitFormatUnsupported source) (fun () -> Portrait.fileName source)
+    Assert.Equal(Some ".png", Portrait.extension imageBytes)
+    Assert.Equal(Some ".jpg", Portrait.extension [| 0xFFuy; 0xD8uy; 0xFFuy; 0xE0uy |])
+    Assert.Equal(Some ".gif", Portrait.extension (ascii "GIF89a...."))
+    Assert.Equal(Some ".webp", Portrait.extension (ascii "RIFF\000\000\000\000WEBPVP8 "))
+    // RIFFのコンテナでも、WebPではないものは画像として扱わない。
+    Assert.Equal(None, Portrait.extension (ascii "RIFF\000\000\000\000WAVEfmt "))
+    Assert.Equal(None, Portrait.extension (ascii "<!DOCTYPE html>"))
+    Assert.Equal(None, Portrait.extension [||])
 
-/// 立ち絵の中身として返すバイト列。画像として読まれることは無いので、見分けられれば足りる。
-let private imageBytes: byte array = [| 1uy; 2uy; 3uy |]
+[<Fact>]
+let ``保存するファイルの名前の拡張子は、URLの形にも申告されたメディアタイプにも依らない`` () =
+    Assert.Equal("portrait.png", (Portrait.fileName querySource "text/plain" imageBytes).Name)
+
+[<Fact>]
+let ``画像ではない中身は、画像のメディアタイプを申告していてもPortraitFormatUnsupportedになる`` () =
+    let html = Text.Encoding.ASCII.GetBytes "<!DOCTYPE html><title>error</title>"
+
+    Expect.raises (Portrait.PortraitFormatUnsupported(querySource, "image/png")) (fun () ->
+        Portrait.fileName querySource "image/png" html)
 
 /// 対象の名前だけが違う、同じskill.jsonを指す対象。
 let private target (name: string) (skillJson: Singulink.IO.IAbsoluteFilePath) : Portrait.Target =
@@ -75,7 +133,11 @@ let private refresh
 [<Fact>]
 let ``立ち絵を作業ディレクトリへ保存して、取得済みの対象は取りに行かない`` () : Task =
     task {
-        use server = MockServer.serve (Response.Create().WithBody imageBytes)
+        use server =
+            MockServer.serve (
+                Response.Create().WithHeader("Content-Type", "image/png").WithBody imageBytes
+            )
+
         let source = Uri(MockServer.baseUri server, "/attach2/yuuka.png")
 
         use directory =
