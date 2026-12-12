@@ -114,7 +114,16 @@ let private attempts: Options list =
           OutputLimit = outputLimit })
 
 /// ベースURLから、文章を書かせる要求の先のURLを作る。
-let chatUri (baseUri: Uri) : Uri = Uri(baseUri, "/api/chat")
+/// リバースプロキシの配下に置いたOllamaのように、ベースURLがパスを持つことがある。
+/// `/`から始まる相対参照はそのパスを捨て、末尾が`/`ではないベースURLは最後の区切りを置き換えられるので、
+/// 末尾へ`/`を補ってから、`/`で始まらない相対参照を繋ぐ。
+let chatUri (baseUri: Uri) : Uri =
+    let builder = UriBuilder baseUri
+
+    if not (builder.Path.EndsWith '/') then
+        builder.Path <- builder.Path + "/"
+
+    Uri(builder.Uri, "api/chat")
 
 /// 画像を1枚見せて、文章を1回書かせる。
 let private chat
