@@ -391,9 +391,10 @@ in
         output = sync("${improvedModels}", "${improvedKnowledge}")
         assert "yuuka: 更新" in output, output
         assert "costume-yuuka: 説明を更新" in output, output
-        # 変更の無いModelと、説明だけが変わったコレクションのファイルは表示しない。
+        # 変更の無いModelは表示しない。
         assert "kotori" not in output, output
-        assert ": 変更なし" not in output and "ファイルの変更なし" not in output, output
+        # 説明だけが変わったコレクションは、ファイルの件数の行を表示しない。
+        assert "costume-yuuka: ファイルを" not in output, output
         assert "同期完了: Model 2件中変更1件、Knowledge 2件中変更2件、RAGテンプレート変更なし" in output, output
 
         yuuka = model("yuuka")
