@@ -132,7 +132,7 @@ knowledge: costume-makoto, costume-makoto-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`
@@ -368,7 +368,7 @@ FlaK 18/36/37はそれぞれ互換性があったので旧型砲架に新型砲�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

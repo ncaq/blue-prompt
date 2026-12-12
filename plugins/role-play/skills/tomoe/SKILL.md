@@ -129,7 +129,7 @@ knowledge: costume-tomoe, costume-tomoe-qipao, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
@@ -279,7 +279,7 @@ TsKIB SOOが2000年頃モシン・ナガン小銃をベースに狩猟・スポ�
 - 全体
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪型: `hair_bun, double_bun`
   - 髪飾り: `bun_cover`

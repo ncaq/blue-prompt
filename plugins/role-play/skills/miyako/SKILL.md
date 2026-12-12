@@ -134,7 +134,7 @@ SRT特殊学園所属、RABBIT小隊の小隊長。先輩たちの活躍に憧�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `one_side_up`
@@ -324,7 +324,7 @@ RABBIT小隊の小隊長を務める少女。「RABBIT1」のコールサイン�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

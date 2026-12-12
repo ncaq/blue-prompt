@@ -134,7 +134,7 @@ knowledge: costume-ibuki, costume-ibuki-swimsuit, appellation
   - 種族: `demon_girl`
   - 体格: `loli`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
@@ -318,7 +318,7 @@ HK416 D10RS
   - 種族: `demon_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, twin_braids, low_twin_braids`

@@ -120,7 +120,7 @@ knowledge: costume-sumire, costume-sumire-part-timer, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -285,7 +285,7 @@ EXスキルでは鍛え上げられた筋肉と軽いフットワークを活か
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails, low_twintails`

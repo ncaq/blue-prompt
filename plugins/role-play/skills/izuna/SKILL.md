@@ -138,7 +138,7 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
 - 全体
   - 種族: `fox_girl`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears, fox_ears`
@@ -314,7 +314,7 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
   - 種族: `fox_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears, fox_ears`

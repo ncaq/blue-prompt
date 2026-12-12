@@ -132,7 +132,7 @@ knowledge: costume-haruna, costume-haruna-new-year, costume-haruna-track, appell
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
@@ -304,7 +304,7 @@ H&K PSG-1(1号精密狙撃銃)
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, hair_bun`
@@ -455,7 +455,7 @@ EXでおせちのエビの天ぷらを一口食べるなり、殲滅モードへ
 - 全体
   - 衣装の系統: `gym_uniform`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`

@@ -129,7 +129,7 @@ knowledge: costume-iori, costume-iori-swimsuit, appellation
 - 全体
   - 肌の色: `dark_skin`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -337,7 +337,7 @@ Gew98はストレートボルトハンドルという直線型のハンドルで
   - 肌の色: `dark_skin`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`

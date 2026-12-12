@@ -153,7 +153,7 @@ knowledge: costume-nagisa, costume-nagisa-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament, hair_flower`
@@ -383,7 +383,7 @@ L5榴弾砲の後継として作られ、L5の可搬性を引継ぎつつ、長�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

@@ -139,7 +139,7 @@ knowledge: costume-midori, costume-midori-maid, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `green_halo`
+  - ヘイロー: `green_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - 髪飾り: `hair_bow`
@@ -323,7 +323,7 @@ G3についてはモモイの項目を参照。
 - 全体
   - 衣装の系統: `maid`
 - 頭
-  - 光輪: `green_halo`
+  - ヘイロー: `green_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - かぶり物: `maid_headdress`

@@ -134,7 +134,7 @@ knowledge: costume-hare, costume-hare-camp, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -279,7 +279,7 @@ RFB
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

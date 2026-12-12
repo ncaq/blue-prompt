@@ -139,7 +139,7 @@ knowledge: costume-misaki, costume-misaki-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - かぶり物: `hood`
@@ -314,7 +314,7 @@ LCRは「Lightweight Compact Revolver」の略でその名の通り徹底的な�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
 - 首

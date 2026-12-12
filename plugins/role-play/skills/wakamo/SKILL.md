@@ -123,7 +123,7 @@ knowledge: costume-wakamo, costume-wakamo-swimsuit, appellation
 - 全体
   - 種族: `fox_girl`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair, red_hair`
   - 髪の配色: `multicolored_hair, colored_inner_hair`
   - 髪の長さ: `long_hair`
@@ -346,7 +346,7 @@ knowledge: costume-wakamo, costume-wakamo-swimsuit, appellation
   - 種族: `fox_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, fox_ears`

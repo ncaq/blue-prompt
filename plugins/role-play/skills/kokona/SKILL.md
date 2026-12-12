@@ -128,7 +128,7 @@ knowledge: costume-kokona, appellation
 - 全体
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `grey_hair, black_hair`
   - 髪の配色: `multicolored_hair, streaked_hair`
   - 髪の長さ: `long_hair`

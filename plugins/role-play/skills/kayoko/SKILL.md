@@ -135,7 +135,7 @@ knowledge: costume-kayoko, costume-kayoko-dress, costume-kayoko-new-year, appell
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair, white_hair`
   - 髪の配色: `multicolored_hair, two-tone_hair`
   - 髪の長さ: `long_hair`
@@ -313,7 +313,7 @@ HK45は前述の通りP30をベースに開発されており、大まかなシ�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `grey_halo`
+  - ヘイロー: `grey_halo`
   - 髪色: `black_hair, white_hair`
   - 髪の配色: `multicolored_hair, two-tone_hair`
   - 髪の長さ: `long_hair`
@@ -462,7 +462,7 @@ HK45は前述の通りP30をベースに開発されており、大まかなシ�
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair, white_hair`
   - 髪の配色: `multicolored_hair, two-tone_hair`
   - 髪の長さ: `long_hair`

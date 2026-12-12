@@ -123,7 +123,7 @@ knowledge: costume-akari, costume-akari-new-year, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
@@ -337,7 +337,7 @@ H＆K社で開発されアメリカ軍で採用されている、アンダーバ
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`

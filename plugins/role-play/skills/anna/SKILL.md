@@ -126,7 +126,7 @@ knowledge: costume-anna, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `fur_hat, papakha`

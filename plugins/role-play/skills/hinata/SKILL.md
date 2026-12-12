@@ -132,7 +132,7 @@ knowledge: costume-hinata, costume-hinata-swimsuit, appellation
 - 全体
   - 衣装の系統: `nun`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`
@@ -308,7 +308,7 @@ Mk.19 自動擲弾銃
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`

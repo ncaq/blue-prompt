@@ -152,7 +152,7 @@ knowledge: costume-aris, costume-aris-battle, costume-aris-maid, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo, rectangular_halo`
+  - ヘイロー: `halo, rectangular_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `one_side_up`
@@ -403,7 +403,7 @@ AL-1Sという型番から考えてもALICEを意識していることはまず�
 - 全体
   - 衣装の系統: `mecha_musume`
 - 頭
-  - 光輪: `halo, rectangular_halo`
+  - ヘイロー: `halo, rectangular_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -603,7 +603,7 @@ EXスキルムービーや装甲の翼の見た目から「あまりにもフリ
 - 全体
   - 衣装の系統: `maid`
 - 頭
-  - 光輪: `halo, rectangular_halo`
+  - ヘイロー: `halo, rectangular_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

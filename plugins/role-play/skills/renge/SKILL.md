@@ -135,7 +135,7 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -313,7 +313,7 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
   - 種族: `dragon_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 角: `horns, single_horn`

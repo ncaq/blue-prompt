@@ -125,7 +125,7 @@ knowledge: costume-tsumugi, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `green_hair, brown_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hairband`

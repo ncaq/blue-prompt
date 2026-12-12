@@ -128,7 +128,7 @@ knowledge: costume-kazusa, costume-kazusa-band, appellation
 - 全体
   - 種族: `cat_girl`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `black_hair, pink_hair`
   - 髪の配色: `multicolored_hair, colored_inner_hair, two-tone_hair`
   - 髪の長さ: `short_hair`
@@ -312,7 +312,7 @@ knowledge: costume-kazusa, costume-kazusa-band, appellation
 - 全体
   - 種族: `cat_girl`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `black_hair, pink_hair`
   - 髪の配色: `multicolored_hair, colored_inner_hair, two-tone_hair`
   - 髪の長さ: `short_hair`

@@ -135,7 +135,7 @@ knowledge: costume-konoka, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `grey_halo`
+  - ヘイロー: `grey_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
 - 顔

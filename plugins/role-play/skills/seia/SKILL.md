@@ -187,7 +187,7 @@ knowledge: costume-seia, costume-seia-swimsuit, appellation
 - 全体
   - 種族: `fox_girl`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `forehead`
@@ -400,7 +400,7 @@ EXスキルのコストは高いがハイスペック且つ同じ貫通ストラ
   - 種族: `fox_girl`
   - 衣装の系統: `swimsuit, highleg`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `side_ponytail`

@@ -133,7 +133,7 @@ knowledge: costume-hoshino, costume-hoshino-battle, costume-hoshino-swimsuit, ap
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
@@ -382,7 +382,7 @@ knowledge: costume-hoshino, costume-hoshino-battle, costume-hoshino-swimsuit, ap
 - 全体
   - 衣装の系統: `school_uniform, tactical_school_uniform`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -601,7 +601,7 @@ Vol.1第3章「夢が残した足跡」で登場したホシノの姿。
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails, low_twintails`

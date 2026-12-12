@@ -134,7 +134,7 @@ knowledge: costume-hanae, costume-hanae-christmas, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -281,7 +281,7 @@ Key(鍵)の名の通り取付用の穴が創作等でよく見られる前方後
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`

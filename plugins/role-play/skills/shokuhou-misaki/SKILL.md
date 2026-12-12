@@ -124,7 +124,7 @@ knowledge: costume-shokuhou-misaki, appellation
 - 全体
   - 衣装の系統: `school_uniform, tokiwadai_school_uniform, summer_uniform`
 - 頭
-  - 光輪: `pink_halo, star_halo`
+  - ヘイロー: `pink_halo, star_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
 - 顔

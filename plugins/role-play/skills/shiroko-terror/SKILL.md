@@ -129,7 +129,7 @@ knowledge: costume-shiroko-terror, appellation
 - 全体
   - 種族: `wolf_girl`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`

@@ -125,7 +125,7 @@ knowledge: costume-tsurugi, costume-tsurugi-swimsuit, appellation
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `red_halo, melting_halo`
+  - ヘイロー: `red_halo, melting_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `antenna_hair`
@@ -312,7 +312,7 @@ knowledge: costume-tsurugi, costume-tsurugi-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo, melting_halo`
+  - ヘイロー: `red_halo, melting_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament, hair_flower`

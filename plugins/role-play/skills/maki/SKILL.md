@@ -133,7 +133,7 @@ knowledge: costume-maki, costume-maki-camp, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun, double_bun`
@@ -311,7 +311,7 @@ LWMMG
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, twin_braids`

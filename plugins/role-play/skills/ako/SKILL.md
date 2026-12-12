@@ -137,7 +137,7 @@ knowledge: costume-ako, costume-ako-dress, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -279,7 +279,7 @@ knowledge: costume-ako, costume-ako-dress, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`

@@ -148,7 +148,7 @@ knowledge: costume-himari, costume-himari-battle, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
@@ -439,7 +439,7 @@ M40は1952年に発売した内臓ハンマー式ダブルアクションオン�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `white_halo, multicolored_halo, two-tone_halo`
+  - ヘイロー: `white_halo, multicolored_halo, two-tone_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`

@@ -132,7 +132,7 @@ knowledge: costume-umika, appellation
 - 全体
   - 衣装の系統: `japanese_clothes, maid`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, dog_ears`
   - かぶり物: `maid_headdress`

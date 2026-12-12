@@ -142,7 +142,7 @@ knowledge: costume-momoi, costume-momoi-maid, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - 髪飾り: `hair_bow`
@@ -335,7 +335,7 @@ H&K G3(3号軍用小銃)
 - 全体
   - 衣装の系統: `maid`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - かぶり物: `maid_headdress`

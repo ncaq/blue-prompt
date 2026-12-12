@@ -133,7 +133,7 @@ knowledge: costume-nonomi, costume-nonomi-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `green_halo`
+  - ヘイロー: `green_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
 - 顔
@@ -343,7 +343,7 @@ M134
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `white_hat, sun_hat`

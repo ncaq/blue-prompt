@@ -124,7 +124,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -299,7 +299,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -443,7 +443,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 前髪: `hair_between_eyes`
   - 髪飾り: `hair_ornament, hair_flower, hairband`

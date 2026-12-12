@@ -134,7 +134,7 @@ knowledge: costume-neru, costume-neru-bunny-girl, costume-neru-uniform, appellat
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `short_hair`
   - 髪型: `braid, single_braid`
@@ -292,7 +292,7 @@ MPX
 - 全体
   - 衣装の系統: `playboy_bunny`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪の長さ: `short_hair`
   - 髪型: `braid, single_braid`
   - アホ毛: `ahoge`
@@ -473,7 +473,7 @@ EXスキルのモーションが非常に凝ったものになっていて、わ
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `black_halo`
+  - ヘイロー: `black_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, single_braid`

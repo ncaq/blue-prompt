@@ -125,7 +125,7 @@ knowledge: costume-fuuka, costume-fuuka-new-year, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_on_horn, twintails`
@@ -322,7 +322,7 @@ PDW（パーソナル・ディフェンス・ウェポン：個人防衛火器�
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_on_horn, hair_bun`

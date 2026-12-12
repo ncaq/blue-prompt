@@ -129,7 +129,7 @@ knowledge: costume-takane, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `black_hairband`

@@ -133,7 +133,7 @@ knowledge: costume-michiru, costume-michiru-dress, appellation
   - 種族: `raccoon_girl`
   - 衣装の系統: `ninja`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -324,7 +324,7 @@ M870マスターキー（KAC Masterkey）
 - 全体
   - 種族: `raccoon_girl`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, raccoon_ears`

@@ -126,7 +126,7 @@ knowledge: costume-reijo, appellation
 - 全体
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun, single_side_bun`

@@ -133,7 +133,7 @@ knowledge: costume-serika, costume-serika-new-year, costume-serika-swimsuit, app
 - 全体
   - 種族: `cat_girl`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -303,7 +303,7 @@ AR70/223
   - 種族: `cat_girl`
   - 衣装の系統: `japanese_clothes, miko`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -440,7 +440,7 @@ EXスキルのカットインでは掃除を終えた傍から不良生徒に散
   - 種族: `cat_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`

@@ -128,7 +128,7 @@ knowledge: costume-mina, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`

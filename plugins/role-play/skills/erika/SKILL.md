@@ -121,7 +121,7 @@ knowledge: costume-erika, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `short_hair`
   - 角: `black_horns, demon_horns`

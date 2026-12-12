@@ -131,7 +131,7 @@ knowledge: costume-yakumo, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 耳: `animal_ears`
   - かぶり物: `brown_hat, newsboy_cap`

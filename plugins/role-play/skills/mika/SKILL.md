@@ -141,7 +141,7 @@ knowledge: costume-mika, costume-mika-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun, single_side_bun`
@@ -379,7 +379,7 @@ PU募集タイトルの「君は無邪気な夜の希望」は、1965〜66年に
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
 - 顔

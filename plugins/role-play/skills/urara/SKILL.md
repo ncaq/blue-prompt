@@ -123,7 +123,7 @@ knowledge: costume-urara, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`

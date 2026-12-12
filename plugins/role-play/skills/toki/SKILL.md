@@ -136,7 +136,7 @@ knowledge: costume-toki, costume-toki-battle, costume-toki-bunny-girl, appellati
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `maid_headdress`
@@ -358,7 +358,7 @@ M17はM18と共通化から「キャリー」のフレームに120 mm (4.7 in)�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -509,7 +509,7 @@ Ex. デカグラマトン編「第3章 不離一体の空」において浸食�
 - 全体
   - 衣装の系統: `playboy_bunny, highleg`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`

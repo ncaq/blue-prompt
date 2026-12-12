@@ -125,7 +125,7 @@ knowledge: costume-yoshimi, costume-yoshimi-band, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -259,7 +259,7 @@ USSOCOM（アメリカ特殊作戦軍）以外では、お膝元のベルギー�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair, pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails, low_twintails`

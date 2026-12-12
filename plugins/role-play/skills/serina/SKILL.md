@@ -137,7 +137,7 @@ knowledge: costume-serina, costume-serina-christmas, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `pink_hair`
   - 髪型: `one_side_up`
   - かぶり物: `hat, nurse_cap`
@@ -274,7 +274,7 @@ SA80（L85）
 - 全体
   - 衣装の系統: `santa_costume`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `pink_hair`
   - 髪型: `hair_bun, single_side_bun`
   - かぶり物: `red_hat, beret`

@@ -131,7 +131,7 @@ SRT特殊学園所属、RABBIT小隊のオペレーター。コールサイン�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -267,7 +267,7 @@ MTE224
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`

@@ -128,7 +128,7 @@ knowledge: costume-kasumi, costume-kasumi-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
@@ -384,7 +384,7 @@ Walther Volkspistole
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`

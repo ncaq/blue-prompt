@@ -128,7 +128,7 @@ SRT特殊学園所属、FOX小隊の副小隊長。コールサイン「FOX2」�
   - 種族: `fox_girl`
   - 衣装の系統: `school_uniform, serafuku`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears, fox_ears`

@@ -119,7 +119,7 @@ knowledge: costume-rei, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `orange_halo`
+  - ヘイロー: `orange_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `blue_hat, baseball_cap, hood`

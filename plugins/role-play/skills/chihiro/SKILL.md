@@ -127,7 +127,7 @@ knowledge: costume-chihiro, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 髪飾り: `hair_ornament`

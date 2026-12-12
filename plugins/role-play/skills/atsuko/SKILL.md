@@ -140,7 +140,7 @@ knowledge: costume-atsuko, costume-atsuko-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `hood`
@@ -355,7 +355,7 @@ X26の有効射程は35フィート(10.67メートル)であり、圧縮窒素�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `white_hat, sun_hat`

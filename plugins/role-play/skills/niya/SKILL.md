@@ -138,7 +138,7 @@ knowledge: costume-niya, appellation
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 角: `horns, broken_horn`

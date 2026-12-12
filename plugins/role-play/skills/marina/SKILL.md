@@ -132,7 +132,7 @@ knowledge: costume-marina, costume-marina-qipao, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
 - 顔
@@ -305,7 +305,7 @@ PPSh-41の欠点としては比較的重く取り回しがし辛いことで、�
 - 全体
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - 髪飾り: `hair_ornament, hair_flower`

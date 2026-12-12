@@ -136,7 +136,7 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 - 全体
   - 衣装の系統: `japanese_clothes, school_uniform`
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament, hair_flower`
@@ -334,7 +334,7 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

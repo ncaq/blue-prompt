@@ -138,7 +138,7 @@ knowledge: costume-azusa, costume-azusa-racing, costume-azusa-swimsuit, appellat
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -350,7 +350,7 @@ MWSとは、M4カービンのバリエーションの一つでハンドガード
 - 全体
   - 衣装の系統: `race_queen`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -499,7 +499,7 @@ PU募集タイトルの『**夢幻**の機動は奇謀なりや？』は、ア�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`

@@ -133,7 +133,7 @@ PMCの戦闘用オートマタ数百台に匹敵するほどの、
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 頭の装着物: `headgear`
@@ -289,7 +289,7 @@ PMCの戦闘用オートマタ数百台に匹敵するほどの、
   - 種族: `dog_girl`
   - 衣装の系統: `millennium_cheerleader_outfit_(blue_archive), cheerleader`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair, black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

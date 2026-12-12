@@ -134,7 +134,7 @@ knowledge: costume-suzumi, costume-suzumi-magical, appellation
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -328,7 +328,7 @@ M84スタングレネード
 - 全体
   - 衣装の系統: `magical_girl`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament, crescent_hair_ornament`

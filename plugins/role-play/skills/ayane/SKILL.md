@@ -139,7 +139,7 @@ knowledge: costume-ayane, costume-ayane-swimsuit, appellation
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 耳: `pointy_ears, animal_ears, cat_ears`
@@ -301,7 +301,7 @@ P226と比べて一回りコンパクトな外見とそれに反した高威力�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 耳: `pointy_ears, animal_ears`

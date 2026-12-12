@@ -130,7 +130,7 @@ knowledge: costume-mimori, costume-mimori-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun, single_side_bun`
@@ -281,7 +281,7 @@ knowledge: costume-mimori, costume-mimori-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun, single_side_bun`

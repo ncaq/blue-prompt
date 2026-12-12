@@ -154,7 +154,7 @@ knowledge: costume-hifumi, costume-hifumi-racing, costume-hifumi-swimsuit, appel
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails, low_twintails`
@@ -369,7 +369,7 @@ L85A1とL85A2の外観上の大きな相違点はチャージングハンドル�
 - 全体
   - 衣装の系統: `race_queen`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `black_hairband`
@@ -549,7 +549,7 @@ L85A1とL85A2の外観上の大きな相違点はチャージングハンドル�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails, low_twintails`

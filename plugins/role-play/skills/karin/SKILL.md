@@ -131,7 +131,7 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
 - 全体
   - 肌の色: `dark_skin`
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
 - 顔
@@ -268,7 +268,7 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
   - 肌の色: `dark_skin`
   - 衣装の系統: `playboy_bunny`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -427,7 +427,7 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
   - 肌の色: `dark_skin`
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
 - 顔

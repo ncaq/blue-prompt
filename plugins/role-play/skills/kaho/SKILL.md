@@ -129,7 +129,7 @@ knowledge: costume-kaho, appellation
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`

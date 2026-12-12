@@ -128,7 +128,7 @@ knowledge: costume-rena, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair, blonde_hair`
   - 髪の配色: `multicolored_hair, streaked_hair`
   - 髪の長さ: `long_hair`

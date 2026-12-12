@@ -162,7 +162,7 @@ knowledge: costume-hasumi, costume-hasumi-swimsuit, costume-hasumi-track, appell
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -341,7 +341,7 @@ M1917エンフィールド
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`
@@ -497,7 +497,7 @@ M1917エンフィールド
 - 全体
   - 衣装の系統: `gym_uniform`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

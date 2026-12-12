@@ -141,7 +141,7 @@ knowledge: costume-yuuka, costume-yuuka-track, costume-yuuka-pajama, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo, mechanical_halo`
+  - ヘイロー: `halo, mechanical_halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `two_side_up`
@@ -328,7 +328,7 @@ MPX-K
 - 全体
   - 衣装の系統: `blue_pajamas`
 - 頭
-  - 光輪: `black_halo, mechanical_halo`
+  - ヘイロー: `black_halo, mechanical_halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `white_hairband`
@@ -464,7 +464,7 @@ MPX-K
 - 全体
   - 衣装の系統: `gym_uniform`
 - 頭
-  - 光輪: `halo, mechanical_halo`
+  - ヘイロー: `halo, mechanical_halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

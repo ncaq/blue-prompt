@@ -129,7 +129,7 @@ knowledge: costume-junko, costume-junko-new-year, appellation
 - 全体
   - 種族: `demon_girl`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -301,7 +301,7 @@ StG44/Sturmgewehr[^1] 44
   - 種族: `demon_girl`
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`

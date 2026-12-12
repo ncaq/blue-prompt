@@ -125,7 +125,7 @@ knowledge: costume-izumi, costume-izumi-new-year, costume-izumi-swimsuit, appell
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -300,7 +300,7 @@ MG42譲りの性能の高さから60年以上にも渡り戦後ドイツの主�
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `grey_hair, blonde_hair, red_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
@@ -428,7 +428,7 @@ MG42譲りの性能の高さから60年以上にも渡り戦後ドイツの主�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 角: `horns`

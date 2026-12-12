@@ -133,7 +133,7 @@ knowledge: costume-kanna, costume-kanna-swimsuit, appellation
 - 全体
   - 種族: `dog_girl`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`
@@ -298,7 +298,7 @@ Glock17
   - 種族: `dog_girl`
   - 衣装の系統: `swimsuit, highleg`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

@@ -145,7 +145,7 @@ knowledge: costume-rio, costume-rio-battle, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_behind_ear`
@@ -392,7 +392,7 @@ FBIが.40S&W弾を採用していた時期に行った実験においては9mm�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

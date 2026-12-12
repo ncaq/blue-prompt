@@ -130,7 +130,7 @@ knowledge: costume-mari, costume-mari-idol, costume-mari-track, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears`
@@ -275,7 +275,7 @@ knowledge: costume-mari, costume-mari-idol, costume-mari-track, appellation
   - 種族: `cat_girl`
   - 衣装の系統: `idol`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails, low_twintails`
@@ -426,7 +426,7 @@ Serenade Promenadeで「アンティーク・セラフィム」のリーダー�
 - 全体
   - 衣装の系統: `gym_uniform`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, cat_ears`

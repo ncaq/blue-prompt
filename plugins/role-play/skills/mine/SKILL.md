@@ -142,7 +142,7 @@ knowledge: costume-mine, costume-mine-idol, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
@@ -331,7 +331,7 @@ knowledge: costume-mine, costume-mine-idol, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`

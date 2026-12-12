@@ -128,7 +128,7 @@ knowledge: costume-saya, costume-saya-casual, appellation
   - 種族: `mouse_girl`
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, mouse_ears`
@@ -277,7 +277,7 @@ knowledge: costume-saya, costume-saya-casual, appellation
 - 全体
   - 種族: `mouse_girl`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, mouse_ears`

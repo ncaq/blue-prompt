@@ -134,7 +134,7 @@ knowledge: costume-kikyou, costume-kikyou-swimsuit, appellation
   - 種族: `cat_girl`
   - 衣装の系統: `school_uniform, serafuku`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears, cat_ears`
@@ -318,7 +318,7 @@ EXスキルのカットインや勝利時のモーションでは自身やレン
   - 種族: `cat_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears, cat_ears`

@@ -124,7 +124,7 @@ knowledge: costume-kokoro, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `short_hair`
   - 髪型: `hair_bun`

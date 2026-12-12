@@ -123,7 +123,7 @@ knowledge: costume-megu, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

@@ -139,7 +139,7 @@ knowledge: costume-ui, costume-ui-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -321,7 +321,7 @@ knowledge: costume-ui, costume-ui-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

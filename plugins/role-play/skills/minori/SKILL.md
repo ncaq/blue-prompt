@@ -127,7 +127,7 @@ knowledge: costume-minori, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `white_helmet, hard_hat`

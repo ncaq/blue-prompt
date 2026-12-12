@@ -154,7 +154,7 @@ knowledge: costume-hina, costume-hina-dress, costume-hina-swimsuit, appellation
 - 全体
   - 種族: `demon_girl`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
@@ -360,7 +360,7 @@ MG42、そして前身のMG34は世界で初めての「本格的な汎用機関
 - 全体
   - 種族: `demon_girl`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 角: `black_horns, demon_horns, multiple_horns`
@@ -519,7 +519,7 @@ EXスキルを使うと10秒間の間だけ移動と攻撃を止め、固定砲�
   - 種族: `demon_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`

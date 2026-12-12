@@ -125,7 +125,7 @@ knowledge: costume-fuyu, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `green_halo`
+  - ヘイロー: `green_halo`
   - 髪色: `green_hair`
   - 髪の長さ: `short_hair`
 - 首

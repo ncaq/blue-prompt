@@ -136,7 +136,7 @@ knowledge: costume-noa, costume-noa-pajama, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo, mechanical_halo`
+  - ヘイロー: `halo, mechanical_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
 - 顔
@@ -326,7 +326,7 @@ M1911は長らくアメリカ軍で制式拳銃として使用されていた事
 - 全体
   - 衣装の系統: `white_pajamas`
 - 頭
-  - 光輪: `white_halo, mechanical_halo`
+  - ヘイロー: `white_halo, mechanical_halo`
   - 髪色: `white_hair, grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

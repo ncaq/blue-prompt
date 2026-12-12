@@ -131,7 +131,7 @@ knowledge: costume-yuzu, costume-yuzu-battle, costume-yuzu-maid, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `forehead`
@@ -327,7 +327,7 @@ M320の様なサイドアウト式のランチャーは装填可能な弾薬の�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -469,7 +469,7 @@ M320の様なサイドアウト式のランチャーは装填可能な弾薬の�
 - 全体
   - 衣装の系統: `maid`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail, hair_pulled_back`

@@ -131,7 +131,7 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `brown_hair, blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -284,7 +284,7 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
 - 全体
   - 衣装の系統: `playboy_bunny`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -411,7 +411,7 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `brown_halo`
+  - ヘイロー: `brown_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`

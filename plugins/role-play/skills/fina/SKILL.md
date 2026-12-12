@@ -124,7 +124,7 @@ knowledge: costume-fina, costume-fina-guide, appellation
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
@@ -295,7 +295,7 @@ knowledge: costume-fina, costume-fina-guide, appellation
 - 全体
   - 衣装の系統: `tour_guide`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `black_hat`

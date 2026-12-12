@@ -128,7 +128,7 @@ knowledge: costume-momiji, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `hood, animal_hood`

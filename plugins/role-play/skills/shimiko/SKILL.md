@@ -140,7 +140,7 @@ knowledge: costume-shimiko, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`

@@ -130,7 +130,7 @@ knowledge: costume-kotori, costume-kotori-cheer-squad, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - アホ毛: `ahoge`
@@ -293,7 +293,7 @@ M134に関する基本的な事柄はノノミの項目を参照。
 - 全体
   - 衣装の系統: `millennium_cheerleader_outfit_(blue_archive), cheerleader`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪型: `twintails, braid, short_twintails`
   - アホ毛: `ahoge`

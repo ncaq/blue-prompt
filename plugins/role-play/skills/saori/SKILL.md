@@ -140,7 +140,7 @@ knowledge: costume-saori, costume-saori-dress, costume-saori-swimsuit, appellati
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blue_hair, black_hair`
   - 髪の配色: `multicolored_hair`
   - 髪の長さ: `long_hair`
@@ -342,7 +342,7 @@ BLACKHAWK!社とは米国のミリタリーブランドメーカーであり元�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `black_hair, blue_hair`
   - 髪の配色: `multicolored_hair, colored_inner_hair`
   - 髪の長さ: `long_hair`
@@ -492,7 +492,7 @@ BLACKHAWK!社とは米国のミリタリーブランドメーカーであり元�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blue_hair, black_hair`
   - 髪の配色: `multicolored_hair, colored_inner_hair`
   - 髪の長さ: `long_hair`

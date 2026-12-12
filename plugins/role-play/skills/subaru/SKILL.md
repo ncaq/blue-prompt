@@ -135,7 +135,7 @@ knowledge: costume-subaru, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
 - 顔

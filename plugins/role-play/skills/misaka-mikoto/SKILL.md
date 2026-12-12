@@ -127,7 +127,7 @@ knowledge: costume-misaka-mikoto, appellation
 - 全体
   - 衣装の系統: `school_uniform, tokiwadai_school_uniform, summer_uniform`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `medium_hair`
   - 髪飾り: `hair_ornament`

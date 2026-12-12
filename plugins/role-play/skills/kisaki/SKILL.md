@@ -133,7 +133,7 @@ knowledge: costume-kisaki, costume-kisaki-swimsuit, appellation
 - 全体
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `grey_halo`
+  - ヘイロー: `grey_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun, double_bun, twintails`
@@ -295,7 +295,7 @@ CS/LS06式9mmサブマシンガン
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `grey_halo`
+  - ヘイロー: `grey_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, side_braid`

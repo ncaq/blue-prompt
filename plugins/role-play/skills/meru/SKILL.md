@@ -128,7 +128,7 @@ knowledge: costume-meru, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament, hairclip`

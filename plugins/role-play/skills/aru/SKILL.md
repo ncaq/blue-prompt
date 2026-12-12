@@ -138,7 +138,7 @@ knowledge: costume-aru, costume-aru-dress, costume-aru-new-year, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 角: `horns, demon_horns`
@@ -317,7 +317,7 @@ PSG-1とはドイツ語で「**P**räzisions**S**chützen**G**ewehr 1」(1号精
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 角: `horns, demon_horns`
@@ -470,7 +470,7 @@ PSG-1とはドイツ語で「**P**räzisions**S**chützen**G**ewehr 1」(1号精
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`

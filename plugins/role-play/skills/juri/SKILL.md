@@ -127,7 +127,7 @@ knowledge: costume-juri, costume-juri-part-timer, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `pink_hair, black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_on_horn`
@@ -269,7 +269,7 @@ M30 Luftwaffe drilling
 - 全体
   - 衣装の系統: `maid`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`

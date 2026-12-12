@@ -127,7 +127,7 @@ knowledge: costume-asuna, costume-asuna-bunny-girl, costume-asuna-uniform, appel
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`
@@ -302,7 +302,7 @@ FA-MASの外観を特徴付けているバレル上部の照準器の保護を�
 - 全体
   - 衣装の系統: `playboy_bunny`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`
@@ -460,7 +460,7 @@ FA-MASの外観を特徴付けているバレル上部の照準器の保護を�
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`

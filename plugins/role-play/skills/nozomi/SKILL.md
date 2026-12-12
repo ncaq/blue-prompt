@@ -121,7 +121,7 @@ CCC(中央管制センター)の幹部です。
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `green_halo`
+  - ヘイロー: `green_halo`
   - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`

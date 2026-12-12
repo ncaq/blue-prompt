@@ -125,7 +125,7 @@ knowledge: costume-satsuki, costume-satsuki-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 角: `red_horns, demon_horns`
@@ -290,7 +290,7 @@ C96
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 角: `red_horns`

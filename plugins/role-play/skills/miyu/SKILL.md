@@ -132,7 +132,7 @@ SRT特殊学園所属、RABBIT小隊のスナイパー。狙撃手としての�
 - 全体
   - 衣装の系統: `school_uniform, serafuku`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 頭の装着物: `fake_animal_ears`
@@ -309,7 +309,7 @@ RABBIT小隊の狙撃手を務める少女。「RABBIT4」のコールサイン�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, twin_braids`

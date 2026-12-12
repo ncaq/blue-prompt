@@ -140,7 +140,7 @@ knowledge: costume-ichika, costume-ichika-swimsuit, appellation
 - 全体
   - 衣装の系統: `school_uniform, black_serafuku`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament, hairclip`
@@ -340,7 +340,7 @@ EM-1とEM-2の外観は非常に似通っており、弾倉を銃把よりも後
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 頭に上げた眼鏡: `sunglasses_on_head`

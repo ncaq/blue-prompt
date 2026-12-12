@@ -128,7 +128,7 @@ knowledge: costume-kei, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo, rectangular_halo`
+  - ヘイロー: `pink_halo, rectangular_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes, double-parted_bangs`

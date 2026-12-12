@@ -133,7 +133,7 @@ knowledge: costume-koharu, costume-koharu-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -327,7 +327,7 @@ knowledge: costume-koharu, costume-koharu-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails, low_twintails`

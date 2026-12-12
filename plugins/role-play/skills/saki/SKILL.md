@@ -130,7 +130,7 @@ SRT特殊学園所属、RABBIT小隊のポイントマン。厳格な規則に�
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears`
@@ -288,7 +288,7 @@ RABBIT小隊のポイントマン[^1]を務める少女。「RABBIT2」のコー
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `green_halo`
+  - ヘイロー: `green_halo`
   - 髪の長さ: `short_hair`
   - かぶり物: `hat, bucket_hat`
 - 胸

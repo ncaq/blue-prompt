@@ -124,7 +124,7 @@ knowledge: costume-kirino, costume-kirino-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, twin_braids`
@@ -314,7 +314,7 @@ M360は「チーフスペシャル・エアライト・スカンジウム」の�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `grey_hair, white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, single_braid`

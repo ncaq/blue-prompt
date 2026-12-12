@@ -127,7 +127,7 @@ knowledge: costume-kirara, appellation
 - 全体
   - 衣装の系統: `gyaru`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun, double_bun`

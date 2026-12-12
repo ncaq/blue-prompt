@@ -122,7 +122,7 @@ knowledge: costume-rana, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - 前髪: `hair_intakes`

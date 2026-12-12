@@ -124,7 +124,7 @@ knowledge: costume-chiaki, costume-chiaki-swimsuit, appellation
 - 全体
   - 種族: `demon_girl`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
@@ -300,7 +300,7 @@ StG44
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`

@@ -121,7 +121,7 @@ knowledge: costume-ritsu, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 髪の長さ: `short_hair`
   - アホ毛: `ahoge`

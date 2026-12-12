@@ -126,7 +126,7 @@ knowledge: costume-natsu, costume-natsu-band, appellation
 - 全体
   - 衣装の系統: `school_uniform`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `side_ponytail`
@@ -297,7 +297,7 @@ Micro UZI
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`

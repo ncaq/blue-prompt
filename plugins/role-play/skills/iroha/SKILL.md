@@ -127,7 +127,7 @@ knowledge: costume-iroha, costume-iroha-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
@@ -379,7 +379,7 @@ VI号戦車ティーガーにはこのティーガーIと発展型のティー�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪質: `fluffy_hair`

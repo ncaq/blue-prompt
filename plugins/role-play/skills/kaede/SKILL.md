@@ -126,7 +126,7 @@ knowledge: costume-kaede, appellation
 - 全体
   - 体格: `oppai_loli`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪型: `hair_bun`
   - アホ毛: `ahoge`

@@ -140,7 +140,7 @@ knowledge: costume-eimi, costume-eimi-battle, costume-eimi-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 頭の装着物: `headphones`
@@ -316,7 +316,7 @@ FOX小隊のオトギもパッと見ショートヘアの同族。
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
 - 顔
@@ -478,7 +478,7 @@ EXスキルで狙撃体制をとり、4発撃った後に特大の一撃をお�
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `pink_halo`
+  - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

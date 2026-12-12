@@ -126,7 +126,7 @@ knowledge: costume-saten-ruiko, appellation
 - 全体
   - 衣装の系統: `school_uniform, summer_uniform, sakugawa_school_uniform, serafuku`
 - 頭
-  - 光輪: `yellow_halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament, white_hair_flower`

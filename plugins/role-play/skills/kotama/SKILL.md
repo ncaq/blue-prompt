@@ -129,7 +129,7 @@ knowledge: costume-kotama, costume-kotama-camp, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
@@ -287,7 +287,7 @@ M22の名の通り.22LR弾を使用し、グロック18のセレクターの様�
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`

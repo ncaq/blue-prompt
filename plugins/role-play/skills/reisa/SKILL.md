@@ -132,7 +132,7 @@ knowledge: costume-reisa, costume-reisa-magical, appellation
 - 全体
   - 衣装の系統: `school_uniform, serafuku`
 - 頭
-  - 光輪: `pink_halo, star_halo`
+  - ヘイロー: `pink_halo, star_halo`
   - 髪色: `pink_hair, blue_hair`
   - 髪の配色: `multicolored_hair, two-tone_hair`
   - 髪の長さ: `long_hair`
@@ -327,7 +327,7 @@ DP-12
 - 全体
   - 衣装の系統: `magical_girl`
 - 頭
-  - 光輪: `pink_halo, star_halo`
+  - ヘイロー: `pink_halo, star_halo`
   - 髪色: `pink_hair, purple_hair`
   - 髪の配色: `multicolored_hair, two-tone_hair`
   - 髪の長さ: `long_hair`

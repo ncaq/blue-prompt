@@ -130,7 +130,7 @@ knowledge: costume-shiroko, costume-shiroko-riding, costume-shiroko-swimsuit, ap
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, wolf_ears`
@@ -350,7 +350,7 @@ Beretta M9A1
 - 全体
   - 衣装の系統: `cycling_uniform`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `medium_hair`
   - 耳: `animal_ears, wolf_ears`
@@ -500,7 +500,7 @@ Beretta M9A1
 - 全体
   - 衣装の系統: `multicolored_swimsuit`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `medium_hair`
   - 髪型: `ponytail`

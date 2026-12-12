@@ -121,7 +121,7 @@ knowledge: costume-kotone, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `short_hair`
   - 頭の装着物: `headphones`

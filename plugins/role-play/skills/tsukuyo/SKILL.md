@@ -136,7 +136,7 @@ knowledge: costume-tsukuyo, costume-tsukuyo-dress, appellation
 - 全体
   - 種族: `rabbit_girl`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の配色: `multicolored_hair`
   - 髪の長さ: `long_hair`
@@ -322,7 +322,7 @@ Orita Model1941（オリタM1941）
 - 全体
   - 種族: `rabbit_girl`
 - 頭
-  - 光輪: `purple_halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `purple_hair`
   - 髪型: `flower-shaped_hair`
   - 前髪: `hair_over_one_eye`

@@ -133,7 +133,7 @@ knowledge: costume-cherino, costume-cherino-hot-spring, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - かぶり物: `hat`
@@ -311,7 +311,7 @@ knowledge: costume-cherino, costume-cherino-hot-spring, appellation
 - 全体
   - 衣装の系統: `swimsuit, japanese_clothes`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
 - 顔

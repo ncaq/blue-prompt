@@ -125,7 +125,7 @@ knowledge: costume-shigure, costume-shigure-hot-spring, appellation
 - 全体
   - 種族: `weasel_girl`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪の長さ: `short_hair`
   - 前髪: `hair_between_eyes`
   - 耳: `animal_ears, weasel_ears`
@@ -291,7 +291,7 @@ RG-6
   - 種族: `weasel_girl`
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `green_hair`
   - 耳: `animal_ears, weasel_ears`
 - 顔

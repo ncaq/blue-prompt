@@ -125,7 +125,7 @@ knowledge: costume-manami, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`

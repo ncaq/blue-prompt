@@ -134,7 +134,7 @@ knowledge: costume-mutsuki, costume-mutsuki-dress, costume-mutsuki-new-year, app
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair, grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `side_ponytail`
@@ -290,7 +290,7 @@ MG5はドイツ連邦軍における制式名称で、メーカー呼称はHK121
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
@@ -421,7 +421,7 @@ MG5はドイツ連邦軍における制式名称で、メーカー呼称はHK121
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`

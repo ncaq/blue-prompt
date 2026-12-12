@@ -131,7 +131,7 @@ knowledge: costume-nagusa, costume-nagusa-swimsuit, appellation
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hair_ornament`
@@ -332,7 +332,7 @@ knowledge: costume-nagusa, costume-nagusa-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `white_halo`
+  - ヘイロー: `white_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`

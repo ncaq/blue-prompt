@@ -132,7 +132,7 @@ knowledge: costume-shun, costume-shun-small, costume-shun-swimsuit, appellation
 - 全体
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, tiger_ears`
@@ -292,7 +292,7 @@ QBU-88
   - 体格: `loli`
   - 衣装の系統: `chinese_clothes`
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -473,7 +473,7 @@ QBU-88
   - 種族: `tiger_girl`
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `blue_halo`
+  - ヘイロー: `blue_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 耳: `animal_ears, tiger_ears`

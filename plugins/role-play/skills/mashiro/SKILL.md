@@ -144,7 +144,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 - 全体
   - 衣装の系統: `school_uniform, black_serafuku`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
 - 顔
@@ -278,7 +278,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - 光輪: `red_halo, winged_halo`
+  - ヘイロー: `red_halo, winged_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 髪飾り: `white_hairband`

@@ -125,7 +125,7 @@ knowledge: costume-tsubaki, costume-tsubaki-guide, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 前髪: `hair_between_eyes`
@@ -292,7 +292,7 @@ Vz 61の使用弾薬は小型拳銃用の.32ACP弾（7.65×17mm）である。
 - 全体
   - 衣装の系統: `tour_guide`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears, raccoon_ears`

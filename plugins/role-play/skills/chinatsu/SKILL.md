@@ -135,7 +135,7 @@ knowledge: costume-chinatsu, costume-chinatsu-hot-spring, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
@@ -291,7 +291,7 @@ C96は当時としては破格の総弾数に高い威力と信頼性を持つ�
 - 全体
   - 衣装の系統: `japanese_clothes`
 - 頭
-  - 光輪: `red_halo`
+  - ヘイロー: `red_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`

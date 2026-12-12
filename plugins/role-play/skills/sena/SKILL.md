@@ -136,7 +136,7 @@ knowledge: costume-sena, costume-sena-casual, appellation
 ### danbooruのタグ
 
 - 頭
-  - 光輪: `halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `short_hair`
   - 髪型: `braid`
@@ -316,7 +316,7 @@ M79グレネードランチャー
 - 全体
   - 種族: `demon_girl`
 - 頭
-  - 光輪: `grey_halo`
+  - ヘイロー: `grey_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `short_hair`
   - 角: `black_horns, demon_horns`
