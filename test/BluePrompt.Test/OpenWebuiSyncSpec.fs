@@ -1,7 +1,7 @@
 /// open-webui syncの単体テスト。
 ///
 /// 登録や更新が正しく進むことは、
-/// 使い捨ての実物のOpen WebUIへ同期するNixOSテスト(tests/open-webui-sync.nix)で確かめる。
+/// 使い捨ての実物のOpen WebUIへ同期するNixOSテスト(test/open-webui-sync.nix)で確かめる。
 /// ここでは実物では起こせない応答や、
 /// 登録先へ届く前に止まるべき入力の扱いだけを、
 /// 決まった応答を返すだけのサーバを相手に確かめる。
