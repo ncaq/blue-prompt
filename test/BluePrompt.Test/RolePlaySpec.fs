@@ -38,7 +38,7 @@ let ``衣装は出典のページ名の見出しと出典の行の下へ中身�
         + "## ボイス\n\n"
         + "- ログイン: おはよう[^1]\n\n"
         + "[^1]: 注",
-        costumesMarkdown Map.empty [ costume "ユウカ" "おはよう" "注" ]
+        costumesMarkdown Map.empty Map.empty [ costume "ユウカ" "おはよう" "注" ]
     )
 
 [<Fact>]
@@ -68,8 +68,78 @@ let ``基本情報の無い衣装は、中身の後へ出どころごとに分�
         + "  - ヘイロー: `black_halo`\n"
         + "  - 髪の長さ: `very_long_hair`\n\n"
         + "[^1]: 注",
-        costumesMarkdown appearances [ costume "ユウカ" "おはよう" "注" ]
+        costumesMarkdown Map.empty appearances [ costume "ユウカ" "おはよう" "注" ]
     )
+
+[<Fact>]
+let ``見た目の文章は、danbooruのタグの手前へ書いたまま入る`` () =
+    // 文章は手で書いたMarkdownなので、記事の木を通さずに差し込む。
+    let appearances =
+        Map
+            [ "ユウカ",
+              { Appearance.Type.empty with
+                  Feet = { Shoes = [ Appearance.Type.wear Appearance.Type.Sneakers ] } } ]
+
+    let descriptions = Map [ "ユウカ", "細身で色白。\n「モード2」になる。" ]
+
+    Assert.Contains(
+        "## 見た目\n\n"
+        + "### 文章\n\n"
+        + "細身で色白。\n「モード2」になる。\n\n"
+        + "### danbooruのタグ\n\n- 足\n  - 靴: `sneakers`\n\n",
+        costumesMarkdown descriptions appearances [ costume "ユウカ" "おはよう" "注" ]
+    )
+
+[<Fact>]
+let ``タグの無い衣装でも、文章があれば見た目の節を持つ`` () =
+    let markdown =
+        costumesMarkdown (Map [ "ユウカ", "細身で色白。" ]) Map.empty [ costume "ユウカ" "おはよう" "注" ]
+
+    Assert.Contains("## 見た目\n\n### 文章\n\n細身で色白。\n\n", markdown)
+    Assert.DoesNotContain("danbooruのタグ", markdown)
+
+[<Fact>]
+let ``readDescriptionsは対象の名前のファイルをページ名から引く表にする`` () : Task =
+    task {
+        use directory =
+            new TemporaryDirectory(
+                [ "appearance/yuuka.md", "素の文章\n"; "appearance/yuuka-track.md", "体操服の文章\n" ]
+            )
+
+        let! descriptions = readDescriptions directory.Path
+
+        Assert.Equal<Map<string, string>>(Map [ "ユウカ", "素の文章"; "ユウカ（体操服）", "体操服の文章" ], descriptions)
+    }
+
+[<Fact>]
+let ``appearanceディレクトリの無いスキルは見た目の文章を持たない`` () : Task =
+    task {
+        use directory = new TemporaryDirectory([])
+        let! descriptions = readDescriptions directory.Path
+        Assert.Empty descriptions
+    }
+
+[<Fact>]
+let ``生徒の一覧に無い名前の見た目の文章はDescriptionTargetUnknownになる`` () : Task =
+    task {
+        // 名前を書き間違えると、書いた文章が本文へ黙って載らない。
+        use directory = new TemporaryDirectory([ "appearance/yuka.md", "文章\n" ])
+
+        do!
+            Expect.raisesAsync
+                (DescriptionTargetUnknown(directory.File "appearance/yuka.md"))
+                (fun () -> readDescriptions directory.Path)
+    }
+
+[<Fact>]
+let ``空の見た目の文章はDescriptionEmptyになる`` () : Task =
+    task {
+        use directory = new TemporaryDirectory([ "appearance/yuuka.md", "\n" ])
+
+        do!
+            Expect.raisesAsync (DescriptionEmpty(directory.File "appearance/yuuka.md")) (fun () ->
+                readDescriptions directory.Path)
+    }
 
 [<Fact>]
 let ``見た目の節は、立ち絵の画像を持つ基本情報の節の直後に入る`` () =
@@ -87,7 +157,7 @@ let ``見た目の節は、立ち絵の画像を持つ基本情報の節の直�
                   Heading(3, [ Text "紹介" ])
                   Paragraph [ Text "紹介文" ] ] }
 
-    let markdown = costumesMarkdown appearances [ withProfile ]
+    let markdown = costumesMarkdown Map.empty appearances [ withProfile ]
 
     // 基本情報の下の小見出しは基本情報の節の一部なので、その後ろへ入る。
     Assert.Contains(
@@ -104,6 +174,7 @@ let ``見た目が無い衣装と、値が1つも無い見た目の衣装は、�
 
     let markdown =
         costumesMarkdown
+            Map.empty
             appearances
             [ costume "ユウカ" "通常のセリフ" "通常の注"; costume "ユウカ（体操服）" "体操服のセリフ" "体操服の注" ]
 
@@ -129,6 +200,7 @@ let ``衣装を繋ぐと脚注のラベルが全体の通し番号になる`` ()
     let markdown =
         costumesMarkdown
             Map.empty
+            Map.empty
             [ costume "ユウカ" "通常のセリフ" "通常の注"; costume "ユウカ（体操服）" "体操服のセリフ" "体操服の注" ]
 
     Assert.Contains("通常のセリフ[^1]", markdown)
@@ -150,7 +222,8 @@ let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =
         { costume "ユウカ" "おはよう" "注" with
             Preamble = [ Heading(1, [ Text "基本情報" ]) ] }
 
-    Expect.raises (CostumeHeadingError "ユウカ") (fun () -> costumesMarkdown Map.empty [ broken ])
+    Expect.raises (CostumeHeadingError "ユウカ") (fun () ->
+        costumesMarkdown Map.empty Map.empty [ broken ])
 
 [<Fact>]
 let ``readQuotesはファイル名の順に発言を読む`` () : Task =
@@ -258,6 +331,7 @@ let private yuuka: RolePlay =
       Character = characterOf "costume-yuuka, appellation" "\n早瀬ユウカの位置付け。\n"
       Costumes = [ costume "ユウカ" "おはよう" "注" ]
       Appearances = Map.empty
+      Descriptions = Map.empty
       Quotes = [ "## 予算の話\n\n本文" ]
       Appellation = appellationOf "ユウカ" }
 
@@ -270,7 +344,7 @@ let ``renderSkillはフロントマターと差し込んだ本文を並べる`` 
         + playingRules
         + $"\n出典: [キャラ呼称表 - ブルーアーカイブ(ブルアカ)攻略有志Wiki](%s{appellationSource})\n"
         + "\n| 相手 | 呼称 |\n| --- | --- |\n| 先生 | 先生 |\n\n"
-        + costumesMarkdown yuuka.Appearances yuuka.Costumes
+        + costumesMarkdown yuuka.Descriptions yuuka.Appearances yuuka.Costumes
         + "\n"
         + quotesMarkdown "ユウカ" yuuka.Quotes
         + "\n- costume-yuuka\n",
