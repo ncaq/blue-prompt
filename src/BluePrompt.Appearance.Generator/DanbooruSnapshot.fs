@@ -67,7 +67,7 @@ let write (directory: IAbsoluteDirectoryPath) (name: string) (snapshot: Snapshot
 exception SnapshotNotFound of file: IAbsoluteFilePath with
     override this.Message =
         $"danbooruのスナップショットがありません: %s{this.file.PathDisplay}\n"
-        + "`blue-prompt danbooru refresh`で取得してください。"
+        + "`blue-prompt-appearance refresh`で取得してください。"
 
 /// スナップショットを読む。無ければ取りに行かずに止まる。
 let read (directory: IAbsoluteDirectoryPath) (name: string) : Task<Snapshot> =
