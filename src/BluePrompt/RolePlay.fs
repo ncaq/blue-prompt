@@ -52,7 +52,10 @@ exception DescriptionEmpty of path: IAbsoluteFilePath
 /// ファイルの名前は対象の名前(Roster.slug)なので、生徒の一覧を通してページ名へ対応させる。
 /// 一覧に無い名前のファイルと空のファイルは、
 /// 書いたはずの文章が本文へ黙って載らないことになるので止める。
-let readDescriptions (directory: IAbsoluteDirectoryPath) : Task<Map<string, string>> =
+let readDescriptions
+    (costumePages: Set<string>)
+    (directory: IAbsoluteDirectoryPath)
+    : Task<Map<string, string>> =
     task {
         let descriptionDirectory = directory + SkillFile.appearance
 
@@ -439,7 +442,12 @@ let writeSkill
         // WhenAllは結果を渡した順に返すので、衣装の並びは引数の順のまま保たれる。
         let! costumes = costumePaths |> List.map readCostume |> Task.WhenAll
         let! quotes = readQuotes skillDirectory
-        let! descriptions = readDescriptions skillDirectory
+
+        let! descriptions =
+            readDescriptions
+                (costumes |> Seq.map (fun costume -> costume.PageName) |> Set.ofSeq)
+                skillDirectory
+
         let! json = File.ReadAllTextAsync jsonPath.PathExport
         let! template = File.ReadAllTextAsync templatePath.PathExport
 

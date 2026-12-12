@@ -98,6 +98,21 @@ let ``タグの無い衣装でも、文章があれば見た目の節を持つ``
     Assert.Contains("## 見た目\n\n### 文章\n\n細身で色白。\n\n", markdown)
     Assert.DoesNotContain("danbooruのタグ", markdown)
 
+/// 見た目の文章を読むスキルが持つ、衣装のページ名。
+let private yuukaPages = Set [ "ユウカ"; "ユウカ（体操服）" ]
+
+[<Fact>]
+let ``別の生徒の名前の見た目の文章はDescriptionTargetUnknownになる`` () : Task =
+    task {
+        // 生徒の一覧にある名前でも、そのスキルの衣装でなければ、どの本文にも載らない。
+        use directory = new TemporaryDirectory([ "appearance/noa.md", "文章\n" ])
+
+        do!
+            Expect.raisesAsync
+                (DescriptionTargetUnknown(directory.File "appearance/noa.md"))
+                (fun () -> readDescriptions yuukaPages directory.Path)
+    }
+
 [<Fact>]
 let ``readDescriptionsは対象の名前のファイルをページ名から引く表にする`` () : Task =
     task {
@@ -106,7 +121,7 @@ let ``readDescriptionsは対象の名前のファイルをページ名から引�
                 [ "appearance/yuuka.md", "素の文章\n"; "appearance/yuuka-track.md", "体操服の文章\n" ]
             )
 
-        let! descriptions = readDescriptions directory.Path
+        let! descriptions = readDescriptions yuukaPages directory.Path
 
         Assert.Equal<Map<string, string>>(Map [ "ユウカ", "素の文章"; "ユウカ（体操服）", "体操服の文章" ], descriptions)
     }
@@ -115,7 +130,7 @@ let ``readDescriptionsは対象の名前のファイルをページ名から引�
 let ``appearanceディレクトリの無いスキルは見た目の文章を持たない`` () : Task =
     task {
         use directory = new TemporaryDirectory([])
-        let! descriptions = readDescriptions directory.Path
+        let! descriptions = readDescriptions yuukaPages directory.Path
         Assert.Empty descriptions
     }
 
@@ -128,7 +143,7 @@ let ``生徒の一覧に無い名前の見た目の文章はDescriptionTargetUnk
         do!
             Expect.raisesAsync
                 (DescriptionTargetUnknown(directory.File "appearance/yuka.md"))
-                (fun () -> readDescriptions directory.Path)
+                (fun () -> readDescriptions yuukaPages directory.Path)
     }
 
 [<Fact>]
@@ -138,7 +153,7 @@ let ``空の見た目の文章はDescriptionEmptyになる`` () : Task =
 
         do!
             Expect.raisesAsync (DescriptionEmpty(directory.File "appearance/yuuka.md")) (fun () ->
-                readDescriptions directory.Path)
+                readDescriptions yuukaPages directory.Path)
     }
 
 [<Fact>]
