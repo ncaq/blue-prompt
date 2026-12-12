@@ -1,11 +1,11 @@
 /// danbooruのスナップショットを見た目として読んだ結果の集計。
 /// 語彙の漏れと、置き場所を決める規則の不足を、全ての対象を通して数える。
 /// 見た目を生成する前に、語彙と規則をどこから直すべきかを決めるために使う。
-module BluePrompt.AppearanceSurvey
+module BluePrompt.Appearance.Generator.Survey
 
 open System.Threading.Tasks
 open Singulink.IO
-open BluePrompt.AppearanceReader
+open BluePrompt.Appearance.Reader
 
 /// スナップショットの関連タグを、読み取りへ渡す観測にする。
 let observations (snapshot: DanbooruSnapshot.Snapshot) : Observation list =

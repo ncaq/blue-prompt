@@ -90,7 +90,7 @@ let ``プレイアブルではない登場人物は生徒と同じページを�
     // 実装されてstudentsへ移した時にunplayablesから外し忘れると、同じ人物のスキルが2つ並ぶ。
     Assert.Empty(
         Set.intersect
-            (Manifest.students |> List.map _.Page |> Set.ofList)
+            (Roster.students |> List.map _.Page |> Set.ofList)
             (Manifest.unplayables |> List.map _.Page |> Set.ofList)
     )
 

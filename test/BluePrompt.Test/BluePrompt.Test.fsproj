@@ -36,6 +36,7 @@
     <Compile Include="AppearanceTargetSpec.fs" />
     <Compile Include="AppearanceSourceSpec.fs" />
     <Compile Include="ProgramSpec.fs" />
+    <Compile Include="AppearanceGeneratorProgramSpec.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Falco.Markup" Version="1.4.1" />
@@ -56,5 +57,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/BluePrompt/BluePrompt.fsproj" />
+    <ProjectReference
+      Include="../../src/BluePrompt.Appearance.Generator/BluePrompt.Appearance.Generator.fsproj" />
   </ItemGroup>
 </Project>

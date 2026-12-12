@@ -2,8 +2,8 @@ module BluePrompt.Test.AppearanceSpec
 
 open Microsoft.FSharp.Reflection
 open Xunit
-open BluePrompt.Appearance
-open BluePrompt.Vocabulary
+open BluePrompt.Appearance.Type
+open BluePrompt.Appearance.Vocabulary
 open BluePrompt.Test
 
 /// 表記が重なる語彙を作るための型。

@@ -2,10 +2,10 @@ module BluePrompt.Test.AppearanceTargetSpec
 
 open Xunit
 open BluePrompt
-open BluePrompt.AppearanceTarget
+open BluePrompt.Appearance.Generator.Target
 
 /// 生徒1人分の、素の衣装と衣装違いの並び。
-let private student (slug: string) (costumes: string list) : Manifest.Student list =
+let private student (slug: string) (costumes: string list) : Roster.Student list =
     { Page = slug
       Base = slug
       Costume = None }
@@ -16,7 +16,7 @@ let private student (slug: string) (costumes: string list) : Manifest.Student li
               Costume = Some costume }))
 
 /// 対象の名前と検索クエリの組にする。
-let private queries (students: Manifest.Student list) : (string * string) list =
+let private queries (students: Roster.Student list) : (string * string) list =
     targets students |> List.map (fun target -> target.Name, target.Query)
 
 [<Fact>]
@@ -51,7 +51,7 @@ let ``別の生徒の衣装違いは除外しない`` () =
 
 [<Fact>]
 let ``danbooruと呼び方の違う生徒と衣装はdanbooruの名前で引く`` () =
-    // 語の区切りは、マニフェストの`-`からdanbooruの`_`へ機械的に置き換える。
+    // 語の区切りは、生徒の一覧の`-`からdanbooruの`_`へ機械的に置き換える。
     Assert.Equal<(string * string) list>(
         [ "kotori", "kotori_(blue_archive) -kotori_(cheer_squad)_(blue_archive)"
           "kotori-cheer-squad", "kotori_(cheer_squad)_(blue_archive)" ],
@@ -106,10 +106,10 @@ let ``一緒に描かれることが多すぎる相手の写った投稿を除�
     )
 
 [<Fact>]
-let ``マニフェストの全ての対象が3タグに収まる`` () =
+let ``生徒の一覧の全ての対象が3タグに収まる`` () =
     // Memberのアカウントが検索に使えるタグは3つまでで、除外するタグも数に入る。
     let overflowing =
-        targets Manifest.students
+        targets Roster.students
         |> List.choose (fun target ->
             if target.Query.Split(' ').Length > 3 then
                 Some target.Name

@@ -6,13 +6,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Str.fs" />
     <Compile Include="Lists.fs" />
     <Compile Include="Parse.fs" />
-    <Compile Include="Paths.fs" />
     <Compile Include="SkillFile.fs" />
     <Compile Include="Frontmatter.fs" />
-    <Compile Include="Fmt.fs" />
     <Compile Include="Article.fs" />
     <Compile Include="Html.fs" />
     <Compile Include="Grid.fs" />
@@ -20,7 +17,6 @@
     <Compile Include="MarkdownWriter.fs" />
     <Compile Include="Markdown.fs" />
     <Compile Include="Template.fs" />
-    <Compile Include="JsonCodec.fs" />
     <Compile Include="WikiruDom.fs" />
     <Compile Include="Appellation.fs" />
     <Compile Include="School.fs" />
@@ -28,8 +24,6 @@
     <Compile Include="Costume.fs" />
     <Compile Include="CostumeReader.fs" />
     <Compile Include="CostumeWriter.fs" />
-    <Compile Include="Danbooru.fs" />
-    <Compile Include="DanbooruSnapshot.fs" />
     <Compile Include="Page.fs" />
     <Compile Include="Wikiru.fs" />
     <Compile Include="OpenWebuiJson.fs" />
@@ -39,15 +33,11 @@
     <Compile Include="RolePlay.fs" />
     <Compile Include="Target.fs" />
     <Compile Include="Manifest.fs" />
-    <Compile Include="AppearanceTarget.fs" />
-    <Compile Include="AppearanceSurvey.fs" />
-    <Compile Include="AppearanceSource.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.11.1" />
     <PackageReference Include="Argu" Version="6.2.5" />
-    <PackageReference Include="CliWrap" Version="3.12.0" />
     <PackageReference Include="FSharp.SystemTextJson" Version="1.4.36" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Polly.Core" Version="8.9.1" />
@@ -58,5 +48,10 @@
   <ItemGroup>
     <!-- 見た目の型と語彙。生成された見た目のソースと共有するため、別のプロジェクトにしている。 -->
     <ProjectReference Include="../BluePrompt.Appearance/BluePrompt.Appearance.fsproj" />
+    <!-- 生成した見た目。role-playスキルの本文へ載せるために参照する。 -->
+    <ProjectReference
+      Include="../BluePrompt.Appearance.Generated/BluePrompt.Appearance.Generated.fsproj" />
+    <!-- 見た目の生成器と共有する、生徒の一覧とパスや整形の道具。 -->
+    <ProjectReference Include="../BluePrompt.Shared/BluePrompt.Shared.fsproj" />
   </ItemGroup>
 </Project>

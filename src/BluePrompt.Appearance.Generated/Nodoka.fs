@@ -1,11 +1,11 @@
 /// danbooruで一緒に付いていることの多いタグから生成した見た目。
-/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
 ///     nodoka_(blue_archive) -nodoka_(hot_spring)_(blue_archive)
-module BluePrompt.Appearances.Nodoka
+module BluePrompt.Appearance.Generated.Nodoka
 
-open BluePrompt.Appearance
+open BluePrompt.Appearance.Type
 
 let appearance: Appearance =
     { empty with

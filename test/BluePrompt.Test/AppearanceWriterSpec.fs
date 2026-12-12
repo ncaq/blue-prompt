@@ -1,7 +1,7 @@
 module BluePrompt.Test.AppearanceWriterSpec
 
 open Xunit
-open BluePrompt.Appearance
+open BluePrompt.Appearance.Type
 
 /// 色を持てるものを作る。
 let private tinted (kind: 'T) (color: Color option) : Colored<'T> = { Kind = kind; Color = color }
@@ -20,7 +20,7 @@ let private worn
 
 [<Fact>]
 let ``全ての枠が空の見た目は何も書き出さない`` () =
-    Assert.Equal("", BluePrompt.AppearanceWriter.render empty)
+    Assert.Equal("", BluePrompt.Appearance.Writer.render empty)
 
 [<Fact>]
 let ``値のある枠だけを部位ごとの入れ子のリストとして書き出す`` () =
@@ -81,5 +81,5 @@ let ``値のある枠だけを部位ごとの入れ子のリストとして書�
               "- 特殊"
               "  - 模様: `star_sticker_on_face`"
               "- 持ち物: `phone`" ],
-        BluePrompt.AppearanceWriter.render appearance
+        BluePrompt.Appearance.Writer.render appearance
     )

@@ -1,11 +1,11 @@
 /// danbooruで一緒に付いていることの多いタグから生成した見た目。
-/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。
+/// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
 ///     kazusa_(blue_archive) -kazusa_(band)_(blue_archive)
-module BluePrompt.Appearances.Kazusa
+module BluePrompt.Appearance.Generated.Kazusa
 
-open BluePrompt.Appearance
+open BluePrompt.Appearance.Type
 
 let appearance: Appearance =
     { empty with

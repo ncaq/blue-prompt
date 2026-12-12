@@ -264,12 +264,12 @@
             # BluePrompt.Analyzersはリント専用の自作アナライザーで配布物ではないが、
             # NuGet依存をdeps.jsonへ含めてサンドボックス内でビルドできるようにするため、
             # projectFileの一覧に含める。
-            # BluePrompt.Appearance.Generatedは生成した見た目のデータで、どこからも参照されない。
-            # 生成物がコンパイルできることを統合チェックで確かめるために含める。
+            # BluePrompt.Appearance.Generatorは見た目の生成器で、開発時にだけ使うので配布物ではないが、
+            # 本体からは参照されないため、統合チェックでビルドとリントを確かめるために含める。
             projectFile = [
               "src/BluePrompt/BluePrompt.fsproj"
               "src/BluePrompt.Analyzers/BluePrompt.Analyzers.fsproj"
-              "src/BluePrompt.Appearance.Generated/BluePrompt.Appearance.Generated.fsproj"
+              "src/BluePrompt.Appearance.Generator/BluePrompt.Appearance.Generator.fsproj"
             ];
             testProjectFile = "test/BluePrompt.Test/BluePrompt.Test.fsproj";
             nugetDeps = ./deps.json;
@@ -531,6 +531,18 @@
               exec dotnet run --configuration Release --project "$root/src/BluePrompt" -- "$@"
             '';
           };
+
+          # 見た目の生成器を手元のソースから実行するコマンド。
+          # 本体とは別の実行ファイルで、生成した見た目のソースがコンパイルできない時でも起動できる。
+          blue-prompt-appearance-dev = pkgs.writeShellApplication {
+            name = "blue-prompt-appearance";
+            runtimeInputs = [ pkgs.git ];
+            text = ''
+              root=$(git rev-parse --show-toplevel)
+              exec dotnet run --configuration Release \
+                --project "$root/src/BluePrompt.Appearance.Generator" -- "$@"
+            '';
+          };
         in
         {
           treefmt.config = {
@@ -776,6 +788,7 @@
               fsautocomplete
               fsharp-analyzers
               blue-prompt-dev
+              blue-prompt-appearance-dev
             ];
             env = {
               DOTNET_ROOT = "${pkgs.dotnet-sdk_10}/share/dotnet";

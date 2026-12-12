@@ -76,7 +76,9 @@ wikiruへ取りに行くのは`wikiru refresh`だけです。
 既存のナレッジをwikiの今の内容でまとめて更新する時は、
 リポジトリルートで以下を実行します。
 `wikiru refresh`でスナップショットを取り直し、
-`wikiru all`で`src/BluePrompt/Manifest.fs`に書いた対象をスナップショットから並列に書き出して、
+`wikiru all`で`src/BluePrompt/Manifest.fs`に書いた対象と、
+`src/BluePrompt.Shared/Roster.fs`の生徒の一覧から導いた対象を、
+スナップショットから並列に書き出して、
 最後に`nix fmt`を1回だけ掛けます。
 `blue-prompt`はdevShellが置くコマンドで、
 手元のソースをReleaseでビルドして起動します。
@@ -89,7 +91,9 @@ blue-prompt wikiru all --root .
 新しいスキルを足す時は、
 `wikiru refresh --page`でそのページをスナップショットへ足し、
 以下の個別コマンドで生成してから、
-以後の一括更新に含めるために`Manifest.fs`へも対象を足します。
+以後の一括更新に含めるために、
+生徒は`src/BluePrompt.Shared/Roster.fs`へ、
+それ以外の対象は`Manifest.fs`へ足します。
 
 ```console
 blue-prompt wikiru refresh --page '<ページ名>'

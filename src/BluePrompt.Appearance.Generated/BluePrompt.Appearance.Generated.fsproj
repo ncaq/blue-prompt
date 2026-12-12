@@ -2,9 +2,10 @@
   <!--
     生成した見た目のデータ。1つの姿につき1つのF#のソースを持つ。
 
-    ソースは全て`blue-prompt appearance generate`が書き出す生成物で、手で編集しない。
+    ソースは全て`blue-prompt-appearance generate`が書き出す生成物で、手で編集しない。
     数が多く、生成器や型のコードの変更に埋もれさせたくないので、独立したプロジェクトにしている。
-    生成器(BluePrompt)からは参照しない。
+    本体(BluePrompt)が索引(Index.fs)を通して参照し、role-playスキルの本文へ見た目を載せる。
+    生成器(BluePrompt.Appearance.Generator)からは参照しない。
     生成物がコンパイルできなくなっても、生成器をビルドして生成し直せるようにするため。
 
     ソースは生成の最後にFantomasで整形するが、editorconfig-checkerの検査からは外している
@@ -21,8 +22,10 @@
     <!--
       見た目のソースは互いに依存しないので、並びを問わない。
       生成するだけで取り込まれるように、1つずつ挙げずにワイルドカードで取り込む。
+      索引だけは全ての見た目のモジュールを参照するので、最後にコンパイルする。
     -->
-    <Compile Include="*.fs" />
+    <Compile Include="*.fs" Exclude="Index.fs" />
+    <Compile Include="Index.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../BluePrompt.Appearance/BluePrompt.Appearance.fsproj" />

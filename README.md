@@ -499,6 +499,12 @@ devShellが置く`blue-prompt`コマンドを使います。
 引数はそのまま渡り、相対パスは呼び出した場所が基準になります。
 引数無しで起動すると全てのサブコマンドの使い方を表示します。
 
+見た目の生成器は別の実行ファイルで、
+同じくdevShellが置く`blue-prompt-appearance`コマンドで実行します。
+本体は生成した見た目のソースを参照するので、
+生成物がコンパイルできなくなっても生成し直せるように、
+生成器だけを本体から分けています。
+
 `plugins/jp-wikiru-bluearchive/`配下のスキルのナレッジと、
 `plugins/role-play/`配下のスキルの本文は生成物なので、
 手で編集せずこれらのコマンドで生成し直してください。
@@ -516,7 +522,9 @@ devShellが置く`blue-prompt`コマンドを使います。
 
 wikiruへ取りに行くのは以下のスナップショットの更新だけです。
 ページ名を渡さなければ、
-`Manifest.fs`の対象とマニフェストの漏れの確認に使う一覧のページを全て取り直して、
+`Manifest.fs`に書いた対象と、
+`src/BluePrompt.Shared/Roster.fs`の生徒の一覧から導いた対象と、
+マニフェストの漏れの確認に使う一覧のページを全て取り直して、
 スナップショットを丸ごと入れ替えます。
 途中で取得に失敗すると、前のスナップショットがそのまま残ります。
 
@@ -554,18 +562,18 @@ wikiruのHTMLの原文なので、リポジトリへは置きません。
 こちらもdanbooruへ取りに行くのはスナップショットの更新だけです。
 
 名前を渡さなければ、
-`Manifest.fs`の全ての生徒と衣装を1件ずつ取り直します。
+`src/BluePrompt.Shared/Roster.fs`の全ての生徒と衣装を1件ずつ取り直します。
 リクエストの間隔を1秒ずつ空けるので、数分かかります。
 
 ```console
-blue-prompt danbooru refresh
+blue-prompt-appearance refresh
 ```
 
 一部だけを取り直す時は、対象の名前を渡します。
 名前は生徒のスラッグか、衣装のスラッグを`-`で繋いだものです。
 
 ```console
-blue-prompt danbooru refresh --name yuuka --name yuuka-track
+blue-prompt-appearance refresh --name yuuka --name yuuka-track
 ```
 
 認証情報は環境変数から読みます。
@@ -576,8 +584,8 @@ blue-prompt danbooru refresh --name yuuka --name yuuka-track
 
 衣装違いはdanbooruの衣装違いのタグで引き、
 素の衣装はキャラクターのタグから衣装違いのタグを除外して引きます。
-マニフェストのスラッグとdanbooruのタグの名前の食い違いは、
-`src/BluePrompt/AppearanceTarget.fs`の上書きの表に書きます。
+生徒の一覧のスラッグとdanbooruのタグの名前の食い違いは、
+`src/BluePrompt.Appearance.Generator/Target.fs`の上書きの表に書きます。
 投稿が1件も無い対象があると、名前の対応の漏れとして一覧を表示して終了コード1で終わります。
 
 スナップショットは`$XDG_CACHE_HOME/blue-prompt/danbooru`に置きます。
@@ -588,11 +596,17 @@ blue-prompt danbooru refresh --name yuuka --name yuuka-track
 danbooruのスナップショットを全て見た目として読み、
 1つの姿につき1つのF#のソースとして、
 `src/BluePrompt.Appearance.Generated/`へ書き出します。
+対象の名前から見た目を引く索引(Index.fs)も書き出します。
 danbooruへは取りに行きません。
 
 ```console
-blue-prompt appearance generate --root .
+blue-prompt-appearance generate --root .
 ```
+
+本体はこの索引を通して見た目を読み、
+role-playスキルの本文の衣装ごとの節へ載せます。
+見た目を生成し直した後は、
+`blue-prompt roleplay all --root .`でrole-playスキルの本文も生成し直してください。
 
 頻度が閾値以上のタグだけを読みます。
 閾値は`--threshold`で渡せて、省略すると0.4です。
@@ -605,12 +619,14 @@ blue-prompt appearance generate --root .
 生成の前に集計で確かめられます。
 
 ```console
-blue-prompt appearance survey
+blue-prompt-appearance survey
 ```
 
 ### 一括更新
 
-`src/BluePrompt/Manifest.fs`に書いた対象を全てスナップショットから読んで書き出し、
+`src/BluePrompt/Manifest.fs`に書いた対象と、
+`src/BluePrompt.Shared/Roster.fs`の生徒の一覧から導いた対象を、
+全てスナップショットから読んで書き出し、
 続けてrole-playスキルの本文も生成し直してから、
 最後に`nix fmt`を1回だけ実行します。
 対象のパスはリポジトリのルートからの相対で、`--root`で基準を渡します。
@@ -640,7 +656,8 @@ blue-prompt roleplay all --root .
 
 ### マニフェストの漏れの確認
 
-`Manifest.fs`の対象は手で足すため、
+生徒と衣装違いは`src/BluePrompt.Shared/Roster.fs`へ、
+それ以外の対象は`Manifest.fs`へ手で足すため、
 wikiruへ生徒や衣装違いが増えても一括更新は何も言いません。
 漏れは以下で調べます。
 スナップショットのwikiruの一覧と突き合わせるだけで、何も書き出しません。
@@ -659,7 +676,9 @@ blue-prompt wikiru check-manifest
 新しい生徒を足す時は、
 `wikiru refresh --page`でそのページをスナップショットへ足し、
 個別のコマンドで生成してから、
-以後の一括更新に含めるために`Manifest.fs`へも対象を足してください。
+以後の一括更新に含めるために、
+生徒は`src/BluePrompt.Shared/Roster.fs`へ、
+それ以外の対象は`Manifest.fs`へ足してください。
 個別のコマンドもスナップショットだけを読みます。
 
 一般的なページを整形した`reference.md`は以下で生成します。

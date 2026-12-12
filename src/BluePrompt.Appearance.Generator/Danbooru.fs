@@ -5,7 +5,7 @@
 /// どのキャラクターのどの衣装を引くのかや、取ったタグをどう読むのかは知らない。
 ///
 /// https://danbooru.donmai.us/wiki_pages/help:api
-module BluePrompt.Danbooru
+module BluePrompt.Appearance.Generator.Danbooru
 
 open System
 open System.Net.Http
@@ -14,6 +14,7 @@ open System.Text
 open System.Text.Json
 open System.Text.Json.Serialization
 open System.Threading.Tasks
+open BluePrompt
 
 /// 認証に使うアカウントの情報。
 /// 匿名では検索に使えるタグが2つまでで、衣装違いを2つ除外するクエリが通らないため、

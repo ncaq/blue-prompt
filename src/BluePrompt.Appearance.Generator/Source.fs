@@ -1,5 +1,7 @@
 /// 見た目の値を、その値を作るF#のソースとして書き出す。
 /// 1つの姿につき1つのファイルにして、生成物のプロジェクト(BluePrompt.Appearance.Generated)へ置く。
+/// 対象の名前から見た目を引く索引も、同じプロジェクトへ書き出す。
+/// 本体(BluePrompt)は索引を通して見た目を読み、role-playスキルの本文へ載せる。
 ///
 /// 書き出す形は、人が見た目を手で書く時と同じにする。
 /// `empty`から値のある枠だけを`{ empty with ... }`で埋め、
@@ -15,7 +17,7 @@
 ///
 /// 行の長さや折り返しは気にせずに書き出して、生成のコマンドが最後に`nix fmt`で整形する。
 /// 他の生成物と同じく、コミットする形を整形の結果に揃えるため。
-module BluePrompt.AppearanceSource
+module BluePrompt.Appearance.Generator.Source
 
 open System
 open System.Collections
@@ -23,7 +25,8 @@ open System.IO
 open System.Threading.Tasks
 open Microsoft.FSharp.Reflection
 open Singulink.IO
-open BluePrompt.Appearance
+open BluePrompt
+open BluePrompt.Appearance.Type
 
 /// 型が、型引数を1つ取る決まった型かどうか。
 let private isGeneric (definition: Type) (ty: Type) : bool =
@@ -165,10 +168,6 @@ let moduleName (name: string) : string =
 
 /// 見た目を、その値を作るF#のソースにする。整形する前の形で、長い行は折り返していない。
 /// nameは対象の名前で、queryはその見た目のタグを集めた検索クエリ。
-///
-/// モジュールの名前空間は`BluePrompt.Appearances`にする。
-/// 見た目の型のモジュールが`BluePrompt.Appearance`なので、
-/// 同じ名前を名前空間にすると、モジュールと名前空間が衝突する。
 let render (name: string) (query: string) (appearance: Appearance) : string =
     let value =
         if appearance = empty then
@@ -179,13 +178,44 @@ let render (name: string) (query: string) (appearance: Appearance) : string =
                 |> List.map (pad 4))
 
     [ "/// danbooruで一緒に付いていることの多いタグから生成した見た目。"
-      "/// 手で編集せず、`blue-prompt appearance generate`で生成し直す。"
+      "/// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。"
       "/// タグを集めた検索クエリ:"
       "///"
       $"///     %s{query}"
-      $"module BluePrompt.Appearances.%s{moduleName name}"
+      $"module BluePrompt.Appearance.Generated.%s{moduleName name}"
       ""
-      "open BluePrompt.Appearance"
+      "open BluePrompt.Appearance.Type"
+      "" ]
+    @ value
+    @ [ "" ]
+    |> String.concat "\n"
+
+/// 索引のモジュールとファイルの名前。
+[<Literal>]
+let indexModuleName = "Index"
+
+/// 対象の名前から見た目を引く索引を、F#のソースにする。整形する前の形。
+/// 見た目のモジュールは同じ名前空間にあるので、モジュールの名前だけで指す。
+/// 索引は全ての見た目のモジュールを参照するので、生成物のプロジェクトでは最後にコンパイルする。
+let renderIndex (names: string list) : string =
+    let value =
+        match names with
+        | [] -> [ "let all: Map<string, Appearance> = Map.empty" ]
+        | names ->
+            /// 索引の1件。リストの括弧の分だけ、先頭の項目とそれ以降で字下げが変わる。
+            let entry (index: int) (name: string) : string =
+                let opening = if index = 0 then "[ " else "  "
+                pad 8 $"""%s{opening}"%s{name}", %s{moduleName name}.appearance"""
+
+            [ "let all: Map<string, Appearance> ="; "    Map" ]
+            @ appendToLast " ]" (List.mapi entry names)
+
+    [ "/// 対象の名前から、生成した見た目を引く索引。"
+      "/// 名前は、生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
+      "/// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。"
+      $"module BluePrompt.Appearance.Generated.%s{indexModuleName}"
+      ""
+      "open BluePrompt.Appearance.Type"
       "" ]
     @ value
     @ [ "" ]
@@ -194,7 +224,7 @@ let render (name: string) (query: string) (appearance: Appearance) : string =
 /// 見た目のソースを書き出した結果。
 type Written =
     {
-        /// 書き出したファイル。
+        /// 書き出したファイル。見た目のソースの後に、索引が続く。
         Files: IAbsoluteFilePath list
         /// 対象に無くなったので消した、以前の生成物。
         Removed: IAbsoluteFilePath list
@@ -207,6 +237,7 @@ exception ModuleNameConflict of moduleName: string * names: string list with
         $"複数の対象が同じモジュールの名前%s{this.moduleName}になります: %s{names}"
 
 /// 見た目のソースを、対象ごとに1つのファイルとしてディレクトリへ書き出す。
+/// 対象の名前から見た目を引く索引も書き出す。
 /// 整形はしない。書き出したファイルを呼び出し側が`nix fmt`へ渡す。
 /// 整形をここで呼ぶと、flakeの無い一時ディレクトリでは実行できず、書き出しと削除をテストできないため。
 ///
@@ -220,17 +251,23 @@ let writeAll
     // 名前の衝突はタスクの外で確かめる。
     // タスクの中でmatchの片方だけが例外を投げる形にすると、
     // コンパイラが実行できないILを出して、実行時にInvalidProgramExceptionになった。
-    appearances
-    |> List.groupBy (fun (target, _) -> moduleName target.Name)
+    // 索引も同じディレクトリのモジュールなので、索引と同じ名前になる対象も衝突として止める。
+    (indexModuleName, "(索引)")
+    :: (appearances |> List.map (fun (target, _) -> moduleName target.Name, target.Name))
+    |> List.groupBy fst
     |> List.tryFind (fun (_, group) -> group.Length > 1)
     |> Option.iter (fun (conflict, group) ->
-        raise (ModuleNameConflict(conflict, group |> List.map (fun (target, _) -> target.Name))))
+        raise (ModuleNameConflict(conflict, group |> List.map snd)))
 
     let files =
         appearances
         |> List.map (fun (target, appearance) ->
             directory + Paths.parseRelativeFile $"%s{moduleName target.Name}.fs",
             render target.Name target.Query appearance)
+        |> fun sources ->
+            sources
+            @ [ directory + Paths.parseRelativeFile $"%s{indexModuleName}.fs",
+                renderIndex (appearances |> List.map (fun (target, _) -> target.Name)) ]
 
     task {
         directory.Create()

@@ -4,12 +4,13 @@
 ///
 /// 何を引くのかは名前と検索クエリの組として受け取るだけで、
 /// それがどの生徒のどの衣装なのかは知らない。
-module BluePrompt.DanbooruSnapshot
+module BluePrompt.Appearance.Generator.DanbooruSnapshot
 
 open System
 open System.IO
 open System.Threading.Tasks
 open Singulink.IO
+open BluePrompt
 
 /// 引く対象1つ。
 type Target =
@@ -66,7 +67,7 @@ let write (directory: IAbsoluteDirectoryPath) (name: string) (snapshot: Snapshot
 exception SnapshotNotFound of file: IAbsoluteFilePath with
     override this.Message =
         $"danbooruのスナップショットがありません: %s{this.file.PathDisplay}\n"
-        + "`blue-prompt danbooru refresh`で取得してください。"
+        + "`blue-prompt-appearance refresh`で取得してください。"
 
 /// スナップショットを読む。無ければ取りに行かずに止まる。
 let read (directory: IAbsoluteDirectoryPath) (name: string) : Task<Snapshot> =

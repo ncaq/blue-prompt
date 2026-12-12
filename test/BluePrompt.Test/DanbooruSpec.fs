@@ -5,7 +5,7 @@ open System.Threading.Tasks
 open WireMock.ResponseBuilders
 open WireMock.Server
 open Xunit
-open BluePrompt.Danbooru
+open BluePrompt.Appearance.Generator.Danbooru
 open BluePrompt.Test
 
 /// テストで使う認証情報。

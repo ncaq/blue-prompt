@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    見た目の生成器。danbooruのスナップショットを見た目として読み、
+    F#のソースとして生成物のプロジェクト(BluePrompt.Appearance.Generated)へ書き出す。
+
+    本体(BluePrompt)とは別の実行ファイルにしている。
+    本体は生成した見た目のソースを参照して、role-playスキルの本文へ見た目を載せる。
+    生成器が同じ実行ファイルの中にあると、語彙のケースの改名などで生成物がコンパイルできなくなった時に、
+    生成器もビルドできず、生成し直せなくなる。
+    生成器は生成物を書き出すだけで参照しないので、生成物が壊れていてもビルドできる。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Danbooru.fs" />
+    <Compile Include="DanbooruSnapshot.fs" />
+    <Compile Include="Target.fs" />
+    <Compile Include="Survey.fs" />
+    <Compile Include="Source.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Argu" Version="6.2.5" />
+    <PackageReference Include="FSharp.SystemTextJson" Version="1.4.36" />
+    <PackageReference Include="Singulink.IO.FileSystem" Version="3.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BluePrompt.Appearance/BluePrompt.Appearance.fsproj" />
+    <ProjectReference Include="../BluePrompt.Shared/BluePrompt.Shared.fsproj" />
+  </ItemGroup>
+</Project>

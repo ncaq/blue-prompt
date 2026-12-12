@@ -5,10 +5,10 @@
 /// 人の判断を挟まずに、閾値と語彙だけで機械的に決める。
 /// 読めなかったタグと、どの枠か決められなかったタグは、黙って落とさずに結果へ残す。
 /// 語彙の漏れと、置き場所の規則の不足が、そこから分かる。
-module BluePrompt.AppearanceReader
+module BluePrompt.Appearance.Reader
 
-open BluePrompt.Appearance
-open BluePrompt.Vocabulary
+open BluePrompt.Appearance.Type
+open BluePrompt.Appearance.Vocabulary
 
 /// 観測したタグ1つ。
 type Observation =
