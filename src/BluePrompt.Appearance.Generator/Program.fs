@@ -395,8 +395,6 @@ let main argv =
     | Portrait.PortraitNotFound _ as e -> reportMessage e
     | Portrait.PortraitFormatUnsupported _ as e -> reportMessage e
     | Portrait.RequestError _ as e -> reportMessage e
-    // モデルに書かせる時の失敗も、足りないものと次にすることがメッセージに載っている。
+    // 立ち絵が無くてモデルに書かせられない時も、足りないものと次にすることがメッセージに載っている。
+    // Ollamaへの要求の失敗はDescribe.describeが見た目ごとの結果にするので、ここへは届かない。
     | Describe.PortraitMissing _ as e -> reportMessage e
-    | Ollama.RequestError _ as e -> reportMessage e
-    | Ollama.EmptyResponse _ as e -> reportMessage e
-    | Ollama.TruncatedResponse _ as e -> reportMessage e
