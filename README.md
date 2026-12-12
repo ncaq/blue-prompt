@@ -622,7 +622,9 @@ blue-prompt-appearance survey
 
 ### 一括更新
 
-`src/BluePrompt/Manifest.fs`に書いた対象を全てスナップショットから読んで書き出し、
+`src/BluePrompt/Manifest.fs`に書いた対象と、
+`src/BluePrompt.Shared/Roster.fs`の生徒の一覧から導いた対象を、
+全てスナップショットから読んで書き出し、
 続けてrole-playスキルの本文も生成し直してから、
 最後に`nix fmt`を1回だけ実行します。
 対象のパスはリポジトリのルートからの相対で、`--root`で基準を渡します。
@@ -652,7 +654,8 @@ blue-prompt roleplay all --root .
 
 ### マニフェストの漏れの確認
 
-`Manifest.fs`の対象は手で足すため、
+生徒と衣装違いは`src/BluePrompt.Shared/Roster.fs`へ、
+それ以外の対象は`Manifest.fs`へ手で足すため、
 wikiruへ生徒や衣装違いが増えても一括更新は何も言いません。
 漏れは以下で調べます。
 スナップショットのwikiruの一覧と突き合わせるだけで、何も書き出しません。

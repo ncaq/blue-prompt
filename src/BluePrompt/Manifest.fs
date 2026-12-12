@@ -65,7 +65,7 @@ let unplayableSkillName (unplayable: Unplayable) : string = $"costume-%s{unplaya
 
 /// wikiruの学校別キャラクター一覧でレアリティがNPCとされている全員。
 /// 並びはページ名の五十音順。
-/// 実装されて生徒になったら、ここから外してstudentsへ移し、
+/// 実装されて生徒になったら、ここから外してRoster.studentsへ移し、
 /// costume-<slug>のディレクトリを生徒の命名で生成し直す。
 let unplayables: Unplayable list =
     [ { Page = "アオイ"; Slug = "aoi" }
