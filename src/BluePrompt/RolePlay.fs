@@ -67,8 +67,11 @@ let readDescriptions
         else
             let pages =
                 Roster.students
-                |> List.filter (fun student -> Set.contains student.Page costumePages)
-                |> List.map (fun student -> Roster.slug student, student.Page)
+                |> List.choose (fun student ->
+                    if Set.contains student.Page costumePages then
+                        Some(Roster.slug student, student.Page)
+                    else
+                        None)
                 |> Map.ofList
 
             let paths = descriptionDirectory.GetChildFiles "*.md" |> List.ofSeq
