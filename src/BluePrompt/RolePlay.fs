@@ -40,7 +40,7 @@ let generatedAppearances: Map<string, Appearance> =
         |> Option.map (fun appearance -> student.Page, appearance))
     |> Map.ofList
 
-/// 見た目の文章が、生徒の一覧に無い対象の名前のファイルだった時のパス。
+/// 見た目の文章が、そのスキルの衣装ではない対象の名前のファイルだった時のパス。
 exception DescriptionTargetUnknown of path: IAbsoluteFilePath
 
 /// 見た目の文章が空だった時のファイルのパス。
@@ -50,8 +50,11 @@ exception DescriptionEmpty of path: IAbsoluteFilePath
 /// 文章は立ち絵などの資料を突き合わせて手で書くもので、
 /// まだ書いていない衣装もあるので、ディレクトリが無ければ0件として扱う。
 /// ファイルの名前は対象の名前(Roster.slug)なので、生徒の一覧を通してページ名へ対応させる。
-/// 一覧に無い名前のファイルと空のファイルは、
+/// costumePagesは、そのスキルが持つ衣装のページ名。
+/// そのスキルの衣装ではない名前のファイルと空のファイルは、
 /// 書いたはずの文章が本文へ黙って載らないことになるので止める。
+/// 生徒の一覧にある名前でも、別の生徒のスキルへ置き間違えたファイルは同じく載らないので、
+/// 一覧の全体ではなくそのスキルの衣装と照らす。
 let readDescriptions
     (costumePages: Set<string>)
     (directory: IAbsoluteDirectoryPath)
@@ -64,6 +67,7 @@ let readDescriptions
         else
             let pages =
                 Roster.students
+                |> List.filter (fun student -> Set.contains student.Page costumePages)
                 |> List.map (fun student -> Roster.slug student, student.Page)
                 |> Map.ofList
 
