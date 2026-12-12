@@ -258,7 +258,9 @@
                 # リント対象のプロジェクトをglobで集約する単一エントリポイント。
                 ./lint.proj
                 ./src
-                ./test
+                # test/にはNixOSテストのNix式も置いている。
+                # そちらの変更でF#の再ビルドが走らないように、F#のテストのプロジェクトだけを含める。
+                ./test/BluePrompt.Test
               ];
             };
             # BluePrompt.Analyzersはリント専用の自作アナライザーで配布物ではないが、
@@ -727,7 +729,7 @@
             # 使い捨てのOpen WebUIへ実際に同期して、APIとの約束を確かめる。
             # 詳しくはテストのファイルの冒頭のコメント。
             open-webui-sync = pkgs.testers.runNixOSTest (
-              import ./tests/open-webui-sync.nix {
+              import ./test/open-webui-sync.nix {
                 inherit lib pkgs blue-prompt;
                 nixosModule = inputs.self.nixosModules.default;
                 # Open WebUIのライセンスはnixpkgsではunfreeの扱いなので、
