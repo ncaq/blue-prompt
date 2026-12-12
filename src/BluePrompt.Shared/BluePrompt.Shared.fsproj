@@ -29,6 +29,6 @@
   <ItemGroup>
     <PackageReference Include="CliWrap" Version="3.12.0" />
     <PackageReference Include="FSharp.SystemTextJson" Version="1.4.36" />
-    <PackageReference Include="Singulink.IO.FileSystem" Version="3.3.0" />
+    <PackageReference Include="Singulink.IO.FileSystem" Version="3.4.0" />
   </ItemGroup>
 </Project>

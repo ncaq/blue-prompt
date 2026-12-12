@@ -30,7 +30,7 @@
   <ItemGroup>
     <PackageReference Include="Argu" Version="6.2.5" />
     <PackageReference Include="FSharp.SystemTextJson" Version="1.4.36" />
-    <PackageReference Include="Singulink.IO.FileSystem" Version="3.3.0" />
+    <PackageReference Include="Singulink.IO.FileSystem" Version="3.4.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../BluePrompt.Appearance/BluePrompt.Appearance.fsproj" />
