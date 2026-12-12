@@ -55,10 +55,22 @@ let ``Ollamaの失敗の応答は、理由の入った本文ごとRequestError�
             Expect.raisesAsync
                 (Ollama.RequestError(Uri(baseUri, "/api/chat"), 404, error))
                 (fun () -> Ollama.describeImage http baseUri model "指示" imageBytes)
+
+        // モデルの名前の誤りのような要求の側の誤りは、やり直しても変わらないので1回で止める。
+        Assert.Equal(1, Seq.length server.LogEntries)
     }
 
+/// サーバが受け取った要求の、温度の指定の行。受け取った順に並べる。
+let private temperatures (server: WireMock.Server.WireMockServer) : string list =
+    server.LogEntries
+    |> Seq.map (fun entry ->
+        entry.RequestMessage.Body.Split '\n'
+        |> Array.find (fun line -> line.Contains "\"temperature\"")
+        |> _.Trim())
+    |> List.ofSeq
+
 [<Fact>]
-let ``本文が空の応答はEmptyResponseになる`` () : Task =
+let ``本文が空の応答は、温度を上げてやり直してからEmptyResponseになる`` () : Task =
     task {
         use server =
             MockServer.serve (Response.Create().WithBody """{"message":{"content":"  "}}""")
@@ -68,6 +80,50 @@ let ``本文が空の応答はEmptyResponseになる`` () : Task =
         do!
             Expect.raisesAsync (Ollama.EmptyResponse model) (fun () ->
                 Ollama.describeImage http (MockServer.baseUri server) model "指示" imageBytes)
+
+        // 温度が0のままでは同じ結果になるので、やり直すたびに温度を上げる。
+        Assert.Equal<string list>(
+            [ "\"temperature\": 0,"; "\"temperature\": 0.5,"; "\"temperature\": 0.8," ],
+            temperatures server
+        )
+    }
+
+[<Fact>]
+let ``出力の上限で切れた応答は、本文があっても温度を上げてやり直してからTruncatedResponseになる`` () : Task =
+    task {
+        // 同じ語を繰り返して止まらなくなった出力は、上限で切れて返ってくる。
+        let response =
+            """{"message":{"content":"toward toward toward"},"done_reason":"length"}"""
+
+        use server = MockServer.serve (Response.Create().WithBody response)
+        use http = Ollama.connect ()
+
+        do!
+            Expect.raisesAsync (Ollama.TruncatedResponse model) (fun () ->
+                Ollama.describeImage http (MockServer.baseUri server) model "指示" imageBytes)
+
+        Assert.Equal(3, Seq.length server.LogEntries)
+
+        // 出力の上限は、Ollamaのオプションの名前のまま送る。
+        Assert.Contains("\"num_predict\": 8192", (Seq.head server.LogEntries).RequestMessage.Body)
+    }
+
+[<Fact>]
+let ``モデルの側の失敗の応答も、温度を上げてやり直してから最後の失敗を伝える`` () : Task =
+    task {
+        let error = """{"error":"prediction aborted, token repeat limit reached"}"""
+
+        use server = MockServer.serve (Response.Create().WithStatusCode(500).WithBody error)
+
+        use http = Ollama.connect ()
+        let baseUri = MockServer.baseUri server
+
+        do!
+            Expect.raisesAsync
+                (Ollama.RequestError(Uri(baseUri, "/api/chat"), 500, error))
+                (fun () -> Ollama.describeImage http baseUri model "指示" imageBytes)
+
+        Assert.Equal(3, Seq.length server.LogEntries)
     }
 
 [<Fact>]
@@ -161,6 +217,41 @@ let ``指示を直すと、既にある出力も書かせ直す`` () : Task =
 
         Assert.Equal<Describe.Outcome list>([ Describe.Described ], outcomes)
         Assert.Equal<string list>([ "指示"; "直した指示" ], writer.Prompts)
+    }
+
+[<Fact>]
+let ``モデルが書けなかった見た目は理由を持って返り、出力を置かずに次の見た目へ進む`` () : Task =
+    task {
+        use directory = workWithPortrait ()
+        let second = directory.File "yuuka/portrait.png"
+        second.ParentDirectory.Create()
+        File.WriteAllBytes(second.PathExport, [| 9uy |])
+
+        /// 最初の1回だけ失敗する書き手。
+        let mutable calls = 0
+
+        let write (_: string) (_: byte array) : Task<string> =
+            calls <- calls + 1
+
+            if calls = 1 then
+                Task.FromException<string>(Ollama.EmptyResponse model)
+            else
+                Task.FromResult "本文"
+
+        let! results =
+            Describe.describe write model "指示" directory.Path (fun _ _ -> ()) [ name; "yuuka" ]
+
+        Assert.Equal<(string * Describe.Outcome) list>(
+            [ name, Describe.Failed (Ollama.EmptyResponse model).Message
+              "yuuka", Describe.Described ],
+            results
+        )
+
+        // 書けなかった見た目には出力も記録も置かないので、次の実行でもう一度試される。
+        Assert.Equal<string list>(
+            [ "portrait.png" ],
+            (directory.Directory name).GetChildFiles() |> Seq.map _.Name |> List.ofSeq
+        )
     }
 
 [<Fact>]

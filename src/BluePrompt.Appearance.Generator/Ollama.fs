@@ -26,7 +26,9 @@ type private Options =
     { Temperature: float
       Seed: int
       [<JsonPropertyName "num_ctx">]
-      ContextLength: int }
+      ContextLength: int
+      [<JsonPropertyName "num_predict">]
+      OutputLimit: int }
 
 /// チャットのAPIへ送るボディ。
 type private ChatRequest =
@@ -39,7 +41,14 @@ type private ChatRequest =
 type private ResponseMessage = { Content: string }
 
 /// チャットのAPIの応答。
-type private ChatResponse = { Message: ResponseMessage }
+type private ChatResponse =
+    {
+        Message: ResponseMessage
+        /// 生成を終えた理由。出力の上限で切れた時は`length`になる。
+        /// 欄が無い応答も読めるように、無いことを表せる型で受ける。
+        [<JsonPropertyName "done_reason">]
+        DoneReason: Skippable<string>
+    }
 
 /// 失敗の応答で返ってきた時の、URLとステータスコードと応答の本文。
 /// モデルの名前の誤りなどの理由は本文に入っている。
@@ -50,6 +59,11 @@ exception RequestError of url: Uri * status: int * body: string with
 /// モデルが本文を何も返さなかった時の、モデルの名前。
 exception EmptyResponse of model: string with
     override this.Message = $"%s{this.model}が本文を返しませんでした。"
+
+/// モデルの出力が上限で切れた時の、モデルの名前。
+/// 同じ語を繰り返して止まらなくなった時に、こうなる。
+exception TruncatedResponse of model: string with
+    override this.Message = $"%s{this.model}の出力が上限で切れました。同じ語の繰り返しに陥った可能性があります。"
 
 /// 1枚の画像について、モデルの読み込みと生成を待つ時間。
 /// 生成は1件あたり10秒ほどで、モデルを入れ替える時の数十GiBの読み込みを足しても1分に収まる。
@@ -69,22 +83,43 @@ let connect () : HttpClient = new HttpClient(Timeout = timeout)
 [<Literal>]
 let private contextLength = 16384
 
-/// 同じ入力からは同じ出力が得られるように、乱数の種を固定して温度を0にする。
-/// 出力を見比べてプロンプトを直す時に、プロンプト以外の理由で出力が揺れないようにするため。
-let private options: Options =
-    { Temperature = 0.
-      Seed = 0
-      ContextLength = contextLength }
+/// 1回の出力のトークン数の上限。思考の過程も含む。
+///
+/// 立ち絵1枚の記述は長くても数千トークンに収まる。
+/// 上限を付けないと、モデルが同じ語を繰り返して止まらなくなった時に、
+/// 数万字の出力が正常な記述として返ってきた。
+/// 上限で切れた出力は失敗として扱い、温度を上げてやり直す。
+[<Literal>]
+let private outputLimit = 8192
 
-/// 画像を1枚見せて、文章を書かせる。
-/// 指示と画像を、1件のメッセージとして渡す。
-/// 思考の有無は指定せず、モデルの既定に任せる。
-let describeImage
+/// 出力が上限で切れた時に、応答の生成を終えた理由として返る値。
+[<Literal>]
+let private lengthReason = "length"
+
+/// 試す順に並べた、温度と乱数の種の組。
+///
+/// 最初は温度を0にして、同じ入力からは同じ出力が得られるようにする。
+/// 出力を見比べてプロンプトを直す時に、プロンプト以外の理由で出力が揺れないようにするため。
+///
+/// 温度が0のままでは、モデルが同じ語の繰り返しに陥る画像や、
+/// 本文を返さない画像は、やり直しても同じ結果になる。
+/// その時だけ、温度を上げて別の出力を引く。
+let private attempts: Options list =
+    [ 0., 0; 0.5, 1; 0.8, 2 ]
+    |> List.map (fun (temperature, seed) ->
+        { Temperature = temperature
+          Seed = seed
+          ContextLength = contextLength
+          OutputLimit = outputLimit })
+
+/// 画像を1枚見せて、文章を1回書かせる。
+let private chat
     (http: HttpClient)
     (baseUri: Uri)
     (model: string)
     (prompt: string)
     (image: byte array)
+    (options: Options)
     : Task<string> =
     task {
         let url = Uri(baseUri, "/api/chat")
@@ -107,10 +142,52 @@ let describeImage
         if not response.IsSuccessStatusCode then
             raise (RequestError(url, int response.StatusCode, text))
 
-        let answer = (JsonCodec.deserialize<ChatResponse> text).Message.Content.Trim()
+        let result = JsonCodec.deserialize<ChatResponse> text
+
+        if result.DoneReason = Include lengthReason then
+            raise (TruncatedResponse model)
+
+        let answer = result.Message.Content.Trim()
 
         if String.IsNullOrEmpty answer then
             raise (EmptyResponse model)
 
         return answer
     }
+
+/// やり直せば別の結果になり得る失敗かどうか。
+/// モデルの側の失敗(繰り返しでの打ち切りなど)はサーバのエラーとして返り、本文が空のこともある。
+/// モデルの名前の誤りのような要求の側の誤りは、やり直しても変わらないので含めない。
+let private isRetryable (error: exn) : bool =
+    match error with
+    | RequestError(_, status, _) -> 500 <= status
+    | EmptyResponse _
+    | TruncatedResponse _ -> true
+    | _ -> false
+
+/// 画像を1枚見せて、文章を書かせる。
+/// 指示と画像を、1件のメッセージとして渡す。
+/// 思考の有無は指定せず、モデルの既定に任せる。
+///
+/// モデルの側で失敗した時は、温度を上げてやり直す。
+/// 全て失敗した時は、最後の失敗をそのまま伝える。
+let describeImage
+    (http: HttpClient)
+    (baseUri: Uri)
+    (model: string)
+    (prompt: string)
+    (image: byte array)
+    : Task<string> =
+    let rec attempt (remaining: Options list) : Task<string> =
+        task {
+            match remaining with
+            | [] -> return raise (EmptyResponse model)
+            | [ last ] -> return! chat http baseUri model prompt image last
+            | options :: rest ->
+                try
+                    return! chat http baseUri model prompt image options
+                with error when isRetryable error ->
+                    return! attempt rest
+        }
+
+    attempt attempts

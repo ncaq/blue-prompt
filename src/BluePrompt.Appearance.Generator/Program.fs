@@ -280,6 +280,7 @@ let private runDescribe (sub: ParseResults<DescribeArgs.Args>) : int =
         match outcome with
         | Describe.Described -> printfn $"%s{name}: 記述"
         | Describe.Skipped -> ()
+        | Describe.Failed reason -> eprintfn $"%s{name}: 失敗 %s{reason}"
 
     use http = Ollama.connect ()
 
@@ -299,15 +300,19 @@ let private runDescribe (sub: ParseResults<DescribeArgs.Args>) : int =
             .GetAwaiter()
             .GetResult()
 
-    let described =
-        results
-        |> List.filter (fun (_, outcome) -> outcome = Describe.Described)
-        |> List.length
+    /// 結果がその種類だった対象の数。
+    let count (isKind: Describe.Outcome -> bool) : int =
+        results |> List.filter (snd >> isKind) |> List.length
 
-    let skipped = results.Length - described
-    printfn $"%s{model}: %d{results.Length}件中記述%d{described}件、記述済み%d{skipped}件"
+    let described = count ((=) Describe.Described)
+    let skipped = count ((=) Describe.Skipped)
+    let failed = results.Length - described - skipped
+
+    printfn $"%s{model}: %d{results.Length}件中記述%d{described}件、記述済み%d{skipped}件、失敗%d{failed}件"
+
     printfn $"置き場所: %s{directory.PathDisplay}"
-    0
+    // 書けなかった見た目が残っている時は非0にする。もう一度実行すれば、残りだけが試される。
+    if failed = 0 then 0 else 1
 
 let private runSurvey (sub: ParseResults<Survey.Args>) : int =
     let threshold = sub.GetResult(Survey.Threshold, defaultValue = defaultThreshold)
@@ -380,3 +385,4 @@ let main argv =
     | Describe.PortraitMissing _ as e -> reportMessage e
     | Ollama.RequestError _ as e -> reportMessage e
     | Ollama.EmptyResponse _ as e -> reportMessage e
+    | Ollama.TruncatedResponse _ as e -> reportMessage e

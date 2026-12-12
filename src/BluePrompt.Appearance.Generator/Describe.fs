@@ -86,6 +86,8 @@ type Outcome =
     | Described
     /// 今の入力から作った出力が既にあったので、書かせなかった。
     | Skipped
+    /// モデルが書けなかった。理由を持つ。出力は置いていない。
+    | Failed of reason: string
 
 /// 今の入力から作った出力が既にあるかどうか。
 /// 文章と記録の両方があり、記録の要約が今の入力と同じ時だけ、あるとみなす。
@@ -116,6 +118,10 @@ let private readPortrait (directory: IAbsoluteDirectoryPath) (name: string) : Ta
 ///
 /// 今の入力から作った出力が既にある見た目は書かせない。
 /// 途中で止まっても続きから再開できて、指示を直した時は全ての見た目が作り直される。
+///
+/// モデルが書けなかった見た目があっても、そこで止めずに次の見た目へ進む。
+/// 数百件を1時間ほど掛けて回すので、1件の失敗で残りが全て止まると、やり直しの手間が大きいため。
+/// 書けなかった見た目は結果に理由を持たせて返す。出力は置かないので、次の実行でもう一度試される。
 /// progressは1件終わるたびに呼ばれる。
 let describe
     (write: string -> byte array -> Task<string>)
@@ -140,21 +146,31 @@ let describe
                     if skip then
                         return Skipped
                     else
-                        let! text = write prompt image
+                        let! written =
+                            task {
+                                try
+                                    let! text = write prompt image
+                                    return Ok text
+                                with error ->
+                                    return Error error.Message
+                            }
 
-                        // 記録を後から書く。途中で止まった時に、古い文章へ新しい記録が付かないようにする。
-                        do! File.WriteAllTextAsync(output.PathExport, text + "\n")
+                        match written with
+                        | Error reason -> return Failed reason
+                        | Ok text ->
+                            // 記録を後から書く。途中で止まった時に、古い文章へ新しい記録が付かないようにする。
+                            do! File.WriteAllTextAsync(output.PathExport, text + "\n")
 
-                        do!
-                            File.WriteAllTextAsync(
-                                record.PathExport,
-                                JsonCodec.serialize
-                                    { Model = model
-                                      Digest = current
-                                      DescribedAt = DateTimeOffset.Now }
-                            )
+                            do!
+                                File.WriteAllTextAsync(
+                                    record.PathExport,
+                                    JsonCodec.serialize
+                                        { Model = model
+                                          Digest = current
+                                          DescribedAt = DateTimeOffset.Now }
+                                )
 
-                        return Described
+                            return Described
                 }
 
             progress name outcome
