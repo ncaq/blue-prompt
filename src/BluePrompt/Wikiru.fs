@@ -644,7 +644,7 @@ let readSupplement (skillDirectory: IAbsoluteDirectoryPath) : Task<Frontmatter.S
 /// skill.jsonはrole-playスキルの本文を、ページを読み直さずに型から組み立てるための入力で、
 /// SKILL.mdと同じ1回の読み出しから書くので、2つの生成物が別の版のページから作られることは無い。
 let private writeCostumeSkill
-    (sectionTitles: string list)
+    (titles: string list)
     (markdown: string -> string -> Frontmatter.Supplement option -> Article -> string)
     (writeJson: bool)
     (pageName: string)
@@ -654,7 +654,7 @@ let private writeCostumeSkill
         let skillDirectory = outputPath.ParentDirectory
         let jsonPath = skillDirectory + SkillFile.skillJson
         let! supplement = readSupplement skillDirectory
-        let! costume = readCostume WikiruDom.costumeNoise sectionTitles pageName
+        let! costume = readCostume WikiruDom.costumeNoise titles pageName
 
         do!
             Paths.writeText
