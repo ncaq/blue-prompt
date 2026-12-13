@@ -1,6 +1,7 @@
 module BluePrompt.Test.RolePlaySpec
 
 open System.Threading.Tasks
+open Singulink.IO
 open Xunit
 open BluePrompt
 open BluePrompt.Article
@@ -381,6 +382,35 @@ let ``発言と呼称表の行が無い生徒でも、その旨を書いて生�
     Assert.Contains("\n呼称表にはまだユウカの行がありません。\n", skill)
     Assert.DoesNotContain("| 相手 | 呼称 |", skill)
     Assert.DoesNotContain("代表的な発言", skill)
+
+[<Fact>]
+let ``writeSkillは出力先のディレクトリがまだ無くても書き出す`` () : Task =
+    // 入力はinput/に置くので、新しい生徒ではplugins/の側のディレクトリが生成の前には無い。
+    task {
+        use root =
+            new TemporaryDirectory(
+                [ "input/role-play/SKILL.template.md", template
+                  "input/role-play/skills/yuuka/character.md",
+                  "---\nname: yuuka\ndescription: Role-play as Yuuka\n"
+                  + "knowledge: costume-yuuka, appellation\n---\n\n早瀬ユウカの位置付け。\n"
+                  "costume.json", JsonCodec.serialize (costume "ユウカ" "おはよう" "注")
+                  "appellation.json", JsonCodec.serialize (appellationOf "ユウカ") ]
+            )
+
+        let! written =
+            writeSkill
+                "ユウカ"
+                (root.Directory "input/role-play")
+                (root.Directory "input/role-play/skills/yuuka")
+                (root.File "appellation.json")
+                [ root.File "costume.json" ]
+                Map.empty
+                (root.Directory "plugins/role-play/skills/yuuka")
+
+        let output = root.File "plugins/role-play/skills/yuuka/SKILL.md"
+        Assert.Equal<IAbsoluteFilePath list>([ output ], written)
+        Assert.True(output.Exists)
+    }
 
 [<Fact>]
 let ``本文の無いcharacter.mdはCharacterBodyNotFoundになる`` () =
