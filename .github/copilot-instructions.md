@@ -103,9 +103,21 @@ wikiの更新を取り込む時だけ、先に`blue-prompt wikiru refresh`でス
 両方が使うものは`src/BluePrompt.Shared/`へ置きます。
 
 role-playスキルの本文は、
-全生徒で共通の`plugins/role-play/SKILL.template.md`へ生徒ごとの値を差し込んで生成します。
+全生徒で共通の`input/role-play/SKILL.template.md`へ生徒ごとの値を差し込んで生成します。
 全生徒に効く指示はテンプレートを、
-その生徒だけの指示はスキルのディレクトリのcharacter.mdを編集して生成し直します。
+その生徒だけの指示は`input/role-play/skills/<生徒>/character.md`を編集して生成し直します。
+
+## 生成の入力の置き場所
+
+character.mdやsupplement.mdのような手で書く生成の入力は、
+`plugins/`ではなく`input/`へ置きます。
+`plugins/`は配布するファイルと、
+Claudeのスキルとして普通に扱われるファイルだけにして、
+Claudeのプロジェクトへそのまま読み込ませても入力が混ざらないようにするためです。
+skill.jsonのように検索にも便利な生成物は、`plugins/`へ併置したままにします。
+
+`input/`の中は`plugins/`のプラグインとスキルの階層をそのまま写します。
+例えば`plugins/role-play/skills/yuuka/SKILL.md`の入力は`input/role-play/skills/yuuka/`に置きます。
 
 ## 生成物のコミット
 
@@ -125,7 +137,7 @@ character.mdのような手で書く生成の入力は、
 
 偽名や二つ名を持つ人物のように、
 wikiruのページからは作れない事情は、
-ナレッジのスキルのディレクトリへsupplement.mdとして手で置きます。
+`input/jp-wikiru-bluearchive/skills/<スキル名>/supplement.md`として手で置きます。
 置かなくても構いません。
 
 フロントマターの`aliases:`へカンマ区切りで並べた別名は、
@@ -138,7 +150,7 @@ wikiruのページからは作れない事情は、
 ## 代表的な発言
 
 作中で実際に話した長めの発言を、
-スキルのディレクトリのquote/へ1つ1つのMarkdownとして手で置きます。
+`input/role-play/skills/<生徒>/quote/`へ1つ1つのMarkdownとして手で置きます。
 ボイスは短いセリフばかりなので、
 話の運び方と長い語りの組み立てはこちらが担います。
 
@@ -153,7 +165,7 @@ wikiruのページからは作れない事情は、
 ## 見た目の文章
 
 衣装ごとの姿を書いた日本語の文章を、
-スキルのディレクトリのappearance/へ1つ1つのMarkdownとして手で置きます。
+`input/role-play/skills/<生徒>/appearance/`へ1つ1つのMarkdownとして手で置きます。
 danbooruのタグは多くの絵に共通する特徴しか拾わないので、
 服の重なりや小物や左右のような、その衣装の姿はこちらが担います。
 

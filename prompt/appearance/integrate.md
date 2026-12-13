@@ -98,6 +98,6 @@
 
 # 置き場所
 
-`plugins/role-play/skills/<生徒>/appearance/<対象>.md`へ、文章だけを書いてください。
+`input/role-play/skills/<生徒>/appearance/<対象>.md`へ、文章だけを書いてください。
 見出しも前置きも要りません。
 `<生徒>`は、対象の名前から衣装の部分を除いた、生徒のスラッグです。
