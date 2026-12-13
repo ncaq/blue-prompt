@@ -85,89 +85,72 @@ let private basicTitle = "基本情報"
 [<Literal>]
 let private portraitLabel = "画像"
 
-/// 汎用の木のままの基本情報から、最初の立ち絵のURLを探す。
-/// プロフィールの表の、列名が「画像」の値だけからなる行が立ち絵である。
+/// 汎用の木のままの基本情報の、プロフィールの表の行から、pickが最初に見付けたものを返す。
 /// 姿を切り替える生徒のページは、基本情報を姿ごとのタブに分けているので、タブの中身まで降りる。
 /// 先頭のタブが、そのページの名前になっている姿である。
 ///
-/// 2つ目以降のタブの姿の立ち絵は取らない。
+/// 2つ目以降のタブの姿の画像は取らない。
 /// 生徒の一覧が1つのページを1つの衣装として持っていて、姿ごとの対象の名前が無いための回避である。
 /// 姿ごとに扱うようにする作業は https://github.com/ncaq/blue-prompt/issues/324 にある。
-let rec private portraitInBlocks (blocks: Block list) : Uri option =
+let rec private pickRow (pick: Part list -> Uri option) (blocks: Block list) : Uri option =
     blocks
     |> List.tryPick (fun block ->
         match block with
-        | Items groups ->
-            groups
-            |> List.tryPick (fun group ->
-                group.Items
-                |> List.tryPick (fun row ->
-                    match row with
-                    | [ Value(label, content) ] when label = portraitLabel ->
-                        firstImage content.Inlines
-                    | _ -> None))
-        | Tabs panels -> panels |> List.tryPick (snd >> portraitInBlocks)
+        | Items groups -> groups |> List.tryPick (fun group -> group.Items |> List.tryPick pick)
+        | Tabs panels -> panels |> List.tryPick (snd >> pickRow pick)
+        | _ -> None)
+
+/// 衣装の基本情報から画像を探す。
+/// 基本情報を専用の型で読めたページではfromBasicで、
+/// 姿を切り替える生徒のページのように読めなかったページでは汎用の木のまま行をfromRowで探す。
+let private fromBasicSection
+    (fromBasic: Costume.BasicInformation -> Uri option)
+    (fromRow: Part list -> Uri option)
+    (costume: Costume.Costume)
+    : Uri option =
+    costume.Sections
+    |> List.tryPick (fun section ->
+        match section.Content with
+        | Costume.Basic basic -> fromBasic basic
+        | Costume.Other(blocks, _) when (plainText section.Title).Trim() = basicTitle ->
+            pickRow fromRow blocks
         | _ -> None)
 
 /// 衣装から立ち絵のURLを取り出す。
 /// 立ち絵は基本情報のプロフィールの表が専用の欄として持つ。
+/// 汎用の木では、列名が「画像」の値だけからなる行が立ち絵である。
 /// 同じ表にあるちびキャラや、他の節の武器のアイコンとは別の欄なので、取り違えない。
-///
-/// 基本情報を専用の型で読めなかったページでは、汎用の木のままの基本情報から探す。
-/// 姿を切り替える生徒のページがこれにあたる。
-let url (costume: Costume.Costume) : Uri option =
-    costume.Sections
-    |> List.tryPick (fun section ->
-        match section.Content with
-        | Costume.Basic basic -> basic.Portrait |> Option.bind firstImage
-        | Costume.Other(blocks, _) when (plainText section.Title).Trim() = basicTitle ->
-            portraitInBlocks blocks
+let url: Costume.Costume -> Uri option =
+    fromBasicSection (fun basic -> basic.Portrait |> Option.bind firstImage) (fun row ->
+        match row with
+        | [ Value(label, content) ] when label = portraitLabel -> firstImage content.Inlines
         | _ -> None)
 
 /// プロフィールの表で、ちびキャラの行の見出しになっている文字。
 [<Literal>]
 let private chibiKey = "ちびキャラ"
 
-/// 汎用の木のままの基本情報から、最初のちびキャラのURLを探す。
-/// プロフィールの表の、行の見出しが「ちびキャラ」の行が持つ画像である。
-/// 立ち絵と同じく、タブの中身まで降りて、先頭のタブのものを取る。
-let rec private chibiInBlocks (blocks: Block list) : Uri option =
-    blocks
-    |> List.tryPick (fun block ->
-        match block with
-        | Items groups ->
-            groups
-            |> List.tryPick (fun group ->
-                group.Items
-                |> List.tryPick (fun row ->
-                    match row with
-                    | Key key :: values when (plainText key.Inlines).Trim() = chibiKey ->
-                        values
-                        |> List.tryPick (fun part ->
-                            match part with
-                            | Value(_, content) -> firstImage content.Inlines
-                            | Key _ -> None)
-                    | _ -> None))
-        | Tabs panels -> panels |> List.tryPick (snd >> chibiInBlocks)
-        | _ -> None)
-
 /// 衣装からちびキャラのURLを取り出す。ちびキャラを持たない衣装ではNone。
 /// ちびキャラは、基本情報のプロフィールの表の「ちびキャラ」の項目が持つ。
 /// 立ち絵とは画風の違う、同じ衣装の公式の画像で、立ち絵の1枚では紛らわしい所を確かめる資料になる。
-let chibiUrl (costume: Costume.Costume) : Uri option =
-    costume.Sections
-    |> List.tryPick (fun section ->
-        match section.Content with
-        | Costume.Basic basic ->
+let chibiUrl: Costume.Costume -> Uri option =
+    fromBasicSection
+        (fun basic ->
             basic.Profile
             |> List.tryPick (fun entry ->
                 if (plainText entry.Key).Trim() = chibiKey then
                     firstImage entry.Value
                 else
-                    None)
-        | Costume.Other(blocks, _) when (plainText section.Title).Trim() = basicTitle ->
-            chibiInBlocks blocks
-        | _ -> None)
+                    None))
+        (fun row ->
+            match row with
+            | Key key :: values when (plainText key.Inlines).Trim() = chibiKey ->
+                values
+                |> List.tryPick (fun part ->
+                    match part with
+                    | Value(_, content) -> firstImage content.Inlines
+                    | Key _ -> None)
+            | _ -> None)
 
 /// 取ってくる画像の種類。
 [<Struct>]
