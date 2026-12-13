@@ -213,7 +213,7 @@ let buildKnowledge (skillDirectory: IAbsoluteDirectoryPath) : Knowledge =
     let frontmatter = Frontmatter.parse skillPath skillContent
 
     let referenceFiles =
-        OpenWebui.resolveReferences skillDirectory skillPath frontmatter.Body
+        SkillReference.resolveReferences skillDirectory skillPath frontmatter.Body
         |> List.choose (fun (fileName, filePath) ->
             match fileName.Extension.TrimStart '.' with
             | "md"
