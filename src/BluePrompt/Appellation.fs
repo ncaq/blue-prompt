@@ -74,12 +74,8 @@ let private noteOfReference (notes: Map<string, string>) (reference: IElement) :
         | null -> None
         | href -> Map.tryFind (href.TrimStart '#') notes
 
-    match byDefinition with
-    | Some note -> Some note
-    | None ->
-        match reference.GetAttribute "title" with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty title -> Some title
+    byDefinition
+    |> Option.orElseWith (fun () -> Str.tryNonEmpty (reference.GetAttribute "title"))
 
 /// セルの中身を「名前と注釈の組」の列へ分解する。
 /// 名前の区切りはbr要素と読点「、」の両方が使われているため、どちらでも区切る。

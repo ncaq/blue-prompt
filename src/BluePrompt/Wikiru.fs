@@ -57,9 +57,7 @@ let unplayableSectionTitles: string list =
 /// 要素として読める時点でラベルを確定させる。
 let private footnoteLabel (element: IElement) : string option =
     if element.LocalName = "a" && element.ClassList.Contains "note_super" then
-        match element.TextContent.Trim().TrimStart '*' with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty label -> Some label
+        Str.tryNonEmpty (element.TextContent.Trim().TrimStart '*')
     else
         None
 
@@ -498,10 +496,7 @@ let fullName (article: Article) : string option =
             |> Option.defaultValue ""
             |> Some
         | _ -> None)
-    |> Option.bind (fun value ->
-        match (Parse.remove ruby value).Trim() with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty name -> Some name)
+    |> Option.bind (fun value -> Str.tryNonEmpty ((Parse.remove ruby value).Trim()))
 
 /// フルネームのうちページ名の先頭と重なる部分より前を姓として、ページ名の前へ置く。
 /// 重なる部分が無ければ、別人の名前を作らないように止まる。

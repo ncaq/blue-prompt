@@ -97,13 +97,7 @@ let private divide (fail: string -> Divided) (content: string) : Divided =
         match fields with
         | Error message -> fail message
         | Ok fields ->
-            { Field =
-                fun select ->
-                    fields
-                    |> Option.bind (fun fields ->
-                        match select fields with
-                        | Str.NullOrEmpty -> None
-                        | Str.NonEmpty value -> Some value)
+            { Field = fun select -> fields |> Option.bind (select >> Str.tryNonEmpty)
               Lines = lines
               Body = body.Trim() }
 
@@ -113,10 +107,7 @@ let private commaSeparated (value: string option) : string list =
     value
     |> Option.toList
     |> List.collect (fun value -> List.ofArray (value.Split ','))
-    |> List.choose (fun name ->
-        match name.Trim() with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty trimmed -> Some trimmed)
+    |> List.choose (fun name -> Str.tryNonEmpty (name.Trim()))
 
 /// ファイルの内容からフロントマターの要素と、その後ろの本文を取り出す。
 /// 必須の要素が欠けているなど形式が想定と異なる場合は、
