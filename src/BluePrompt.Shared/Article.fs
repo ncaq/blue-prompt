@@ -146,6 +146,9 @@ let rec plainText (inlines: Inline list) : string =
         | _ -> "")
     |> String.concat ""
 
+/// 並びの中の文字を繋いで、前後の空白を落とす。見出しや表の欄名と比べる時に使う。
+let trimmedText (inlines: Inline list) : string = (plainText inlines).Trim()
+
 /// 並びのどこかに画像があるか。
 let rec hasImage (inlines: Inline list) : bool =
     inlines

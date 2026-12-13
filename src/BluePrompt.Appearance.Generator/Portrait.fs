@@ -112,7 +112,7 @@ let private fromBasicSection
     |> List.tryPick (fun section ->
         match section.Content with
         | Costume.Basic basic -> fromBasic basic
-        | Costume.Other(blocks, _) when (plainText section.Title).Trim() = basicTitle ->
+        | Costume.Other(blocks, _) when trimmedText section.Title = basicTitle ->
             pickRow fromRow blocks
         | _ -> None)
 
@@ -138,13 +138,13 @@ let chibiUrl: Costume.Costume -> Uri option =
         (fun basic ->
             basic.Profile
             |> List.tryPick (fun entry ->
-                if (plainText entry.Key).Trim() = chibiKey then
+                if trimmedText entry.Key = chibiKey then
                     firstImage entry.Value
                 else
                     None))
         (fun row ->
             match row with
-            | Key key :: values when (plainText key.Inlines).Trim() = chibiKey ->
+            | Key key :: values when trimmedText key.Inlines = chibiKey ->
                 values
                 |> List.tryPick (fun part ->
                     match part with

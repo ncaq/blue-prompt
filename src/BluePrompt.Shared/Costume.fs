@@ -168,5 +168,5 @@ let unreadSections (costume: Costume) : (string * string) list =
     costume.Sections
     |> List.choose (fun section ->
         match section.Content with
-        | Other(_, Some reason) -> Some((plainText section.Title).Trim(), reason)
+        | Other(_, Some reason) -> Some(trimmedText section.Title, reason)
         | _ -> None)

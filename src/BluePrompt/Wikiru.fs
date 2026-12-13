@@ -193,7 +193,7 @@ let private fullImageCaption = "クリックで全体画像"
 /// 表を読み解く前に掛けることで、落とした行を繋いだ読点が跡として残らないようにする。
 let private dropNoiseLines (inlines: Inline list) : Inline list =
     let isNoise (line: Inline list) : bool =
-        let text = (plainText line).Trim()
+        let text = trimmedText line
 
         not (hasImage line)
         && (text = fullImageCaption || isEditorNotice text || isSeparatorRemnant text)
@@ -229,15 +229,12 @@ let private splitParagraphs (blocks: Block list) : Block list =
                     Some(Paragraph paragraph))
         | _ -> [ block ])
 
-/// 節の見出しの文字。
-let private titleText (section: Section) : string = (plainText section.Title).Trim()
-
 /// コメント欄の節か。
 /// コメントそのものは後から読み込まれるので取得したHTMLには残らないが、
 /// 投稿のルールを畳んで置いているページがあり、
 /// 見出しだけを消すとルールの本文が直前の節の続きとして残ってしまうため、節ごと落とす。
 let private isCommentSection (section: Section) : bool =
-    let title = titleText section
+    let title = trimmedText section.Title
     title = "コメント" || title = "コメントフォーム"
 
 /// 読んだ記事を、ナレッジとして読める形へ整える。
@@ -279,7 +276,7 @@ let selectSections (titles: string list) (article: Article) : Article =
                         read.Sections
                         |> filterSections (fun section ->
                             section.Level <> Costume.sectionLevel
-                            || List.contains (titleText section) titles) } }
+                            || List.contains (trimmedText section.Title) titles) } }
 
 /// 節の中身から、「入手方法」の小見出しから先(入手方法・ステータス・装備)を切り落とす。
 /// role-playの参照に要るのはプロフィールと紹介文だけで、性能データはrole-playには使わないため。
@@ -290,7 +287,7 @@ let selectSections (titles: string list) (article: Article) : Article =
 let rec private trimGameplayBlocks (blocks: Block list) : Block list =
     let isAcquisition (block: Block) : bool =
         match block with
-        | Caption content -> (plainText content).Trim() = "入手方法"
+        | Caption content -> trimmedText content = "入手方法"
         | _ -> false
 
     blocks
@@ -329,7 +326,7 @@ let rolePlayCostume (costume: Costume.Costume) : Costume.Costume =
         Sections =
             costume.Sections
             |> List.choose (fun section ->
-                if List.contains ((plainText section.Title).Trim()) rolePlaySectionTitles then
+                if List.contains (trimmedText section.Title) rolePlaySectionTitles then
                     Some(trimSection section)
                 else
                     None) }
@@ -480,7 +477,7 @@ let fullName (article: Article) : string option =
     items article.Blocks
     |> List.tryPick (fun parts ->
         match parts with
-        | Key key :: rest when (plainText key.Inlines).Trim() = "フルネーム" ->
+        | Key key :: rest when trimmedText key.Inlines = "フルネーム" ->
             rest
             |> List.tryPick (fun part ->
                 match part with
@@ -532,7 +529,7 @@ let unplayableDisplayName (pageName: string) (fullName: string option) : string 
 let sectionTitles (article: Article) : string list =
     let rec titles (section: Section) : string list =
         (if section.Level = Costume.sectionLevel then
-             [ titleText section ]
+             [ trimmedText section.Title ]
          else
              [])
         @ List.collect titles section.Children

@@ -40,7 +40,7 @@ let isBlankCell (cell: GridCell) : bool =
 let private cellOf (isHeader: bool) (content: CellContent) : GridCell =
     { IsHeader = isHeader
       Content = content
-      Text = (plainText content.Inlines).Trim()
+      Text = trimmedText content.Inlines
       HasImage = hasImage content.Inlines
       IsContinuation = false }
 
@@ -71,12 +71,12 @@ let joinLines (isHeader: bool) (lines: Inline list list) : Inline list =
             (fun joined next ->
                 let previousText =
                     match List.tryLast joined with
-                    | Some last -> (plainText [ last ]).Trim()
+                    | Some last -> trimmedText [ last ]
                     | None -> ""
 
                 let nextText =
                     match next with
-                    | head :: _ -> (plainText [ head ]).Trim()
+                    | head :: _ -> trimmedText [ head ]
                     | [] -> ""
 
                 if isHeader then

@@ -65,7 +65,7 @@ let private chart (group: ItemGroup) : Chart =
 
 /// 小見出しの文字。括弧の全角と半角の揺れを半角へ寄せる。
 let private label (inlines: Inline list) : string =
-    (plainText inlines).Trim().Replace('（', '(').Replace('）', ')')
+    (trimmedText inlines).Replace('（', '(').Replace('）', ')')
 
 /// ブロックの並びを、最初の小見出しより前と、小見出しごとの中身へ分ける。
 let private chunks (blocks: Block list) : Block list * (Inline list * Block list) list =
@@ -197,7 +197,7 @@ let private leadingGroups (blocks: Block list) : ItemGroup list * Block list =
         : ItemGroup list * Block list =
         match blocks, pending with
         | Heading(level, title) :: (Items _ :: _ as rest), None when level = subsectionLevel ->
-            read (Some((plainText title).Trim())) collected rest
+            read (Some(trimmedText title)) collected rest
         | Items [ { Title = None } as group ] :: rest, Some title ->
             read None ({ group with Title = Some title } :: collected) rest
         | Items groups :: rest, None -> read None (List.rev groups @ collected) rest
@@ -319,6 +319,6 @@ let read (pageName: string) (source: Uri) (article: Article) : Costume =
             { Title = section.Title
               Content =
                 content
-                    ((plainText section.Title).Trim())
+                    (trimmedText section.Title)
                     (section.Body @ List.collect sectionBlocks section.Children) })
       Footnotes = article.Footnotes }
