@@ -18,11 +18,8 @@ open System
 open BluePrompt.Article
 open BluePrompt.Grid
 
-/// 文字を持たないマスか。画像だけのマスも含む。
-let private isTextless (cell: GridCell) : bool = String.IsNullOrEmpty cell.Text
-
 /// 文字を持つ見出しセルか。
-let private isHeaderText (cell: GridCell) : bool = cell.IsHeader && not (isTextless cell)
+let private isHeaderText (cell: GridCell) : bool = cell.IsHeader && hasText cell
 
 /// 行のindex列のマス。行によってセル数が違うため、短い行では列が無いことをNoneで表す。
 let private tryCell (row: GridCell array) (index: int) : GridCell option =
@@ -50,7 +47,7 @@ let private isHeaderRow (keys: Set<int>) (row: GridCell array) : bool =
         row
         |> Array.indexed
         |> Array.choose (fun (index, cell) ->
-            if keys.Contains index || isTextless cell then
+            if keys.Contains index || not (hasText cell) then
                 None
             else
                 Some cell)
@@ -149,9 +146,7 @@ let private rowItem
 
     let parts =
         match parts with
-        | (Value(_, content), cell) :: rest when
-            not hasKey && not hasLabelRow && not (isTextless cell)
-            ->
+        | (Value(_, content), cell) :: rest when not hasKey && not hasLabelRow && hasText cell ->
             (Key content, cell) :: rest
         | _ -> parts
 
