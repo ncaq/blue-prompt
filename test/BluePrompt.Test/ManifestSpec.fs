@@ -115,6 +115,15 @@ let ``生成の入力は配布するplugins/ではなくinput/から読む`` () 
     Assert.Equal("plugins/role-play/skills/yuuka/", yuuka.Output.PathDisplay)
 
 [<Fact>]
+let ``role-playスキルの入力は出力先からinput/へ写した場所と一致する`` () =
+    // 補足はSkillFile.inputSkillDirectoryで出力先から導き、role-playの入力はマニフェストが組み立てる。
+    // 片方だけ写し方を変えると、補足だけが黙って古い場所を探すので、ここで食い違いを止める。
+    let root = DirectoryPath.GetTemp()
+
+    for skill in Manifest.rolePlaySkills do
+        Assert.Equal(Some(root + skill.Input), SkillFile.inputSkillDirectory (root + skill.Output))
+
+[<Fact>]
 let ``スキルのディレクトリからinput/の同じ階層のディレクトリを導く`` () =
     // 補足は引数で渡させずにこの対応で見付けるので、個別のコマンドで付け忘れて黙って落ちることが無い。
     let root = DirectoryPath.GetTemp()

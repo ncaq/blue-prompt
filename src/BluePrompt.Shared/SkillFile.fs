@@ -24,26 +24,40 @@ let skill: IRelativeFilePath = Paths.parseRelativeFile "SKILL.md"
 /// 本文を生成するための入力で、フロントマターと本文を持つ。
 let character: IRelativeFilePath = Paths.parseRelativeFile "character.md"
 
+/// 配布するプラグインを置くディレクトリの名前。パスはリポジトリのルートからの相対。
+let pluginsDirectory: IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "plugins"
+
+/// 手で書く生成の入力を置くディレクトリの名前。パスはリポジトリのルートからの相対。
+/// 中はpluginsDirectoryのプラグインとスキルの階層をそのまま写す。
+let inputDirectory: IRelativeDirectoryPath = Paths.parseRelativeDirectory "input"
+
+/// プラグインの中でスキルを並べるディレクトリの名前。パスはプラグインのディレクトリからの相対。
+let skillsDirectory: IRelativeDirectoryPath = Paths.parseRelativeDirectory "skills"
+
 /// 配布するスキルのディレクトリから、その生成の入力を置くディレクトリを導く。
 /// `<root>/plugins/<plugin>/skills/<skill>/`を`<root>/input/<plugin>/skills/<skill>/`へ写す。
 /// 補足のように置かないことが多い入力を、引数で渡させずに出力先から見付けるために使う。
 /// 引数で渡させると、手で打つ個別のコマンドで付け忘れた時に、補足が黙って落ちるからである。
 /// 階層がこの形でなければNoneを返す。
+///
+/// マニフェストはrole-playの入力のパスを同じ名前から組み立てている。
+/// 写し方が食い違わないことはテストが確かめる。
 let inputSkillDirectory (skillDirectory: IAbsoluteDirectoryPath) : IAbsoluteDirectoryPath option =
     let parent (directory: IAbsoluteDirectoryPath) = Option.ofObj directory.ParentDirectory
 
     match parent skillDirectory with
-    | Some skills when skills.Name = "skills" ->
+    | Some skills when skills.Name = skillsDirectory.Name ->
         match parent skills with
         | Some plugin ->
             match parent plugin with
-            | Some plugins when plugins.Name = "plugins" ->
+            | Some plugins when plugins.Name = pluginsDirectory.Name ->
                 parent plugins
                 |> Option.map (fun root ->
                     root
-                    + Paths.parseRelativeDirectory "input"
+                    + inputDirectory
                     + Paths.parseRelativeDirectory plugin.Name
-                    + Paths.parseRelativeDirectory "skills"
+                    + skillsDirectory
                     + Paths.parseRelativeDirectory skillDirectory.Name)
             | _ -> None
         | None -> None

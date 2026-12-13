@@ -19,19 +19,19 @@ exception GenerationFailed of name: string * error: exn
 let private knowledgeSkillDirectory (name: string) : IRelativeDirectoryPath =
     knowledgeSkillsDirectory + Paths.parseRelativeDirectory name
 
+/// role-playのプラグインのディレクトリの名前。
+let private rolePlayPlugin: IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "role-play"
+
 /// role-playスキルを書き出すプラグインのディレクトリ。パスはリポジトリのルートからの相対。
 let private rolePlayDirectory: IRelativeDirectoryPath =
-    Paths.parseRelativeDirectory "plugins/role-play"
-
-/// 手で書く生成の入力を置くディレクトリ。パスはリポジトリのルートからの相対。
-/// Claudeのプロジェクトへplugins/をそのまま読み込ませても入力が混ざらないように、
-/// 配布するplugins/とは分けて、プラグインとスキルの階層をそのまま写して置く。
-let private inputDirectory: IRelativeDirectoryPath =
-    Paths.parseRelativeDirectory "input"
+    SkillFile.pluginsDirectory + rolePlayPlugin
 
 /// role-playスキルのテンプレートと、生徒ごとの入力を置くディレクトリ。
+/// Claudeのプロジェクトへplugins/をそのまま読み込ませても入力が混ざらないように、
+/// 配布するplugins/とは分けて、プラグインとスキルの階層をそのまま写したinput/の側に置く。
 let private rolePlayInputDirectory: IRelativeDirectoryPath =
-    inputDirectory + Paths.parseRelativeDirectory "role-play"
+    SkillFile.inputDirectory + rolePlayPlugin
 
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson: IRelativeFilePath =
@@ -160,10 +160,8 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
 /// 衣装は同じベースの生徒の全ての衣装で、生徒個別スキルが置いたskill.jsonから読む。
 /// 素の衣装を先頭に、衣装違いは衣装のスラッグの順に並べる。
 let rolePlaySkills: Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> list =
-    let skillsDirectory = rolePlayDirectory + Paths.parseRelativeDirectory "skills"
-
-    let inputSkillsDirectory =
-        rolePlayInputDirectory + Paths.parseRelativeDirectory "skills"
+    let skillsDirectory = rolePlayDirectory + SkillFile.skillsDirectory
+    let inputSkillsDirectory = rolePlayInputDirectory + SkillFile.skillsDirectory
 
     let skillOf
         (student: Student)

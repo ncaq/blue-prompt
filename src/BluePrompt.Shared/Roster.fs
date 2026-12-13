@@ -32,7 +32,9 @@ let slug (student: Student) : string =
 
 /// ナレッジのスキルを置くディレクトリ。パスはリポジトリのルートからの相対。
 let knowledgeSkillsDirectory: Singulink.IO.IRelativeDirectoryPath =
-    Paths.parseRelativeDirectory "plugins/jp-wikiru-bluearchive/skills"
+    SkillFile.pluginsDirectory
+    + Paths.parseRelativeDirectory "jp-wikiru-bluearchive"
+    + SkillFile.skillsDirectory
 
 /// 生徒個別のナレッジのスキル名。
 /// スキルはwikiruのページ1つ、つまり衣装1つごとに分かれるので、costumeを接頭辞にする。
