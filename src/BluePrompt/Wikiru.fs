@@ -2,6 +2,9 @@
 /// 取得したDOMを記事の木へ読み、節の後始末と選別を木の上で済ませて、最後にMarkdownへ書き出す。
 /// 生徒個別ページは、記事の木をさらに節ごとの専用の型へ読んでから書き出す。
 /// キャラ呼称表と学校別キャラクター一覧とキャラクター一覧は、記事の木を通さずDOMからレコードへ読む。
+///
+/// 書き出す関数は整形を掛けず、書き出したパスを返す。
+/// 一括生成では複数の書き出しを終えてからnix fmtを1回で掛けるため、整形はTargetが持つ。
 module BluePrompt.Wikiru
 
 open System
@@ -394,9 +397,6 @@ let readArticlePage (noise: string list) (pageName: string) : Task<Article> =
 
 /// wikiruの記事をMarkdown化し、出典ヘッダ付きのナレッジファイルとして書き出す。
 /// スキルが参照するリファレンスファイルの生成の入口。
-/// 整形は掛けず、書き出したパスを返す。
-/// 一括生成では複数の書き出しを終えてからnix fmtを1回で掛けるため、
-/// 整形の呼び出しは書き出しと分けてTargetが持つ。
 let writeKnowledge
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
@@ -551,25 +551,26 @@ let sectionTitles (article: Article) : string list =
 /// フロントマターと使い方の説明とナレッジ本体を1つのSKILL.mdに収める。
 /// 事実を引くための参照専用で、ユーザがスラッシュコマンドとして呼ぶ意味が無いため、
 /// user-invocable: falseでコマンドの一覧からは外す。
-/// 文面だけを組み立てる。節の名前の並びと説明に載せる名前と本文は、呼び出し側が記事から作って渡す。
-/// 本文の作り方が変わっても、文面のテストが巻き込まれないようにするためである。
 /// 手で書いた補足があれば、別名を説明へ並べ、本文をナレッジの手前へ置く。
-let costumeSkillMarkdown
+/// displayNameOfはページ名とフルネームから説明に載せる名前を作る。
+let private pageSkillMarkdown
     (englishNoun: string)
     (japaneseNoun: string)
+    (displayNameOf: string -> string option -> string)
     (skillName: string)
     (pageName: string)
-    (displayName: string)
     (supplement: Frontmatter.Supplement option)
-    (sections: string list)
-    (body: string)
+    (article: Article)
     : string =
     // 節を1つも読み取れないまま組み立てると、
     // 何が載っているかを述べない壊れた説明のスキルを書き出すことになる。
+    // 名前より先に確かめて、節が無ければ名前を作らずに止まる。
     let sections =
-        match sections with
+        match sectionTitles article with
         | [] -> raise (StudentSectionNotFound pageName)
         | titles -> String.concat "・" titles
+
+    let displayName = displayNameOf pageName (fullName article)
 
     // スキルの説明は本文を読み込まなくても一覧としてモデルのコンテキストへ載るため、
     // 300人分が積み上がる長さにはせず、誰の事実を引けるかだけを述べる。
@@ -608,36 +609,7 @@ user-invocable: false
 
 %s{supplementSection}# ナレッジ
 
-%s{knowledgeHeader pageName}%s{body}"""
-
-/// 生徒個別ページと同じ形のページから、SKILL.md全体を組み立てる。
-/// 節の有無を名前より先に確かめるため、節が無ければ名前を作らずに止まる。
-let private pageSkillMarkdown
-    (englishNoun: string)
-    (japaneseNoun: string)
-    (displayNameOf: string -> string option -> string)
-    (skillName: string)
-    (pageName: string)
-    (supplement: Frontmatter.Supplement option)
-    (article: Article)
-    : string =
-    let sections = sectionTitles article
-
-    let displayName =
-        if List.isEmpty sections then
-            pageName
-        else
-            displayNameOf pageName (fullName article)
-
-    costumeSkillMarkdown
-        englishNoun
-        japaneseNoun
-        skillName
-        pageName
-        displayName
-        supplement
-        sections
-        (render article)
+%s{knowledgeHeader pageName}%s{render article}"""
 
 /// 生徒スキルのSKILL.md全体を組み立てる。説明には姓を補った名前を載せる。
 let studentSkillMarkdown
@@ -678,86 +650,75 @@ let readSupplement (skillDirectory: IAbsoluteDirectoryPath) : Task<Frontmatter.S
         | _ -> return None
     }
 
-/// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONのskill.jsonとして書き出す。
+/// 生徒個別ページと同じ形のページを読み、SKILL.mdとして書き出す。
 /// スキル名は出力先のディレクトリ名と一致する必要があるため、出力パスから導出する。
-/// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
-/// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
+/// writeJsonなら、読んだ型をskill.jsonとして並べて書く。
+/// skill.jsonはrole-playスキルの本文を、ページを読み直さずに型から組み立てるための入力で、
 /// SKILL.mdと同じ1回の読み出しから書くので、2つの生成物が別の版のページから作られることは無い。
-/// 手で書いた補足があれば、SKILL.mdの説明と本文へ反映する。
-/// 整形は掛けず、書き出したパスを返す。
-let writeStudentSkill
+let private writeCostumeSkill
+    (sectionTitles: string list)
+    (markdown: string -> string -> Frontmatter.Supplement option -> Article -> string)
+    (writeJson: bool)
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
         let skillDirectory = outputPath.ParentDirectory
         let jsonPath = skillDirectory + SkillFile.skillJson
-
         let! supplement = readSupplement skillDirectory
-        let! costume = readCostume WikiruDom.costumeNoise studentSectionTitles pageName
-        let article = CostumeWriter.toArticle costume
+        let! costume = readCostume WikiruDom.costumeNoise sectionTitles pageName
 
         do!
             writeFile
                 outputPath
-                (studentSkillMarkdown skillDirectory.Name pageName supplement article)
+                (markdown skillDirectory.Name pageName supplement (CostumeWriter.toArticle costume))
 
-        do! writeFile jsonPath (JsonCodec.serialize costume)
-        return [ outputPath; jsonPath ]
+        if writeJson then
+            do! writeFile jsonPath (JsonCodec.serialize costume)
+            return [ outputPath; jsonPath ]
+        else
+            return [ outputPath ]
     }
 
-/// writeStudentSkillが書いたskill.jsonを読み戻す。
-let ofSkillJson (json: string) : Costume.Costume =
-    JsonCodec.deserialize<Costume.Costume> json
+/// 生徒個別ページを読み、SKILL.mdとskill.jsonを書き出す。
+let writeStudentSkill: string -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
+    writeCostumeSkill studentSectionTitles studentSkillMarkdown true
 
-/// wikiruのプレイアブルではない登場人物のページを読み、SKILL.mdとして書き出す。
-/// 生徒個別ページと同じ読み方で、事実を載せているセクションだけへ選別する。
+/// プレイアブルではない登場人物のページを読み、SKILL.mdを書き出す。
 /// role-playの対象ではないので、skill.jsonは書かない。
-/// 補足の扱いは生徒個別ページと同じ。
-/// 整形は掛けず、書き出したパスを返す。
-let writeUnplayableSkill
-    (pageName: string)
-    (outputPath: IAbsoluteFilePath)
-    : Task<IAbsoluteFilePath list> =
-    task {
-        let skillDirectory = outputPath.ParentDirectory
-        let! supplement = readSupplement skillDirectory
-        let! costume = readCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
-        let article = CostumeWriter.toArticle costume
+let writeUnplayableSkill: string -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
+    writeCostumeSkill unplayableSectionTitles unplayableSkillMarkdown false
 
-        do!
-            writeFile
-                outputPath
-                (unplayableSkillMarkdown skillDirectory.Name pageName supplement article)
-
-        return [ outputPath ]
-    }
-
-/// wikiruのキャラ呼称表ページを構造化データへパースし、
+/// 一覧のページを構造化データへパースし、
 /// LLM参照用のreference.mdと機械読み出し用のJSONを一度の読み出しから書き出す。
 /// JSONをリポジトリへ併置することで、
-/// 後段の生成処理がwikiruへ再アクセスせずに呼称を読み出せるようにする。
-/// 整形は掛けず、書き出した2つのパスを返す。
-let writeAppellation
+/// 後段の生成処理がwikiruへ再アクセスせずに一覧を読み出せるようにする。
+/// documentは出典のURLとレコードの列から、JSONに書く値を作る。
+let private writeReference
+    (parse: IDocument -> 'Entry list)
+    (toMarkdown: 'Entry list -> string)
+    (document: string -> 'Entry list -> 'Document)
     (pageName: string)
     (markdownPath: IAbsoluteFilePath)
     (jsonPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
-        let! entries = readPage WikiruDom.structuredNoise pageName Appellation.parse
+        let! entries = readPage WikiruDom.structuredNoise pageName parse
+        do! writeFile markdownPath (knowledgeHeader pageName + toMarkdown entries)
 
         do!
             writeFile
-                markdownPath
-                (knowledgeHeader pageName + Appellation.toReferenceMarkdown entries)
+                jsonPath
+                (JsonCodec.serialize (document (pageUri pageName).AbsoluteUri entries))
 
-        let document: Appellation.Document =
-            { Source = (pageUri pageName).AbsoluteUri
-              Entries = entries }
-
-        do! writeFile jsonPath (Appellation.toJson document)
         return [ markdownPath; jsonPath ]
     }
+
+/// キャラ呼称表のreference.mdとJSONを書き出す。
+let writeAppellation
+    : string -> IAbsoluteFilePath -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
+    writeReference Appellation.parse Appellation.toReferenceMarkdown (fun source entries ->
+        ({ Source = source; Entries = entries }: Appellation.Document))
 
 /// wikiruの学校別キャラクター一覧ページを読んで、所属のレコードの列へパースする。
 let readSchoolEntries (pageName: string) : Task<School.Entry list> =
@@ -776,22 +737,7 @@ let refreshPages (pageNames: string list) : Task<unit> =
 let refreshAllPages (pageNames: string list) : Task<unit> =
     Page.refreshAll (Page.defaultSettings ()) (pageNames |> List.map pageUri)
 
-/// wikiruの学校別キャラクター一覧ページを構造化データへパースし、
-/// LLM参照用のreference.mdと機械読み出し用のJSONを書き出す。
-/// 整形は掛けず、書き出したパスを返す。
-let writeSchool
-    (pageName: string)
-    (markdownPath: IAbsoluteFilePath)
-    (jsonPath: IAbsoluteFilePath)
-    : Task<IAbsoluteFilePath list> =
-    task {
-        let! entries = readSchoolEntries pageName
-        do! writeFile markdownPath (knowledgeHeader pageName + School.toReferenceMarkdown entries)
-
-        let document: School.Document =
-            { Source = (pageUri pageName).AbsoluteUri
-              Entries = entries }
-
-        do! writeFile jsonPath (School.toJson document)
-        return [ markdownPath; jsonPath ]
-    }
+/// 学校別キャラクター一覧のreference.mdとJSONを書き出す。
+let writeSchool: string -> IAbsoluteFilePath -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
+    writeReference School.parse School.toReferenceMarkdown (fun source entries ->
+        ({ Source = source; Entries = entries }: School.Document))

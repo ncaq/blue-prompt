@@ -294,10 +294,3 @@ let toCallerMarkdown (caller: string) (entries: Entry list) : string option =
             |> List.map (fun (calleeCell, namesCell) -> $"| %s{calleeCell} | %s{namesCell} |")
 
         Some([ "| 相手 | 呼称 |"; "| --- | --- |" ] @ rows @ [ "" ] |> String.concat "\n")
-
-/// レコードの列を機械読み出し用のJSON文字列へ直列化する。
-let toJson (document: Document) : string = JsonCodec.serialize document
-
-/// JSON文字列をDocumentへ読み戻す。toJsonの逆変換。
-/// 生成済みの呼称表のreference.jsonからwikiruへアクセスせずに呼称を読み出す用途で使う。
-let ofJson (json: string) : Document = JsonCodec.deserialize<Document> json

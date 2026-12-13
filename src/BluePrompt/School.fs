@@ -185,9 +185,3 @@ let toReferenceMarkdown (entries: Entry list) : string =
     |> List.groupBy _.School
     |> List.collect schoolBlock
     |> String.concat "\n"
-
-/// レコードの列を機械読み出し用のJSON文字列へ直列化する。
-let toJson (document: Document) : string = JsonCodec.serialize document
-
-/// JSON文字列をDocumentへ読み戻す。toJsonの逆変換。
-let ofJson (json: string) : Document = JsonCodec.deserialize<Document> json

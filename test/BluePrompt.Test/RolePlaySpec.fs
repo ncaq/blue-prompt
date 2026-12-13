@@ -227,7 +227,7 @@ let ``衣装を繋ぐと脚注のラベルが全体の通し番号になる`` ()
 let ``生徒個別スキルのskill.jsonは読み戻すと元の衣装になる`` () =
     // role-playスキルはwikiruへアクセスせず、このJSONだけから衣装を組み立てる。
     let original = costume "ユウカ" "おはよう" "注"
-    Assert.Equal(original, Wikiru.ofSkillJson (JsonCodec.serialize original))
+    Assert.Equal(original, JsonCodec.deserialize<Costume.Costume> (JsonCodec.serialize original))
 
 [<Fact>]
 let ``一段目の見出しを持つ衣装はCostumeHeadingErrorになる`` () =

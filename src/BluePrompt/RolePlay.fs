@@ -26,7 +26,7 @@ open BluePrompt.Article
 let readCostume (path: IAbsoluteFilePath) : Task<Costume.Costume> =
     task {
         let! json = File.ReadAllTextAsync path.PathExport
-        return Wikiru.ofSkillJson json
+        return JsonCodec.deserialize<Costume.Costume> json
     }
 
 /// 生成した見た目を、wikiruのページ名から引く表。
@@ -471,7 +471,7 @@ let writeSkill
                   Appearances = appearances
                   Descriptions = descriptions
                   Quotes = quotes
-                  Appellation = Appellation.ofJson json }
+                  Appellation = JsonCodec.deserialize<Appellation.Document> json }
 
         // 入力はinput/に置くので、新しい生徒ではplugins/の側のディレクトリがまだ無い。
         outputPath.ParentDirectory.Create()
