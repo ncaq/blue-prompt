@@ -47,8 +47,6 @@ exception DescriptionTargetUnknown of path: IAbsoluteFilePath
 exception DescriptionEmpty of path: IAbsoluteFilePath
 
 /// 生徒の入力のディレクトリから、衣装ごとの見た目の文章を読んで、wikiruのページ名から引く表にする。
-/// 文章は立ち絵などの資料を突き合わせて手で書くもので、
-/// まだ書いていない衣装もあるので、ディレクトリが無ければ0件として扱う。
 /// ファイルの名前は対象の名前(Roster.slug)なので、生徒の一覧を通してページ名へ対応させる。
 /// costumePagesは、そのスキルが持つ衣装のページ名。
 /// そのスキルの衣装ではない名前のファイルと空のファイルは、
@@ -59,36 +57,26 @@ let readDescriptions
     (costumePages: Set<string>)
     (directory: IAbsoluteDirectoryPath)
     : Task<Map<string, string>> =
+    let pages =
+        Roster.students
+        |> List.choose (fun student ->
+            if Set.contains student.Page costumePages then
+                Some(Roster.slug student, student.Page)
+            else
+                None)
+        |> Map.ofList
+
     task {
-        let descriptionDirectory = directory + SkillFile.appearance
+        let! files = Paths.readMarkdownFiles (directory + SkillFile.appearance)
 
-        if not descriptionDirectory.Exists then
-            return Map.empty
-        else
-            let pages =
-                Roster.students
-                |> List.choose (fun student ->
-                    if Set.contains student.Page costumePages then
-                        Some(Roster.slug student, student.Page)
-                    else
-                        None)
-                |> Map.ofList
-
-            let paths = descriptionDirectory.GetChildFiles "*.md" |> List.ofSeq
-
-            let! contents =
-                paths
-                |> List.map (fun path -> File.ReadAllTextAsync path.PathExport)
-                |> Task.WhenAll
-
-            return
-                List.zip paths (List.ofArray contents)
-                |> List.map (fun (path, markdown) ->
-                    match Map.tryFind path.NameWithoutExtension pages, markdown.Trim() with
-                    | None, _ -> raise (DescriptionTargetUnknown path)
-                    | Some _, Str.NullOrEmpty -> raise (DescriptionEmpty path)
-                    | Some page, Str.NonEmpty description -> page, description)
-                |> Map.ofList
+        return
+            files
+            |> List.map (fun (path, markdown) ->
+                match Map.tryFind path.NameWithoutExtension pages, markdown.Trim() with
+                | None, _ -> raise (DescriptionTargetUnknown path)
+                | Some _, Str.NullOrEmpty -> raise (DescriptionEmpty path)
+                | Some page, Str.NonEmpty description -> page, description)
+            |> Map.ofList
     }
 
 /// 衣装の見た目の節。文章もタグも無ければ、節ごと書かない。
@@ -220,35 +208,20 @@ exception QuoteShapeError of path: IAbsoluteFilePath
 let private quoteHeadingPrefix: string = "## "
 
 /// 生徒の入力のディレクトリから代表的な発言を読む。
-/// 発言はwikiruから作れないため手書きで、
-/// 用意していない生徒も居るので、ディレクトリが無ければ0件として扱う。
 /// 並びはファイル名の順で、書き手が名前で決められるようにする。
 let readQuotes (directory: IAbsoluteDirectoryPath) : Task<string list> =
     task {
-        let quoteDirectory = directory + SkillFile.quote
+        let! files = Paths.readMarkdownFiles (directory + SkillFile.quote)
 
-        if not quoteDirectory.Exists then
-            return []
-        else
-            let paths =
-                quoteDirectory.GetChildFiles "*.md"
-                |> Seq.sortWith (fun x y -> String.CompareOrdinal(x.Name, y.Name))
-                |> List.ofSeq
+        return
+            files
+            |> List.map (fun (path, markdown) ->
+                let quote = markdown.Trim()
 
-            let! contents =
-                paths
-                |> List.map (fun path -> File.ReadAllTextAsync path.PathExport)
-                |> Task.WhenAll
-
-            return
-                List.zip paths (List.ofArray contents)
-                |> List.map (fun (path, markdown) ->
-                    let quote = markdown.Trim()
-
-                    if quote.StartsWith(quoteHeadingPrefix, StringComparison.Ordinal) then
-                        quote
-                    else
-                        raise (QuoteShapeError path))
+                if quote.StartsWith(quoteHeadingPrefix, StringComparison.Ordinal) then
+                    quote
+                else
+                    raise (QuoteShapeError path))
     }
 
 /// 代表的な発言の節を組み立てる。

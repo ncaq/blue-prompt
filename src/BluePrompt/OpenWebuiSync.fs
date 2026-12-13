@@ -193,18 +193,11 @@ type private DesiredKnowledge =
         Files: (string * byte array) list
     }
 
-/// 1つのディレクトリにある項目を、名前の順の一覧にする。
-/// ファイルシステムが返す順は決まっていないため、同期の順序と出力が実行ごとにぶれないように並べる。
-let private sortedByName (paths: 'Path seq when 'Path :> IPath) : 'Path list =
-    paths
-    |> Seq.sortWith (fun x y -> String.CompareOrdinal(x.Name, y.Name))
-    |> List.ofSeq
-
 /// open-webui knowledgeの生成物を読み込む。
 /// 出力ディレクトリの直下にコレクションごとのディレクトリが並ぶ。
 let private readKnowledgeDirectory (directory: IAbsoluteDirectoryPath) : DesiredKnowledge list =
     directory.GetChildDirectories()
-    |> sortedByName
+    |> Paths.sortedByName
     |> List.map (fun collectionDirectory ->
         let formPath = collectionDirectory + OpenWebuiKnowledge.formFile
 
@@ -214,7 +207,7 @@ let private readKnowledgeDirectory (directory: IAbsoluteDirectoryPath) : Desired
         { Form = OpenWebuiKnowledge.ofJson (File.ReadAllText formPath.PathExport)
           Files =
             (collectionDirectory + OpenWebuiKnowledge.filesDirectory).GetChildFiles()
-            |> sortedByName
+            |> Paths.sortedByName
             |> List.map (fun path -> path.Name, File.ReadAllBytes path.PathExport) })
 
 /// Open WebUIがアップロード時にmeta.file_hashへ入れる、生バイト列のSHA-256。
@@ -620,7 +613,7 @@ let sync (options: Options) : Task<unit> =
 
         let! loadedForms =
             options.ModelsDirectory.GetChildFiles "*.json"
-            |> sortedByName
+            |> Paths.sortedByName
             |> List.map (fun path ->
                 task {
                     let! json = File.ReadAllTextAsync path.PathExport

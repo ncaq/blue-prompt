@@ -54,3 +54,29 @@ let resolveDirectory (path: string) : IAbsoluteDirectoryPath =
     | :? IAbsoluteDirectoryPath as absolute -> absolute
     | :? IRelativeDirectoryPath as relative -> DirectoryPath.GetCurrent() + relative
     | parsed -> invalidArg (nameof path) $"絶対パスとも相対パスとも読めません: %s{parsed.PathDisplay}"
+
+/// 1つのディレクトリにある項目を、名前の順の一覧にする。
+/// ファイルシステムが返す順は決まっていないため、処理の順序と出力が実行ごとにぶれないように並べる。
+let sortedByName (paths: 'Path seq when 'Path :> IPath) : 'Path list =
+    paths
+    |> Seq.sortWith (fun x y -> System.String.CompareOrdinal(x.Name, y.Name))
+    |> List.ofSeq
+
+/// ディレクトリの直下のMarkdownを、名前の順にパスと中身の組で読む。
+/// 手で書く生成の入力は、まだ書いていない生徒もいるので、ディレクトリが無ければ0件にする。
+let readMarkdownFiles
+    (directory: IAbsoluteDirectoryPath)
+    : Task<(IAbsoluteFilePath * string) list> =
+    task {
+        if not directory.Exists then
+            return []
+        else
+            let paths = directory.GetChildFiles "*.md" |> sortedByName
+
+            let! contents =
+                paths
+                |> List.map (fun path -> File.ReadAllTextAsync path.PathExport)
+                |> Task.WhenAll
+
+            return List.zip paths (List.ofArray contents)
+    }
