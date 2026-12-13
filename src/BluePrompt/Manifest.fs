@@ -19,9 +19,19 @@ exception GenerationFailed of name: string * error: exn
 let private knowledgeSkillDirectory (name: string) : IRelativeDirectoryPath =
     knowledgeSkillsDirectory + Paths.parseRelativeDirectory name
 
-/// role-playスキルのテンプレートを置くディレクトリ。パスはリポジトリのルートからの相対。
+/// role-playのプラグインのディレクトリの名前。
+let private rolePlayPlugin: IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "role-play"
+
+/// role-playスキルを書き出すプラグインのディレクトリ。パスはリポジトリのルートからの相対。
 let private rolePlayDirectory: IRelativeDirectoryPath =
-    Paths.parseRelativeDirectory "plugins/role-play"
+    SkillFile.pluginsDirectory + rolePlayPlugin
+
+/// role-playスキルのテンプレートと、生徒ごとの入力を置くディレクトリ。
+/// Claudeのプロジェクトへplugins/をそのまま読み込ませても入力が混ざらないように、
+/// 配布するplugins/とは分けて、プラグインとスキルの階層をそのまま写したinput/の側に置く。
+let private rolePlayInputDirectory: IRelativeDirectoryPath =
+    SkillFile.inputDirectory + rolePlayPlugin
 
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson: IRelativeFilePath =
@@ -150,13 +160,15 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
 /// 衣装は同じベースの生徒の全ての衣装で、生徒個別スキルが置いたskill.jsonから読む。
 /// 素の衣装を先頭に、衣装違いは衣装のスラッグの順に並べる。
 let rolePlaySkills: Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> list =
-    let skillsDirectory = rolePlayDirectory + Paths.parseRelativeDirectory "skills"
+    let skillsDirectory = rolePlayDirectory + SkillFile.skillsDirectory
+    let inputSkillsDirectory = rolePlayInputDirectory + SkillFile.skillsDirectory
 
     let skillOf
         (student: Student)
         : Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> =
         { Caller = student.Page
-          Template = rolePlayDirectory
+          Template = rolePlayInputDirectory
+          Input = inputSkillsDirectory + Paths.parseRelativeDirectory student.Base
           Appellation = appellationJson
           Costumes =
             students
@@ -311,8 +323,8 @@ exception KnowledgeSkillMissing of failures: (IAbsoluteFilePath * string list) l
 let costumeSkillNames (targets: Target.WikiruTarget<IRelativeFilePath> list) : Set<string> =
     targets
     |> List.choose (function
-        | Target.StudentSkill(_, output)
-        | Target.UnplayableSkill(_, output) -> Some output.ParentDirectory.Name
+        | Target.StudentSkill(output = output)
+        | Target.UnplayableSkill(output = output) -> Some output.ParentDirectory.Name
         | _ -> None)
     |> Set.ofList
 
@@ -347,7 +359,7 @@ let private checkKnowledgeSkills (root: IAbsoluteDirectoryPath) : Task<unit> =
             rolePlaySkills
             |> List.map (fun skill ->
                 task {
-                    let path = root + skill.Output + SkillFile.character
+                    let path = root + skill.Input + SkillFile.character
 
                     try
                         let! content = File.ReadAllTextAsync path.PathExport

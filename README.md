@@ -508,6 +508,8 @@ devShellが置く`blue-prompt`コマンドを使います。
 `plugins/jp-wikiru-bluearchive/`配下のスキルのナレッジと、
 `plugins/role-play/`配下のスキルの本文は生成物なので、
 手で編集せずこれらのコマンドで生成し直してください。
+character.mdやsupplement.mdのような手で書く生成の入力は、
+`plugins/`ではなく、その階層を写した`input/`に置いています。
 `wikiru`と`roleplay`の生成コマンドは、
 読んだ構造を確認する`wikiru article`と`wikiru costume`を除いて、
 書き出した直後に`nix fmt`まで実行するので、
@@ -785,14 +787,22 @@ blue-prompt wikiru student-skill --page '<生徒のページ名>' --output <SKIL
 blue-prompt wikiru unplayable-skill --page '<ページ名>' --output <SKILL.mdの出力パス>
 ```
 
+どちらも手で書き足す補足を、
+出力先の`plugins/`の階層を`input/`へ写した場所から自動で読みます。
+`plugins/jp-wikiru-bluearchive/skills/costume-akira/SKILL.md`へ書き出すなら、
+`input/jp-wikiru-bluearchive/skills/costume-akira/supplement.md`です。
+ファイルが無ければ補足は足されません。
+
 role-playスキルの本文は、
-`plugins/role-play/SKILL.template.md`へ生徒ごとに決まる値を差し込んで以下で生成します。
+`input/role-play/SKILL.template.md`へ生徒ごとに決まる値を差し込んで以下で生成します。
+character.mdとquote/とappearance/は`--input`のディレクトリから読みます。
 衣装は`--costume`へ衣装ごとの`skill.json`を並べた順に載ります。
 wikiruへはアクセスせず、リポジトリへ併置した生成物だけで完結します。
 
 ```console
 blue-prompt roleplay skill --character '<キャラクター名>' \
-  --template plugins/role-play \
+  --template input/role-play \
+  --input input/role-play/skills/<生徒> \
   --appellation plugins/jp-wikiru-bluearchive/skills/appellation/reference.json \
   --costume plugins/jp-wikiru-bluearchive/skills/<生徒個別スキル>/skill.json \
   --output <スキルのディレクトリ>

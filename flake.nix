@@ -46,35 +46,29 @@
         )
       ) pluginNames;
 
-      # character.mdを持つrole-playスキルは、本文をテンプレートから生成している。
+      # input/にcharacter.mdを持つrole-playスキルは、本文をテンプレートから生成している。
       # 手で貼り付けたデータのままのスキルはcharacter.mdを持たないので対象から外れる。
       # 生成コマンドへ渡す呼び名や出力先はblue-promptのマニフェスト(src/BluePrompt/Manifest.fs)が持ち、
       # ここでは生成し直す前に消す生成物の場所を知るためだけに使う。
       templatedSkillNames = lib.filter (
-        skillName: builtins.pathExists (pluginDirOf "role-play" + "/skills/${skillName}/character.md")
+        skillName: builtins.pathExists (./input/role-play/skills + "/${skillName}/character.md")
       ) (map (skill: skill.skillName) (lib.filter (skill: skill.pluginName == "role-play") skills));
 
-      # リポジトリにはあるが、スキルとしては配布しないファイルとディレクトリの名前。
-      # character.mdとquoteとappearanceは本文を生成するための入力で、
-      # supplement.mdは生徒個別スキルなどのSKILL.mdへ別名と補足を書き足すための入力で、
+      # plugins/にはあるが、Nixで組み立てる配布物からは除くファイルの名前。
       # skill.jsonは生徒個別スキルの横へ置いた、role-playスキルの本文を組み立てるための入力で、
-      # SKILL.template.mdは全生徒で共通の骨格なので、
       # Claude CodeやOpenCodeのスキルとして読ませる意味が無い。
-      # ここで除けるのはNixで組み立てる経路だけで、
-      # Claude CodeとClaude.aiのweb版のマーケットプレイスはリポジトリのplugins/をそのまま配るため、
-      # その経路では一緒に配られる。
-      # 読ませる意味は無いが害も無いので許容している。
+      # 検索には便利なので、
+      # Claude CodeとClaude.aiのweb版のマーケットプレイスが配るplugins/には併置したままにしている。
+      #
+      # 手で書く生成の入力(character.mdやSKILL.template.mdなど)は、
+      # Claudeのプロジェクトへplugins/を読み込ませても混ざらないように、
+      # plugins/ではなくinput/に置いているので、ここで除く必要は無い。
       #
       # F#側で同じ名前を持つのはsrc/BluePrompt.Shared/SkillFile.fsで、
       # Nixへ定数を渡す手段が無いので重複は仕組み上残る。
       # どちらかの名前を変える時はもう片方も直す。
       nonSkillNames = [
         "skill.json"
-        "character.md"
-        "supplement.md"
-        "quote"
-        "appearance"
-        "SKILL.template.md"
       ];
 
       # 配布しないファイルを除いたディレクトリ。
@@ -248,7 +242,7 @@
             # 外部に配布しないプログラムなのでバージョン番号に意味が無い。
             # 配布物の版はmarketplace.jsonの`metadata.version`が別に持ち、こちらとは方針が違う。
             version = "0.0.0";
-            # plugins/配下のMarkdown変更でF#の再ビルドが走らないようにソースを限定する。
+            # plugins/とinput/配下のMarkdown変更でF#の再ビルドが走らないようにソースを限定する。
             src = lib.fileset.toSource {
               root = ./.;
               fileset = lib.fileset.unions [
@@ -506,6 +500,9 @@
                 # 判定は後段のdiffに一本化する。
                 cp -r ${./plugins} work/plugins
                 chmod -R u+w work/plugins
+                # 生成の入力はplugins/ではなくinput/に置いている。
+                # 読むだけなので書き込みの権限は要らない。
+                cp -r ${./input} work/input
                 ${lib.concatMapStrings (skillName: ''
                   rm -f work/plugins/role-play/skills/${skillName}/SKILL.md
                 '') templatedSkillNames}

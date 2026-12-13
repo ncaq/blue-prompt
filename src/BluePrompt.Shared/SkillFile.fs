@@ -1,8 +1,12 @@
-/// スキルのディレクトリで名前が決まっているファイルと、その形式の誤りの報告。
+/// スキルのディレクトリと、その生成の入力のディレクトリで名前が決まっているファイルと、その形式の誤りの報告。
 /// 同じ名前を複数のモジュールが必要とするため、ここを唯一の出どころにする。
-/// どれもスキルのディレクトリへ足して使う相対パスとして持つ。
+/// どれもディレクトリへ足して使う相対パスとして持つ。
 ///
-/// 配布物から除く名前の一覧はflake.nixのnonSkillNamesが別に持っている。
+/// SKILL.mdとskill.jsonはplugins/のスキルのディレクトリに置く。
+/// 手で書く生成の入力は、Claudeのプロジェクトへplugins/を読み込ませても混ざらないように、
+/// plugins/の階層を写したinput/の側に置く。
+///
+/// Nixで組み立てる配布物から除く名前の一覧はflake.nixのnonSkillNamesが別に持っている。
 /// Nixへ定数を渡す手段が無いので重複は仕組み上残る。
 /// どちらかの名前を変える時はもう片方も直す。
 module BluePrompt.SkillFile
@@ -19,6 +23,45 @@ let skill: IRelativeFilePath = Paths.parseRelativeFile "SKILL.md"
 /// 生徒に固有の手書きの部分を書くファイル。
 /// 本文を生成するための入力で、フロントマターと本文を持つ。
 let character: IRelativeFilePath = Paths.parseRelativeFile "character.md"
+
+/// 配布するプラグインを置くディレクトリの名前。パスはリポジトリのルートからの相対。
+let pluginsDirectory: IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "plugins"
+
+/// 手で書く生成の入力を置くディレクトリの名前。パスはリポジトリのルートからの相対。
+/// 中はpluginsDirectoryのプラグインとスキルの階層をそのまま写す。
+let inputDirectory: IRelativeDirectoryPath = Paths.parseRelativeDirectory "input"
+
+/// プラグインの中でスキルを並べるディレクトリの名前。パスはプラグインのディレクトリからの相対。
+let skillsDirectory: IRelativeDirectoryPath = Paths.parseRelativeDirectory "skills"
+
+/// 配布するスキルのディレクトリから、その生成の入力を置くディレクトリを導く。
+/// `<root>/plugins/<plugin>/skills/<skill>/`を`<root>/input/<plugin>/skills/<skill>/`へ写す。
+/// 補足のように置かないことが多い入力を、引数で渡させずに出力先から見付けるために使う。
+/// 引数で渡させると、手で打つ個別のコマンドで付け忘れた時に、補足が黙って落ちるからである。
+/// 階層がこの形でなければNoneを返す。
+///
+/// マニフェストはrole-playの入力のパスを同じ名前から組み立てている。
+/// 写し方が食い違わないことはテストが確かめる。
+let inputSkillDirectory (skillDirectory: IAbsoluteDirectoryPath) : IAbsoluteDirectoryPath option =
+    let parent (directory: IAbsoluteDirectoryPath) = Option.ofObj directory.ParentDirectory
+
+    match parent skillDirectory with
+    | Some skills when skills.Name = skillsDirectory.Name ->
+        match parent skills with
+        | Some plugin ->
+            match parent plugin with
+            | Some plugins when plugins.Name = pluginsDirectory.Name ->
+                parent plugins
+                |> Option.map (fun root ->
+                    root
+                    + inputDirectory
+                    + Paths.parseRelativeDirectory plugin.Name
+                    + skillsDirectory
+                    + Paths.parseRelativeDirectory skillDirectory.Name)
+            | _ -> None
+        | None -> None
+    | _ -> None
 
 /// 生徒個別スキルとプレイアブルではない登場人物のスキルへ、手で書き足す補足。
 /// wikiruのページからは作れない別名と使う時の注意を書く、生成の入力で、置かなくてもよい。
@@ -40,4 +83,5 @@ let appearance: IRelativeDirectoryPath = Paths.parseRelativeDirectory "appearanc
 let skillJson: IRelativeFilePath = Paths.parseRelativeFile "skill.json"
 
 /// スキル本体の骨格になる、全生徒で共通のテンプレート。
+/// 生成の入力なので、input/のプラグインのディレクトリに置く。
 let skillTemplate: IRelativeFilePath = Paths.parseRelativeFile "SKILL.template.md"

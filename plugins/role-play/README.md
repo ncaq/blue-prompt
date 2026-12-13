@@ -53,7 +53,7 @@ blue-prompt wikiru all --root .
 ## 本文の生成
 
 どのスキルのSKILL.mdも自動生成ファイルです。
-本文の骨格はこのプラグインの直下のSKILL.template.mdが持っていて、
+本文の骨格はリポジトリの`input/role-play/SKILL.template.md`が持っていて、
 全ての生徒が同じものを使います。
 生徒ごとに違うのは差し込む値だけです。
 
@@ -65,7 +65,7 @@ Open WebUIでは紐付けから自動で渡されますが、
 テンプレートにはどちらの経路でも成り立つ言い回しだけを書きます。
 
 - `{{caller}}`: 演じる生徒の呼び名。生成コマンドの引数がそのまま入ります
-- `{{character}}`: スキルのディレクトリのcharacter.mdの本文。
+- `{{character}}`: `input/role-play/skills/<生徒>/character.md`の本文。
   その生徒をどう位置付けるかを手で書く唯一の場所で、
   演じ方の補正のような生徒固有の指示もここへ足します
 - `{{playing}}`: 全生徒に共通する演じ方の指示。
@@ -80,7 +80,7 @@ Open WebUIでは紐付けから自動で渡されますが、
   衣装はそれぞれ別のページなので脚注を1から数えますが、
   全ての衣装を1つの記事の木へ繋ぐ時に通し番号へ振り直すので、
   脚注のラベルは本文の中で重なりません
-- `{{quotes}}`: スキルのディレクトリのquote/に置いた代表的な発言。
+- `{{quotes}}`: `input/role-play/skills/<生徒>/quote/`に置いた代表的な発言。
   他の穴が節の中身だけを受け取るのに対して、これだけは見出しごと差し込まれます。
   発言を用意していない生徒では見出しだけが残らないように、0件なら節ごと消えるためです
 - `{{knowledgeSkills}}`: character.mdのフロントマターのknowledge:から`appellation`を除いた、
@@ -113,7 +113,7 @@ Open WebUIのModelにはそもそも別ファイルを開く手段がありま�
 その生徒だけの指示を変えたい時はcharacter.mdを編集して、
 以下のコマンドで生成し直してください。
 SKILL.mdはファイル名が決まっているため、
-渡すのはテンプレートのディレクトリと出力先のディレクトリです。
+渡すのはテンプレートのディレクトリと、その生徒の入力のディレクトリと、出力先のディレクトリです。
 SKILL.mdを直接編集してはいけません。
 wikiruへはアクセスしません。
 呼称表や衣装の中身そのものを更新したい時は、
@@ -122,7 +122,8 @@ wikiruへはアクセスしません。
 
 ```console
 blue-prompt roleplay skill --character 'ユウカ' \
-  --template plugins/role-play \
+  --template input/role-play \
+  --input input/role-play/skills/yuuka \
   --appellation plugins/jp-wikiru-bluearchive/skills/appellation/reference.json \
   --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka/skill.json \
   --costume plugins/jp-wikiru-bluearchive/skills/costume-yuuka-pajama/skill.json \
@@ -139,7 +140,7 @@ blue-prompt roleplay all --root .
 ```
 
 新しい生徒を足す時は、
-character.mdを書いた上で`src/BluePrompt.Shared/Roster.fs`の`students`へその生徒の行を足してください。
+`input/role-play/skills/<生徒>/character.md`を書いた上で`src/BluePrompt.Shared/Roster.fs`の`students`へその生徒の行を足してください。
 衣装違いが増えた時は、その生徒の行の衣装の並びへ足します。
 生徒個別スキルの`StudentSkill`と、
 role-playスキルの`rolePlaySkills`は、どちらもこの行から導かれます。
@@ -153,7 +154,7 @@ role-playスキルの衣装は、同じ生徒の全ての衣装の生徒個別�
 ## 代表的な発言
 
 作中でその生徒が実際に話した長めの発言を、
-スキルのディレクトリのquote/へ1つ1つのMarkdownとして手で置きます。
+`input/role-play/skills/<生徒>/quote/`へ1つ1つのMarkdownとして手で置きます。
 `seia`スキルのエデン条約についての説明がこれにあたります。
 
 衣装ごとの参照データが持っているボイスは短いセリフばかりなので、
@@ -173,18 +174,24 @@ role-playスキルの衣装は、同じ生徒の全ての衣装の生徒個別�
 quote/が無ければ0件として扱い、
 本文からは節ごと消えます。
 
-## 配布物から除かれるファイル
+## 生成の入力の置き場所
 
-生成の入力であるcharacter.mdとquote/とテンプレートはこのディレクトリに置いたままです。
-生徒個別スキルの横に置いたskill.jsonも同じ扱いです。
-Nixで組み立てるOpenCodeのスキルとhome-manager経由のClaude Codeのプラグインと配布ZIPからは除かれますが、
-マーケットプレイスはこのプラグインのディレクトリをそのまま配るため、
+生成の入力であるcharacter.mdとquote/とappearance/とテンプレートは、
+このディレクトリではなくリポジトリの`input/role-play/`に置いています。
+このディレクトリをClaudeのプロジェクトへそのまま読み込ませても、
+スキルとして読ませる意味の無い入力が混ざらないようにするためです。
+`input/`の中はこのディレクトリの階層をそのまま写しています。
+
+新しく手で書く入力を増やす時も、このディレクトリではなく`input/`へ置いてください。
+
+生徒個別スキルの横に置いたskill.jsonは、
+role-playスキルの本文を組み立てる入力ですが、
+検索にも便利なので`plugins/`へ併置したままにしています。
+Nixで組み立てるOpenCodeのスキルとhome-manager経由のClaude Codeのプラグインと配布ZIPからは、
+リポジトリルートのflake.nixの`nonSkillNames`で除いています。
+マーケットプレイスはプラグインのディレクトリをそのまま配るため、
 その経路では一緒に配られます。
-スキルとして読ませる意味はありませんが、害も無いため許容しています。
-
-除外する名前はリポジトリルートのflake.nixの`nonSkillNames`が持っています。
-スキルのディレクトリへ配布したくないファイルやディレクトリを増やす時は、
-そちらへ足してください。
+`nonSkillNames`へ足すのは、このように`plugins/`へ併置する生成物だけです。
 
 ## 注意
 

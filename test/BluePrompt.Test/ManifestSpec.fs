@@ -71,8 +71,8 @@ let ``マニフェストの出力先は重複しない`` () =
             | Target.Appellation(_, markdownOutput, jsonOutput)
             | Target.School(_, markdownOutput, jsonOutput) -> [ markdownOutput; jsonOutput ]
             | Target.Knowledge(_, output)
-            | Target.StudentSkill(_, output)
-            | Target.UnplayableSkill(_, output) -> [ output ])
+            | Target.StudentSkill(output = output)
+            | Target.UnplayableSkill(output = output) -> [ output ])
 
     Assert.Equal<IRelativeFilePath list>(List.distinct outputs, outputs)
 
@@ -105,6 +105,23 @@ let ``role-playスキルの衣装は素の衣装を先頭に衣装のスラッ�
           "plugins/jp-wikiru-bluearchive/skills/costume-yuuka-track/skill.json" ],
         yuuka.Costumes |> List.map _.PathDisplay
     )
+
+[<Fact>]
+let ``生成の入力は配布するplugins/ではなくinput/から読む`` () =
+    // Claudeのプロジェクトへplugins/を読み込ませた時に、手で書く入力が混ざらないようにするため。
+    let yuuka = Manifest.rolePlaySkills |> List.find (fun skill -> skill.Caller = "ユウカ")
+    Assert.Equal("input/role-play/", yuuka.Template.PathDisplay)
+    Assert.Equal("input/role-play/skills/yuuka/", yuuka.Input.PathDisplay)
+    Assert.Equal("plugins/role-play/skills/yuuka/", yuuka.Output.PathDisplay)
+
+[<Fact>]
+let ``role-playスキルの入力は出力先からinput/へ写した場所と一致する`` () =
+    // 補足はSkillFile.inputSkillDirectoryで出力先から導き、role-playの入力はマニフェストが組み立てる。
+    // 片方だけ写し方を変えると、補足だけが黙って古い場所を探すので、ここで食い違いを止める。
+    let root = DirectoryPath.GetTemp()
+
+    for skill in Manifest.rolePlaySkills do
+        Assert.Equal(Some(root + skill.Input), SkillFile.inputSkillDirectory (root + skill.Output))
 
 [<Fact>]
 let ``生徒個別スキルとプレイアブルではない登場人物のスキルの名前は出力先のディレクトリの名前`` () =

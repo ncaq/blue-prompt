@@ -30,6 +30,9 @@ type RolePlaySkill<'Directory, 'File> =
         Caller: string
         /// SKILL.template.mdを置いたディレクトリ。
         Template: 'Directory
+        /// character.mdとquote/とappearance/を置いた、生徒ごとの生成の入力のディレクトリ。
+        /// 配布するplugins/から入力を外すため、書き出し先のOutputとは別のディレクトリになる。
+        Input: 'Directory
         /// 呼称表のreference.jsonのパス。
         Appellation: 'File
         /// 衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並びが本文の衣装の並びになる。
@@ -75,6 +78,7 @@ let resolveRolePlay
     : RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath> =
     { Caller = skill.Caller
       Template = root + skill.Template
+      Input = root + skill.Input
       Appellation = root + skill.Appellation
       Costumes = skill.Costumes |> List.map (fun path -> root + path)
       Output = root + skill.Output }
@@ -109,6 +113,7 @@ let writeRolePlay
     RolePlay.writeSkill
         skill.Caller
         skill.Template
+        skill.Input
         skill.Appellation
         skill.Costumes
         RolePlay.generatedAppearances

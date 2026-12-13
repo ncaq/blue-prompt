@@ -114,6 +114,7 @@ module RolePlaySkill =
     type Args =
         | [<ExactlyOnce>] Character of name: string
         | [<ExactlyOnce>] Template of directory: string
+        | [<ExactlyOnce>] Input of directory: string
         | [<ExactlyOnce>] Appellation of path: string
         | [<Mandatory>] Costume of path: string
         | [<ExactlyOnce>] Output of directory: string
@@ -123,6 +124,7 @@ module RolePlaySkill =
                 match this with
                 | Character _ -> "演じる生徒の呼び名。"
                 | Template _ -> "SKILL.template.mdを置いたディレクトリ。"
+                | Input _ -> "character.mdとquote/とappearance/を置いた、その生徒の入力のディレクトリ。"
                 | Appellation _ -> "生成済みの呼称表のreference.jsonのパス。"
                 | Costume _ -> "衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並べた順が本文の衣装の順になる。"
                 | Output _ -> "SKILL.mdを書き出すスキルのディレクトリ。"
@@ -303,6 +305,7 @@ let private runRolePlay (args: ParseResults<RolePlayCommand.Args>) : int =
             Target.createRolePlay
                 { Caller = sub.GetResult RolePlaySkill.Character
                   Template = sub.PostProcessResult(RolePlaySkill.Template, Paths.resolveDirectory)
+                  Input = sub.PostProcessResult(RolePlaySkill.Input, Paths.resolveDirectory)
                   Appellation = sub.PostProcessResult(RolePlaySkill.Appellation, Paths.resolveFile)
                   Costumes = sub.PostProcessResults(RolePlaySkill.Costume, Paths.resolveFile)
                   Output = sub.PostProcessResult(RolePlaySkill.Output, Paths.resolveDirectory) }

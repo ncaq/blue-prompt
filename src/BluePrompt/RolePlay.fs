@@ -46,7 +46,7 @@ exception DescriptionTargetUnknown of path: IAbsoluteFilePath
 /// 見た目の文章が空だった時のファイルのパス。
 exception DescriptionEmpty of path: IAbsoluteFilePath
 
-/// スキルのディレクトリから、衣装ごとの見た目の文章を読んで、wikiruのページ名から引く表にする。
+/// 生徒の入力のディレクトリから、衣装ごとの見た目の文章を読んで、wikiruのページ名から引く表にする。
 /// 文章は立ち絵などの資料を突き合わせて手で書くもので、
 /// まだ書いていない衣装もあるので、ディレクトリが無ければ0件として扱う。
 /// ファイルの名前は対象の名前(Roster.slug)なので、生徒の一覧を通してページ名へ対応させる。
@@ -219,7 +219,7 @@ exception QuoteShapeError of path: IAbsoluteFilePath
 [<Literal>]
 let private quoteHeadingPrefix: string = "## "
 
-/// スキルのディレクトリから代表的な発言を読む。
+/// 生徒の入力のディレクトリから代表的な発言を読む。
 /// 発言はwikiruから作れないため手書きで、
 /// 用意していない生徒も居るので、ディレクトリが無ければ0件として扱う。
 /// 並びはファイル名の順で、書き手が名前で決められるようにする。
@@ -310,7 +310,7 @@ let knowledgeSkillsMarkdown (path: IAbsoluteFilePath) (knowledge: string list) :
 
     names |> List.map (fun name -> $"- %s{name}") |> String.concat "\n"
 
-/// 全生徒で共通のテンプレート(plugins/role-play/SKILL.template.md)の穴へ差し込む値。
+/// 全生徒で共通のテンプレート(input/role-play/SKILL.template.md)の穴へ差し込む値。
 /// フィールド名の先頭を小文字にした名前が、テンプレートに書く`{{名前}}`の穴になる。
 /// テンプレートはここの穴を全て使う必要があり、
 /// 過不足があると差し込むはずの内容が黙って落ちないようにTemplate.renderOrFailが止める。
@@ -426,9 +426,10 @@ let renderSkill (templatePath: IAbsoluteFilePath) (template: string) (rolePlay: 
     + "\n\n"
     + Template.renderOrFail templatePath (templateValueMap values) template
 
-/// 全生徒で共通のテンプレートと、リポジトリに併置された生成物から、SKILL.mdを書き出す。
-/// 生徒に固有の手書きの部分と代表的な発言と見た目の文章はスキルのディレクトリから、
+/// 全生徒で共通のテンプレートと、生成の入力と、リポジトリに併置された生成物から、SKILL.mdを書き出す。
+/// 生徒に固有の手書きの部分と代表的な発言と見た目の文章は入力のディレクトリから、
 /// 衣装は生徒個別スキルのディレクトリに置いた型のJSONから、与えられた順に読む。
+/// 入力は配布するplugins/から外してinput/に置くので、入力と出力のディレクトリは別に受け取る。
 /// 見た目のタグはファイルから読まず、衣装のページ名から引く表を受け取る。
 /// テンプレートも出力もファイル名が決まっているため、受け取るのはそれぞれのディレクトリになる。
 /// 整形は掛けず、書き出したパスを返す。
@@ -436,6 +437,7 @@ let renderSkill (templatePath: IAbsoluteFilePath) (template: string) (rolePlay: 
 let writeSkill
     (caller: string)
     (templateDirectory: IAbsoluteDirectoryPath)
+    (inputDirectory: IAbsoluteDirectoryPath)
     (jsonPath: IAbsoluteFilePath)
     (costumePaths: IAbsoluteFilePath list)
     (appearances: Map<string, Appearance>)
@@ -444,16 +446,16 @@ let writeSkill
     task {
         let templatePath = templateDirectory + SkillFile.skillTemplate
         let outputPath = skillDirectory + SkillFile.skill
-        let characterPath = skillDirectory + SkillFile.character
+        let characterPath = inputDirectory + SkillFile.character
         let! character = File.ReadAllTextAsync characterPath.PathExport
         // WhenAllは結果を渡した順に返すので、衣装の並びは引数の順のまま保たれる。
         let! costumes = costumePaths |> List.map readCostume |> Task.WhenAll
-        let! quotes = readQuotes skillDirectory
+        let! quotes = readQuotes inputDirectory
 
         let! descriptions =
             readDescriptions
                 (costumes |> Seq.map (fun costume -> costume.PageName) |> Set.ofSeq)
-                skillDirectory
+                inputDirectory
 
         let! json = File.ReadAllTextAsync jsonPath.PathExport
         let! template = File.ReadAllTextAsync templatePath.PathExport
@@ -471,6 +473,8 @@ let writeSkill
                   Quotes = quotes
                   Appellation = Appellation.ofJson json }
 
+        // 入力はinput/に置くので、新しい生徒ではplugins/の側のディレクトリがまだ無い。
+        outputPath.ParentDirectory.Create()
         do! File.WriteAllTextAsync(outputPath.PathExport, body)
         return [ outputPath ]
     }

@@ -676,19 +676,21 @@ let unplayableSkillMarkdown
     : string =
     pageSkillMarkdown "character" "登場人物" unplayableDisplayName skillName pageName supplement article
 
-/// スキルのディレクトリに手で置いた補足を読む。置かれていなければNone。
+/// スキルのディレクトリに対応するinput/のディレクトリへ手で置いた補足を読む。
+/// 補足は生成の入力なので、配布するスキルのディレクトリではなくinput/に置いてある。
+/// 置かれていないか、スキルのディレクトリがplugins/の階層の形でなければNone。
 /// ページより先に読むので、補足が壊れていればページを読む前に止まる。
-let private readSupplement
-    (skillDirectory: IAbsoluteDirectoryPath)
-    : Task<Frontmatter.Supplement option> =
+/// 書き出しの全体はwikiruのスナップショットを読むので、補足を見付ける部分だけを確かめられるように公開する。
+let readSupplement (skillDirectory: IAbsoluteDirectoryPath) : Task<Frontmatter.Supplement option> =
     task {
-        let path = skillDirectory + SkillFile.supplement
-
-        if path.Exists then
+        match
+            SkillFile.inputSkillDirectory skillDirectory
+            |> Option.map (fun directory -> directory + SkillFile.supplement)
+        with
+        | Some path when path.Exists ->
             let! content = File.ReadAllTextAsync path.PathExport
             return Some(Frontmatter.parseSupplement path content)
-        else
-            return None
+        | _ -> return None
     }
 
 /// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONのskill.jsonとして書き出す。
@@ -696,7 +698,7 @@ let private readSupplement
 /// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
 /// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
 /// SKILL.mdと同じ1回の読み出しから書くので、2つの生成物が別の版のページから作られることは無い。
-/// スキルのディレクトリに手で書いた補足があれば、SKILL.mdの説明と本文へ反映する。
+/// 手で書いた補足があれば、SKILL.mdの説明と本文へ反映する。
 /// 整形は掛けず、書き出したパスを返す。
 let writeStudentSkill
     (pageName: string)
