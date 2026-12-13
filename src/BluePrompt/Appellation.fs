@@ -7,7 +7,6 @@ module BluePrompt.Appellation
 
 open System
 open AngleSharp.Dom
-open AngleSharp.Html.Parser
 
 /// 呼称1件。呼ぶ側と相手の組に呼称が複数ある場合は、呼称ごとに1レコードになる。
 type Entry =
@@ -221,14 +220,6 @@ let parse (document: IDocument) : Entry list =
         raise EntryNotFound
 
     entries
-
-/// HTML文字列から呼称表の全レコードを取り出す。
-/// パースして、取得した時と同じく編集フォームへのリンクを片付けてから、parseへ委譲する。
-/// 挙動と失敗条件はそちらと同じ。
-let parseHtml (html: string) : Entry list =
-    use document = HtmlParser().ParseDocument html
-    WikiruDom.resolveEditLinks document
-    parse document
 
 /// 名前に注釈があれば半角括弧で後ろへ添える。
 let private nameWithNote (name: string) (note: string option) : string =

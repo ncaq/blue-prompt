@@ -5,6 +5,10 @@ open Falco.Markup
 open Xunit
 open BluePrompt.CharacterList
 open BluePrompt.Test
+open BluePrompt.Test.HtmlFixture
+
+/// 取得した時と同じ前処理を掛けて、HTML文字列をparseへ渡す。
+let private parseHtml = parseWikiru parse
 
 /// 一覧の生徒1人分の行を組み立てる。
 /// 先頭のセルがレアリティで、アイコンに個別ページへのリンクが張られ、

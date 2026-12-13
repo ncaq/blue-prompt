@@ -10,7 +10,6 @@ module BluePrompt.School
 
 open System
 open AngleSharp.Dom
-open AngleSharp.Html.Parser
 
 /// 生徒1人分の所属。
 type Entry =
@@ -146,14 +145,6 @@ let parse (document: IDocument) : Entry list =
         raise EntryNotFound
 
     entries
-
-/// HTML文字列から一覧の全レコードを取り出す。
-/// パースして、取得した時と同じく編集フォームへのリンクを片付けてから、parseへ委譲する。
-/// 挙動と失敗条件はそちらと同じ。
-let parseHtml (html: string) : Entry list =
-    use document = HtmlParser().ParseDocument html
-    WikiruDom.resolveEditLinks document
-    parse document
 
 /// レコードの列からLLM参照用のMarkdown本文を組み立てる。
 /// 学校(h2)だけを見出しに残し、部活はテーブルの列へ移す。

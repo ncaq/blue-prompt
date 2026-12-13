@@ -8,7 +8,6 @@ module BluePrompt.CharacterList
 
 open System
 open AngleSharp.Dom
-open AngleSharp.Html.Parser
 
 /// 一覧から1件も生徒を得られなかった時。
 /// サイト側の構造変更でパースが全滅した可能性が高く、
@@ -38,11 +37,3 @@ let parse (document: IDocument) : string list =
         raise EntryNotFound
 
     pages
-
-/// HTML文字列から生徒個別ページのページ名を取り出す。
-/// パースして、取得した時と同じく編集フォームへのリンクを片付けてから、parseへ委譲する。
-/// 挙動と失敗条件はそちらと同じ。
-let parseHtml (html: string) : string list =
-    use document = HtmlParser().ParseDocument html
-    WikiruDom.resolveEditLinks document
-    parse document
