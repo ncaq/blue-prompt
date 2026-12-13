@@ -235,12 +235,7 @@ and private blockLines (headingLevel: int option) (block: Block) : string list =
             let items =
                 group.Items
                 |> List.collect (fun parts ->
-                    let nested =
-                        parts
-                        |> List.collect (fun part ->
-                            match part with
-                            | Key content
-                            | Value(_, content) -> content.Blocks)
+                    let nested = parts |> List.collect (fun part -> (partContent part).Blocks)
 
                     prefixLines "- " (itemLine parts :: blocksLines None nested))
 

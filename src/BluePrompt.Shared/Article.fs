@@ -96,6 +96,24 @@ type Outline =
         Sections: Section list
     }
 
+/// 項目の部品の中身。
+let partContent (part: Part) : CellContent =
+    match part with
+    | Key content
+    | Value(_, content) -> content
+
+/// 項目の並びの全ての部品の中身をfで書き換える。
+let mapItemContents (f: CellContent -> CellContent) (groups: ItemGroup list) : ItemGroup list =
+    let mapPart part =
+        match part with
+        | Key content -> Key(f content)
+        | Value(label, content) -> Value(label, f content)
+
+    groups
+    |> List.map (fun group ->
+        { group with
+            Items = group.Items |> List.map (List.map mapPart) })
+
 /// 中に並びを持つ要素の、その並び。
 [<return: Struct>]
 let (|Container|_|) (inlineNode: Inline) : Inline list voption =
@@ -191,19 +209,7 @@ let rec mapInlines (f: Inline list -> Inline list) (blocks: Block list) : Block 
                             { cell with
                                 Content = mapInlines f cell.Content })
                     ) }
-        | Items groups ->
-            groups
-            |> List.map (fun group ->
-                { group with
-                    Items =
-                        group.Items
-                        |> List.map (
-                            List.map (fun part ->
-                                match part with
-                                | Key cellContent -> Key(content cellContent)
-                                | Value(label, cellContent) -> Value(label, content cellContent))
-                        ) })
-            |> Items
+        | Items groups -> Items(mapItemContents content groups)
         | CodeBlock _
         | Verbatim _
         | ThematicBreak -> block)
@@ -279,13 +285,7 @@ let rec private allInlines (blocks: Block list) : Inline list list =
         | Items groups ->
             groups
             |> List.collect (fun group ->
-                group.Items
-                |> List.collect (
-                    List.collect (fun part ->
-                        match part with
-                        | Key cellContent
-                        | Value(_, cellContent) -> content cellContent)
-                ))
+                group.Items |> List.collect (List.collect (partContent >> content)))
         | CodeBlock _
         | Verbatim _
         | ThematicBreak -> [])

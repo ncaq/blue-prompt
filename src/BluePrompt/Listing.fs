@@ -291,21 +291,10 @@ let analyze (blocks: Block list) : Block list =
     and analyzeNested (block: Block) : Block =
         match block with
         | Items groups ->
-            let content (cellContent: CellContent) : CellContent =
-                { cellContent with
-                    Blocks = analyzeBlocks cellContent.Blocks }
-
             groups
-            |> List.map (fun group ->
-                { group with
-                    Items =
-                        group.Items
-                        |> List.map (
-                            List.map (fun part ->
-                                match part with
-                                | Key cellContent -> Key(content cellContent)
-                                | Value(label, cellContent) -> Value(label, content cellContent))
-                        ) })
+            |> mapItemContents (fun content ->
+                { content with
+                    Blocks = analyzeBlocks content.Blocks })
             |> Items
         | _ -> block
 
