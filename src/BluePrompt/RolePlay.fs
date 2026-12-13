@@ -474,7 +474,6 @@ let writeSkill
                   Appellation = JsonCodec.deserialize<Appellation.Document> json }
 
         // 入力はinput/に置くので、新しい生徒ではplugins/の側のディレクトリがまだ無い。
-        outputPath.ParentDirectory.Create()
-        do! File.WriteAllTextAsync(outputPath.PathExport, body)
+        do! Paths.writeText outputPath body
         return [ outputPath ]
     }

@@ -372,13 +372,6 @@ let sourceLine: Parse.TextParser<string> = pstring "出典: " >>. Markdown.inlin
 /// ページ名からナレッジファイル先頭に付ける出典の表記を組み立てる。
 let knowledgeHeader (pageName: string) : string = sourceHeader (pageUri pageName)
 
-/// 出力先の親ディレクトリを作ってからファイルへ書き出す。
-let private writeFile (outputPath: IAbsoluteFilePath) (content: string) : Task<unit> =
-    task {
-        outputPath.ParentDirectory.Create()
-        do! File.WriteAllTextAsync(outputPath.PathExport, content)
-    }
-
 /// wikiruのページをスナップショットから読み、
 /// 編集リンクを片付けてノイズを除いたDOMをactionへ渡してその結果を返す。
 /// ネットワークへは取りに行かない。取りに行くのはrefreshPagesだけ。
@@ -403,7 +396,7 @@ let writeKnowledge
     : Task<IAbsoluteFilePath list> =
     task {
         let! article = readArticlePage WikiruDom.articleNoise pageName
-        do! writeFile outputPath (knowledgeHeader pageName + render article)
+        do! Paths.writeText outputPath (knowledgeHeader pageName + render article)
         return [ outputPath ]
     }
 
@@ -412,7 +405,7 @@ let writeKnowledge
 let writeArticleJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
         let! article = readArticlePage WikiruDom.articleNoise pageName
-        do! writeFile outputPath (JsonCodec.serialize article)
+        do! Paths.writeText outputPath (JsonCodec.serialize article)
     }
 
 /// wikiruの生徒個別ページをスナップショットから読み、指定した見出しの節だけを生徒個別ページの型として読む。
@@ -443,7 +436,7 @@ let readCostume
 let writeCostumeJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
         let! costume = readCostume WikiruDom.costumeNoise studentSectionTitles pageName
-        do! writeFile outputPath (JsonCodec.serialize costume)
+        do! Paths.writeText outputPath (JsonCodec.serialize costume)
     }
 
 /// ナレッジ本体に節が1つも無かった時のページ名。
@@ -669,12 +662,12 @@ let private writeCostumeSkill
         let! costume = readCostume WikiruDom.costumeNoise sectionTitles pageName
 
         do!
-            writeFile
+            Paths.writeText
                 outputPath
                 (markdown skillDirectory.Name pageName supplement (CostumeWriter.toArticle costume))
 
         if writeJson then
-            do! writeFile jsonPath (JsonCodec.serialize costume)
+            do! Paths.writeText jsonPath (JsonCodec.serialize costume)
             return [ outputPath; jsonPath ]
         else
             return [ outputPath ]
@@ -704,10 +697,10 @@ let private writeReference
     : Task<IAbsoluteFilePath list> =
     task {
         let! entries = readPage WikiruDom.structuredNoise pageName parse
-        do! writeFile markdownPath (knowledgeHeader pageName + toMarkdown entries)
+        do! Paths.writeText markdownPath (knowledgeHeader pageName + toMarkdown entries)
 
         do!
-            writeFile
+            Paths.writeText
                 jsonPath
                 (JsonCodec.serialize (document (pageUri pageName).AbsoluteUri entries))
 

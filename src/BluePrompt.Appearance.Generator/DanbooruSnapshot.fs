@@ -46,10 +46,7 @@ let path (directory: IAbsoluteDirectoryPath) (name: string) : IAbsoluteFilePath 
 
 /// スナップショットを書き出す。
 let write (directory: IAbsoluteDirectoryPath) (name: string) (snapshot: Snapshot) : Task<unit> =
-    task {
-        directory.Create()
-        do! File.WriteAllTextAsync((path directory name).PathExport, JsonCodec.serialize snapshot)
-    }
+    Paths.writeText (path directory name) (JsonCodec.serialize snapshot)
 
 /// スナップショットが無かった時の、探したファイル。
 exception SnapshotNotFound of file: IAbsoluteFilePath with

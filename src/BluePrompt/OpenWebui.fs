@@ -207,7 +207,4 @@ let writeModel
     (skillDirectory: IAbsoluteDirectoryPath)
     (outputPath: IAbsoluteFilePath)
     : Task<unit> =
-    task {
-        outputPath.ParentDirectory.Create()
-        do! File.WriteAllTextAsync(outputPath.PathExport, toJson (buildModelForm skillDirectory))
-    }
+    Paths.writeText outputPath (toJson (buildModelForm skillDirectory))

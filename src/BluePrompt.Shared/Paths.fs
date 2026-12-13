@@ -14,6 +14,8 @@
 /// プログラムの中を流れるのはその絶対パスと、ここで読んだ相対パスだけになる。
 module BluePrompt.Paths
 
+open System.IO
+open System.Threading.Tasks
 open Singulink.IO
 
 /// 相対パスの読み込みのオプション。Singulinkの既定の検査に、`.`と`..`の拒否を足す。
@@ -38,6 +40,13 @@ let resolveFile (path: string) : IAbsoluteFilePath =
     | :? IAbsoluteFilePath as absolute -> absolute
     | :? IRelativeFilePath as relative -> DirectoryPath.GetCurrent() + relative
     | parsed -> invalidArg (nameof path) $"絶対パスとも相対パスとも読めません: %s{parsed.PathDisplay}"
+
+/// 親ディレクトリを作ってから、ファイルへ文字列を書き出す。
+let writeText (path: IAbsoluteFilePath) (content: string) : Task<unit> =
+    task {
+        path.ParentDirectory.Create()
+        do! File.WriteAllTextAsync(path.PathExport, content)
+    }
 
 /// 利用者が渡したディレクトリのパスを絶対パスにする。解決のしかたはresolveFileと同じ。
 let resolveDirectory (path: string) : IAbsoluteDirectoryPath =
