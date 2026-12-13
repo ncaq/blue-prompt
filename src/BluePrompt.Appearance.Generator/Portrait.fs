@@ -324,30 +324,23 @@ let refresh
     /// 立ち絵のURL。立ち絵の無い衣装は、ページの読み方が合っていないので止める。
     let portraitUrl (costume: Costume.Costume) : Uri option =
         match url costume with
-        | Some source -> Some source
         | None -> raise (PortraitNotFound costume.PageName)
+        | source -> source
 
-    task {
-        let results = ResizeArray()
+    targets
+    |> Tasks.mapSequential
+        (fun target ->
+            task {
+                let present (kind: Kind) : bool =
+                    (existing kind directory target.Name).IsSome
 
-        for target in targets do
-            let! outcomes =
-                task {
-                    let present (kind: Kind) : bool =
-                        (existing kind directory target.Name).IsSome
-
-                    // どちらも取得済みなら、skill.jsonも読まない。
-                    if present Standing && present Chibi then
-                        return { Portrait = Skipped; Chibi = Skipped }
-                    else
-                        let! costume = readCostume target
-                        let! portrait = fetch target Standing (portraitUrl costume)
-                        let! chibi = fetch target Chibi (chibiUrl costume)
-                        return { Portrait = portrait; Chibi = chibi }
-                }
-
-            progress target outcomes
-            results.Add(target, outcomes)
-
-        return List.ofSeq results
-    }
+                // どちらも取得済みなら、skill.jsonも読まない。
+                if present Standing && present Chibi then
+                    return { Portrait = Skipped; Chibi = Skipped }
+                else
+                    let! costume = readCostume target
+                    let! portrait = fetch target Standing (portraitUrl costume)
+                    let! chibi = fetch target Chibi (chibiUrl costume)
+                    return { Portrait = portrait; Chibi = chibi }
+            })
+        progress

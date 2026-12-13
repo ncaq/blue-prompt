@@ -84,19 +84,17 @@ let refresh
     (progress: Target -> Snapshot -> unit)
     (targets: Target list)
     : Task<(Target * Snapshot) list> =
-    task {
-        let results = ResizeArray<Target * Snapshot>()
+    targets
+    |> Tasks.mapSequential
+        (fun target ->
+            task {
+                let! result = Danbooru.relatedTags client target.Query limit
 
-        for target in targets do
-            let! result = Danbooru.relatedTags client target.Query limit
+                let snapshot =
+                    { FetchedAt = DateTimeOffset.Now
+                      Result = result }
 
-            let snapshot =
-                { FetchedAt = DateTimeOffset.Now
-                  Result = result }
-
-            do! write directory target.Name snapshot
-            progress target snapshot
-            results.Add(target, snapshot)
-
-        return List.ofSeq results
-    }
+                do! write directory target.Name snapshot
+                return snapshot
+            })
+        progress

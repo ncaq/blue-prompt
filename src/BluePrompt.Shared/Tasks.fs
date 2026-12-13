@@ -18,6 +18,28 @@ let foldSequential
             })
         (Task.FromResult state)
 
+/// 先頭から順に1つずつfを走らせ、終わるたびにprogressへ伝えて、要素と結果の組を元の順に並べる。
+/// 途中で失敗した時は、そこで止まる。
+let mapSequential
+    (f: 'T -> Task<'U>)
+    (progress: 'T -> 'U -> unit)
+    (items: 'T list)
+    : Task<('T * 'U) list> =
+    task {
+        let! reversed =
+            items
+            |> foldSequential
+                (fun results item ->
+                    task {
+                        let! result = f item
+                        progress item result
+                        return (item, result) :: results
+                    })
+                []
+
+        return List.rev reversed
+    }
+
 /// Optionの中身があればfを走らせる。
 let traverseOption (f: 'T -> Task<'U>) (value: 'T option) : Task<'U option> =
     match value with
