@@ -775,7 +775,8 @@ blue-prompt wikiru school --page '学校別' \
 スキル名は出力先のディレクトリ名から導出されます。
 同じディレクトリへ、読んだページの型を`skill.json`として書き出します。
 role-playスキルの本文はこのJSONから組み立てます。
-`skill.json`は生成の入力なので、スキルとしては配布しません。
+配布のどの経路で`skill.json`を除くのかは、
+[role-playのREADME](plugins/role-play/README.md)の「生成の入力の置き場所」にあります。
 
 ```console
 blue-prompt wikiru student-skill --page '<生徒のページ名>' --output <SKILL.mdの出力パス>
