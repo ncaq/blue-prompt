@@ -69,7 +69,8 @@ let private commands: (string * string list) list =
         "--model"
         "models"
         "--base-url"
-        "http://localhost:8080" ] ]
+        "http://localhost:8080" ]
+      "muse skills", [ "muse"; "skills"; "--plugins"; "plugins"; "--output"; "custom-skills" ] ]
 
 /// パースの結果を、表のコマンド名と突き合わせられる文字列にする。
 /// 同じ型の引数を取るケースが横に並ぶため、
@@ -97,6 +98,9 @@ let private parsedName (argv: string list) : string =
         | Program.OpenWebuiCommand.Knowledge _ -> "open-webui knowledge"
         | Program.OpenWebuiCommand.Model _ -> "open-webui model"
         | Program.OpenWebuiCommand.Sync _ -> "open-webui sync"
+    | Program.RootCommand.Muse sub ->
+        match sub.GetSubCommand() with
+        | Program.MuseCommand.Skills _ -> "muse skills"
 
 /// コマンドライン引数を渡してmainを呼び、終了コードを返す。
 let private run (argv: string list) : int = Program.main (Array.ofList argv)
