@@ -14,8 +14,6 @@
 /// プログラムの中を流れるのはその絶対パスと、ここで読んだ相対パスだけになる。
 module BluePrompt.Paths
 
-open System.IO
-open System.Threading.Tasks
 open Singulink.IO
 
 /// 相対パスの読み込みのオプション。Singulinkの既定の検査に、`.`と`..`の拒否を足す。
@@ -41,42 +39,9 @@ let resolveFile (path: string) : IAbsoluteFilePath =
     | :? IRelativeFilePath as relative -> DirectoryPath.GetCurrent() + relative
     | parsed -> invalidArg (nameof path) $"絶対パスとも相対パスとも読めません: %s{parsed.PathDisplay}"
 
-/// 親ディレクトリを作ってから、ファイルへ文字列を書き出す。
-let writeText (path: IAbsoluteFilePath) (content: string) : Task<unit> =
-    task {
-        path.ParentDirectory.Create()
-        do! File.WriteAllTextAsync(path.PathExport, content)
-    }
-
 /// 利用者が渡したディレクトリのパスを絶対パスにする。解決のしかたはresolveFileと同じ。
 let resolveDirectory (path: string) : IAbsoluteDirectoryPath =
     match DirectoryPath.Parse path with
     | :? IAbsoluteDirectoryPath as absolute -> absolute
     | :? IRelativeDirectoryPath as relative -> DirectoryPath.GetCurrent() + relative
     | parsed -> invalidArg (nameof path) $"絶対パスとも相対パスとも読めません: %s{parsed.PathDisplay}"
-
-/// 1つのディレクトリにある項目を、名前の順の一覧にする。
-/// ファイルシステムが返す順は決まっていないため、処理の順序と出力が実行ごとにぶれないように並べる。
-let sortedByName (paths: 'Path seq when 'Path :> IPath) : 'Path list =
-    paths
-    |> Seq.sortWith (fun x y -> System.String.CompareOrdinal(x.Name, y.Name))
-    |> List.ofSeq
-
-/// ディレクトリの直下のMarkdownを、名前の順にパスと中身の組で読む。
-/// 手で書く生成の入力は、まだ書いていない生徒もいるので、ディレクトリが無ければ0件にする。
-let readMarkdownFiles
-    (directory: IAbsoluteDirectoryPath)
-    : Task<(IAbsoluteFilePath * string) list> =
-    task {
-        if not directory.Exists then
-            return []
-        else
-            let paths = directory.GetChildFiles "*.md" |> sortedByName
-
-            let! contents =
-                paths
-                |> List.map (fun path -> File.ReadAllTextAsync path.PathExport)
-                |> Task.WhenAll
-
-            return List.zip paths (List.ofArray contents)
-    }

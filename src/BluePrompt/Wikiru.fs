@@ -391,7 +391,7 @@ let writeKnowledge
     : Task<IAbsoluteFilePath list> =
     task {
         let! article = readArticlePage WikiruDom.articleNoise pageName
-        do! Paths.writeText outputPath (knowledgeHeader pageName + render article)
+        do! Files.writeText outputPath (knowledgeHeader pageName + render article)
         return [ outputPath ]
     }
 
@@ -400,7 +400,7 @@ let writeKnowledge
 let writeArticleJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
         let! article = readArticlePage WikiruDom.articleNoise pageName
-        do! Paths.writeText outputPath (JsonCodec.serialize article)
+        do! Files.writeText outputPath (JsonCodec.serialize article)
     }
 
 /// wikiruの生徒個別ページをスナップショットから読み、指定した見出しの節だけを生徒個別ページの型として読む。
@@ -431,7 +431,7 @@ let readCostume
 let writeCostumeJson (pageName: string) (outputPath: IAbsoluteFilePath) : Task<unit> =
     task {
         let! costume = readCostume WikiruDom.costumeNoise studentSectionTitles pageName
-        do! Paths.writeText outputPath (JsonCodec.serialize costume)
+        do! Files.writeText outputPath (JsonCodec.serialize costume)
     }
 
 /// ナレッジ本体に節が1つも無かった時のページ名。
@@ -657,12 +657,12 @@ let private writeCostumeSkill
         let! costume = readCostume WikiruDom.costumeNoise titles pageName
 
         do!
-            Paths.writeText
+            Files.writeText
                 outputPath
                 (markdown skillDirectory.Name pageName supplement (CostumeWriter.toArticle costume))
 
         if writeJson then
-            do! Paths.writeText jsonPath (JsonCodec.serialize costume)
+            do! Files.writeText jsonPath (JsonCodec.serialize costume)
             return [ outputPath; jsonPath ]
         else
             return [ outputPath ]
@@ -692,10 +692,10 @@ let private writeReference
     : Task<IAbsoluteFilePath list> =
     task {
         let! entries = readPage WikiruDom.structuredNoise pageName parse
-        do! Paths.writeText markdownPath (knowledgeHeader pageName + toMarkdown entries)
+        do! Files.writeText markdownPath (knowledgeHeader pageName + toMarkdown entries)
 
         do!
-            Paths.writeText
+            Files.writeText
                 jsonPath
                 (JsonCodec.serialize (document (pageUri pageName).AbsoluteUri entries))
 

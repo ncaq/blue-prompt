@@ -197,7 +197,7 @@ type private DesiredKnowledge =
 /// 出力ディレクトリの直下にコレクションごとのディレクトリが並ぶ。
 let private readKnowledgeDirectory (directory: IAbsoluteDirectoryPath) : DesiredKnowledge list =
     directory.GetChildDirectories()
-    |> Paths.sortedByName
+    |> Files.sortedByName
     |> List.map (fun collectionDirectory ->
         let formPath = collectionDirectory + OpenWebuiKnowledge.formFile
 
@@ -207,7 +207,7 @@ let private readKnowledgeDirectory (directory: IAbsoluteDirectoryPath) : Desired
         { Form = OpenWebuiKnowledge.ofJson (File.ReadAllText formPath.PathExport)
           Files =
             (collectionDirectory + OpenWebuiKnowledge.filesDirectory).GetChildFiles()
-            |> Paths.sortedByName
+            |> Files.sortedByName
             |> List.map (fun path -> path.Name, File.ReadAllBytes path.PathExport) })
 
 /// Open WebUIがアップロード時にmeta.file_hashへ入れる、生バイト列のSHA-256。
@@ -613,7 +613,7 @@ let sync (options: Options) : Task<unit> =
 
         let! loadedForms =
             options.ModelsDirectory.GetChildFiles "*.json"
-            |> Paths.sortedByName
+            |> Files.sortedByName
             |> List.map (fun path ->
                 task {
                     let! json = File.ReadAllTextAsync path.PathExport

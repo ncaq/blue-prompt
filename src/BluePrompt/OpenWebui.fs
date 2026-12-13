@@ -207,4 +207,4 @@ let writeModel
     (skillDirectory: IAbsoluteDirectoryPath)
     (outputPath: IAbsoluteFilePath)
     : Task<unit> =
-    Paths.writeText outputPath (toJson (buildModelForm skillDirectory))
+    Files.writeText outputPath (toJson (buildModelForm skillDirectory))

@@ -67,7 +67,7 @@ let readDescriptions
         |> Map.ofList
 
     task {
-        let! files = Paths.readMarkdownFiles (directory + SkillFile.appearance)
+        let! files = Files.readMarkdownFiles (directory + SkillFile.appearance)
 
         return
             files
@@ -211,7 +211,7 @@ let private quoteHeadingPrefix: string = "## "
 /// 並びはファイル名の順で、書き手が名前で決められるようにする。
 let readQuotes (directory: IAbsoluteDirectoryPath) : Task<string list> =
     task {
-        let! files = Paths.readMarkdownFiles (directory + SkillFile.quote)
+        let! files = Files.readMarkdownFiles (directory + SkillFile.quote)
 
         return
             files
@@ -447,6 +447,6 @@ let writeSkill
                   Appellation = JsonCodec.deserialize<Appellation.Document> json }
 
         // 入力はinput/に置くので、新しい生徒ではplugins/の側のディレクトリがまだ無い。
-        do! Paths.writeText outputPath body
+        do! Files.writeText outputPath body
         return [ outputPath ]
     }
