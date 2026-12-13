@@ -2,9 +2,6 @@
 /// 取得したDOMを記事の木へ読み、節の後始末と選別を木の上で済ませて、最後にMarkdownへ書き出す。
 /// 生徒個別ページは、記事の木をさらに節ごとの専用の型へ読んでから書き出す。
 /// キャラ呼称表と学校別キャラクター一覧とキャラクター一覧は、記事の木を通さずDOMからレコードへ読む。
-///
-/// 書き出す関数は整形を掛けず、書き出したパスを返す。
-/// 一括生成では複数の書き出しを終えてからnix fmtを1回で掛けるため、整形はTargetが持つ。
 module BluePrompt.Wikiru
 
 open System
@@ -387,6 +384,7 @@ let readArticlePage (noise: string list) (pageName: string) : Task<Article> =
 
 /// wikiruの記事をMarkdown化し、出典ヘッダ付きのナレッジファイルとして書き出す。
 /// スキルが参照するリファレンスファイルの生成の入口。
+/// 整形は掛けず、書き出したパスを返す。
 let writeKnowledge
     (pageName: string)
     (outputPath: IAbsoluteFilePath)
@@ -670,12 +668,12 @@ let private writeCostumeSkill
             return [ outputPath ]
     }
 
-/// 生徒個別ページを読み、SKILL.mdとskill.jsonを書き出す。
+/// 生徒個別ページを読み、SKILL.mdとskill.jsonを書き出す。整形は掛けず、書き出したパスを返す。
 let writeStudentSkill: string -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
     writeCostumeSkill studentSectionTitles studentSkillMarkdown true
 
 /// プレイアブルではない登場人物のページを読み、SKILL.mdを書き出す。
-/// role-playの対象ではないので、skill.jsonは書かない。
+/// role-playの対象ではないので、skill.jsonは書かない。整形は掛けず、書き出したパスを返す。
 let writeUnplayableSkill: string -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
     writeCostumeSkill unplayableSectionTitles unplayableSkillMarkdown false
 
@@ -704,7 +702,7 @@ let private writeReference
         return [ markdownPath; jsonPath ]
     }
 
-/// キャラ呼称表のreference.mdとJSONを書き出す。
+/// キャラ呼称表のreference.mdとJSONを書き出す。整形は掛けず、書き出したパスを返す。
 let writeAppellation
     : string -> IAbsoluteFilePath -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
     writeReference Appellation.parse Appellation.toReferenceMarkdown (fun source entries ->
@@ -727,7 +725,7 @@ let refreshPages (pageNames: string list) : Task<unit> =
 let refreshAllPages (pageNames: string list) : Task<unit> =
     Page.refreshAll (Page.defaultSettings ()) (pageNames |> List.map pageUri)
 
-/// 学校別キャラクター一覧のreference.mdとJSONを書き出す。
+/// 学校別キャラクター一覧のreference.mdとJSONを書き出す。整形は掛けず、書き出したパスを返す。
 let writeSchool: string -> IAbsoluteFilePath -> IAbsoluteFilePath -> Task<IAbsoluteFilePath list> =
     writeReference School.parse School.toReferenceMarkdown (fun source entries ->
         ({ Source = source; Entries = entries }: School.Document))
