@@ -19,9 +19,26 @@ exception GenerationFailed of name: string * error: exn
 let private knowledgeSkillDirectory (name: string) : IRelativeDirectoryPath =
     knowledgeSkillsDirectory + Paths.parseRelativeDirectory name
 
-/// role-playスキルのテンプレートを置くディレクトリ。パスはリポジトリのルートからの相対。
+/// role-playスキルを書き出すプラグインのディレクトリ。パスはリポジトリのルートからの相対。
 let private rolePlayDirectory: IRelativeDirectoryPath =
     Paths.parseRelativeDirectory "plugins/role-play"
+
+/// 手で書く生成の入力を置くディレクトリ。パスはリポジトリのルートからの相対。
+/// Claudeのプロジェクトへplugins/をそのまま読み込ませても入力が混ざらないように、
+/// 配布するplugins/とは分けて、プラグインとスキルの階層をそのまま写して置く。
+let private inputDirectory: IRelativeDirectoryPath =
+    Paths.parseRelativeDirectory "input"
+
+/// role-playスキルのテンプレートと、生徒ごとの入力を置くディレクトリ。
+let private rolePlayInputDirectory: IRelativeDirectoryPath =
+    inputDirectory + Paths.parseRelativeDirectory "role-play"
+
+/// ナレッジのスキルへ手で書き足す補足のパス。置かれていないスキルが大半で、無ければ補足無しになる。
+let private knowledgeSupplement (skillName: string) : IRelativeFilePath =
+    inputDirectory
+    + Paths.parseRelativeDirectory "jp-wikiru-bluearchive/skills"
+    + Paths.parseRelativeDirectory skillName
+    + SkillFile.supplement
 
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson: IRelativeFilePath =
@@ -137,12 +154,19 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
       ) ]
     @ (students
        |> List.map (fun student ->
-           Target.StudentSkill(student.Page, studentSkillDirectory student + SkillFile.skill)))
+           Target.StudentSkill(
+               student.Page,
+               studentSkillDirectory student + SkillFile.skill,
+               Some(knowledgeSupplement (studentSkillName student))
+           )))
     @ (unplayables
        |> List.map (fun unplayable ->
+           let skillName = unplayableSkillName unplayable
+
            Target.UnplayableSkill(
                unplayable.Page,
-               knowledgeSkillDirectory (unplayableSkillName unplayable) + SkillFile.skill
+               knowledgeSkillDirectory skillName + SkillFile.skill,
+               Some(knowledgeSupplement skillName)
            )))
 
 /// テンプレートから本文を生成するrole-playスキル。パスはリポジトリのルートからの相対。
@@ -152,11 +176,15 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
 let rolePlaySkills: Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> list =
     let skillsDirectory = rolePlayDirectory + Paths.parseRelativeDirectory "skills"
 
+    let inputSkillsDirectory =
+        rolePlayInputDirectory + Paths.parseRelativeDirectory "skills"
+
     let skillOf
         (student: Student)
         : Target.RolePlaySkill<IRelativeDirectoryPath, IRelativeFilePath> =
         { Caller = student.Page
-          Template = rolePlayDirectory
+          Template = rolePlayInputDirectory
+          Input = inputSkillsDirectory + Paths.parseRelativeDirectory student.Base
           Appellation = appellationJson
           Costumes =
             students
@@ -311,8 +339,8 @@ exception KnowledgeSkillMissing of failures: (IAbsoluteFilePath * string list) l
 let costumeSkillNames (targets: Target.WikiruTarget<IRelativeFilePath> list) : Set<string> =
     targets
     |> List.choose (function
-        | Target.StudentSkill(_, output)
-        | Target.UnplayableSkill(_, output) -> Some output.ParentDirectory.Name
+        | Target.StudentSkill(output = output)
+        | Target.UnplayableSkill(output = output) -> Some output.ParentDirectory.Name
         | _ -> None)
     |> Set.ofList
 
@@ -347,7 +375,7 @@ let private checkKnowledgeSkills (root: IAbsoluteDirectoryPath) : Task<unit> =
             rolePlaySkills
             |> List.map (fun skill ->
                 task {
-                    let path = root + skill.Output + SkillFile.character
+                    let path = root + skill.Input + SkillFile.character
 
                     try
                         let! content = File.ReadAllTextAsync path.PathExport

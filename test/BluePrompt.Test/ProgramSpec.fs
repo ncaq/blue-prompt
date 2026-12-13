@@ -50,7 +50,9 @@ let private commands: (string * string list) list =
         "--character"
         "ユウカ"
         "--template"
-        "plugins/role-play"
+        "input/role-play"
+        "--input"
+        "input/role-play/skills/yuuka"
         "--appellation"
         "reference.json"
         "--costume"
@@ -216,7 +218,7 @@ let ``実在しないナレッジを挙げたcharacter.mdは名前を並べて�
         new TemporaryDirectory(
             Manifest.rolePlaySkills
             |> List.map (fun skill ->
-                (skill.Output + SkillFile.character).PathDisplay,
+                (skill.Input + SkillFile.character).PathDisplay,
                 "---\nname: skill\ndescription: 説明\nknowledge: costume-nobody\n---\n\n本文\n")
         )
 

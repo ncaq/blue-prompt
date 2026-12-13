@@ -20,8 +20,11 @@ type WikiruTarget<'File> =
     | Appellation of page: string * markdownOutput: 'File * jsonOutput: 'File
     | Knowledge of page: string * output: 'File
     | School of page: string * markdownOutput: 'File * jsonOutput: 'File
-    | StudentSkill of page: string * output: 'File
-    | UnplayableSkill of page: string * output: 'File
+    /// supplementは手で書き足す補足のsupplement.mdのパス。
+    /// 生成の入力は配布するplugins/ではなくinput/に置くので、出力先とは別に受け取る。
+    /// ファイルが無ければ補足無しとして扱い、Noneなら探しもしない。
+    | StudentSkill of page: string * output: 'File * supplement: 'File option
+    | UnplayableSkill of page: string * output: 'File * supplement: 'File option
 
 /// テンプレートから本文を生成するrole-playスキル。
 /// パスの種類を型引数に取る理由はWikiruTargetと同じ。
@@ -30,6 +33,9 @@ type RolePlaySkill<'Directory, 'File> =
         Caller: string
         /// SKILL.template.mdを置いたディレクトリ。
         Template: 'Directory
+        /// character.mdとquote/とappearance/を置いた、生徒ごとの生成の入力のディレクトリ。
+        /// 配布するplugins/から入力を外すため、書き出し先のOutputとは別のディレクトリになる。
+        Input: 'Directory
         /// 呼称表のreference.jsonのパス。
         Appellation: 'File
         /// 衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並びが本文の衣装の並びになる。
@@ -65,8 +71,10 @@ let resolveWikiru
     | Knowledge(page, output) -> Knowledge(page, resolve output)
     | School(page, markdownOutput, jsonOutput) ->
         School(page, resolve markdownOutput, resolve jsonOutput)
-    | StudentSkill(page, output) -> StudentSkill(page, resolve output)
-    | UnplayableSkill(page, output) -> UnplayableSkill(page, resolve output)
+    | StudentSkill(page, output, supplement) ->
+        StudentSkill(page, resolve output, Option.map resolve supplement)
+    | UnplayableSkill(page, output, supplement) ->
+        UnplayableSkill(page, resolve output, Option.map resolve supplement)
 
 /// スキルのパスをルートからの相対として解決する。挙動はresolveWikiruと同じ。
 let resolveRolePlay
@@ -75,6 +83,7 @@ let resolveRolePlay
     : RolePlaySkill<IAbsoluteDirectoryPath, IAbsoluteFilePath> =
     { Caller = skill.Caller
       Template = root + skill.Template
+      Input = root + skill.Input
       Appellation = root + skill.Appellation
       Costumes = skill.Costumes |> List.map (fun path -> root + path)
       Output = root + skill.Output }
@@ -99,8 +108,9 @@ let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePa
         Wikiru.writeAppellation page markdownOutput jsonOutput
     | Knowledge(page, output) -> Wikiru.writeKnowledge page output
     | School(page, markdownOutput, jsonOutput) -> Wikiru.writeSchool page markdownOutput jsonOutput
-    | StudentSkill(page, output) -> Wikiru.writeStudentSkill page output
-    | UnplayableSkill(page, output) -> Wikiru.writeUnplayableSkill page output
+    | StudentSkill(page, output, supplement) -> Wikiru.writeStudentSkill page supplement output
+    | UnplayableSkill(page, output, supplement) ->
+        Wikiru.writeUnplayableSkill page supplement output
 
 /// スキルの本文を併置された生成物から書き出し、書いたパスを返す。整形は掛けない。
 let writeRolePlay
@@ -109,6 +119,7 @@ let writeRolePlay
     RolePlay.writeSkill
         skill.Caller
         skill.Template
+        skill.Input
         skill.Appellation
         skill.Costumes
         RolePlay.generatedAppearances

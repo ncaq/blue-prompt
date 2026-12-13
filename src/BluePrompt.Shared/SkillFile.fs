@@ -1,8 +1,12 @@
-/// スキルのディレクトリで名前が決まっているファイルと、その形式の誤りの報告。
+/// スキルのディレクトリと、その生成の入力のディレクトリで名前が決まっているファイルと、その形式の誤りの報告。
 /// 同じ名前を複数のモジュールが必要とするため、ここを唯一の出どころにする。
-/// どれもスキルのディレクトリへ足して使う相対パスとして持つ。
+/// どれもディレクトリへ足して使う相対パスとして持つ。
 ///
-/// 配布物から除く名前の一覧はflake.nixのnonSkillNamesが別に持っている。
+/// SKILL.mdとskill.jsonはplugins/のスキルのディレクトリに置く。
+/// 手で書く生成の入力は、Claudeのプロジェクトへplugins/を読み込ませても混ざらないように、
+/// plugins/の階層を写したinput/の側に置く。
+///
+/// Nixで組み立てる配布物から除く名前の一覧はflake.nixのnonSkillNamesが別に持っている。
 /// Nixへ定数を渡す手段が無いので重複は仕組み上残る。
 /// どちらかの名前を変える時はもう片方も直す。
 module BluePrompt.SkillFile
@@ -40,4 +44,5 @@ let appearance: IRelativeDirectoryPath = Paths.parseRelativeDirectory "appearanc
 let skillJson: IRelativeFilePath = Paths.parseRelativeFile "skill.json"
 
 /// スキル本体の骨格になる、全生徒で共通のテンプレート。
+/// 生成の入力なので、input/のプラグインのディレクトリに置く。
 let skillTemplate: IRelativeFilePath = Paths.parseRelativeFile "SKILL.template.md"

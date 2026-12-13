@@ -71,8 +71,8 @@ let ``マニフェストの出力先は重複しない`` () =
             | Target.Appellation(_, markdownOutput, jsonOutput)
             | Target.School(_, markdownOutput, jsonOutput) -> [ markdownOutput; jsonOutput ]
             | Target.Knowledge(_, output)
-            | Target.StudentSkill(_, output)
-            | Target.UnplayableSkill(_, output) -> [ output ])
+            | Target.StudentSkill(output = output)
+            | Target.UnplayableSkill(output = output) -> [ output ])
 
     Assert.Equal<IRelativeFilePath list>(List.distinct outputs, outputs)
 
@@ -107,16 +107,37 @@ let ``role-playスキルの衣装は素の衣装を先頭に衣装のスラッ�
     )
 
 [<Fact>]
+let ``生成の入力は配布するplugins/ではなくinput/から読む`` () =
+    // Claudeのプロジェクトへplugins/を読み込ませた時に、手で書く入力が混ざらないようにするため。
+    let yuuka = Manifest.rolePlaySkills |> List.find (fun skill -> skill.Caller = "ユウカ")
+    Assert.Equal("input/role-play/", yuuka.Template.PathDisplay)
+    Assert.Equal("input/role-play/skills/yuuka/", yuuka.Input.PathDisplay)
+    Assert.Equal("plugins/role-play/skills/yuuka/", yuuka.Output.PathDisplay)
+
+    let akira =
+        Manifest.wikiruTargets
+        |> List.pick (function
+            | Target.UnplayableSkill("アキラ", _, supplement) -> supplement
+            | _ -> None)
+
+    Assert.Equal(
+        "input/jp-wikiru-bluearchive/skills/costume-akira/supplement.md",
+        akira.PathDisplay
+    )
+
+[<Fact>]
 let ``生徒個別スキルとプレイアブルではない登場人物のスキルの名前は出力先のディレクトリの名前`` () =
     let names =
         Manifest.costumeSkillNames
             [ Target.StudentSkill(
                   "ユウカ",
-                  Paths.parseRelativeFile "plugins/skills/costume-yuuka/SKILL.md"
+                  Paths.parseRelativeFile "plugins/skills/costume-yuuka/SKILL.md",
+                  None
               )
               Target.UnplayableSkill(
                   "ユメ",
-                  Paths.parseRelativeFile "plugins/skills/costume-yume/SKILL.md"
+                  Paths.parseRelativeFile "plugins/skills/costume-yume/SKILL.md",
+                  None
               )
               Target.Knowledge("ページ", Paths.parseRelativeFile "plugins/skills/other/reference.md") ]
 

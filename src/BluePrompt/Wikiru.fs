@@ -676,19 +676,15 @@ let unplayableSkillMarkdown
     : string =
     pageSkillMarkdown "character" "登場人物" unplayableDisplayName skillName pageName supplement article
 
-/// スキルのディレクトリに手で置いた補足を読む。置かれていなければNone。
+/// 手で置いた補足を読む。パスが無いか、ファイルが置かれていなければNone。
 /// ページより先に読むので、補足が壊れていればページを読む前に止まる。
-let private readSupplement
-    (skillDirectory: IAbsoluteDirectoryPath)
-    : Task<Frontmatter.Supplement option> =
+let private readSupplement (path: IAbsoluteFilePath option) : Task<Frontmatter.Supplement option> =
     task {
-        let path = skillDirectory + SkillFile.supplement
-
-        if path.Exists then
+        match path with
+        | Some path when path.Exists ->
             let! content = File.ReadAllTextAsync path.PathExport
             return Some(Frontmatter.parseSupplement path content)
-        else
-            return None
+        | _ -> return None
     }
 
 /// wikiruの生徒個別ページを読み、SKILL.mdと、読んだ型のJSONのskill.jsonとして書き出す。
@@ -696,17 +692,19 @@ let private readSupplement
 /// SKILL.mdが読み手のためのMarkdownであるのに対して、skill.jsonは同じページを型のまま持つJSON版で、
 /// role-playスキルの本文を、ページを読み直さずに型から組み立てるための入力である。
 /// SKILL.mdと同じ1回の読み出しから書くので、2つの生成物が別の版のページから作られることは無い。
-/// スキルのディレクトリに手で書いた補足があれば、SKILL.mdの説明と本文へ反映する。
+/// 手で書いた補足のsupplementPathがあれば、SKILL.mdの説明と本文へ反映する。
+/// 補足は生成の入力なので、配布するスキルのディレクトリではなくinput/に置いてある。
 /// 整形は掛けず、書き出したパスを返す。
 let writeStudentSkill
     (pageName: string)
+    (supplementPath: IAbsoluteFilePath option)
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
         let skillDirectory = outputPath.ParentDirectory
         let jsonPath = skillDirectory + SkillFile.skillJson
 
-        let! supplement = readSupplement skillDirectory
+        let! supplement = readSupplement supplementPath
         let! costume = readCostume WikiruDom.costumeNoise studentSectionTitles pageName
         let article = CostumeWriter.toArticle costume
 
@@ -730,11 +728,12 @@ let ofSkillJson (json: string) : Costume.Costume =
 /// 整形は掛けず、書き出したパスを返す。
 let writeUnplayableSkill
     (pageName: string)
+    (supplementPath: IAbsoluteFilePath option)
     (outputPath: IAbsoluteFilePath)
     : Task<IAbsoluteFilePath list> =
     task {
         let skillDirectory = outputPath.ParentDirectory
-        let! supplement = readSupplement skillDirectory
+        let! supplement = readSupplement supplementPath
         let! costume = readCostume WikiruDom.costumeNoise unplayableSectionTitles pageName
         let article = CostumeWriter.toArticle costume
 

@@ -75,6 +75,22 @@ module PageOutput =
                 | Page _ -> "読むwikiruのページ名。"
                 | Output _ -> "書き出すファイルのパス。"
 
+/// 生徒個別スキルとプレイアブルではない登場人物のスキルのように、
+/// wikiruのページ名と出力先に加えて、手で書き足す補足を取れるコマンドの引数。
+module PageOutputSupplement =
+    [<Struct>]
+    type Args =
+        | [<ExactlyOnce>] Page of name: string
+        | [<ExactlyOnce>] Output of path: string
+        | [<Unique>] Supplement of path: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Page _ -> "読むwikiruのページ名。"
+                | Output _ -> "書き出すSKILL.mdのパス。"
+                | Supplement _ -> "手で書き足す補足のsupplement.mdのパス。省略するか、ファイルが無ければ補足を足さない。"
+
 /// キャラ呼称表や学校別一覧のように、
 /// 構造化したテーブルから参照用と機械読み出し用の2つを書き出すコマンドの引数。
 module MarkdownJsonOutput =
@@ -114,6 +130,7 @@ module RolePlaySkill =
     type Args =
         | [<ExactlyOnce>] Character of name: string
         | [<ExactlyOnce>] Template of directory: string
+        | [<ExactlyOnce>] Input of directory: string
         | [<ExactlyOnce>] Appellation of path: string
         | [<Mandatory>] Costume of path: string
         | [<ExactlyOnce>] Output of directory: string
@@ -123,6 +140,7 @@ module RolePlaySkill =
                 match this with
                 | Character _ -> "演じる生徒の呼び名。"
                 | Template _ -> "SKILL.template.mdを置いたディレクトリ。"
+                | Input _ -> "character.mdとquote/とappearance/を置いた、その生徒の入力のディレクトリ。"
                 | Appellation _ -> "生成済みの呼称表のreference.jsonのパス。"
                 | Costume _ -> "衣装ごとの、生徒個別スキルが置いたskill.jsonのパス。並べた順が本文の衣装の順になる。"
                 | Output _ -> "SKILL.mdを書き出すスキルのディレクトリ。"
@@ -157,8 +175,8 @@ module WikiruCommand =
         | Appellation of ParseResults<MarkdownJsonOutput.Args>
         | Knowledge of ParseResults<PageOutput.Args>
         | School of ParseResults<MarkdownJsonOutput.Args>
-        | Student_Skill of ParseResults<PageOutput.Args>
-        | Unplayable_Skill of ParseResults<PageOutput.Args>
+        | Student_Skill of ParseResults<PageOutputSupplement.Args>
+        | Unplayable_Skill of ParseResults<PageOutputSupplement.Args>
         // 引数を取らないため、明示しないとサブコマンドではなくスイッチとして扱われる。
         | [<SubCommand>] Check_Manifest
         | Article of ParseResults<PageOutput.Args>
@@ -271,6 +289,12 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     let pageOutput (sub: ParseResults<PageOutput.Args>) =
         sub.GetResult PageOutput.Page, sub.PostProcessResult(PageOutput.Output, Paths.resolveFile)
 
+    /// wikiruのページ名と出力先と補足のパスを取るコマンドの共通の取り出し。
+    let pageOutputSupplement (sub: ParseResults<PageOutputSupplement.Args>) =
+        sub.GetResult PageOutputSupplement.Page,
+        sub.PostProcessResult(PageOutputSupplement.Output, Paths.resolveFile),
+        sub.TryPostProcessResult(PageOutputSupplement.Supplement, Paths.resolveFile)
+
     /// wikiruのページ名とMarkdownとJSONの出力先を取るコマンドの共通の取り出し。
     let markdownJsonOutput (sub: ParseResults<MarkdownJsonOutput.Args>) =
         sub.GetResult MarkdownJsonOutput.Page,
@@ -289,8 +313,9 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     | WikiruCommand.Appellation sub -> create (Target.Appellation(markdownJsonOutput sub))
     | WikiruCommand.Knowledge sub -> create (Target.Knowledge(pageOutput sub))
     | WikiruCommand.School sub -> create (Target.School(markdownJsonOutput sub))
-    | WikiruCommand.Student_Skill sub -> create (Target.StudentSkill(pageOutput sub))
-    | WikiruCommand.Unplayable_Skill sub -> create (Target.UnplayableSkill(pageOutput sub))
+    | WikiruCommand.Student_Skill sub -> create (Target.StudentSkill(pageOutputSupplement sub))
+    | WikiruCommand.Unplayable_Skill sub ->
+        create (Target.UnplayableSkill(pageOutputSupplement sub))
     | WikiruCommand.Check_Manifest -> runCheckManifest ()
     | WikiruCommand.Article sub -> run (pageOutput sub ||> Wikiru.writeArticleJson)
     | WikiruCommand.Costume sub -> run (pageOutput sub ||> Wikiru.writeCostumeJson)
@@ -303,6 +328,7 @@ let private runRolePlay (args: ParseResults<RolePlayCommand.Args>) : int =
             Target.createRolePlay
                 { Caller = sub.GetResult RolePlaySkill.Character
                   Template = sub.PostProcessResult(RolePlaySkill.Template, Paths.resolveDirectory)
+                  Input = sub.PostProcessResult(RolePlaySkill.Input, Paths.resolveDirectory)
                   Appellation = sub.PostProcessResult(RolePlaySkill.Appellation, Paths.resolveFile)
                   Costumes = sub.PostProcessResults(RolePlaySkill.Costume, Paths.resolveFile)
                   Output = sub.PostProcessResult(RolePlaySkill.Output, Paths.resolveDirectory) }
