@@ -50,9 +50,6 @@ let wikiruName (target: WikiruTarget<'File>) : string =
     | StudentSkill(page = page)
     | UnplayableSkill(page = page) -> page
 
-/// 失敗の報告に使う対象の表示名。演じる生徒の呼び名で見分ける。
-let rolePlayName (skill: RolePlaySkill<'Directory, 'File>) : string = skill.Caller
-
 /// 対象のパスをルートからの相対として解決する。
 /// マニフェストはリポジトリのルートからの相対パスで対象を書くため、
 /// 実行時に指定されたルートと結合してから書き出す。
@@ -87,13 +84,7 @@ let resolveRolePlay
 /// スナップショットへ取り込むページはここから導出するので、
 /// writeWikiruが読むページを増やした時は、ここにも同じページを挙げる。
 /// 挙げ忘れると、取り直した直後の生成がSnapshotPageMissingで止まる。
-let wikiruPages (target: WikiruTarget<'File>) : string list =
-    match target with
-    | Appellation(page = page)
-    | Knowledge(page = page)
-    | School(page = page)
-    | StudentSkill(page = page)
-    | UnplayableSkill(page = page) -> [ page ]
+let wikiruPages (target: WikiruTarget<'File>) : string list = [ wikiruName target ]
 
 /// 対象をwikiruのスナップショットから読んで書き出し、書いたパスを返す。整形は掛けない。
 /// 読むページはwikiruPagesと揃える。
@@ -119,10 +110,8 @@ let writeRolePlay
         RolePlay.generatedAppearances
         skill.Output
 
-/// 書き出した直後にnix fmtを掛けて、生成コマンドだけで内容が確定するようにする。
-/// nixの起動とtreefmtの評価が所要時間の支配項なので、
-/// 複数のファイルを書き出す対象も1回の起動でまとめて整形する。
-let private writeThenFormat (write: Task<IAbsoluteFilePath list>) : Task<unit> =
+/// 書き出した直後に、書いたファイルをまとめてnix fmtで整形する。
+let writeThenFormat (write: Task<IAbsoluteFilePath list>) : Task<unit> =
     task {
         let! paths = write
         do! Fmt.formatFiles paths

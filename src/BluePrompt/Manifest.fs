@@ -1,9 +1,6 @@
 /// リポジトリの生成物の一覧と、その一括更新。
-/// 一覧は外部の設定ファイルではなくここにF#の値として書く。
-/// コンパイラが型を検査し、コメントも書け、パーサも要らない。
-/// 生成コマンドは元々コンパイルしてから走るので、足す手間も変わらない。
-/// 生徒の一覧だけは、見た目の生成器も読むので、共有のライブラリのRosterに置いている。
-/// 新しい生徒は個別コマンドで生成してから、以後の一括更新に含めるためRosterへ足す。
+/// 一覧をF#の値として書く理由はRosterと同じ。
+/// 生徒の一覧だけは見た目の生成器も読むので、Rosterに置いている。
 module BluePrompt.Manifest
 
 open System.IO
@@ -33,10 +30,12 @@ let private rolePlayDirectory: IRelativeDirectoryPath =
 let private rolePlayInputDirectory: IRelativeDirectoryPath =
     SkillFile.inputDirectory + rolePlayPlugin
 
+/// キャラ呼称表のスキルのディレクトリ。
+let private appellationDirectory = knowledgeSkillDirectory "appellation"
+
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson: IRelativeFilePath =
-    knowledgeSkillDirectory "appellation" + Paths.parseRelativeFile "reference.json"
-
+    appellationDirectory + Paths.parseRelativeFile "reference.json"
 
 /// プレイアブルではない登場人物。
 /// 未実装の生徒と、アロナのように生徒ではない人物の両方を含む。
@@ -55,7 +54,7 @@ type Unplayable =
 
 /// プレイアブルではない登場人物のナレッジのスキル名。
 /// ページが1つだけの人物として、生徒と同じくcostume-<slug>にする。
-let unplayableSkillName (unplayable: Unplayable) : string = $"costume-%s{unplayable.Slug}"
+let private unplayableSkillName (unplayable: Unplayable) : string = $"costume-%s{unplayable.Slug}"
 
 /// wikiruの学校別キャラクター一覧でレアリティがNPCとされている全員。
 /// 並びはページ名の五十音順。
@@ -137,7 +136,7 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
 
     [ Target.Appellation(
           "キャラ呼称表",
-          knowledgeSkillDirectory "appellation" + Paths.parseRelativeFile "reference.md",
+          appellationDirectory + Paths.parseRelativeFile "reference.md",
           appellationJson
       )
       Target.School(
@@ -281,7 +280,7 @@ let refreshSnapshot () : Task<unit> = Wikiru.refreshAllPages snapshotPages
 /// 同時に進める対象の数。
 /// 読むのはローカルのスナップショットなので、CPUの並列度の目安として常識的な数に収める。
 [<Literal>]
-let degreeOfParallelism: int = 16
+let private degreeOfParallelism: int = 16
 
 /// 名前付きの処理を同時実行数を絞って並列に走らせ、結果を入力の並びで返す。
 /// 失敗した処理があれば新しい処理を始めず、走っている処理を待ってから、
@@ -365,7 +364,7 @@ let private checkKnowledgeSkills (root: IAbsoluteDirectoryPath) : Task<unit> =
                         let! content = File.ReadAllTextAsync path.PathExport
                         return path, (Frontmatter.parse path content).Knowledge
                     with error ->
-                        return raise (GenerationFailed(Target.rolePlayName skill, error))
+                        return raise (GenerationFailed(skill.Caller, error))
                 })
             |> Task.WhenAll
 
@@ -376,7 +375,7 @@ let private checkKnowledgeSkills (root: IAbsoluteDirectoryPath) : Task<unit> =
 
 /// role-playスキルのSKILL.mdを全て並列に書き出し、書いたパスを返す。整形は掛けない。
 /// 失敗した時の扱いはrunBoundedのとおり。
-let writeRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<IAbsoluteFilePath list> =
+let private writeRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<IAbsoluteFilePath list> =
     task {
         // ナレッジの検査が効くのはこの一括の経路だけで、roleplay skillの単体の生成は素通りする。
         // 掛ける場所を増やしても、Manifestへ足す前のスキルはrolePlaySkillsに載っておらず検査の対象にならない。
@@ -386,8 +385,7 @@ let writeRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<IAbsoluteFilePath 
         let! paths =
             rolePlaySkills
             |> List.map (fun skill ->
-                Target.rolePlayName skill,
-                (fun () -> Target.writeRolePlay (Target.resolveRolePlay root skill)))
+                skill.Caller, (fun () -> Target.writeRolePlay (Target.resolveRolePlay root skill)))
             |> runBounded degreeOfParallelism
 
         return List.concat paths
@@ -396,10 +394,7 @@ let writeRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<IAbsoluteFilePath 
 /// role-playスキルを全て生成し直してから、まとめてnix fmtを掛ける。
 /// wikiruのスナップショットも読まないため、テンプレートの変更の反映と生成物の検査に使う。
 let createRolePlaySkills (root: IAbsoluteDirectoryPath) : Task<unit> =
-    task {
-        let! paths = writeRolePlaySkills root
-        do! Fmt.formatFiles paths
-    }
+    Target.writeThenFormat (writeRolePlaySkills root)
 
 /// wikiruの対象を全て並列にスナップショットから読んで書き出し、
 /// 続けてrole-playスキルを生成し直してから、まとめてnix fmtを1回だけ掛ける。
