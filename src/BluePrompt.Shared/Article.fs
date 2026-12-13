@@ -115,6 +115,8 @@ let mapItemContents (f: CellContent -> CellContent) (groups: ItemGroup list) : I
             Items = group.Items |> List.map (List.map mapPart) })
 
 /// 中に並びを持つ要素の、その並び。
+/// 入れ子を辿る関数はこれを通して残りを`_`で受けるので、ここでは葉のケースも並べる。
+/// Inlineへケースを足すとここが不完全なマッチで止まり、入れ子を持つかどうかを決め忘れない。
 [<return: Struct>]
 let (|Container|_|) (inlineNode: Inline) : Inline list voption =
     match inlineNode with
@@ -122,16 +124,24 @@ let (|Container|_|) (inlineNode: Inline) : Inline list voption =
     | Emphasis content
     | Strikethrough content
     | Link(_, content) -> ValueSome content
-    | _ -> ValueNone
+    | Text _
+    | Ruby _
+    | Image _
+    | FootnoteReference _
+    | LineBreak -> ValueNone
 
-/// 中に並びを持つ要素の、その並びをfで書き換える。
+/// 中に並びを持つ要素の、その並びをfで書き換える。葉のケースも並べる理由はContainerと同じ。
 let mapContainer (f: Inline list -> Inline list) (inlineNode: Inline) : Inline =
     match inlineNode with
     | Strong content -> Strong(f content)
     | Emphasis content -> Emphasis(f content)
     | Strikethrough content -> Strikethrough(f content)
     | Link(target, content) -> Link(target, f content)
-    | _ -> inlineNode
+    | Text _
+    | Ruby _
+    | Image _
+    | FootnoteReference _
+    | LineBreak -> inlineNode
 
 /// 並びの中の文字を繋ぐ。画像と脚注の参照は文字を持たない。
 /// ふりがなは、表示される並びのとおり括弧に入れて後ろへ添える。
