@@ -16,6 +16,7 @@ module BluePrompt.Test.HtmlFixture
 
 open AngleSharp
 open AngleSharp.Dom
+open AngleSharp.Html.Parser
 open AngleSharp.Io
 open Falco.Markup
 
@@ -43,6 +44,12 @@ let parseDocument (body: XmlNode list) : IDocument =
             response.Content(renderDocument body).Address(documentUrl) |> ignore)
         .GetAwaiter()
         .GetResult()
+
+/// HTML文字列をパースし、取得した時と同じく編集フォームへのリンクを片付けてからparseへ渡す。
+let parseWikiru (parse: IDocument -> 'T) (html: string) : 'T =
+    use document = HtmlParser().ParseDocument html
+    BluePrompt.WikiruDom.resolveEditLinks document
+    parse document
 
 /// wikiruの記事の本文(#body)として中身を包んだDOMを組み立てる。
 let parseBody (content: XmlNode list) : IDocument =

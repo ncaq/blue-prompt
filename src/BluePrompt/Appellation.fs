@@ -7,7 +7,6 @@ module BluePrompt.Appellation
 
 open System
 open AngleSharp.Dom
-open AngleSharp.Html.Parser
 
 /// 呼称1件。呼ぶ側と相手の組に呼称が複数ある場合は、呼称ごとに1レコードになる。
 type Entry =
@@ -74,12 +73,8 @@ let private noteOfReference (notes: Map<string, string>) (reference: IElement) :
         | null -> None
         | href -> Map.tryFind (href.TrimStart '#') notes
 
-    match byDefinition with
-    | Some note -> Some note
-    | None ->
-        match reference.GetAttribute "title" with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty title -> Some title
+    byDefinition
+    |> Option.orElseWith (fun () -> Str.tryNonEmpty (reference.GetAttribute "title"))
 
 /// セルの中身を「名前と注釈の組」の列へ分解する。
 /// 名前の区切りはbr要素と読点「、」の両方が使われているため、どちらでも区切る。
@@ -226,14 +221,6 @@ let parse (document: IDocument) : Entry list =
 
     entries
 
-/// HTML文字列から呼称表の全レコードを取り出す。
-/// パースして、取得した時と同じく編集フォームへのリンクを片付けてから、parseへ委譲する。
-/// 挙動と失敗条件はそちらと同じ。
-let parseHtml (html: string) : Entry list =
-    use document = HtmlParser().ParseDocument html
-    WikiruDom.resolveEditLinks document
-    parse document
-
 /// 名前に注釈があれば半角括弧で後ろへ添える。
 let private nameWithNote (name: string) (note: string option) : string =
     match note with
@@ -298,10 +285,3 @@ let toCallerMarkdown (caller: string) (entries: Entry list) : string option =
             |> List.map (fun (calleeCell, namesCell) -> $"| %s{calleeCell} | %s{namesCell} |")
 
         Some([ "| 相手 | 呼称 |"; "| --- | --- |" ] @ rows @ [ "" ] |> String.concat "\n")
-
-/// レコードの列を機械読み出し用のJSON文字列へ直列化する。
-let toJson (document: Document) : string = JsonCodec.serialize document
-
-/// JSON文字列をDocumentへ読み戻す。toJsonの逆変換。
-/// 生成済みの呼称表のreference.jsonからwikiruへアクセスせずに呼称を読み出す用途で使う。
-let ofJson (json: string) : Document = JsonCodec.deserialize<Document> json

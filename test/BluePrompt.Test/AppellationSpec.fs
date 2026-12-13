@@ -2,9 +2,13 @@ module BluePrompt.Test.AppellationSpec
 
 open Falco.Markup
 open Xunit
+open BluePrompt
 open BluePrompt.Appellation
 open BluePrompt.Test
 open BluePrompt.Test.HtmlFixture
+
+/// 取得した時と同じ前処理を掛けて、HTML文字列をparseへ渡す。
+let private parseHtml = parseWikiru parse
 
 /// 呼称表のテーブルを見出し行付きで組み立てる。
 let private appellationTable (rows: XmlNode list) : XmlNode =
@@ -388,7 +392,7 @@ let ``JSONはcamelCaseのキーとnullのoptionで書かれて読み戻せる`` 
                   Club = None
                   CalleeNote = Some "補足" } ] }
 
-    let json = toJson document
+    let json = JsonCodec.serialize document
 
     Assert.Equal(
         """{
@@ -409,4 +413,4 @@ let ``JSONはcamelCaseのキーとnullのoptionで書かれて読み戻せる`` 
         json
     )
 
-    Assert.Equal(document, ofJson json)
+    Assert.Equal(document, JsonCodec.deserialize<Document> json)

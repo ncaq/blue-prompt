@@ -96,6 +96,53 @@ type Outline =
         Sections: Section list
     }
 
+/// 項目の部品の中身。
+let partContent (part: Part) : CellContent =
+    match part with
+    | Key content
+    | Value(_, content) -> content
+
+/// 項目の並びの全ての部品の中身をfで書き換える。
+let mapItemContents (f: CellContent -> CellContent) (groups: ItemGroup list) : ItemGroup list =
+    let mapPart part =
+        match part with
+        | Key content -> Key(f content)
+        | Value(label, content) -> Value(label, f content)
+
+    groups
+    |> List.map (fun group ->
+        { group with
+            Items = group.Items |> List.map (List.map mapPart) })
+
+/// 中に並びを持つ要素の、その並び。
+/// 入れ子を辿る関数はこれを通して残りを`_`で受けるので、ここでは葉のケースも並べる。
+/// Inlineへケースを足すとここが不完全なマッチで止まり、入れ子を持つかどうかを決め忘れない。
+[<return: Struct>]
+let (|Container|_|) (inlineNode: Inline) : Inline list voption =
+    match inlineNode with
+    | Strong content
+    | Emphasis content
+    | Strikethrough content
+    | Link(_, content) -> ValueSome content
+    | Text _
+    | Ruby _
+    | Image _
+    | FootnoteReference _
+    | LineBreak -> ValueNone
+
+/// 中に並びを持つ要素の、その並びをfで書き換える。葉のケースも並べる理由はContainerと同じ。
+let mapContainer (f: Inline list -> Inline list) (inlineNode: Inline) : Inline =
+    match inlineNode with
+    | Strong content -> Strong(f content)
+    | Emphasis content -> Emphasis(f content)
+    | Strikethrough content -> Strikethrough(f content)
+    | Link(target, content) -> Link(target, f content)
+    | Text _
+    | Ruby _
+    | Image _
+    | FootnoteReference _
+    | LineBreak -> inlineNode
+
 /// 並びの中の文字を繋ぐ。画像と脚注の参照は文字を持たない。
 /// ふりがなは、表示される並びのとおり括弧に入れて後ろへ添える。
 let rec plainText (inlines: Inline list) : string =
@@ -103,15 +150,14 @@ let rec plainText (inlines: Inline list) : string =
     |> List.map (fun inlineNode ->
         match inlineNode with
         | Text text -> text
-        | Strong content
-        | Emphasis content
-        | Strikethrough content
-        | Link(_, content) -> plainText content
+        | Container content -> plainText content
         | Ruby(text, reading) -> $"%s{text}(%s{reading})"
-        | Image _
-        | FootnoteReference _ -> ""
-        | LineBreak -> "\n")
+        | LineBreak -> "\n"
+        | _ -> "")
     |> String.concat ""
+
+/// 並びの中の文字を繋いで、前後の空白を落とす。見出しや表の欄名と比べる時に使う。
+let trimmedText (inlines: Inline list) : string = (plainText inlines).Trim()
 
 /// 並びのどこかに画像があるか。
 let rec hasImage (inlines: Inline list) : bool =
@@ -119,14 +165,8 @@ let rec hasImage (inlines: Inline list) : bool =
     |> List.exists (fun inlineNode ->
         match inlineNode with
         | Image _ -> true
-        | Strong content
-        | Emphasis content
-        | Strikethrough content
-        | Link(_, content) -> hasImage content
-        | Text _
-        | Ruby _
-        | FootnoteReference _
-        | LineBreak -> false)
+        | Container content -> hasImage content
+        | _ -> false)
 
 /// 文字も画像も持たない並びか。
 /// 画像は文字を持たないが、立ち絵や素材のアイコンのように画像だけで値になるため中身として数える。
@@ -182,19 +222,7 @@ let rec mapInlines (f: Inline list -> Inline list) (blocks: Block list) : Block 
                             { cell with
                                 Content = mapInlines f cell.Content })
                     ) }
-        | Items groups ->
-            groups
-            |> List.map (fun group ->
-                { group with
-                    Items =
-                        group.Items
-                        |> List.map (
-                            List.map (fun part ->
-                                match part with
-                                | Key cellContent -> Key(content cellContent)
-                                | Value(label, cellContent) -> Value(label, content cellContent))
-                        ) })
-            |> Items
+        | Items groups -> Items(mapItemContents content groups)
         | CodeBlock _
         | Verbatim _
         | ThematicBreak -> block)
@@ -247,14 +275,8 @@ let rec footnoteReferences (inlines: Inline list) : string list =
     |> List.collect (fun inlineNode ->
         match inlineNode with
         | FootnoteReference label -> [ label ]
-        | Strong content
-        | Emphasis content
-        | Strikethrough content
-        | Link(_, content) -> footnoteReferences content
-        | Text _
-        | Ruby _
-        | Image _
-        | LineBreak -> [])
+        | Container content -> footnoteReferences content
+        | _ -> [])
 
 /// ブロックの並びが持つ全ての並び。mapInlinesが書き換えるのと同じ範囲を辿る。
 let rec private allInlines (blocks: Block list) : Inline list list =
@@ -276,13 +298,7 @@ let rec private allInlines (blocks: Block list) : Inline list list =
         | Items groups ->
             groups
             |> List.collect (fun group ->
-                group.Items
-                |> List.collect (
-                    List.collect (fun part ->
-                        match part with
-                        | Key cellContent
-                        | Value(_, cellContent) -> content cellContent)
-                ))
+                group.Items |> List.collect (List.collect (partContent >> content)))
         | CodeBlock _
         | Verbatim _
         | ThematicBreak -> [])
@@ -310,14 +326,7 @@ let rec private renameInlineFootnotes
     |> List.map (fun inlineNode ->
         match inlineNode with
         | FootnoteReference label -> FootnoteReference(rename label)
-        | Strong content -> Strong(renameInlineFootnotes rename content)
-        | Emphasis content -> Emphasis(renameInlineFootnotes rename content)
-        | Strikethrough content -> Strikethrough(renameInlineFootnotes rename content)
-        | Link(target, content) -> Link(target, renameInlineFootnotes rename content)
-        | Text _
-        | Ruby _
-        | Image _
-        | LineBreak -> inlineNode)
+        | _ -> mapContainer (renameInlineFootnotes rename) inlineNode)
 
 /// 記事の脚注のラベルを、参照と定義を揃えてrenameで付け替える。
 /// 別々に読んだ記事を1つへ繋ぐ時に、ラベルが重ならないようにするために使う。

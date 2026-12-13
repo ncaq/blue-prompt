@@ -35,8 +35,6 @@ type Snapshot =
 let directoryVariable = "BLUE_PROMPT_DANBOORU_SNAPSHOT"
 
 /// スナップショットを置くディレクトリ。
-/// 環境変数で指していればそこを、無ければXDG Base Directoryのキャッシュの下を使う。
-/// 取り直せば得られるものなので、wikiruのスナップショットと同じくリポジトリへは置かない。
 let defaultDirectory () : IAbsoluteDirectoryPath =
     Cache.directory directoryVariable "danbooru"
 
@@ -46,10 +44,7 @@ let path (directory: IAbsoluteDirectoryPath) (name: string) : IAbsoluteFilePath 
 
 /// スナップショットを書き出す。
 let write (directory: IAbsoluteDirectoryPath) (name: string) (snapshot: Snapshot) : Task<unit> =
-    task {
-        directory.Create()
-        do! File.WriteAllTextAsync((path directory name).PathExport, JsonCodec.serialize snapshot)
-    }
+    Files.writeText (path directory name) (JsonCodec.serialize snapshot)
 
 /// スナップショットが無かった時の、探したファイル。
 exception SnapshotNotFound of file: IAbsoluteFilePath with
@@ -84,19 +79,17 @@ let refresh
     (progress: Target -> Snapshot -> unit)
     (targets: Target list)
     : Task<(Target * Snapshot) list> =
-    task {
-        let results = ResizeArray<Target * Snapshot>()
+    targets
+    |> Tasks.mapSequential
+        (fun target ->
+            task {
+                let! result = Danbooru.relatedTags client target.Query limit
 
-        for target in targets do
-            let! result = Danbooru.relatedTags client target.Query limit
+                let snapshot =
+                    { FetchedAt = DateTimeOffset.Now
+                      Result = result }
 
-            let snapshot =
-                { FetchedAt = DateTimeOffset.Now
-                  Result = result }
-
-            do! write directory target.Name snapshot
-            progress target snapshot
-            results.Add(target, snapshot)
-
-        return List.ofSeq results
-    }
+                do! write directory target.Name snapshot
+                return snapshot
+            })
+        progress

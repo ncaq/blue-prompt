@@ -33,10 +33,7 @@ let private linkPipeline =
 /// 参照先が空のリンクは何も指さないので含めない。
 let linkUrls (markdown: string) : string list =
     (Markdig.Markdown.Parse(markdown, linkPipeline)).Descendants<LinkInline>()
-    |> Seq.choose (fun link ->
-        match link.Url with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty url -> Some url)
+    |> Seq.choose (fun link -> Str.tryNonEmpty link.Url)
     |> List.ofSeq
 
 /// インラインリンク(「[表示名](参照先)」)。参照先を返す。
@@ -96,9 +93,7 @@ let private headingMarker: Parse.TextParser<int> =
 let private tryHeading (line: string) : (int * string) option =
     Parse.tryPrefix (headingMarker .>> Parse.inlineSpaces1 .>>. Parse.restOfLine) line
     |> Option.bind (fun struct (level, rest) ->
-        match rest.Trim() with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty text -> Some(level, text))
+        Str.tryNonEmpty (rest.Trim()) |> Option.map (fun text -> level, text))
 
 /// コードブロックのフェンス行の先頭。フェンスの文字の並びを返す。
 /// 字下げは3つまでで、それより深い行はフェンスではない。

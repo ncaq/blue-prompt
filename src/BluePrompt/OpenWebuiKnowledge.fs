@@ -60,10 +60,7 @@ let private toFileNameBase (stem: string) (headings: string list) : string =
         (Parse.replace (unsafeFileNameChars >>% "-") text).Trim '-'
 
     stem :: headings
-    |> List.choose (fun part ->
-        match sanitize part with
-        | Str.NullOrEmpty -> None
-        | Str.NonEmpty sanitized -> Some sanitized)
+    |> List.choose (sanitize >> Str.tryNonEmpty)
     |> String.concat "-"
 
 /// ファイル名の本体に許す最大のバイト数。

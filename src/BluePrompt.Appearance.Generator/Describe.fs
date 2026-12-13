@@ -54,23 +54,16 @@ let fileStem (model: string) : string =
         else
             '-')
 
-/// モデルが書いた文章を置くファイル。nameは対象の名前(Roster.slug)。
-let outputFile
+/// モデルごとの出力のファイル。nameは対象の名前(Roster.slug)。
+/// 文章は`.md`、それを作った時の記録は`.json`に置く。
+let private workFile
     (directory: IAbsoluteDirectoryPath)
     (name: string)
     (model: string)
+    (extension: string)
     : IAbsoluteFilePath =
     Portrait.workDirectory directory name
-    + Paths.parseRelativeFile $"%s{fileStem model}.md"
-
-/// 出力を作った時の記録を置くファイル。
-let recordFile
-    (directory: IAbsoluteDirectoryPath)
-    (name: string)
-    (model: string)
-    : IAbsoluteFilePath =
-    Portrait.workDirectory directory name
-    + Paths.parseRelativeFile $"%s{fileStem model}.json"
+    + Paths.parseRelativeFile $"%s{fileStem model}.%s{extension}"
 
 /// 入力の要約。モデルと指示と立ち絵のどれかが変わると、値が変わる。
 /// 出力が今の入力から作ったものかどうかを、作り直す前に見分けるために使う。
@@ -136,51 +129,43 @@ let describe
     (progress: string -> Outcome -> unit)
     (names: string list)
     : Task<(string * Outcome) list> =
-    task {
-        let results = ResizeArray()
-
-        for name in names do
-            let output = outputFile directory name model
-            let record = recordFile directory name model
+    let describeOne (name: string) : Task<Outcome> =
+        task {
+            let output = workFile directory name model "md"
+            let record = workFile directory name model "json"
             let! image = readPortrait directory name
             let current = digest model prompt image
             let! skip = upToDate output record current
 
-            let! outcome =
-                task {
-                    if skip then
-                        return Skipped
-                    else
-                        let! written =
-                            task {
-                                try
-                                    let! answer = write prompt image
-                                    return Ok answer
-                                with error ->
-                                    return Error error.Message
-                            }
+            if skip then
+                return Skipped
+            else
+                let! written =
+                    task {
+                        try
+                            let! answer = write prompt image
+                            return Ok answer
+                        with error ->
+                            return Error error.Message
+                    }
 
-                        match written with
-                        | Error reason -> return Failed reason
-                        | Ok(text, options) ->
-                            // 記録を後から書く。途中で止まった時に、古い文章へ新しい記録が付かないようにする。
-                            do! File.WriteAllTextAsync(output.PathExport, text + "\n")
+                match written with
+                | Error reason -> return Failed reason
+                | Ok(text, options) ->
+                    // 記録を後から書く。途中で止まった時に、古い文章へ新しい記録が付かないようにする。
+                    do! File.WriteAllTextAsync(output.PathExport, text + "\n")
 
-                            do!
-                                File.WriteAllTextAsync(
-                                    record.PathExport,
-                                    JsonCodec.serialize
-                                        { Model = model
-                                          Digest = current
-                                          DescribedAt = DateTimeOffset.Now
-                                          Options = Include options }
-                                )
+                    do!
+                        File.WriteAllTextAsync(
+                            record.PathExport,
+                            JsonCodec.serialize
+                                { Model = model
+                                  Digest = current
+                                  DescribedAt = DateTimeOffset.Now
+                                  Options = Include options }
+                        )
 
-                            return Described
-                }
+                    return Described
+        }
 
-            progress name outcome
-            results.Add(name, outcome)
-
-        return List.ofSeq results
-    }
+    Tasks.mapSequential describeOne progress names

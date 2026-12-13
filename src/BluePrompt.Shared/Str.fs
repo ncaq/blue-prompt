@@ -15,3 +15,7 @@ let (|NullOrEmpty|NonEmpty|) (value: string) =
         NullOrEmpty
     else
         NonEmpty value
+
+/// 空文字とnullをNoneにする。
+let tryNonEmpty (value: string) : string option =
+    if String.IsNullOrEmpty value then None else Some value

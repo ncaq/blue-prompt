@@ -7,6 +7,9 @@ open BluePrompt.School
 open BluePrompt.Test
 open BluePrompt.Test.HtmlFixture
 
+/// 取得した時と同じ前処理を掛けて、HTML文字列をparseへ渡す。
+let private parseHtml = parseWikiru parse
+
 /// 生徒1人分のカードの外枠を、ページと同じ1行1列のテーブルとして組み立てる。
 let private cardFrame (content: XmlNode list) : XmlNode =
     Elem.div

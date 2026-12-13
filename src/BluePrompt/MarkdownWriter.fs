@@ -194,10 +194,7 @@ and private blockLines (headingLevel: int option) (block: Block) : string list =
         [ String.replicate (min level maxHeadingLevel) "#" + " " + singleLine content ]
     | Paragraph content ->
         (inlineText content).Split '\n'
-        |> Array.choose (fun line ->
-            match escapeLineStart (line.Trim ' ') with
-            | Str.NullOrEmpty -> None
-            | Str.NonEmpty text -> Some text)
+        |> Array.choose (fun line -> Str.tryNonEmpty (escapeLineStart (line.Trim ' ')))
         |> Array.toList
     | BulletList items -> items |> List.collect (blocksLines None >> prefixLines "- ")
     | OrderedList items -> items |> List.collect (blocksLines None >> prefixLines "1. ")
@@ -235,12 +232,7 @@ and private blockLines (headingLevel: int option) (block: Block) : string list =
             let items =
                 group.Items
                 |> List.collect (fun parts ->
-                    let nested =
-                        parts
-                        |> List.collect (fun part ->
-                            match part with
-                            | Key content
-                            | Value(_, content) -> content.Blocks)
+                    let nested = parts |> List.collect (fun part -> (partContent part).Blocks)
 
                     prefixLines "- " (itemLine parts :: blocksLines None nested))
 

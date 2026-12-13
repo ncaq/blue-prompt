@@ -6,8 +6,17 @@
 /// 同じケース名が複数の型に現れるので、判別共用体は1つずつモジュールへ入れる。
 module BluePrompt.Appearance.Generator.Program
 
+open System.Threading.Tasks
 open Argu
 open BluePrompt
+
+/// 対象の名前のオプションの説明。後ろへ省略した時の動作を足す。
+[<Literal>]
+let private nameUsage = "対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。繰り返せる。"
+
+/// 頻度の下限のオプションの説明。
+[<Literal>]
+let private thresholdUsage = "読むタグの頻度の下限。0から1。省略すると0.4。"
 
 /// danbooruのスナップショットを更新するコマンドの引数。
 /// 名前を渡さなければ全ての生徒と衣装を取り直し、渡せばその対象だけを取り直す。
@@ -19,9 +28,7 @@ module Refresh =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Name _ ->
-                    "取り直す対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
-                    + "繰り返せる。省略すると全ての生徒と衣装を取り直す。"
+                | Name _ -> "取り直す" + nameUsage + "省略すると全ての生徒と衣装を取り直す。"
 
 /// 見た目の読み取りを集計するコマンドの引数。
 module Survey =
@@ -33,7 +40,7 @@ module Survey =
         interface IArgParserTemplate with
             member this.Usage =
                 match this with
-                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
+                | Threshold _ -> thresholdUsage
                 | Top _ -> "読めなかったタグと決められなかったタグを、上から何件出すか。省略すると100。"
 
 /// 見た目のソースを生成するコマンドの引数。
@@ -47,7 +54,7 @@ module Generate =
             member this.Usage =
                 match this with
                 | Root _ -> "生成物のプロジェクトの場所の基準にするリポジトリのルート。"
-                | Threshold _ -> "読むタグの頻度の下限。0から1。省略すると0.4。"
+                | Threshold _ -> thresholdUsage
 
 /// 立ち絵を取得するコマンドの引数。
 /// 名前を渡さなければ全ての生徒と衣装の立ち絵を取り、渡せばその対象だけを取る。
@@ -61,9 +68,7 @@ module PortraitArgs =
             member this.Usage =
                 match this with
                 | Root _ -> "生徒個別スキルのskill.jsonの場所の基準にするリポジトリのルート。"
-                | Name _ ->
-                    "立ち絵を取る対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
-                    + "繰り返せる。省略すると全ての生徒と衣装の立ち絵を取る。"
+                | Name _ -> "立ち絵を取る" + nameUsage + "省略すると全ての生徒と衣装の立ち絵を取る。"
 
 /// モデルに見た目を文章で書かせるコマンドの引数。
 /// 名前を渡さなければ全ての生徒と衣装を回し、渡せばその対象だけを回す。
@@ -80,9 +85,7 @@ module DescribeArgs =
                 match this with
                 | Root _ -> "指示のファイルの場所の基準にするリポジトリのルート。"
                 | Model _ -> "書かせるOllamaのモデルの名前。画像を読めるモデルを渡す。"
-                | Name _ ->
-                    "書かせる対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
-                    + "繰り返せる。省略すると全ての生徒と衣装を回す。"
+                | Name _ -> "書かせる" + nameUsage + "省略すると全ての生徒と衣装を回す。"
                 | Base_Url _ -> "OllamaのベースURL。省略するとhttp://localhost:11434。"
 
 // CliPrefixを型へ適用するとArguが用意するヘルプのフラグからも接頭辞が落ちるため、
@@ -124,21 +127,33 @@ let rec expandedUsage (parser: ArgumentParser) : string seq =
         yield! parser.GetSubCommandParsers() |> Seq.collect expandedUsage
     }
 
+/// コマンドの処理の終わりまで待つ。
+let private runSync (work: Task<'T>) : 'T = work.GetAwaiter().GetResult()
+
+/// 名前を渡されていればその対象だけを、渡されていなければ全てを選ぶ。
+/// 生徒の一覧に無い名前は、引数の誤りとして止める。
+let private selectByName
+    (sub: ParseResults<'Args>)
+    (names: string list)
+    (nameOf: 'T -> string)
+    (all: 'T list)
+    : 'T list =
+    match names with
+    | [] -> all
+    | names ->
+        names
+        |> List.map (fun name ->
+            match all |> List.tryFind (fun item -> nameOf item = name) with
+            | Some item -> item
+            | None -> sub.Raise $"%s{name}という名前の対象は生徒の一覧にありません。")
+
 /// danbooruから関連タグを取り直して、進み具合と、投稿が1件も無かった対象を表示する。
 /// 投稿が1件も無い対象は、生徒の一覧のスラッグから導いたタグの名前がdanbooruと食い違っている。
 /// 取得そのものは成功しているが、直すべき対応の漏れなので非0にする。
 let private runRefresh (sub: ParseResults<Refresh.Args>) : int =
-    let all = Target.targets Roster.students
-
     let targets =
-        match sub.GetResults Refresh.Name with
-        | [] -> all
-        | names ->
-            names
-            |> List.map (fun name ->
-                match all |> List.tryFind (fun target -> target.Name = name) with
-                | Some target -> target
-                | None -> sub.Raise $"%s{name}という名前の対象は生徒の一覧にありません。")
+        Target.targets Roster.students
+        |> selectByName sub (sub.GetResults Refresh.Name) _.Name
 
     use client =
         Danbooru.connect Danbooru.production (Danbooru.credentialFromEnvironment ())
@@ -147,9 +162,8 @@ let private runRefresh (sub: ParseResults<Refresh.Args>) : int =
         printfn $"%s{target.Name}: %d{snapshot.Result.PostCount}件 %s{target.Query}"
 
     let results =
-        (DanbooruSnapshot.refresh client (DanbooruSnapshot.defaultDirectory ()) progress targets)
-            .GetAwaiter()
-            .GetResult()
+        DanbooruSnapshot.refresh client (DanbooruSnapshot.defaultDirectory ()) progress targets
+        |> runSync
 
     match results |> List.filter (fun (_, snapshot) -> snapshot.Result.PostCount = 0) with
     | [] -> 0
@@ -199,8 +213,7 @@ let private runGenerate (sub: ParseResults<Generate.Args>) : int =
             do! Fmt.formatFiles written.Files
             return written
         })
-            .GetAwaiter()
-            .GetResult()
+        |> runSync
 
     printfn $"閾値: %.2f{threshold}"
     printfn $"書き出したソース: %d{written.Files.Length}件 %s{directory.PathDisplay}"
@@ -212,20 +225,11 @@ let private runGenerate (sub: ParseResults<Generate.Args>) : int =
 
 /// 立ち絵とちびキャラを取って、進み具合と、取った件数と飛ばした件数を表示する。
 let private runPortrait (sub: ParseResults<PortraitArgs.Args>) : int =
-    let all =
+    let targets =
         Portrait.targets
             (sub.PostProcessResult(PortraitArgs.Root, Paths.resolveDirectory))
             Roster.students
-
-    let targets =
-        match sub.GetResults PortraitArgs.Name with
-        | [] -> all
-        | names ->
-            names
-            |> List.map (fun name ->
-                match all |> List.tryFind (fun target -> target.Name = name) with
-                | Some target -> target
-                | None -> sub.Raise $"%s{name}という名前の対象は生徒の一覧にありません。")
+        |> selectByName sub (sub.GetResults PortraitArgs.Name) _.Name
 
     let directory = Portrait.defaultDirectory ()
 
@@ -239,8 +243,7 @@ let private runPortrait (sub: ParseResults<PortraitArgs.Args>) : int =
 
     use http = new System.Net.Http.HttpClient()
 
-    let results =
-        (Portrait.refresh http directory progress targets).GetAwaiter().GetResult()
+    let results = Portrait.refresh http directory progress targets |> runSync
 
     /// 画像の種類ごとの集計の1行。
     let summary (label: string) (select: Portrait.Outcomes -> Portrait.Outcome) : string =
@@ -275,18 +278,10 @@ let private runDescribe (sub: ParseResults<DescribeArgs.Args>) : int =
         sub.TryPostProcessResult(DescribeArgs.Base_Url, System.Uri)
         |> Option.defaultValue Ollama.defaultBaseUri
 
-    let all = Roster.students |> List.map Roster.slug
-
     let names =
-        match sub.GetResults DescribeArgs.Name with
-        | [] -> all
-        | names ->
-            names
-            |> List.map (fun name ->
-                if List.contains name all then
-                    name
-                else
-                    sub.Raise $"%s{name}という名前の対象は生徒の一覧にありません。")
+        Roster.students
+        |> List.map Roster.slug
+        |> selectByName sub (sub.GetResults DescribeArgs.Name) id
 
     let directory = Portrait.defaultDirectory ()
 
@@ -311,8 +306,7 @@ let private runDescribe (sub: ParseResults<DescribeArgs.Args>) : int =
                     progress
                     names
         })
-            .GetAwaiter()
-            .GetResult()
+        |> runSync
 
     /// 結果がその種類だった対象の数。
     let count (isKind: Describe.Outcome -> bool) : int =
@@ -333,12 +327,11 @@ let private runSurvey (sub: ParseResults<Survey.Args>) : int =
     let top = sub.GetResult(Survey.Top, defaultValue = defaultTop)
 
     let readings =
-        (Survey.readAll
+        Survey.readAll
             (DanbooruSnapshot.defaultDirectory ())
             threshold
-            (Target.targets Roster.students))
-            .GetAwaiter()
-            .GetResult()
+            (Target.targets Roster.students)
+        |> runSync
 
     printfn $"閾値: %.2f{threshold}"
 
@@ -384,17 +377,15 @@ let main argv =
         else
             eprintfn $"%s{e.Message}"
             1
-    // danbooruの認証情報と取得とスナップショットの失敗は、理由と次にすることがメッセージに載っている。
-    | Danbooru.CredentialNotFound _ as e -> reportMessage e
-    | Danbooru.UserIdMalformed _ as e -> reportMessage e
-    | Danbooru.RequestError _ as e -> reportMessage e
-    | DanbooruSnapshot.SnapshotNotFound _ as e -> reportMessage e
-    | Source.ModuleNameConflict _ as e -> reportMessage e
-    // 立ち絵の取得の失敗も、どの対象の何が無いのかがメッセージに載っている。
-    | Portrait.SkillJsonNotFound _ as e -> reportMessage e
-    | Portrait.PortraitNotFound _ as e -> reportMessage e
-    | Portrait.PortraitFormatUnsupported _ as e -> reportMessage e
-    | Portrait.RequestError _ as e -> reportMessage e
-    // 立ち絵が無くてモデルに書かせられない時も、足りないものと次にすることがメッセージに載っている。
+    // 以下の失敗は、どの対象の何が無いのかと次にすることがメッセージに載っている。
     // Ollamaへの要求の失敗はDescribe.describeが見た目ごとの結果にするので、ここへは届かない。
+    | Danbooru.CredentialNotFound _
+    | Danbooru.UserIdMalformed _
+    | Danbooru.RequestError _
+    | DanbooruSnapshot.SnapshotNotFound _
+    | Source.ModuleNameConflict _
+    | Portrait.SkillJsonNotFound _
+    | Portrait.PortraitNotFound _
+    | Portrait.PortraitFormatUnsupported _
+    | Portrait.RequestError _
     | Describe.PortraitMissing _ as e -> reportMessage e

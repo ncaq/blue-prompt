@@ -30,23 +30,20 @@ type Part =
     /// 列を持つ行の連なり。結合セルは展開済み。
     | Rows of GridCell array list
 
+/// 文字を持つマスか。
+let hasText (cell: GridCell) : bool = not (String.IsNullOrEmpty cell.Text)
+
 /// 文字も画像も入れ子も持たないマスか。
 let isBlankCell (cell: GridCell) : bool =
-    String.IsNullOrEmpty cell.Text
-    && not cell.HasImage
-    && List.isEmpty cell.Content.Blocks
+    not (hasText cell) && not cell.HasImage && List.isEmpty cell.Content.Blocks
 
 /// 中身からマスを作る。
 let private cellOf (isHeader: bool) (content: CellContent) : GridCell =
     { IsHeader = isHeader
       Content = content
-      Text = (plainText content.Inlines).Trim()
+      Text = trimmedText content.Inlines
       HasImage = hasImage content.Inlines
       IsContinuation = false }
-
-/// 中身を持たないマス。
-let private emptyCell (isHeader: bool) : GridCell =
-    cellOf isHeader { Inlines = []; Blocks = [] }
 
 /// 改行の境界をどう繋ぐか決める。
 /// 前が句読点や開き括弧などで終わるか、後が区切り記号や閉じ括弧などで始まるなら、
@@ -66,8 +63,9 @@ let private joinSeparator (previousText: string) (nextText: string) : string opt
 /// 見出しセルは文ではなくラベルで、改行は表示幅の都合の折り返しでしかないので、区切りを挟まず詰める。
 /// それ以外は、境界の前後の要素の文字を見て、詰めるか読点で繋ぐ。
 /// 画像は文字を持たないので、画像との境界は読点で繋がる。
-let joinLines (isHeader: bool) (lines: Inline list list) : Inline list =
+let private joinLines (isHeader: bool) (lines: Inline list list) : Inline list =
     match lines with
+    | _ when isHeader -> List.concat lines
     | [] -> []
     | first :: rest ->
         rest
@@ -75,20 +73,17 @@ let joinLines (isHeader: bool) (lines: Inline list list) : Inline list =
             (fun joined next ->
                 let previousText =
                     match List.tryLast joined with
-                    | Some last -> (plainText [ last ]).Trim()
+                    | Some last -> trimmedText [ last ]
                     | None -> ""
 
                 let nextText =
                     match next with
-                    | head :: _ -> (plainText [ head ]).Trim()
+                    | head :: _ -> trimmedText [ head ]
                     | [] -> ""
 
-                if isHeader then
-                    joined @ next
-                else
-                    match joinSeparator previousText nextText with
-                    | None -> joined @ next
-                    | Some separator -> joined @ Text separator :: next)
+                match joinSeparator previousText nextText with
+                | None -> joined @ next
+                | Some separator -> joined @ Text separator :: next)
             first
 
 /// セルの中身を、1行へ繋いだ文字と入れ子のブロックへ分ける。
@@ -166,54 +161,47 @@ let private expand (budget: int64) (rows: Cell list list) : GridCell array list 
         if budget < estimatedEntries then
             cells, 0L
         else
-            let grid = Array.init rows.Length (fun _ -> ResizeArray<GridCell voption>())
+            /// 結合セルの(i, j)番目の複製。
+            let copy (origin: GridCell) (i: int) (j: int) : GridCell =
+                let entry =
+                    if i = 0 && j = 0 then
+                        origin
+                    else
+                        let inlines = if j = 0 && hasText origin then [ Text origin.Text ] else []
 
-            let setEntry
-                (rowEntries: ResizeArray<GridCell voption>)
-                (index: int)
-                (entry: GridCell)
-                =
-                while rowEntries.Count <= index do
-                    rowEntries.Add ValueNone
+                        cellOf origin.IsHeader { Inlines = inlines; Blocks = [] }
 
-                rowEntries[index] <- ValueSome entry
+                { entry with IsContinuation = 0 < i }
 
-            rows
-            |> Array.iteri (fun rowIndex row ->
-                let rowEntries = grid[rowIndex]
-                let mutable columnIndex = 0
-
+            /// 1行のセルを、上の行からの縦の結合で埋まった位置を飛ばしながら左から置く。
+            let placeRow (placed: Map<int * int, GridCell>) (rowIndex: int, row: Cell array) =
                 row
-                |> Array.iteri (fun cellIndex cell ->
-                    while columnIndex < rowEntries.Count && rowEntries[columnIndex].IsSome do
-                        columnIndex <- columnIndex + 1
+                |> Array.indexed
+                |> Array.fold
+                    (fun (placed: Map<int * int, GridCell>, start) (cellIndex, cell) ->
+                        let column =
+                            Seq.initInfinite ((+) start)
+                            |> Seq.find (fun column -> not (placed.ContainsKey(rowIndex, column)))
 
-                    let origin = cells[rowIndex][cellIndex]
-                    let rowSpan, columnSpan = cellSpans rows.Length rowIndex cell
+                        let rowSpan, columnSpan = cellSpans rows.Length rowIndex cell
+                        let origin = cells[rowIndex][cellIndex]
 
-                    for i in 0 .. rowSpan - 1 do
-                        for j in 0 .. columnSpan - 1 do
-                            let entry =
-                                if i = 0 && j = 0 then
-                                    origin
-                                elif j = 0 && not (String.IsNullOrEmpty origin.Text) then
-                                    cellOf
-                                        origin.IsHeader
-                                        { Inlines = [ Text origin.Text ]
-                                          Blocks = [] }
-                                else
-                                    emptyCell origin.IsHeader
+                        Seq.allPairs [ 0 .. rowSpan - 1 ] [ 0 .. columnSpan - 1 ]
+                        |> Seq.fold
+                            (fun placed (i, j) ->
+                                Map.add (rowIndex + i, column + j) (copy origin i j) placed)
+                            placed,
+                        column + columnSpan)
+                    (placed, 0)
+                |> fst
 
-                            setEntry
-                                grid[rowIndex + i]
-                                (columnIndex + j)
-                                { entry with IsContinuation = 0 < i }
-
-                    columnIndex <- columnIndex + columnSpan))
-
-            grid
-            |> Array.map (fun rowEntries ->
-                rowEntries |> Seq.choose ValueOption.toOption |> Seq.toArray),
+            // Mapのキーは行、列の順に並ぶので、行ごとに分ければ列の順に並んだ行になる。
+            rows
+            |> Array.indexed
+            |> Array.fold placeRow Map.empty
+            |> Map.toArray
+            |> Array.groupBy (fst >> fst)
+            |> Array.map (snd >> Array.map snd),
             estimatedEntries
 
     grid |> Array.filter (Array.forall isBlankCell >> not) |> Array.toList, consumed
@@ -234,13 +222,10 @@ let private expand (budget: int64) (rows: Cell list list) : GridCell array list 
 /// 文字が同じことでは確かめない。
 /// 対象が1人だけのボーナスの表は、その1人の行と合計の行の数値が全て同じになる。
 let private foldImageRows (rows: GridCell array list) : GridCell array list =
-    let isImageOnly (cell: GridCell) : bool =
-        cell.HasImage && String.IsNullOrEmpty cell.Text
+    let isImageOnly (cell: GridCell) : bool = cell.HasImage && not (hasText cell)
 
     let isTextOnly (cell: GridCell) : bool =
-        not cell.HasImage
-        && not (String.IsNullOrEmpty cell.Text)
-        && List.isEmpty cell.Content.Blocks
+        not cell.HasImage && hasText cell && List.isEmpty cell.Content.Blocks
 
     let isPair (upper: GridCell, lower: GridCell) : bool =
         isImageOnly upper && isTextOnly lower && not lower.IsContinuation
@@ -251,9 +236,7 @@ let private foldImageRows (rows: GridCell array list) : GridCell array list =
         if
             upper.Length = lower.Length
             && Array.exists isPair columns
-            && lower
-               |> Array.exists (fun cell ->
-                   cell.IsContinuation && not (String.IsNullOrEmpty cell.Text))
+            && lower |> Array.exists (fun cell -> cell.IsContinuation && hasText cell)
             && columns
                |> Array.forall (fun (upperCell, lowerCell) ->
                    isPair (upperCell, lowerCell)

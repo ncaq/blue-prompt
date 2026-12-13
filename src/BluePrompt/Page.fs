@@ -128,32 +128,14 @@ type Settings =
 [<Literal>]
 let snapshotDirectoryVariable = "BLUE_PROMPT_WIKIRU_SNAPSHOT"
 
-/// スナップショットを置くディレクトリ。
-/// 環境変数で指していればそこを、無ければXDG Base Directoryのキャッシュの下を使う。
-/// スナップショットはwikiruのHTMLの原文なので、リポジトリへは置かない。
-/// 公開リポジトリでwikiの原文を配ることになり、事実だけを扱う方針とぶつかるため。
-/// 相対パスはコマンドライン引数と同じくカレントディレクトリを基準にする。
-let private snapshotDirectory () : IAbsoluteDirectoryPath =
-    match Environment.GetEnvironmentVariable snapshotDirectoryVariable with
-    | Str.NonEmpty directory -> Paths.resolveDirectory directory
-    | Str.NullOrEmpty ->
-        let cacheHome =
-            match Environment.GetEnvironmentVariable "XDG_CACHE_HOME" with
-            | Str.NonEmpty directory -> Paths.resolveDirectory directory
-            | Str.NullOrEmpty ->
-                Paths.resolveDirectory (
-                    Environment.GetFolderPath Environment.SpecialFolder.UserProfile
-                )
-                + Paths.parseRelativeDirectory ".cache"
-
-        cacheHome + Paths.parseRelativeDirectory "blue-prompt/wikiru"
-
 /// 既定の取得と読み出しのしかた。
 /// 環境変数を読むのはここだけにして、
 /// テストがプロセス全体の環境を書き換えずにスナップショットの置き場所を選べるようにする。
+/// スナップショットはwikiruのHTMLの原文なので、リポジトリへは置かずキャッシュの下に置く。
+/// 公開リポジトリでwikiの原文を配ることになり、事実だけを扱う方針とぶつかるため。
 let defaultSettings () : Settings =
     { RetryDelays = defaultRetryDelays
-      Snapshot = snapshotDirectory () }
+      Snapshot = Cache.directory snapshotDirectoryVariable "wikiru" }
 
 /// 取得に使う共有の設定。
 /// スキーム制限は二段で成り立っている。
