@@ -521,28 +521,22 @@
           # 開発時の解析はDebugのままにして、生成の実行だけを速くするためにコマンドを分ける。
           # dotnet runは呼び出し元のディレクトリで起動するので、
           # 引数の相対パスはこのコマンドを呼んだ場所が基準になる。
-          blue-prompt-dev = pkgs.writeShellApplication {
-            name = "blue-prompt";
-            runtimeInputs = [ pkgs.git ];
-            # コマンド置換を引数へ直接書くとset -eが効かないため、
-            # リポジトリの外で呼ばれた時にその場で止まるよう変数へ受ける。
-            text = ''
-              root=$(git rev-parse --show-toplevel)
-              exec dotnet run --configuration Release --project "$root/src/BluePrompt" -- "$@"
-            '';
-          };
-
-          # 見た目の生成器を手元のソースから実行するコマンド。
-          # 本体とは別の実行ファイルで、生成した見た目のソースがコンパイルできない時でも起動できる。
-          blue-prompt-appearance-dev = pkgs.writeShellApplication {
-            name = "blue-prompt-appearance";
-            runtimeInputs = [ pkgs.git ];
-            text = ''
-              root=$(git rev-parse --show-toplevel)
-              exec dotnet run --configuration Release \
-                --project "$root/src/BluePrompt.Appearance.Generator" -- "$@"
-            '';
-          };
+          devCommand =
+            name: project:
+            pkgs.writeShellApplication {
+              inherit name;
+              runtimeInputs = [ pkgs.git ];
+              # コマンド置換を引数へ直接書くとset -eが効かないため、
+              # リポジトリの外で呼ばれた時にその場で止まるよう変数へ受ける。
+              text = ''
+                root=$(git rev-parse --show-toplevel)
+                exec dotnet run --configuration Release --project "$root/src/${project}" -- "$@"
+              '';
+            };
+          blue-prompt-dev = devCommand "blue-prompt" "BluePrompt";
+          # 見た目の生成器は本体とは別の実行ファイルで、
+          # 生成した見た目のソースがコンパイルできない時でも起動できる。
+          blue-prompt-appearance-dev = devCommand "blue-prompt-appearance" "BluePrompt.Appearance.Generator";
         in
         {
           treefmt.config = {
