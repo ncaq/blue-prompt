@@ -680,9 +680,8 @@ let unplayableSkillMarkdown
 /// 補足は生成の入力なので、配布するスキルのディレクトリではなくinput/に置いてある。
 /// 置かれていないか、スキルのディレクトリがplugins/の階層の形でなければNone。
 /// ページより先に読むので、補足が壊れていればページを読む前に止まる。
-let private readSupplement
-    (skillDirectory: IAbsoluteDirectoryPath)
-    : Task<Frontmatter.Supplement option> =
+/// 書き出しの全体はwikiruのスナップショットを読むので、補足を見付ける部分だけを確かめられるように公開する。
+let readSupplement (skillDirectory: IAbsoluteDirectoryPath) : Task<Frontmatter.Supplement option> =
     task {
         match
             SkillFile.inputSkillDirectory skillDirectory

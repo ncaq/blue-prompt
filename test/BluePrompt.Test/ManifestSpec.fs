@@ -124,43 +124,6 @@ let ``role-playスキルの入力は出力先からinput/へ写した場所と�
         Assert.Equal(Some(root + skill.Input), SkillFile.inputSkillDirectory (root + skill.Output))
 
 [<Fact>]
-let ``スキルのディレクトリからinput/の同じ階層のディレクトリを導く`` () =
-    // 補足は引数で渡させずにこの対応で見付けるので、個別のコマンドで付け忘れて黙って落ちることが無い。
-    let root = DirectoryPath.GetTemp()
-
-    let inputDirectory =
-        SkillFile.inputSkillDirectory (
-            root
-            + Paths.parseRelativeDirectory "plugins/jp-wikiru-bluearchive/skills/costume-akira"
-        )
-
-    Assert.Equal(
-        Some(
-            root
-            + Paths.parseRelativeDirectory "input/jp-wikiru-bluearchive/skills/costume-akira"
-        ),
-        inputDirectory
-    )
-
-[<Fact>]
-let ``plugins/の階層の形ではないディレクトリからはinput/を導かない`` () =
-    let root = DirectoryPath.GetTemp()
-
-    Assert.Equal(
-        None,
-        SkillFile.inputSkillDirectory (
-            root + Paths.parseRelativeDirectory "other/role-play/skills/yuuka"
-        )
-    )
-
-    Assert.Equal(
-        None,
-        SkillFile.inputSkillDirectory (
-            root + Paths.parseRelativeDirectory "plugins/role-play/yuuka"
-        )
-    )
-
-[<Fact>]
 let ``生徒個別スキルとプレイアブルではない登場人物のスキルの名前は出力先のディレクトリの名前`` () =
     let names =
         Manifest.costumeSkillNames
