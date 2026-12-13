@@ -208,12 +208,14 @@ let private leadingGroups (blocks: Block list) : ItemGroup list * Block list =
 
 /// 注記として持つブロック。見出しや表が残っていれば、読み残しなので読まない。
 let private notes (blocks: Block list) : Block list =
-    blocks
-    |> List.iter (fun block ->
+    let isUnread (block: Block) =
         match block with
         | Heading _
-        | Items _ -> fail "注記の中に見出しか表があります"
-        | _ -> ())
+        | Items _ -> true
+        | _ -> false
+
+    if List.exists isUnread blocks then
+        fail "注記の中に見出しか表があります"
 
     blocks
 

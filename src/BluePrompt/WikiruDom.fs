@@ -17,7 +17,9 @@ let private collapsibleSelector = ".rgn-container"
 
 /// どの経路でも本文として扱わないノイズのセレクタ。
 /// 全ての組がこの値を含むことで、セレクタの追加が片方だけに伝わって取りこぼしへ戻ることを防ぐ。
-let private commonNoise =
+/// キャラ呼称表と学校別キャラクター一覧とキャラクター一覧のパースは、
+/// リンクのhrefや脚注アンカーや表の結合をDOMのまま読むため、これだけを除く。
+let structuredNoise: string list =
     [
       // 広告。
       ".sticky-ads"
@@ -38,11 +40,6 @@ let private commonNoise =
       "input"
       "label" ]
 
-/// DOMからレコードへ直接読むページ用の組。
-/// キャラ呼称表と学校別キャラクター一覧とキャラクター一覧のパースは、
-/// リンクのhrefや脚注アンカーや表の結合をDOMのまま読むため、ノイズだけを除く。
-let structuredNoise: string list = commonNoise
-
 /// 記事を記事の木へ解釈する時の組。
 let articleNoise: string list =
     [
@@ -59,7 +56,7 @@ let articleNoise: string list =
       // includeプラグインが差し込むinclude元ページへのリンク。
       // リンクを外した後にページ名だけの行が残り、直前の表の一部と誤読される。
       ".permalink" ]
-    @ commonNoise
+    @ structuredNoise
 
 /// 生徒個別ページ用の組。
 /// 生徒ページでは絆ランクボーナスや絆ストーリー一覧やボイスといった本文が
