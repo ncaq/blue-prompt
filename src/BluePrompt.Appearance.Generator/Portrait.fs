@@ -75,14 +75,8 @@ let rec private firstImage (inlines: Inline list) : Uri option =
     |> List.tryPick (fun inlineNode ->
         match inlineNode with
         | Image(_, source) -> Some source
-        | Strong content
-        | Emphasis content
-        | Strikethrough content
-        | Link(_, content) -> firstImage content
-        | Text _
-        | Ruby _
-        | FootnoteReference _
-        | LineBreak -> None)
+        | Container content -> firstImage content
+        | _ -> None)
 
 /// 基本情報の節の見出し。
 [<Literal>]

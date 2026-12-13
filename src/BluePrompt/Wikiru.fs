@@ -145,14 +145,7 @@ let rec private tidyLinks (host: string) (inlines: Inline list) : Inline list =
                 | [ Image(_, source) ] when source = target -> content
                 | _ when isBlank content -> [ Link(target, [ Text target.AbsoluteUri ]) ]
                 | _ -> [ Link(target, content) ]
-        | Strong content -> [ Strong(tidyLinks host content) ]
-        | Emphasis content -> [ Emphasis(tidyLinks host content) ]
-        | Strikethrough content -> [ Strikethrough(tidyLinks host content) ]
-        | Text _
-        | Ruby _
-        | Image _
-        | FootnoteReference _
-        | LineBreak -> [ inlineNode ])
+        | _ -> [ mapContainer (tidyLinks host) inlineNode ])
 
 /// ノイズを除いたDOMから、記事を記事の木として読む。
 /// 本文(#body)をブロックとして、脚注(#note)を脚注の定義として読み、
@@ -479,10 +472,7 @@ let fullName (article: Article) : string option =
         |> List.map (fun inlineNode ->
             match inlineNode with
             | Ruby(text, _) -> text
-            | Strong content
-            | Emphasis content
-            | Strikethrough content
-            | Link(_, content) -> baseText content
+            | Container content -> baseText content
             | _ -> plainText [ inlineNode ])
         |> String.concat ""
 

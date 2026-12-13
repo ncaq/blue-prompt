@@ -96,6 +96,25 @@ type Outline =
         Sections: Section list
     }
 
+/// 中に並びを持つ要素の、その並び。
+[<return: Struct>]
+let (|Container|_|) (inlineNode: Inline) : Inline list voption =
+    match inlineNode with
+    | Strong content
+    | Emphasis content
+    | Strikethrough content
+    | Link(_, content) -> ValueSome content
+    | _ -> ValueNone
+
+/// 中に並びを持つ要素の、その並びをfで書き換える。
+let mapContainer (f: Inline list -> Inline list) (inlineNode: Inline) : Inline =
+    match inlineNode with
+    | Strong content -> Strong(f content)
+    | Emphasis content -> Emphasis(f content)
+    | Strikethrough content -> Strikethrough(f content)
+    | Link(target, content) -> Link(target, f content)
+    | _ -> inlineNode
+
 /// 並びの中の文字を繋ぐ。画像と脚注の参照は文字を持たない。
 /// ふりがなは、表示される並びのとおり括弧に入れて後ろへ添える。
 let rec plainText (inlines: Inline list) : string =
@@ -103,14 +122,10 @@ let rec plainText (inlines: Inline list) : string =
     |> List.map (fun inlineNode ->
         match inlineNode with
         | Text text -> text
-        | Strong content
-        | Emphasis content
-        | Strikethrough content
-        | Link(_, content) -> plainText content
+        | Container content -> plainText content
         | Ruby(text, reading) -> $"%s{text}(%s{reading})"
-        | Image _
-        | FootnoteReference _ -> ""
-        | LineBreak -> "\n")
+        | LineBreak -> "\n"
+        | _ -> "")
     |> String.concat ""
 
 /// 並びのどこかに画像があるか。
@@ -119,14 +134,8 @@ let rec hasImage (inlines: Inline list) : bool =
     |> List.exists (fun inlineNode ->
         match inlineNode with
         | Image _ -> true
-        | Strong content
-        | Emphasis content
-        | Strikethrough content
-        | Link(_, content) -> hasImage content
-        | Text _
-        | Ruby _
-        | FootnoteReference _
-        | LineBreak -> false)
+        | Container content -> hasImage content
+        | _ -> false)
 
 /// 文字も画像も持たない並びか。
 /// 画像は文字を持たないが、立ち絵や素材のアイコンのように画像だけで値になるため中身として数える。
@@ -247,14 +256,8 @@ let rec footnoteReferences (inlines: Inline list) : string list =
     |> List.collect (fun inlineNode ->
         match inlineNode with
         | FootnoteReference label -> [ label ]
-        | Strong content
-        | Emphasis content
-        | Strikethrough content
-        | Link(_, content) -> footnoteReferences content
-        | Text _
-        | Ruby _
-        | Image _
-        | LineBreak -> [])
+        | Container content -> footnoteReferences content
+        | _ -> [])
 
 /// ブロックの並びが持つ全ての並び。mapInlinesが書き換えるのと同じ範囲を辿る。
 let rec private allInlines (blocks: Block list) : Inline list list =
@@ -310,14 +313,7 @@ let rec private renameInlineFootnotes
     |> List.map (fun inlineNode ->
         match inlineNode with
         | FootnoteReference label -> FootnoteReference(rename label)
-        | Strong content -> Strong(renameInlineFootnotes rename content)
-        | Emphasis content -> Emphasis(renameInlineFootnotes rename content)
-        | Strikethrough content -> Strikethrough(renameInlineFootnotes rename content)
-        | Link(target, content) -> Link(target, renameInlineFootnotes rename content)
-        | Text _
-        | Ruby _
-        | Image _
-        | LineBreak -> inlineNode)
+        | _ -> mapContainer (renameInlineFootnotes rename) inlineNode)
 
 /// 記事の脚注のラベルを、参照と定義を揃えてrenameで付け替える。
 /// 別々に読んだ記事を1つへ繋ぐ時に、ラベルが重ならないようにするために使う。
