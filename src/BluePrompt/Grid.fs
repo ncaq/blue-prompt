@@ -44,10 +44,6 @@ let private cellOf (isHeader: bool) (content: CellContent) : GridCell =
       HasImage = hasImage content.Inlines
       IsContinuation = false }
 
-/// 中身を持たないマス。
-let private emptyCell (isHeader: bool) : GridCell =
-    cellOf isHeader { Inlines = []; Blocks = [] }
-
 /// 改行の境界をどう繋ぐか決める。
 /// 前が句読点や開き括弧などで終わるか、後が区切り記号や閉じ括弧などで始まるなら、
 /// そのまま詰めても読めるのでNoneを返す。どちらでもなければ挟む読点を返す。
@@ -166,54 +162,51 @@ let private expand (budget: int64) (rows: Cell list list) : GridCell array list 
         if budget < estimatedEntries then
             cells, 0L
         else
-            let grid = Array.init rows.Length (fun _ -> ResizeArray<GridCell voption>())
+            /// 結合セルの(i, j)番目の複製。
+            let copy (origin: GridCell) (i: int) (j: int) : GridCell =
+                let entry =
+                    if i = 0 && j = 0 then
+                        origin
+                    else
+                        let inlines =
+                            if j = 0 && not (String.IsNullOrEmpty origin.Text) then
+                                [ Text origin.Text ]
+                            else
+                                []
 
-            let setEntry
-                (rowEntries: ResizeArray<GridCell voption>)
-                (index: int)
-                (entry: GridCell)
-                =
-                while rowEntries.Count <= index do
-                    rowEntries.Add ValueNone
+                        cellOf origin.IsHeader { Inlines = inlines; Blocks = [] }
 
-                rowEntries[index] <- ValueSome entry
+                { entry with IsContinuation = 0 < i }
 
-            rows
-            |> Array.iteri (fun rowIndex row ->
-                let rowEntries = grid[rowIndex]
-                let mutable columnIndex = 0
-
+            /// 1行のセルを、上の行からの縦の結合で埋まった位置を飛ばしながら左から置く。
+            let placeRow (placed: Map<int * int, GridCell>) (rowIndex: int, row: Cell array) =
                 row
-                |> Array.iteri (fun cellIndex cell ->
-                    while columnIndex < rowEntries.Count && rowEntries[columnIndex].IsSome do
-                        columnIndex <- columnIndex + 1
+                |> Array.indexed
+                |> Array.fold
+                    (fun (placed: Map<int * int, GridCell>, start) (cellIndex, cell) ->
+                        let column =
+                            Seq.initInfinite ((+) start)
+                            |> Seq.find (fun column -> not (placed.ContainsKey(rowIndex, column)))
 
-                    let origin = cells[rowIndex][cellIndex]
-                    let rowSpan, columnSpan = cellSpans rows.Length rowIndex cell
+                        let rowSpan, columnSpan = cellSpans rows.Length rowIndex cell
+                        let origin = cells[rowIndex][cellIndex]
 
-                    for i in 0 .. rowSpan - 1 do
-                        for j in 0 .. columnSpan - 1 do
-                            let entry =
-                                if i = 0 && j = 0 then
-                                    origin
-                                elif j = 0 && not (String.IsNullOrEmpty origin.Text) then
-                                    cellOf
-                                        origin.IsHeader
-                                        { Inlines = [ Text origin.Text ]
-                                          Blocks = [] }
-                                else
-                                    emptyCell origin.IsHeader
+                        Seq.allPairs [ 0 .. rowSpan - 1 ] [ 0 .. columnSpan - 1 ]
+                        |> Seq.fold
+                            (fun placed (i, j) ->
+                                Map.add (rowIndex + i, column + j) (copy origin i j) placed)
+                            placed,
+                        column + columnSpan)
+                    (placed, 0)
+                |> fst
 
-                            setEntry
-                                grid[rowIndex + i]
-                                (columnIndex + j)
-                                { entry with IsContinuation = 0 < i }
-
-                    columnIndex <- columnIndex + columnSpan))
-
-            grid
-            |> Array.map (fun rowEntries ->
-                rowEntries |> Seq.choose ValueOption.toOption |> Seq.toArray),
+            // Mapのキーは行、列の順に並ぶので、行ごとに分ければ列の順に並んだ行になる。
+            rows
+            |> Array.indexed
+            |> Array.fold placeRow Map.empty
+            |> Map.toArray
+            |> Array.groupBy (fst >> fst)
+            |> Array.map (snd >> Array.map snd),
             estimatedEntries
 
     grid |> Array.filter (Array.forall isBlankCell >> not) |> Array.toList, consumed
