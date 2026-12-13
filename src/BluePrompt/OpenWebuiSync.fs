@@ -442,8 +442,6 @@ let summaryLine (summary: Summary) : string =
     |> fun body -> $"同期完了: %s{body}"
 
 /// Knowledgeコレクションを先頭から順に同期して、名前からidへの対応と、書き込んだコレクションの数を組み立てる。
-/// 採番されたidは次のコレクションの同期へ持ち越す状態なので、畳み込みの状態として持ち回る。
-/// 状態を`Task`にして各段が前の段を待つことで、畳み込みのまま逐次に同期する。
 /// 書き込んだ数はコレクションの単位で数える。
 /// 作成したコレクションへのファイルの追加を、別の変更として二重に数えないため。
 let private syncKnowledgeCollections
@@ -453,10 +451,9 @@ let private syncKnowledgeCollections
     (knowledge: DesiredKnowledge list)
     : Task<Map<string, string> * int> =
     knowledge
-    |> List.fold
-        (fun (previous: Task<Map<string, string> * int>) desired ->
+    |> Tasks.foldSequential
+        (fun (ids, changed) desired ->
             task {
-                let! ids, changed = previous
                 let existing = Map.tryFind desired.Form.Name existingByName
                 let! id, collectionChanged = syncKnowledge client url existing desired
 
@@ -464,7 +461,18 @@ let private syncKnowledgeCollections
                     Map.add desired.Form.Name id ids,
                     changed + (if collectionChanged then 1 else 0)
             })
-        (Task.FromResult(Map.empty, 0))
+        (Map.empty, 0)
+
+/// keyが重なる要素があればSyncErrorで止める。
+let private ensureUnique
+    (key: 'T -> string)
+    (describe: string -> 'T list -> string)
+    (items: 'T list)
+    : unit =
+    items
+    |> List.groupBy key
+    |> List.tryFind (fun (_, group) -> 1 < List.length group)
+    |> Option.iter (fun (duplicated, group) -> raise (SyncError(describe duplicated group)))
 
 /// Modelのmeta.knowledgeへ、同期したコレクションのidを埋める。
 /// 生成の時点ではインスタンスが採番するidが分からないため、
@@ -600,22 +608,15 @@ let sync (options: Options) : Task<unit> =
 
         // 読み取りは起動待ちより前に済ませて、
         // ファイルが無い時に接続の待ち時間を費やしてから失敗しないようにする。
-        let! configuredApiKey =
-            task {
-                match options.ApiKeyFile with
-                | Some path ->
-                    let! apiKey = File.ReadAllTextAsync path.PathExport
-                    return Some(apiKey.Trim())
-                | None -> return None
-            }
+        let readText (path: IAbsoluteFilePath) = File.ReadAllTextAsync path.PathExport
+
+        let! configuredApiKey = options.ApiKeyFile |> Tasks.traverseOption readText
+        let configuredApiKey = configuredApiKey |> Option.map _.Trim()
 
         // 生成物のbase_model_idはnullなので、指定があれば流し込む。
         let withBaseModelId (form: OpenWebui.ModelForm) =
-            match options.BaseModelId with
-            | Some _ ->
-                { form with
-                    BaseModelId = options.BaseModelId }
-            | None -> form
+            { form with
+                BaseModelId = Option.orElse form.BaseModelId options.BaseModelId }
 
         let! loadedForms =
             options.ModelsDirectory.GetChildFiles "*.json"
@@ -634,33 +635,23 @@ let sync (options: Options) : Task<unit> =
             | Some directory -> readKnowledgeDirectory directory
             | None -> []
 
-        let! ragTemplate =
-            task {
-                match options.RagTemplateFile with
-                | Some path ->
-                    let! template = File.ReadAllTextAsync path.PathExport
-                    return Some template
-                | None -> return None
-            }
+        let! ragTemplate = options.RagTemplateFile |> Tasks.traverseOption readText
 
         // idが重複すると同じModelへ交互に上書きする後勝ちになり、
         // どのスキルが反映されたのか分からなくなるため、同期の前に検出して止める。
-        for id, group in List.groupBy (fun (_, form: OpenWebui.ModelForm) -> form.Id) forms do
-            if 1 < List.length group then
-                let fileNames =
-                    group
-                    |> List.map (fun (path: IAbsoluteFilePath, _) -> path.Name)
-                    |> String.concat ", "
+        forms
+        |> ensureUnique (fun (_, form: OpenWebui.ModelForm) -> form.Id) (fun id group ->
+            let fileNames =
+                group
+                |> List.map (fun (path: IAbsoluteFilePath, _) -> path.Name)
+                |> String.concat ", "
 
-                raise (SyncError $"Modelのidが重複しています: %s{id} (%s{fileNames})")
+            $"Modelのidが重複しています: %s{id} (%s{fileNames})")
 
         // Knowledgeも名前で引き当てて同期するため、
         // 重複していると同じコレクションへ交互に書き込むことになる。
-        let knowledgeName (item: DesiredKnowledge) = item.Form.Name
-
-        for name, group in List.groupBy knowledgeName knowledge do
-            if 1 < List.length group then
-                raise (SyncError $"Knowledgeコレクションの名前が重複しています: %s{name}")
+        knowledge
+        |> ensureUnique _.Form.Name (fun name _ -> $"Knowledgeコレクションの名前が重複しています: %s{name}")
 
         do! waitForHealth client options.Url
 
@@ -675,13 +666,7 @@ let sync (options: Options) : Task<unit> =
         client.DefaultRequestHeaders.Authorization <- AuthenticationHeaderValue("Bearer", token)
 
         let! ragTemplateUpdated =
-            task {
-                match ragTemplate with
-                | Some template ->
-                    let! updated = syncRagTemplate client options.Url template
-                    return Some updated
-                | None -> return None
-            }
+            ragTemplate |> Tasks.traverseOption (syncRagTemplate client options.Url)
 
         // Modelの紐付けにはコレクションのidが要るため、Knowledgeを先に同期する。
         // 一覧はコレクションごとに取り直さず1度だけ取る。
@@ -702,13 +687,17 @@ let sync (options: Options) : Task<unit> =
         let! knowledgeIds, changedKnowledge =
             syncKnowledgeCollections client options.Url existingByName knowledge
 
-        let mutable changedModels = 0
+        let! changedModels =
+            forms
+            |> Tasks.foldSequential
+                (fun count (_, desired) ->
+                    task {
+                        let! changed =
+                            syncModel client options (resolveKnowledge knowledgeIds desired)
 
-        for _, desired in forms do
-            let! changed = syncModel client options (resolveKnowledge knowledgeIds desired)
-
-            if changed then
-                changedModels <- changedModels + 1
+                        return if changed then count + 1 else count
+                    })
+                0
 
         stdout.WriteLine(
             summaryLine

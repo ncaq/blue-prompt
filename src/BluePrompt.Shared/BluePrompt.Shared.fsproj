@@ -18,6 +18,7 @@
   <ItemGroup>
     <Compile Include="Str.fs" />
     <Compile Include="Lists.fs" />
+    <Compile Include="Tasks.fs" />
     <Compile Include="Paths.fs" />
     <Compile Include="Fmt.fs" />
     <Compile Include="JsonCodec.fs" />
