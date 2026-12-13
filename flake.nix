@@ -653,17 +653,13 @@
                 ${lib.concatMapStrings (pluginPath: ''
                   test -f ${pluginPath}/.claude-plugin/plugin.json
                 '') pluginPathList}
-                # OpenCode側: どのプラグインのスキルもプラグイン名をprefixにした展開名で置かれている。
-                test -f ${opencodeSkillsFile.source}/role-play-kotori/SKILL.md
-                test -f ${opencodeSkillsFile.source}/jp-wikiru-bluearchive-costume-kotori/SKILL.md
-                # OpenCode側: 全スキルでディレクトリ名とフロントマターのnameが一致している。
+                # OpenCode側: 全スキルが展開名のディレクトリに置かれ、フロントマターのnameも展開名になっている。
                 # OpenCodeはフロントマターのnameでスキルを登録するため、
-                # 全てのスキルでnameの書き換えが効いたことを、
-                # スキルが増えても検証が追随する形でまとめて確かめる。
+                # 全てのスキルでnameの書き換えが効いたことを確かめる。
                 ${lib.concatMapStrings (skillPath: ''
                   sed -n '1,/^---$/p' ${skillPath}/SKILL.md | grep -qx "name: $(basename ${skillPath})"
                 '') opencodeSkillDirs}
-                # 生成の入力が、どちらへも混ざっていない。
+                # 配布しないファイルが、どちらへも混ざっていない。
                 ${
                   let
                     assertClean = path: ''
