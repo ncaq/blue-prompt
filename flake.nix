@@ -449,6 +449,16 @@
           # Knowledgeコレクションの定義一式として生成する。
           open-webui-knowledge = openWebuiDefinitions "knowledge" "";
 
+          # MetaのMuseのカスタムスキルの形式へ変換した全てのスキル。
+          # 空の$outへ書き出すので、古いスキルを消す同期はここでは何もしない。
+          # MuseのVMにNixが入るまでは、VMでリポジトリからmuse skillsを直接実行して配置する。
+          muse-skills = pkgs.runCommand "muse-skills-${marketplace.metadata.version}" { } ''
+            # dotnetランタイムがユーザプロファイルへ書き込もうとするため、
+            # サンドボックス内でも書けるHOMEを用意する。
+            export HOME="$TMPDIR"
+            ${lib.getExe blue-prompt} muse skills --plugins ${./plugins} --output $out
+          '';
+
           # role-playスキルの本文はテンプレートとcharacter.mdからの生成物で、
           # 生成し直すのを忘れたままコミットしても今まで誰も気付けなかった。
           # 生成し直して差分が出ないことを確かめる。
@@ -587,6 +597,7 @@
           checks = {
             package-blue-prompt = blue-prompt;
             package-claude-ai-skill = claude-ai-skill;
+            package-muse-skills = muse-skills;
             package-open-webui-model = open-webui-model;
             package-open-webui-knowledge = open-webui-knowledge;
             inherit roleplay-generated;
@@ -744,6 +755,7 @@
             inherit
               blue-prompt
               claude-ai-skill
+              muse-skills
               open-webui-knowledge
               open-webui-model
               update-deps

@@ -5,7 +5,8 @@ open Argu
 open Singulink.IO
 
 // サブコマンドは外部との接点で分ける。
-// wikiruから取り込むものはwikiru、リポジトリ内で完結するものはroleplay、Open WebUI向けはopen-webuiの下に置く。
+// wikiruから取り込むものはwikiru、リポジトリ内で完結するものはroleplay、
+// Open WebUI向けはopen-webui、Muse向けはmuseの下に置く。
 // 並びは取り込みから送り出しへの流れの順で、各グループの中は辞書順、確認用だけを末尾へ置く。
 // ケースの並びがそのままArguのヘルプの並びになる。
 //
@@ -132,6 +133,19 @@ module Sync =
                 | Knowledge _ -> "open-webui knowledgeの生成物のディレクトリ。与えるとKnowledgeも同期して紐付ける。"
                 | Rag_Template_File _ -> "同期するRAGプロンプトテンプレートのファイル。"
 
+/// プラグインの一式を読んで、1つの書き出し先へまとめて書き出すコマンドの引数。
+module PluginsOutput =
+    [<Struct>]
+    type Args =
+        | [<ExactlyOnce>] Plugins of directory: string
+        | [<ExactlyOnce>] Output of directory: string
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Plugins _ -> "プラグインのディレクトリを並べたplugins/のディレクトリ。"
+                | Output _ -> "書き出し先のディレクトリ。"
+
 // CliPrefixを型へ適用するとArguが用意するヘルプのフラグからも接頭辞が落ちるため、
 // サブコマンドの階層でも`--help`が通るように明示する。
 module WikiruCommand =
@@ -193,12 +207,24 @@ module OpenWebuiCommand =
                 | Model _ -> "SKILL.mdの本文をシステムプロンプトへ焼き込んだModelFormのJSONを書き出す。"
                 | Sync _ -> "生成したModelとKnowledgeをインスタンスへ同期する。差分が無ければ書き込まない。"
 
+module MuseCommand =
+    [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
+    type Args =
+        | Skills of ParseResults<PluginsOutput.Args>
+
+        interface IArgParserTemplate with
+            member this.Usage =
+                match this with
+                | Skills _ ->
+                    "全てのスキルをMuseのカスタムスキルの形式へ変換して書き出し先へ同期する。" + "書き出さなかったblue_prompt_で始まるディレクトリは消す。"
+
 module RootCommand =
     [<CliPrefix(CliPrefix.None); HelpFlags("--help", "-h", "help")>]
     type Args =
         | Wikiru of ParseResults<WikiruCommand.Args>
         | Roleplay of ParseResults<RolePlayCommand.Args>
         | Open_Webui of ParseResults<OpenWebuiCommand.Args>
+        | Muse of ParseResults<MuseCommand.Args>
 
         interface IArgParserTemplate with
             member this.Usage =
@@ -206,6 +232,7 @@ module RootCommand =
                 | Wikiru _ -> "wikiruのページのスナップショットを更新し、そこから生成物を書き出す。"
                 | Roleplay _ -> "リポジトリ内の生成物だけでrole-playスキルの本文を組み立てる。"
                 | Open_Webui _ -> "Open WebUI向けの定義を生成してインスタンスへ同期する。"
+                | Muse _ -> "MetaのMuse向けのカスタムスキルを生成する。"
 
 /// サブコマンドの階層を全て展開した使い方。
 /// この規模なら階層を辿らせるより、どんなコマンドがあるのか一度に見せるほうが分かりやすい。
@@ -342,6 +369,15 @@ let private runOpenWebui (args: ParseResults<OpenWebuiCommand.Args>) : int =
     | OpenWebuiCommand.Model sub -> writeEach Paths.resolveFile OpenWebui.writeModel sub
     | OpenWebuiCommand.Sync sub -> run (OpenWebuiSync.sync (syncOptions sub))
 
+let private runMuse (args: ParseResults<MuseCommand.Args>) : int =
+    match args.GetSubCommand() with
+    | MuseCommand.Skills sub ->
+        run (
+            Muse.write
+                (sub.PostProcessResult(PluginsOutput.Plugins, Paths.resolveDirectory))
+                (sub.PostProcessResult(PluginsOutput.Output, Paths.resolveDirectory))
+        )
+
 [<EntryPoint>]
 let main argv =
     // 既定のExceptionExiterのまま例外で受けて、終了コードを自分で決める。
@@ -368,6 +404,7 @@ let main argv =
             | RootCommand.Wikiru args -> runWikiru args
             | RootCommand.Roleplay args -> runRolePlay args
             | RootCommand.Open_Webui args -> runOpenWebui args
+            | RootCommand.Muse args -> runMuse args
     with
     | :? ArguParseException as e ->
         // ヘルプの要求は求めた通りの結果なので、標準出力へ出して正常終了にする。
@@ -377,6 +414,8 @@ let main argv =
         else
             fail e.Message
     | OpenWebuiSync.SyncError message -> fail message
+    | SkillFile.SkillFormatError(path, message) -> fail $"%s{path.PathDisplay}: %s{message}"
+    | Muse.NameCollision names -> fail $"""Museのスキルの名前が重なっています: %s{String.concat ", " names}"""
     // スナップショットの取得と読み出しの失敗は、どのページなのかと次にすることが理由に載っている。
     | Page.FetchError _
     | Page.SnapshotNotFound _

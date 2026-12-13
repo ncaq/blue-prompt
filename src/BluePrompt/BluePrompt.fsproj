@@ -22,10 +22,12 @@
     <Compile Include="CostumeWriter.fs" />
     <Compile Include="Page.fs" />
     <Compile Include="Wikiru.fs" />
+    <Compile Include="SkillReference.fs" />
     <Compile Include="OpenWebuiJson.fs" />
     <Compile Include="OpenWebui.fs" />
     <Compile Include="OpenWebuiKnowledge.fs" />
     <Compile Include="OpenWebuiSync.fs" />
+    <Compile Include="Muse.fs" />
     <Compile Include="RolePlay.fs" />
     <Compile Include="Target.fs" />
     <Compile Include="Manifest.fs" />
