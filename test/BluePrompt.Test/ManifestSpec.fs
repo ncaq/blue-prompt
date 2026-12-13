@@ -114,15 +114,41 @@ let ``生成の入力は配布するplugins/ではなくinput/から読む`` () 
     Assert.Equal("input/role-play/skills/yuuka/", yuuka.Input.PathDisplay)
     Assert.Equal("plugins/role-play/skills/yuuka/", yuuka.Output.PathDisplay)
 
-    let akira =
-        Manifest.wikiruTargets
-        |> List.pick (function
-            | Target.UnplayableSkill("アキラ", _, supplement) -> supplement
-            | _ -> None)
+[<Fact>]
+let ``スキルのディレクトリからinput/の同じ階層のディレクトリを導く`` () =
+    // 補足は引数で渡させずにこの対応で見付けるので、個別のコマンドで付け忘れて黙って落ちることが無い。
+    let root = DirectoryPath.GetTemp()
+
+    let inputDirectory =
+        SkillFile.inputSkillDirectory (
+            root
+            + Paths.parseRelativeDirectory "plugins/jp-wikiru-bluearchive/skills/costume-akira"
+        )
 
     Assert.Equal(
-        "input/jp-wikiru-bluearchive/skills/costume-akira/supplement.md",
-        akira.PathDisplay
+        Some(
+            root
+            + Paths.parseRelativeDirectory "input/jp-wikiru-bluearchive/skills/costume-akira"
+        ),
+        inputDirectory
+    )
+
+[<Fact>]
+let ``plugins/の階層の形ではないディレクトリからはinput/を導かない`` () =
+    let root = DirectoryPath.GetTemp()
+
+    Assert.Equal(
+        None,
+        SkillFile.inputSkillDirectory (
+            root + Paths.parseRelativeDirectory "other/role-play/skills/yuuka"
+        )
+    )
+
+    Assert.Equal(
+        None,
+        SkillFile.inputSkillDirectory (
+            root + Paths.parseRelativeDirectory "plugins/role-play/yuuka"
+        )
     )
 
 [<Fact>]
@@ -131,13 +157,11 @@ let ``生徒個別スキルとプレイアブルではない登場人物のス�
         Manifest.costumeSkillNames
             [ Target.StudentSkill(
                   "ユウカ",
-                  Paths.parseRelativeFile "plugins/skills/costume-yuuka/SKILL.md",
-                  None
+                  Paths.parseRelativeFile "plugins/skills/costume-yuuka/SKILL.md"
               )
               Target.UnplayableSkill(
                   "ユメ",
-                  Paths.parseRelativeFile "plugins/skills/costume-yume/SKILL.md",
-                  None
+                  Paths.parseRelativeFile "plugins/skills/costume-yume/SKILL.md"
               )
               Target.Knowledge("ページ", Paths.parseRelativeFile "plugins/skills/other/reference.md") ]
 

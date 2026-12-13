@@ -24,6 +24,31 @@ let skill: IRelativeFilePath = Paths.parseRelativeFile "SKILL.md"
 /// 本文を生成するための入力で、フロントマターと本文を持つ。
 let character: IRelativeFilePath = Paths.parseRelativeFile "character.md"
 
+/// 配布するスキルのディレクトリから、その生成の入力を置くディレクトリを導く。
+/// `<root>/plugins/<plugin>/skills/<skill>/`を`<root>/input/<plugin>/skills/<skill>/`へ写す。
+/// 補足のように置かないことが多い入力を、引数で渡させずに出力先から見付けるために使う。
+/// 引数で渡させると、手で打つ個別のコマンドで付け忘れた時に、補足が黙って落ちるからである。
+/// 階層がこの形でなければNoneを返す。
+let inputSkillDirectory (skillDirectory: IAbsoluteDirectoryPath) : IAbsoluteDirectoryPath option =
+    let parent (directory: IAbsoluteDirectoryPath) = Option.ofObj directory.ParentDirectory
+
+    match parent skillDirectory with
+    | Some skills when skills.Name = "skills" ->
+        match parent skills with
+        | Some plugin ->
+            match parent plugin with
+            | Some plugins when plugins.Name = "plugins" ->
+                parent plugins
+                |> Option.map (fun root ->
+                    root
+                    + Paths.parseRelativeDirectory "input"
+                    + Paths.parseRelativeDirectory plugin.Name
+                    + Paths.parseRelativeDirectory "skills"
+                    + Paths.parseRelativeDirectory skillDirectory.Name)
+            | _ -> None
+        | None -> None
+    | _ -> None
+
 /// 生徒個別スキルとプレイアブルではない登場人物のスキルへ、手で書き足す補足。
 /// wikiruのページからは作れない別名と使う時の注意を書く、生成の入力で、置かなくてもよい。
 let supplement: IRelativeFilePath = Paths.parseRelativeFile "supplement.md"

@@ -33,13 +33,6 @@ let private inputDirectory: IRelativeDirectoryPath =
 let private rolePlayInputDirectory: IRelativeDirectoryPath =
     inputDirectory + Paths.parseRelativeDirectory "role-play"
 
-/// ナレッジのスキルへ手で書き足す補足のパス。置かれていないスキルが大半で、無ければ補足無しになる。
-let private knowledgeSupplement (skillName: string) : IRelativeFilePath =
-    inputDirectory
-    + Paths.parseRelativeDirectory "jp-wikiru-bluearchive/skills"
-    + Paths.parseRelativeDirectory skillName
-    + SkillFile.supplement
-
 /// キャラ呼称表の生成物。role-playスキルの生成も読むため、パスを共有する。
 let private appellationJson: IRelativeFilePath =
     knowledgeSkillDirectory "appellation" + Paths.parseRelativeFile "reference.json"
@@ -154,19 +147,12 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
       ) ]
     @ (students
        |> List.map (fun student ->
-           Target.StudentSkill(
-               student.Page,
-               studentSkillDirectory student + SkillFile.skill,
-               Some(knowledgeSupplement (studentSkillName student))
-           )))
+           Target.StudentSkill(student.Page, studentSkillDirectory student + SkillFile.skill)))
     @ (unplayables
        |> List.map (fun unplayable ->
-           let skillName = unplayableSkillName unplayable
-
            Target.UnplayableSkill(
                unplayable.Page,
-               knowledgeSkillDirectory skillName + SkillFile.skill,
-               Some(knowledgeSupplement skillName)
+               knowledgeSkillDirectory (unplayableSkillName unplayable) + SkillFile.skill
            )))
 
 /// テンプレートから本文を生成するrole-playスキル。パスはリポジトリのルートからの相対。

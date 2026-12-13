@@ -20,11 +20,8 @@ type WikiruTarget<'File> =
     | Appellation of page: string * markdownOutput: 'File * jsonOutput: 'File
     | Knowledge of page: string * output: 'File
     | School of page: string * markdownOutput: 'File * jsonOutput: 'File
-    /// supplementは手で書き足す補足のsupplement.mdのパス。
-    /// 生成の入力は配布するplugins/ではなくinput/に置くので、出力先とは別に受け取る。
-    /// ファイルが無ければ補足無しとして扱い、Noneなら探しもしない。
-    | StudentSkill of page: string * output: 'File * supplement: 'File option
-    | UnplayableSkill of page: string * output: 'File * supplement: 'File option
+    | StudentSkill of page: string * output: 'File
+    | UnplayableSkill of page: string * output: 'File
 
 /// テンプレートから本文を生成するrole-playスキル。
 /// パスの種類を型引数に取る理由はWikiruTargetと同じ。
@@ -71,10 +68,8 @@ let resolveWikiru
     | Knowledge(page, output) -> Knowledge(page, resolve output)
     | School(page, markdownOutput, jsonOutput) ->
         School(page, resolve markdownOutput, resolve jsonOutput)
-    | StudentSkill(page, output, supplement) ->
-        StudentSkill(page, resolve output, Option.map resolve supplement)
-    | UnplayableSkill(page, output, supplement) ->
-        UnplayableSkill(page, resolve output, Option.map resolve supplement)
+    | StudentSkill(page, output) -> StudentSkill(page, resolve output)
+    | UnplayableSkill(page, output) -> UnplayableSkill(page, resolve output)
 
 /// スキルのパスをルートからの相対として解決する。挙動はresolveWikiruと同じ。
 let resolveRolePlay
@@ -108,9 +103,8 @@ let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePa
         Wikiru.writeAppellation page markdownOutput jsonOutput
     | Knowledge(page, output) -> Wikiru.writeKnowledge page output
     | School(page, markdownOutput, jsonOutput) -> Wikiru.writeSchool page markdownOutput jsonOutput
-    | StudentSkill(page, output, supplement) -> Wikiru.writeStudentSkill page supplement output
-    | UnplayableSkill(page, output, supplement) ->
-        Wikiru.writeUnplayableSkill page supplement output
+    | StudentSkill(page, output) -> Wikiru.writeStudentSkill page output
+    | UnplayableSkill(page, output) -> Wikiru.writeUnplayableSkill page output
 
 /// スキルの本文を併置された生成物から書き出し、書いたパスを返す。整形は掛けない。
 let writeRolePlay

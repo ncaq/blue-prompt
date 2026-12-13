@@ -75,22 +75,6 @@ module PageOutput =
                 | Page _ -> "読むwikiruのページ名。"
                 | Output _ -> "書き出すファイルのパス。"
 
-/// 生徒個別スキルとプレイアブルではない登場人物のスキルのように、
-/// wikiruのページ名と出力先に加えて、手で書き足す補足を取れるコマンドの引数。
-module PageOutputSupplement =
-    [<Struct>]
-    type Args =
-        | [<ExactlyOnce>] Page of name: string
-        | [<ExactlyOnce>] Output of path: string
-        | [<Unique>] Supplement of path: string
-
-        interface IArgParserTemplate with
-            member this.Usage =
-                match this with
-                | Page _ -> "読むwikiruのページ名。"
-                | Output _ -> "書き出すSKILL.mdのパス。"
-                | Supplement _ -> "手で書き足す補足のsupplement.mdのパス。省略するか、ファイルが無ければ補足を足さない。"
-
 /// キャラ呼称表や学校別一覧のように、
 /// 構造化したテーブルから参照用と機械読み出し用の2つを書き出すコマンドの引数。
 module MarkdownJsonOutput =
@@ -175,8 +159,8 @@ module WikiruCommand =
         | Appellation of ParseResults<MarkdownJsonOutput.Args>
         | Knowledge of ParseResults<PageOutput.Args>
         | School of ParseResults<MarkdownJsonOutput.Args>
-        | Student_Skill of ParseResults<PageOutputSupplement.Args>
-        | Unplayable_Skill of ParseResults<PageOutputSupplement.Args>
+        | Student_Skill of ParseResults<PageOutput.Args>
+        | Unplayable_Skill of ParseResults<PageOutput.Args>
         // 引数を取らないため、明示しないとサブコマンドではなくスイッチとして扱われる。
         | [<SubCommand>] Check_Manifest
         | Article of ParseResults<PageOutput.Args>
@@ -289,12 +273,6 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     let pageOutput (sub: ParseResults<PageOutput.Args>) =
         sub.GetResult PageOutput.Page, sub.PostProcessResult(PageOutput.Output, Paths.resolveFile)
 
-    /// wikiruのページ名と出力先と補足のパスを取るコマンドの共通の取り出し。
-    let pageOutputSupplement (sub: ParseResults<PageOutputSupplement.Args>) =
-        sub.GetResult PageOutputSupplement.Page,
-        sub.PostProcessResult(PageOutputSupplement.Output, Paths.resolveFile),
-        sub.TryPostProcessResult(PageOutputSupplement.Supplement, Paths.resolveFile)
-
     /// wikiruのページ名とMarkdownとJSONの出力先を取るコマンドの共通の取り出し。
     let markdownJsonOutput (sub: ParseResults<MarkdownJsonOutput.Args>) =
         sub.GetResult MarkdownJsonOutput.Page,
@@ -313,9 +291,8 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     | WikiruCommand.Appellation sub -> create (Target.Appellation(markdownJsonOutput sub))
     | WikiruCommand.Knowledge sub -> create (Target.Knowledge(pageOutput sub))
     | WikiruCommand.School sub -> create (Target.School(markdownJsonOutput sub))
-    | WikiruCommand.Student_Skill sub -> create (Target.StudentSkill(pageOutputSupplement sub))
-    | WikiruCommand.Unplayable_Skill sub ->
-        create (Target.UnplayableSkill(pageOutputSupplement sub))
+    | WikiruCommand.Student_Skill sub -> create (Target.StudentSkill(pageOutput sub))
+    | WikiruCommand.Unplayable_Skill sub -> create (Target.UnplayableSkill(pageOutput sub))
     | WikiruCommand.Check_Manifest -> runCheckManifest ()
     | WikiruCommand.Article sub -> run (pageOutput sub ||> Wikiru.writeArticleJson)
     | WikiruCommand.Costume sub -> run (pageOutput sub ||> Wikiru.writeCostumeJson)

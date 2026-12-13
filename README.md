@@ -787,15 +787,11 @@ blue-prompt wikiru student-skill --page '<生徒のページ名>' --output <SKIL
 blue-prompt wikiru unplayable-skill --page '<ページ名>' --output <SKILL.mdの出力パス>
 ```
 
-どちらも手で書き足す補足を`--supplement`で渡せます。
-補足は`input/jp-wikiru-bluearchive/skills/<スキル名>/supplement.md`に置いています。
-渡さないか、ファイルが無ければ補足は足されません。
-
-```console
-blue-prompt wikiru unplayable-skill --page 'アキラ' \
-  --output plugins/jp-wikiru-bluearchive/skills/costume-akira/SKILL.md \
-  --supplement input/jp-wikiru-bluearchive/skills/costume-akira/supplement.md
-```
+どちらも手で書き足す補足を、
+出力先の`plugins/`の階層を`input/`へ写した場所から自動で読みます。
+`plugins/jp-wikiru-bluearchive/skills/costume-akira/SKILL.md`へ書き出すなら、
+`input/jp-wikiru-bluearchive/skills/costume-akira/supplement.md`です。
+ファイルが無ければ補足は足されません。
 
 role-playスキルの本文は、
 `input/role-play/SKILL.template.md`へ生徒ごとに決まる値を差し込んで以下で生成します。
