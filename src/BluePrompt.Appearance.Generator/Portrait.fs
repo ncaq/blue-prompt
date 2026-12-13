@@ -23,7 +23,6 @@ open BluePrompt.Article
 let directoryVariable = "BLUE_PROMPT_APPEARANCE_WORK"
 
 /// 作業ディレクトリを置くディレクトリ。
-/// 環境変数で指していればそこを、無ければXDG Base Directoryのキャッシュの下を使う。
 let defaultDirectory () : IAbsoluteDirectoryPath =
     Cache.directory directoryVariable "appearance"
 

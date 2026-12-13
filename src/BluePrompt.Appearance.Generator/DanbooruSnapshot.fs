@@ -35,8 +35,6 @@ type Snapshot =
 let directoryVariable = "BLUE_PROMPT_DANBOORU_SNAPSHOT"
 
 /// スナップショットを置くディレクトリ。
-/// 環境変数で指していればそこを、無ければXDG Base Directoryのキャッシュの下を使う。
-/// 取り直せば得られるものなので、wikiruのスナップショットと同じくリポジトリへは置かない。
 let defaultDirectory () : IAbsoluteDirectoryPath =
     Cache.directory directoryVariable "danbooru"
 

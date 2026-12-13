@@ -1,14 +1,13 @@
-/// 生成器がリポジトリの外へ置くデータの場所。
-/// 取り直せば得られるものは、wikiruのスナップショットと同じくリポジトリへは置かず、
-/// XDG Base Directoryのキャッシュの下に置く。
-module BluePrompt.Appearance.Generator.Cache
+/// リポジトリの外へ置くデータの場所。
+/// 取り直せば得られるものはリポジトリへは置かず、XDG Base Directoryのキャッシュの下に置く。
+module BluePrompt.Cache
 
 open System
 open Singulink.IO
-open BluePrompt
 
 /// データを置くディレクトリ。
 /// variableの環境変数で指していればそこを、無ければキャッシュの下の`blue-prompt/<name>`を使う。
+/// 相対パスはコマンドライン引数と同じくカレントディレクトリを基準にする。
 let directory (variable: string) (name: string) : IAbsoluteDirectoryPath =
     match Environment.GetEnvironmentVariable variable with
     | Str.NonEmpty directory -> Paths.resolveDirectory directory
