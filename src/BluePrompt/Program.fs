@@ -4,38 +4,21 @@ open System.Threading.Tasks
 open Argu
 open Singulink.IO
 
-// サブコマンドは外部システムとの接点で階層へ分ける。
-// wikiruから取り込むものはwikiru、
-// 外部と話さずリポジトリ内で完結するものはroleplay、
-// Open WebUI向けの生成と同期はopen-webuiにぶら下がる。
-// 並び順はこの取り込みから送り出しへの流れの順で、
-// 各グループの中は辞書順、生成物を作らない確認用だけを末尾へ置く。
-// 判別共用体のケースの並びがそのままヘルプの並びになるため、順序の定義はここだけにある。
-// ヘルプはArguが各ケースのUsageから組み立てるので、
-// サブコマンドを足す時もケースを足すだけで、手書きの使い方の文字列は持たない。
+// サブコマンドは外部との接点で分ける。
+// wikiruから取り込むものはwikiru、リポジトリ内で完結するものはroleplay、Open WebUI向けはopen-webuiの下に置く。
+// 並びは取り込みから送り出しへの流れの順で、各グループの中は辞書順、確認用だけを末尾へ置く。
+// ケースの並びがそのままArguのヘルプの並びになる。
 //
-// 引数は位置引数を使わず全て名前付きのオプションにする。
-// 必須のものはExactlyOnceで縛り、渡し忘れも重複もArguに弾かせる。
-// 繰り返して受け取る引数だけはMandatoryにして、渡し忘れだけをArguに弾かせる。
-// 複数の引数が組になるといったArguでは縛れない約束は、取り出す所で自分で確かめる。
-//
-// パスの引数はArguが文字列としてしか受け取れないため、判別共用体のフィールドはstringのままにする。
-// 取り出す所でPostProcessResultを通してカレントディレクトリを基準に絶対パスへ解決し、
-// その先へは文字列のパスを流さない。
-// 読めないパスはPostProcessResultが使い方の誤りとして報告する。
+// 引数は全て名前付きのオプションにする。
+// 必須のものはExactlyOnce、繰り返すものはMandatoryで縛り、Arguで縛れない約束は取り出す所で確かめる。
+// パスはstringで受け、取り出す所でPostProcessResultを通して絶対パスへ解決する。
 //
 // 同じケース名が複数の階層に現れるため、判別共用体は1つずつモジュールへ入れる。
-// F#は後から宣言したケースが前のものを隠すので、
-// モジュールで名前空間を分けないと`Knowledge`のような名前が意図しない型へ解決される。
-// RequireQualifiedAccessでも隠れなくなるが、
-// FCSのSimplifyNamesがこの属性を見ておらず、
-// 省略するとコンパイルが通らない修飾まで冗長と報告するためリントが通らない。
+// RequireQualifiedAccessはFCSのSimplifyNamesが見ておらず、リントが通らないため使わない。
 //
-// 引数の判別共用体は、IONIDE-012の指摘に従ってなるべく構造体にする。
-// ただし複数のケースを持つ構造体の判別共用体は、ケースの間でフィールド名が重複できない。
-// Arguはフィールド名を`--output <path>`のようにヘルプの値の名前として出すため、
-// 重複を避けて名前を変えるとヘルプの表記が崩れる。
-// 同じ名前を複数のケースで使う型は構造体にせず、指摘を無視する。
+// 引数の判別共用体はIONIDE-012に従って構造体にするが、
+// ケースの間でフィールド名が重なる型は構造体にできず、
+// 改名するとArguのヘルプの値の名前が崩れるので、構造体にせず指摘を無視する。
 
 /// マニフェストの対象をまとめて扱うコマンドの引数。
 /// マニフェストの対象はリポジトリのルートからの相対パスなので、その基準だけを取る。
@@ -371,9 +354,9 @@ let main argv =
         printfn $"""%s{expandedUsage parser |> String.concat "\n"}"""
         0
 
-    /// 理由と次にすることをメッセージに載せた例外を、スタックトレースではなくメッセージだけで報告する。
-    let reportMessage (error: exn) =
-        eprintfn $"%s{error.Message}"
+    /// 失敗を、スタックトレースではなく理由だけで報告する。
+    let fail (message: string) =
+        eprintfn $"%s{message}"
         1
 
     try
@@ -392,35 +375,22 @@ let main argv =
             printfn $"%s{e.Message}"
             0
         else
-            eprintfn $"%s{e.Message}"
-            1
-    // SyncErrorで止めた同期の失敗は、スタックトレースではなく理由だけを表示する。
-    | OpenWebuiSync.SyncError message ->
-        eprintfn $"%s{message}"
-        1
+            fail e.Message
+    | OpenWebuiSync.SyncError message -> fail message
     // スナップショットの取得と読み出しの失敗は、どのページなのかと次にすることが理由に載っている。
-    | Page.FetchError _ as e -> reportMessage e
-    | Page.SnapshotNotFound _ as e -> reportMessage e
-    | Page.SnapshotDirectoryUnexpected _ as e -> reportMessage e
-    | Page.SnapshotIndexUnreadable _ as e -> reportMessage e
-    | Page.SnapshotPageMissing _ as e -> reportMessage e
-    | Page.SnapshotBroken _ as e -> reportMessage e
+    | Page.FetchError _
+    | Page.SnapshotNotFound _
+    | Page.SnapshotDirectoryUnexpected _
+    | Page.SnapshotIndexUnreadable _
+    | Page.SnapshotPageMissing _
+    | Page.SnapshotBroken _ as e -> fail e.Message
     // 一括更新の失敗は、どの対象で落ちたのかを理由に添えて表示する。
-    | Manifest.GenerationFailed(name, error) ->
-        eprintfn $"%s{name}: %s{error.Message}"
-        1
-    // 節を1つも読み取れなかった時も、どのページなのかを表示する。
-    // 単体の生成ではこの経路しか無く、一括更新でも既定のメッセージにはページ名が乗らない。
-    | Wikiru.StudentSectionNotFound pageName ->
-        eprintfn $"%s{pageName}: ナレッジとして残す節が1つもありません"
-        1
-    // 説明に載せる姓を作れなかった時も、同じ理由でどのページなのかを表示する。
-    | Wikiru.StudentFullNameNotFound pageName ->
-        eprintfn $"%s{pageName}: プロフィールにフルネームがありません"
-        1
+    | Manifest.GenerationFailed(name, error) -> fail $"%s{name}: %s{error.Message}"
+    // 以下は既定のメッセージにページ名が乗らないので、どのページなのかを表示する。
+    | Wikiru.StudentSectionNotFound pageName -> fail $"%s{pageName}: ナレッジとして残す節が1つもありません"
+    | Wikiru.StudentFullNameNotFound pageName -> fail $"%s{pageName}: プロフィールにフルネームがありません"
     | Wikiru.StudentFullNameMismatch(pageName, fullName) ->
-        eprintfn $"%s{pageName}: フルネーム「%s{fullName}」がページ名と名前で繋がりません"
-        1
+        fail $"%s{pageName}: フルネーム「%s{fullName}」がページ名と名前で繋がりません"
     // ナレッジの検査の失敗も、どのcharacter.mdのどの名前が実在しないのかを並べて表示する。
     // 例外の既定のメッセージにはこれが乗らないため、ここで出さないと止まった理由が消える。
     | Manifest.KnowledgeSkillMissing failures ->
