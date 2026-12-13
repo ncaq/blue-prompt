@@ -636,6 +636,8 @@
                 pluginPathList != [ ]
               ) "blue-promptのプラグインがprograms.claude-code.pluginsへ接続されていません";
               assert lib.assertMsg (opencodeSkillsFile != null) "blue-promptのスキルがOpenCodeの設定ディレクトリへ接続されていません";
+              # スキルの列挙が空になると、後のスキルごとの検査は何も確かめずに通ってしまう。
+              assert lib.assertMsg (opencodeSkillDirs != [ ]) "OpenCodeへ接続するスキルが1つもありません";
               # スキルを1つずつ登録する形へ戻ると評価のコストがスキルの数に比例するため、
               # home-managerのオプションへは何も足していないことを確かめる。
               # ref https://github.com/ncaq/blue-prompt/issues/252
