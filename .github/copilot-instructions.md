@@ -21,7 +21,7 @@ ASCIIに対応する全角形(Fullwidth Forms)は使用禁止。
 # コマンド
 
 フォーマット、統合チェック、ビルドとテスト、リント、NuGet依存の更新、生成コマンドの使い方は、
-READMEの「開発」の節にあります。
+`docs/development.md`にあります。
 
 [nix-tasuke](https://github.com/ncaq/konoka/tree/master/plugins/nix-tasuke)プラグインにより、
 Claudeの応答完了時にStopフックで`nix fmt`が自動実行されます。
@@ -74,7 +74,7 @@ FSACが持つ診断(FSAC0001未使用open・FSAC0002冗長な修飾子・FSAC000
 `plugins/role-play/`配下のスキルの本文は生成物です。
 `src/BluePrompt.Appearance.Generated/`配下の見た目のF#のソースも、
 danbooruのスナップショットから書き出した生成物です。
-手で編集せず、READMEの「生成コマンド」の節のコマンドで生成し直してください。
+手で編集せず、`docs/development.md`の「生成コマンド」の節のコマンドで生成し直してください。
 
 生成コマンドはwikiruへ取りに行かず、
 ローカルのwikiruのスナップショットだけを読みます。
