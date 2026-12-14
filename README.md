@@ -5,18 +5,21 @@ LLMにブルーアーカイブを扱わせる時に役に立つリポジトリ�
 
 ## 想定利用環境
 
-### LLMサービス
+### 動作を確認しているハーネス
+
+- [Claude Code](https://code.claude.com/docs)
+- [OpenCode](https://opencode.ai/)
+- [Claude.ai](https://claude.ai/)
+- [ClaudeのAndroidアプリ](https://play.google.com/store/apps/details?id=com.anthropic.claude)
+- [Muse](https://muse.ai/)
+- [Open WebUI](https://github.com/open-webui/open-webui)
 
 Claudeがメンテナの @ncaq の環境では一番使えるようになっているので、
-Claudeを対象に動作確認を行っています。
+Claudeを主な対象にしています。
+MetaのMuseへはカスタムスキルの形式へ変換して、
+ローカルLLMを動かしやすいOpen WebUIへはカスタムモデルとして導入します。
 
-MetaのMuseのカスタムスキルの形式へも変換できます。
-
-またローカルLLMを動かしやすい、
-[open-webui](https://github.com/open-webui/open-webui)でも、
-カスタムモデルとして使えるようにしています。
-
-しかし自然言語のデータが多めなので、
+自然言語のデータが多めなので、
 フォーマットさえ変換すれば、
 普通のLLMサービスならある程度は使えると思います。
 
