@@ -10,10 +10,11 @@ LLMにブルーアーカイブを扱わせる時に役に立つリポジトリ�
 Claudeがメンテナの @ncaq の環境では一番使えるようになっているので、
 Claudeを対象に動作確認を行っています。
 
+MetaのMuseのカスタムスキルの形式へも変換できます。
+
 またローカルLLMを動かしやすい、
 [open-webui](https://github.com/open-webui/open-webui)でも、
 カスタムモデルとして使えるようにしています。
-MetaのMuseのカスタムスキルの形式へも変換できます。
 
 しかし自然言語のデータが多めなので、
 フォーマットさえ変換すれば、
@@ -158,6 +159,50 @@ nix build .#claude-ai-skill
 `Settings`の`Capabilities`で`Code execution and file creation`を有効にした上で、
 `Customize`の`Skills`から行います。
 
+## モバイルアプリ
+
+[公式ドキュメント](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+がスキルの動作環境として挙げているのは、
+Claude API、Claude Code、Claude.aiのweb版の3つで、
+iOSとAndroidのアプリについては記載がありません。
+
+しかしプラグインはアカウントに対して追加されるものなので、
+web版でマーケットプレイスからプラグインを追加しておけば、
+モバイルアプリからでも使えることを確認しています。
+
+ただしアプリ側にはスキルを選ぶ画面が見当たらないため、
+会話の最初に「ユウカのスキルを使って」のように、
+使いたいスキルを明示的に指定してください。
+
+## Muse
+
+MetaのMuseのカスタムスキルとして使えるように、
+全てのスキルをMuseの形式へ変換して書き出せます。
+
+```console
+dotnet run --configuration Release --project src/BluePrompt -- muse skills --plugins plugins --output ~/workspace/custom-skills
+```
+
+Museのカスタムスキルはプラグインの単位を持たないので、
+スキルの名前は`blue_prompt_role_play_yuuka`のようにプラグイン名を前置したsnake_caseになります。
+role-playの本文が参照するナレッジの名前も、この名前へ書き換えます。
+
+書き出し先は同期します。
+書き出さなかった`blue_prompt_`で始まるディレクトリは消すので、
+改名や削除で無くなったスキルは残りません。
+`blue_prompt_`で始まらない他のカスタムスキルには触れません。
+
+入力はコミット済みの`plugins/`だけなので、
+wikiruやdanbooruのスナップショットの無い環境でも実行できます。
+Nixを使える環境では、
+同じ変換をした一式を`nix build .#muse-skills`で作れます。
+
+ナレッジのスキルのtitleには`資料: `を前置し、
+同じキャラのrole-playのスキルと検索の結果で見分けられるようにしています。
+キャラ呼称表と学校別キャラクター一覧は、
+日本語の問いかけでも検索に届くように日本語の機能語を入れたtitleにして、
+毎回の会話の一覧へ載せます。
+
 ## Open WebUI
 
 [Open WebUI](https://github.com/open-webui/open-webui)には、
@@ -288,50 +333,6 @@ UIでシステムプロンプトなどを書き換えていても、
 
 スキル側から消えたModelの削除までは行わないので、
 不要になったModelはUIか削除APIで消してください。
-
-## モバイルアプリ
-
-[公式ドキュメント](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
-がスキルの動作環境として挙げているのは、
-Claude API、Claude Code、Claude.aiのweb版の3つで、
-iOSとAndroidのアプリについては記載がありません。
-
-しかしプラグインはアカウントに対して追加されるものなので、
-web版でマーケットプレイスからプラグインを追加しておけば、
-モバイルアプリからでも使えることを確認しています。
-
-ただしアプリ側にはスキルを選ぶ画面が見当たらないため、
-会話の最初に「ユウカのスキルを使って」のように、
-使いたいスキルを明示的に指定してください。
-
-## Muse
-
-MetaのMuseのカスタムスキルとして使えるように、
-全てのスキルをMuseの形式へ変換して書き出せます。
-
-```console
-dotnet run --configuration Release --project src/BluePrompt -- muse skills --plugins plugins --output ~/workspace/custom-skills
-```
-
-Museのカスタムスキルはプラグインの単位を持たないので、
-スキルの名前は`blue_prompt_role_play_yuuka`のようにプラグイン名を前置したsnake_caseになります。
-role-playの本文が参照するナレッジの名前も、この名前へ書き換えます。
-
-書き出し先は同期します。
-書き出さなかった`blue_prompt_`で始まるディレクトリは消すので、
-改名や削除で無くなったスキルは残りません。
-`blue_prompt_`で始まらない他のカスタムスキルには触れません。
-
-入力はコミット済みの`plugins/`だけなので、
-wikiruやdanbooruのスナップショットの無い環境でも実行できます。
-Nixを使える環境では、
-同じ変換をした一式を`nix build .#muse-skills`で作れます。
-
-ナレッジのスキルのtitleには`資料: `を前置し、
-同じキャラのrole-playのスキルと検索の結果で見分けられるようにしています。
-キャラ呼称表と学校別キャラクター一覧は、
-日本語の問いかけでも検索に届くように日本語の機能語を入れたtitleにして、
-毎回の会話の一覧へ載せます。
 
 # 著作権と扱う範囲
 
