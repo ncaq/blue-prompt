@@ -371,18 +371,18 @@
   },
   {
     "pname": "JsonConverter.Abstractions",
-    "version": "0.13.0",
-    "hash": "sha256-M69Oj2tWQ2t+s0diTM0ShaBjZttuVrKGOSDPiXFQ8dc="
+    "version": "0.14.0",
+    "hash": "sha256-iWYs0BghdK0NefMXZUgNtbLQ2vS77xq/AqvAWItbfmI="
   },
   {
     "pname": "JsonConverter.Newtonsoft.Json",
-    "version": "0.13.0",
-    "hash": "sha256-5ATDgJb2LhsVEgkJ50O6pKekko1B9Ahz6y8x3EaM+5I="
+    "version": "0.14.0",
+    "hash": "sha256-wJstNhGO7OPAj//ZAuXe7XDR4sHd7CXlkl2XJBJV9FQ="
   },
   {
     "pname": "JsonConverter.System.Text.Json",
-    "version": "0.13.0",
-    "hash": "sha256-fac0P8owhGaqvrs58t3MlI4VFu0LjPK4MA22sMwkm/Q="
+    "version": "0.14.0",
+    "hash": "sha256-1dqi2Upby0biYGCxPnL/CtqtUcl5y6PIHgxdAszgj40="
   },
   {
     "pname": "Markdig",
@@ -431,33 +431,33 @@
   },
   {
     "pname": "Microsoft.IdentityModel.Abstractions",
-    "version": "8.23.0",
-    "hash": "sha256-zifppQ3IMcUZvypp0B7LLAShjGSf2jUReA3jRnTPC7s="
+    "version": "8.25.0",
+    "hash": "sha256-N+0/hasUF6fGSfxsy4PsWSoU91RFBrON9CqMVwgiA64="
   },
   {
     "pname": "Microsoft.IdentityModel.JsonWebTokens",
-    "version": "8.23.0",
-    "hash": "sha256-R+IgPejqaH61agVBHOEP2eiieVbyrM7wTvKqLA24XZo="
+    "version": "8.25.0",
+    "hash": "sha256-MOj90SXhZEYOTAdPzySYr7rcamwe5pWH+1iXXXPQ/WA="
   },
   {
     "pname": "Microsoft.IdentityModel.Logging",
-    "version": "8.23.0",
-    "hash": "sha256-9Ho55VVVAsXmWuUQXKuGh83Gz6mO4uQR86Gnjb+SVSo="
+    "version": "8.25.0",
+    "hash": "sha256-ZqX/gDP6Lk2ARDxV5LkgqGfQBXecQtqhod88bctTyc4="
   },
   {
     "pname": "Microsoft.IdentityModel.Protocols",
-    "version": "8.23.0",
-    "hash": "sha256-HRE+yxB1+1u2TQq1pk0AtX2W0qRA+HtXJ8YhFjU7tJo="
+    "version": "8.25.0",
+    "hash": "sha256-R21EuY7e1bHysoVwpwXZ17/cLnorHNI2B8TlS66DlFU="
   },
   {
     "pname": "Microsoft.IdentityModel.Protocols.OpenIdConnect",
-    "version": "8.23.0",
-    "hash": "sha256-GeC0e69iqdgdfroIE7qZr3y7PyJLQv4rYU+nOpnn1NY="
+    "version": "8.25.0",
+    "hash": "sha256-mYOJ26hsUA+YlhtR+PLH5zY7cjgucLSKVedwR3H2W+Q="
   },
   {
     "pname": "Microsoft.IdentityModel.Tokens",
-    "version": "8.23.0",
-    "hash": "sha256-Tkkc4HFS/Fw6Z6jqUKuI8TSLGYutTs+r1mAvXuJQ6fc="
+    "version": "8.25.0",
+    "hash": "sha256-PiyWX/ox4jpK/dx3rRJc0PQWn9g/53cMLQJQfGBesuI="
   },
   {
     "pname": "Microsoft.NET.Test.Sdk",
@@ -581,8 +581,8 @@
   },
   {
     "pname": "System.IdentityModel.Tokens.Jwt",
-    "version": "8.23.0",
-    "hash": "sha256-ryxGTme+3DxKafyudEWA5GoUQwTRz9C2viDS9I3OkYQ="
+    "version": "8.25.0",
+    "hash": "sha256-1QjlNLZjA+2HuHKTSYBXbTS7QXo3jZBusMR6iVf9DzU="
   },
   {
     "pname": "System.Security.AccessControl",
@@ -601,28 +601,28 @@
   },
   {
     "pname": "WireMock.Net.Abstractions",
-    "version": "2.36.0",
-    "hash": "sha256-Rx7iI5PsNdKvP4R8Gp4JdsVKN4RLOrr03S47vrSGLZA="
+    "version": "2.37.0",
+    "hash": "sha256-jughi1L6/0PGw3vZdbds36e7r1/VGZ6X83CnhJYMXG8="
   },
   {
     "pname": "WireMock.Net.Minimal",
-    "version": "2.36.0",
-    "hash": "sha256-NSxBRFfw0H2E2Y9URZzB5qzXCv5X/VrSsOyqImnVR40="
+    "version": "2.37.0",
+    "hash": "sha256-R3mlE1LyMZApe3DxzCaoCekQqv4u4vpMzSYz281Koqg="
   },
   {
     "pname": "WireMock.Net.OpenApiParser",
-    "version": "2.36.0",
-    "hash": "sha256-jg+kUIDL+eN/GcW7R3L625bRQV3z90TAjiA+uUwBBc8="
+    "version": "2.37.0",
+    "hash": "sha256-VZcpcwpA3M9En3xaqcOqg1I7TR4SMwxbLuWrb6OEeTQ="
   },
   {
     "pname": "WireMock.Net.Shared",
-    "version": "2.36.0",
-    "hash": "sha256-BUtCZRbywBXf78C6sAsV5dna+TcVz5zZexguNBFuGek="
+    "version": "2.37.0",
+    "hash": "sha256-bTwKazxoVVWJWAESEInLHHD6nL2r/hUC87TPs083Otw="
   },
   {
     "pname": "WireMock.Org.Abstractions",
-    "version": "2.36.0",
-    "hash": "sha256-yhadmZVUQUCz5pbISGeNjAjFp9UJtjQAC9bAHOS5omw="
+    "version": "2.37.0",
+    "hash": "sha256-cKTr5MTBu0R5phxOjJCSj563iMRWoNK3KC/aaONHBbU="
   },
   {
     "pname": "XParsec",
