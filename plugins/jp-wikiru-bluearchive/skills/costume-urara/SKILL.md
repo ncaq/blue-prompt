@@ -213,15 +213,14 @@ user-invocable: false
 
 ## 絆ストーリー
 
-- EP: 1, 解放絆RANK: 2, 報酬: 青輝石x20
-- EP: 2, 解放絆RANK: 3, 報酬: 青輝石x40
-- EP: 3, 解放絆RANK: 5, 報酬: 青輝石x60
-- EP: 4, 解放絆RANK: 6, 報酬: 青輝石x80
-- EP: 5, 解放絆RANK: 8, 報酬: 青輝石x100
-- EP: 6, 解放絆RANK: 9, 報酬: 青輝石x120
-- EP: 7, 解放絆RANK: 15, 報酬: 青輝石x120
+- EP: 1, タイトル: 人生はアドリブ, 解放絆RANK: 2, 報酬: 青輝石x20
+- EP: 2, タイトル: 秘密の多い少女, 解放絆RANK: 3, 報酬: 青輝石x40
+- EP: 3, タイトル: ルール違反, 解放絆RANK: 5, 報酬: 青輝石x60
+- EP: 4, タイトル: 秘密の花園, 解放絆RANK: 6, 報酬: 青輝石x80,メモリアルロビー解禁
 
 ### メモリアルロビー
+
+**BGM：Rewind Again**
 
 ![ウララ_メモリアルロビー.png](https://bluearchive.wikiru.jp/attach2/E382A6E383A9E383A9_E382A6E383A9E383A95FE383A1E383A2E383AAE382A2E383ABE383ADE38393E383BC2E706E67.png)
 

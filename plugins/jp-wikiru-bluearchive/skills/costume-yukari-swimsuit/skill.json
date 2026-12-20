@@ -3588,6 +3588,28 @@
                 "Fields": [
                   [
                     {
+                      "Case": "Strong",
+                      "Fields": [
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["BGM"]
+                          },
+                          {
+                            "Case": "Text",
+                            "Fields": ["：Touch by Touch"]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "Case": "Paragraph",
+                "Fields": [
+                  [
+                    {
                       "Case": "Image",
                       "Fields": [
                         "ユカリ（水着）_メモリアルロビー.png",

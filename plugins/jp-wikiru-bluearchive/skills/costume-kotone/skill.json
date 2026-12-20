@@ -3798,6 +3798,28 @@
                 "Fields": [
                   [
                     {
+                      "Case": "Strong",
+                      "Fields": [
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["BGM"]
+                          },
+                          {
+                            "Case": "Text",
+                            "Fields": ["：Touch by Touch"]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "Case": "Paragraph",
+                "Fields": [
+                  [
+                    {
                       "Case": "Image",
                       "Fields": [
                         "コトネ_メモリアルロビー.png",
