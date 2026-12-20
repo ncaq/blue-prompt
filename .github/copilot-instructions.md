@@ -82,10 +82,12 @@ wikiの更新を取り込む時だけ、先に`blue-prompt wikiru refresh`でス
 コードの変更を確かめる間はスナップショットを取り直さないので、
 生成物の差分にwiki側の編集が混ざりません。
 
-新しい生徒を足す時は`wikiru refresh --page`でページをスナップショットへ足し、
-個別のコマンドで生成してから、
-生徒の一覧の`src/BluePrompt.Shared/Roster.fs`へも足してください。
+新しい生徒を足す時は、まず`blue-prompt wikiru refresh`でスナップショットを丸ごと取り直し、
+生徒の一覧の`src/BluePrompt.Shared/Roster.fs`へ足してから、
+`blue-prompt wikiru all --root .`で一括更新してください。
 生徒ではない対象は`src/BluePrompt/Manifest.fs`へ足します。
+統合チェックの`manifest-coverage`は一括更新が書き出したキャラクター一覧と突き合わせるので、
+個別のコマンドだけで足すと、一覧が古いまま残ってチェックが落ちます。
 
 生徒ではない対象のスラッグにするグローバル版の英語表記は、
 特定のwikiで探さずに、足すたびに[research:research](https://github.com/ncaq/konoka/blob/master/plugins/research/skills/research/SKILL.md)スキルで調べ、
