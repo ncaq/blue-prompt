@@ -8,9 +8,10 @@ open BluePrompt.Test.HtmlFixture
 /// 読んだ構造を書き出した形で確かめることで、事例を読みやすく保つ。
 let private markdown (content: XmlNode list) : string =
     let document = parseBody content
+    let body = document.QuerySelector "#body"
 
     BluePrompt.MarkdownWriter.render
-        { Blocks = BluePrompt.Html.blocks BluePrompt.Html.plain (document.QuerySelector "#body")
+        { Blocks = BluePrompt.Html.blocks BluePrompt.Html.plain body.ChildNodes
           Footnotes = [] }
 
 [<Fact>]

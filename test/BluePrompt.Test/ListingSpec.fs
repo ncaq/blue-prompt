@@ -10,7 +10,7 @@ let private markdown (content: XmlNode list) : string =
 
     BluePrompt.MarkdownWriter.render
         { Blocks =
-            BluePrompt.Html.blocks BluePrompt.Html.plain (document.QuerySelector "#body")
+            BluePrompt.Html.blocks BluePrompt.Html.plain (document.QuerySelector "#body").ChildNodes
             |> BluePrompt.Listing.analyze
           Footnotes = [] }
 

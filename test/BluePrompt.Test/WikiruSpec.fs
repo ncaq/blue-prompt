@@ -51,6 +51,30 @@ let ``本文の外のヘッダとサイドバーは読まない`` () =
     Assert.Equal("## 本文\n\n内容\n", document |> Wikiru.readArticle |> Wikiru.render)
 
 [<Fact>]
+let ``余った閉じタグで本文から追い出された節も読む`` () =
+    // wikiの編集で閉じタグの順序を誤ると、余った</div>が#bodyを閉じて、後ろの節が#bodyの兄弟になる。
+    let document =
+        parseDocument
+            [ Elem.table
+                  []
+                  [ Elem.tr
+                        []
+                        [ Elem.td
+                              []
+                              [ Elem.div
+                                    [ Attr.id "body" ]
+                                    [ Text.h2 "スキル"
+                                      Text.p "内容"
+                                      Text.raw "</div>"
+                                      Text.h2 "小ネタ"
+                                      Text.p "追い出された内容" ] ] ] ] ]
+
+    Assert.Equal(
+        "## スキル\n\n内容\n\n## 小ネタ\n\n追い出された内容\n",
+        document |> Wikiru.readArticle |> Wikiru.render
+    )
+
+[<Fact>]
 let ``サイト内のリンクは外れて他のサイトへのリンクは残る`` () =
     let content =
         [ Text.h2 "小ネタ"
