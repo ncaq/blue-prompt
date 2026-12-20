@@ -333,16 +333,22 @@ blue-prompt roleplay all --root .
 それ以外の対象は`Manifest.fs`へ手で足すため、
 wikiruへ生徒や衣装違いが増えても一括更新は何も言いません。
 漏れは以下で調べます。
-スナップショットのwikiruの一覧と突き合わせるだけで、何も書き出しません。
+一括更新がwikiruのキャラクター一覧と学校別キャラクター一覧から書き出した生成物と突き合わせるだけで、
+スナップショットは読まず、何も書き出しません。
 食い違いが1つでもあれば終了コード1で止まります。
-wikiruの今の一覧と比べるには、先にスナップショットを取り直します。
+
+```console
+blue-prompt wikiru check-manifest --root .
+```
+
+スナップショットを読まないので、統合チェックの`manifest-coverage`としても実行されます。
+wikiruの今の一覧と比べるには、先にスナップショットを取り直して一括更新します。
 
 ```console
 blue-prompt wikiru refresh
-blue-prompt wikiru check-manifest
+blue-prompt wikiru all --root .
+blue-prompt wikiru check-manifest --root .
 ```
-
-スナップショットは手元にしか無いため、統合チェックには含めていません。
 
 ### 個別の生成
 
@@ -377,6 +383,14 @@ blue-prompt wikiru appellation --page 'キャラ呼称表' \
 blue-prompt wikiru school --page '学校別' \
   --markdown-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.md \
   --json-output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/reference.json
+```
+
+マニフェストの漏れの確認が読む、キャラクター一覧のページ名のJSONは以下で生成します。
+学校別キャラクター一覧は衣装違いを持たないので、衣装違いの漏れはこちらで調べます。
+
+```console
+blue-prompt wikiru character-list --page 'キャラクター一覧' \
+  --output plugins/jp-wikiru-bluearchive/skills/character-index-by-group/character-list.json
 ```
 
 生徒個別のスキルはナレッジを埋め込んだ`SKILL.md`全体を以下で生成します。

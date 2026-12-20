@@ -156,10 +156,10 @@ module WikiruCommand =
         | Appellation of ParseResults<MarkdownJsonOutput.Args>
         | Knowledge of ParseResults<PageOutput.Args>
         | School of ParseResults<MarkdownJsonOutput.Args>
+        | Character_List of ParseResults<PageOutput.Args>
         | Student_Skill of ParseResults<PageOutput.Args>
         | Unplayable_Skill of ParseResults<PageOutput.Args>
-        // 引数を取らないため、明示しないとサブコマンドではなくスイッチとして扱われる。
-        | [<SubCommand>] Check_Manifest
+        | Check_Manifest of ParseResults<Root.Args>
         | Article of ParseResults<PageOutput.Args>
         | Costume of ParseResults<PageOutput.Args>
 
@@ -173,11 +173,13 @@ module WikiruCommand =
                 | Appellation _ -> "キャラ呼称表を構造化し、参照用のreference.mdと機械読み出し用のJSONを書き出す。"
                 | Knowledge _ -> "記事をMarkdown化してナレッジファイルとして書き出す。"
                 | School _ -> "学校別キャラクター一覧を構造化し、学校ごとの一覧のreference.mdと機械読み出し用のJSONを書き出す。"
+                | Character_List _ -> "キャラクター一覧に並ぶ生徒個別ページのページ名を、マニフェストの漏れの確認が読むJSONとして書き出す。"
                 | Student_Skill _ ->
                     "生徒個別ページから事実セクションを抜き出し、スキル定義ごとSKILL.mdとして書き出す。"
                     + "role-playスキルが読む型のskill.jsonも同じディレクトリへ書き出す。"
                 | Unplayable_Skill _ -> "プレイアブルではない登場人物のページから事実セクションを抜き出し、スキル定義ごとSKILL.mdとして書き出す。"
-                | Check_Manifest -> "wikiruのキャラクター一覧と学校別キャラクター一覧をマニフェストと突き合わせ、漏れているページを表示する。"
+                | Check_Manifest _ ->
+                    "生成物のキャラクター一覧と学校別キャラクター一覧をマニフェストと突き合わせ、漏れているページを表示する。" + "スナップショットは読まない。"
                 | Article _ -> "記事を読んだ構造をMarkdownにせずJSONのまま書き出す。読み方の確認用。"
                 | Costume _ -> "生徒個別ページを専用の型として読んだ構造をJSONのまま書き出す。読み方の確認用。"
 
@@ -262,8 +264,8 @@ let coverageReport (coverage: Manifest.Coverage) : string list =
 
 /// マニフェストの漏れを調べて表示し、直すべき食い違いがあれば非0にする。
 /// 求めた通りの結果なので、食い違いも標準出力へ出す。
-let private runCheckManifest () : int =
-    let coverage = (Manifest.checkCoverage ()).GetAwaiter().GetResult()
+let private runCheckManifest (root: IAbsoluteDirectoryPath) : int =
+    let coverage = (Manifest.checkCoverage root).GetAwaiter().GetResult()
 
     for line in coverageReport coverage do
         printfn $"%s{line}"
@@ -301,9 +303,10 @@ let private runWikiru (args: ParseResults<WikiruCommand.Args>) : int =
     | WikiruCommand.Appellation sub -> create (Target.Appellation(markdownJsonOutput sub))
     | WikiruCommand.Knowledge sub -> create (Target.Knowledge(pageOutput sub))
     | WikiruCommand.School sub -> create (Target.School(markdownJsonOutput sub))
+    | WikiruCommand.Character_List sub -> create (Target.CharacterList(pageOutput sub))
     | WikiruCommand.Student_Skill sub -> create (Target.StudentSkill(pageOutput sub))
     | WikiruCommand.Unplayable_Skill sub -> create (Target.UnplayableSkill(pageOutput sub))
-    | WikiruCommand.Check_Manifest -> runCheckManifest ()
+    | WikiruCommand.Check_Manifest sub -> runCheckManifest (root sub)
     | WikiruCommand.Article sub -> run (pageOutput sub ||> Wikiru.writeArticleJson)
     | WikiruCommand.Costume sub -> run (pageOutput sub ||> Wikiru.writeCostumeJson)
 

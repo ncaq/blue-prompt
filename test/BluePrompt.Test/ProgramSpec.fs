@@ -37,10 +37,12 @@ let private commands: (string * string list) list =
         "reference.md"
         "--json-output"
         "reference.json" ]
+      "wikiru character-list",
+      [ "wikiru"; "character-list"; "--page"; "キャラクター一覧"; "--output"; "out.json" ]
       "wikiru student-skill", [ "wikiru"; "student-skill"; "--page"; "ページ"; "--output"; "SKILL.md" ]
       "wikiru unplayable-skill",
       [ "wikiru"; "unplayable-skill"; "--page"; "ページ"; "--output"; "SKILL.md" ]
-      "wikiru check-manifest", [ "wikiru"; "check-manifest" ]
+      "wikiru check-manifest", [ "wikiru"; "check-manifest"; "--root"; "." ]
       "wikiru article", [ "wikiru"; "article"; "--page"; "ページ"; "--output"; "out.json" ]
       "wikiru costume", [ "wikiru"; "costume"; "--page"; "ページ"; "--output"; "out.json" ]
       "roleplay all", [ "roleplay"; "all"; "--root"; "." ]
@@ -84,9 +86,10 @@ let private parsedName (argv: string list) : string =
         | Program.WikiruCommand.Appellation _ -> "wikiru appellation"
         | Program.WikiruCommand.Knowledge _ -> "wikiru knowledge"
         | Program.WikiruCommand.School _ -> "wikiru school"
+        | Program.WikiruCommand.Character_List _ -> "wikiru character-list"
         | Program.WikiruCommand.Student_Skill _ -> "wikiru student-skill"
         | Program.WikiruCommand.Unplayable_Skill _ -> "wikiru unplayable-skill"
-        | Program.WikiruCommand.Check_Manifest -> "wikiru check-manifest"
+        | Program.WikiruCommand.Check_Manifest _ -> "wikiru check-manifest"
         | Program.WikiruCommand.Article _ -> "wikiru article"
         | Program.WikiruCommand.Costume _ -> "wikiru costume"
     | Program.RootCommand.Roleplay sub ->

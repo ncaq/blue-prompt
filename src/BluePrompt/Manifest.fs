@@ -130,10 +130,21 @@ let private schoolPage = "学校別"
 [<Literal>]
 let private characterListPage = "キャラクター一覧"
 
+/// 学校別キャラクター一覧のスキルのディレクトリ。
+let private schoolDirectory = knowledgeSkillDirectory "character-index-by-group"
+
+/// 学校別キャラクター一覧の生成物。マニフェストの漏れの確認も読むため、パスを共有する。
+let private schoolJson: IRelativeFilePath =
+    schoolDirectory + Paths.parseRelativeFile "reference.json"
+
+/// キャラクター一覧のページ名を書き出した生成物。マニフェストの漏れの確認だけが読む。
+/// 学校別キャラクター一覧と並べて引けるように、同じスキルへ併置する。
+/// 本文からリンクしないので、Open WebUIやMuseへは運ばれない。
+let private characterListJson: IRelativeFilePath =
+    schoolDirectory + Paths.parseRelativeFile "character-list.json"
+
 /// wikiruから取り込む対象。パスはリポジトリのルートからの相対。
 let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
-    let schoolDirectory = knowledgeSkillDirectory "character-index-by-group"
-
     [ Target.Appellation(
           "キャラ呼称表",
           appellationDirectory + Paths.parseRelativeFile "reference.md",
@@ -142,8 +153,9 @@ let wikiruTargets: Target.WikiruTarget<IRelativeFilePath> list =
       Target.School(
           schoolPage,
           schoolDirectory + Paths.parseRelativeFile "reference.md",
-          schoolDirectory + Paths.parseRelativeFile "reference.json"
-      ) ]
+          schoolJson
+      )
+      Target.CharacterList(characterListPage, characterListJson) ]
     @ (students
        |> List.map (fun student ->
            Target.StudentSkill(student.Page, studentSkillDirectory student + SkillFile.skill)))
@@ -246,32 +258,35 @@ let coverageOf
       UnknownUnplayables = unplayablePages |> without schoolUnplayables
       Upcoming = pagesWhere (isUnplayable >> not) |> without (listed @ studentPages) }
 
-/// wikiruの2つの一覧をスナップショットから読んで、マニフェストとの食い違いを調べる。
-/// 新しく実装された生徒を見つけるには、先にスナップショットを更新しておく。
-/// リポジトリのファイルは読まず、何も書き出さない。
-let checkCoverage () : Task<Coverage> =
+/// 生成物のJSONを読む。
+let private readJson<'T> (path: IAbsoluteFilePath) : Task<'T> =
     task {
-        let characterList = Wikiru.readCharacterListPages characterListPage
-        let school = Wikiru.readSchoolEntries schoolPage
-        let! characterList = characterList
-        let! school = school
+        let! json = File.ReadAllTextAsync path.PathExport
+        return JsonCodec.deserialize<'T> json
+    }
+
+/// wikiruの2つの一覧を書き出した生成物を読んで、マニフェストとの食い違いを調べる。
+/// スナップショットは読まないので、スナップショットの無いflakeのcheckでも走る。
+/// 新しく実装された生徒を見つけるには、先にスナップショットを取り直して一括更新しておく。
+/// 何も書き出さない。
+let checkCoverage (root: IAbsoluteDirectoryPath) : Task<Coverage> =
+    task {
+        let! characterList = readJson<CharacterList.Document> (root + characterListJson)
+        let! school = readJson<School.Document> (root + schoolJson)
 
         return
             coverageOf
                 (students |> List.map _.Page)
                 (unplayables |> List.map _.Page)
-                characterList
-                school
+                characterList.Pages
+                school.Entries
     }
 
 /// スナップショットとして取り込むwikiruのページ名。
-/// 生成の対象が読むページと、マニフェストの漏れを調べる出典の2つの一覧からなる。
-/// 生成が読むページはTarget.wikiruPagesから導出するので、
-/// 取り忘れたページが生成の途中で見つかることは無い。
+/// マニフェストの漏れを調べる出典の2つの一覧も生成の対象なので、
+/// 全てTarget.wikiruPagesから導出でき、取り忘れたページが生成の途中で見つかることは無い。
 let snapshotPages: string list =
-    (wikiruTargets |> List.collect Target.wikiruPages)
-    @ [ schoolPage; characterListPage ]
-    |> List.distinct
+    wikiruTargets |> List.collect Target.wikiruPages |> List.distinct
 
 /// マニフェストが読む全てのページをwikiruから取り直して、スナップショットを丸ごと入れ替える。
 /// マニフェストから外れたページはスナップショットから消える。

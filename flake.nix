@@ -602,6 +602,17 @@
             package-open-webui-knowledge = open-webui-knowledge;
             inherit roleplay-generated;
 
+            # 生徒の一覧とプレイアブルではない登場人物の一覧に、wikiruの一覧からの漏れが無いかを確かめる。
+            # wikiruへ生徒や衣装違いが増えても一括更新は何も言わないため、ここで気付けるようにする。
+            # スナップショットはサンドボックスに無いので、
+            # 一括更新がwikiruの2つの一覧から書き出してコミットした生成物を読む。
+            manifest-coverage = pkgs.runCommand "manifest-coverage" { } ''
+              mkdir work
+              ln -s ${./plugins} work/plugins
+              ${lib.getExe blue-prompt} wikiru check-manifest --root work
+              touch $out
+            '';
+
             # home-managerモジュールを実際のhome-manager構成へ組み込んで、
             # プラグインとスキルが実際に接続されていることを検証する。
             # 接続が空になっても評価自体は通り続けるため、

@@ -727,13 +727,23 @@ let writeAppellation
     writeReference Appellation.parse Appellation.toReferenceMarkdown (fun source entries ->
         ({ Source = source; Entries = entries }: Appellation.Document))
 
-/// wikiruの学校別キャラクター一覧ページを読んで、所属のレコードの列へパースする。
-let readSchoolEntries (pageName: string) : Task<School.Entry list> =
-    readPage WikiruDom.structuredNoise pageName School.parse
+/// wikiruのキャラクター一覧ページを読んで、並んでいる生徒個別ページのページ名をJSONへ書き出す。
+/// 整形は掛けず、書き出したパスを返す。
+/// LLMが引く資料ではなくマニフェストの漏れの確認の入力なので、reference.mdは書かない。
+let writeCharacterList
+    (pageName: string)
+    (jsonPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
+    task {
+        let! pages = readPage WikiruDom.structuredNoise pageName CharacterList.parse
 
-/// wikiruのキャラクター一覧ページを読んで、並んでいる生徒個別ページのページ名を返す。
-let readCharacterListPages (pageName: string) : Task<string list> =
-    readPage WikiruDom.structuredNoise pageName CharacterList.parse
+        let document: CharacterList.Document =
+            { Source = (pageUri pageName).AbsoluteUri
+              Pages = pages }
+
+        do! Files.writeText jsonPath (JsonCodec.serialize document)
+        return [ jsonPath ]
+    }
 
 /// wikiruのページを取りに行き、スナップショットのそのページだけを更新する。
 /// 他のページはそのまま残る。
