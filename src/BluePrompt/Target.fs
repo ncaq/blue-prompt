@@ -20,6 +20,7 @@ type WikiruTarget<'File> =
     | Appellation of page: string * markdownOutput: 'File * jsonOutput: 'File
     | Knowledge of page: string * output: 'File
     | School of page: string * markdownOutput: 'File * jsonOutput: 'File
+    | CharacterList of page: string * output: 'File
     | StudentSkill of page: string * output: 'File
     | UnplayableSkill of page: string * output: 'File
 
@@ -47,6 +48,7 @@ let wikiruName (target: WikiruTarget<'File>) : string =
     | Appellation(page = page)
     | Knowledge(page = page)
     | School(page = page)
+    | CharacterList(page = page)
     | StudentSkill(page = page)
     | UnplayableSkill(page = page) -> page
 
@@ -65,6 +67,7 @@ let resolveWikiru
     | Knowledge(page, output) -> Knowledge(page, resolve output)
     | School(page, markdownOutput, jsonOutput) ->
         School(page, resolve markdownOutput, resolve jsonOutput)
+    | CharacterList(page, output) -> CharacterList(page, resolve output)
     | StudentSkill(page, output) -> StudentSkill(page, resolve output)
     | UnplayableSkill(page, output) -> UnplayableSkill(page, resolve output)
 
@@ -94,6 +97,7 @@ let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePa
         Wikiru.writeAppellation page markdownOutput jsonOutput
     | Knowledge(page, output) -> Wikiru.writeKnowledge page output
     | School(page, markdownOutput, jsonOutput) -> Wikiru.writeSchool page markdownOutput jsonOutput
+    | CharacterList(page, output) -> Wikiru.writeCharacterList page output
     | StudentSkill(page, output) -> Wikiru.writeStudentSkill page output
     | UnplayableSkill(page, output) -> Wikiru.writeUnplayableSkill page output
 

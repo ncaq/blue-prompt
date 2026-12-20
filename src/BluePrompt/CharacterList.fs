@@ -9,6 +9,10 @@ module BluePrompt.CharacterList
 open System
 open AngleSharp.Dom
 
+/// JSONファイル全体。出典URLと、一覧に並ぶ生徒個別ページのページ名の列を持つ。
+/// マニフェストの漏れの確認がスナップショットを読まずに済むように、リポジトリへ書き出す。
+type Document = { Source: string; Pages: string list }
+
 /// 一覧から1件も生徒を得られなかった時。
 /// サイト側の構造変更でパースが全滅した可能性が高く、
 /// 「一覧に無いので漏れも無い」という誤った結果を返さないために止める。

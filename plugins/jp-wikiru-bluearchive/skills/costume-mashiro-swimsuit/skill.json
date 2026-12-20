@@ -1245,6 +1245,10 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "title": "正義の連携+",
+                  "rows": []
                 }
               ],
               "children": []
@@ -2326,6 +2330,228 @@
                       {
                         "Case": "Text",
                         "Fields": ["-"]
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": [
+        {
+          "Case": "Text",
+          "Fields": ["愛用品"]
+        }
+      ],
+      "content": {
+        "Case": "FavoriteItem",
+        "Fields": [
+          {
+            "name": [
+              {
+                "Case": "Text",
+                "Fields": ["△△△"]
+              }
+            ],
+            "icon": [
+              {
+                "Case": "Paragraph",
+                "Fields": [
+                  [
+                    {
+                      "Case": "Text",
+                      "Fields": ["&ref(): File not found: \"Gear_Icon_△△△.png\" at page \"img\";"]
+                    }
+                  ]
+                ]
+              }
+            ],
+            "description": [],
+            "effects": [
+              {
+                "key": [
+                  {
+                    "Case": "Text",
+                    "Fields": ["T1"]
+                  }
+                ],
+                "fields": []
+              },
+              {
+                "key": [
+                  {
+                    "Case": "Text",
+                    "Fields": ["T2"]
+                  }
+                ],
+                "fields": [
+                  [
+                    "",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["ノーマルスキルが「"]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": ["正義の連携+"]
+                      },
+                      {
+                        "Case": "Text",
+                        "Fields": ["」に変化"]
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            "upgrades": [
+              {
+                "key": [
+                  {
+                    "Case": "Text",
+                    "Fields": ["T1"]
+                  }
+                ],
+                "fields": [
+                  [
+                    "絆ランク",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["15"]
+                      }
+                    ]
+                  ],
+                  [
+                    "素材",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["-"]
+                      }
+                    ]
+                  ],
+                  [
+                    "クレジットポイント",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["-"]
+                      }
+                    ]
+                  ]
+                ]
+              },
+              {
+                "key": [
+                  {
+                    "Case": "Text",
+                    "Fields": ["T2"]
+                  }
+                ],
+                "fields": [
+                  [
+                    "絆ランク",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["20"]
+                      }
+                    ]
+                  ],
+                  [
+                    "素材",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["贈り物"]
+                      }
+                    ]
+                  ],
+                  [
+                    "",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["素材(下級)"]
+                      }
+                    ]
+                  ],
+                  [
+                    "",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["素材(中級)"]
+                      }
+                    ]
+                  ],
+                  [
+                    "クレジットポイント",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["500,000"]
+                      }
+                    ]
+                  ]
+                ]
+              },
+              {
+                "key": [
+                  {
+                    "Case": "Text",
+                    "Fields": ["T2"]
+                  }
+                ],
+                "fields": [
+                  [
+                    "絆ランク",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["20"]
+                      }
+                    ]
+                  ],
+                  [
+                    "素材",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["x4"]
+                      }
+                    ]
+                  ],
+                  [
+                    "",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["x80"]
+                      }
+                    ]
+                  ],
+                  [
+                    "",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["x25"]
+                      }
+                    ]
+                  ],
+                  [
+                    "クレジットポイント",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["500,000"]
                       }
                     ]
                   ]

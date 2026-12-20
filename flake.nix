@@ -59,16 +59,19 @@
       # Claude CodeやOpenCodeのスキルとして読ませる意味が無い。
       # 検索には便利なので、
       # Claude CodeとClaude.aiのweb版のマーケットプレイスが配るplugins/には併置したままにしている。
+      # character-list.jsonはマニフェストの漏れの確認だけが読む、キャラクター一覧のページ名の生成物で、
+      # 本文からもリンクしないので、同じくスキルとして読ませる意味が無い。
       #
       # 手で書く生成の入力(character.mdやSKILL.template.mdなど)は、
       # Claudeのプロジェクトへplugins/を読み込ませても混ざらないように、
       # plugins/ではなくinput/に置いているので、ここで除く必要は無い。
       #
-      # F#側で同じ名前を持つのはsrc/BluePrompt.Shared/SkillFile.fsで、
+      # F#側で同じ名前を持つのはsrc/BluePrompt.Shared/SkillFile.fsとsrc/BluePrompt/Manifest.fsで、
       # Nixへ定数を渡す手段が無いので重複は仕組み上残る。
       # どちらかの名前を変える時はもう片方も直す。
       nonSkillNames = [
         "skill.json"
+        "character-list.json"
       ];
 
       # 配布しないファイルを除いたディレクトリ。
@@ -601,6 +604,17 @@
             package-open-webui-model = open-webui-model;
             package-open-webui-knowledge = open-webui-knowledge;
             inherit roleplay-generated;
+
+            # 生徒の一覧とプレイアブルではない登場人物の一覧に、wikiruの一覧からの漏れが無いかを確かめる。
+            # wikiruへ生徒や衣装違いが増えても一括更新は何も言わないため、ここで気付けるようにする。
+            # スナップショットはサンドボックスに無いので、
+            # 一括更新がwikiruの2つの一覧から書き出してコミットした生成物を読む。
+            manifest-coverage = pkgs.runCommand "manifest-coverage" { } ''
+              mkdir work
+              ln -s ${./plugins} work/plugins
+              ${lib.getExe blue-prompt} wikiru check-manifest --root work
+              touch $out
+            '';
 
             # home-managerモジュールを実際のhome-manager構成へ組み込んで、
             # プラグインとスキルが実際に接続されていることを検証する。

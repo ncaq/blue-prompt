@@ -220,6 +220,8 @@ SRT特殊学園から支給された制式ショットガン。ポンプアク�
 
 ### メモリアルロビー
 
+**BGM：Touch by Touch**
+
 ![ニコ_メモリアルロビー.png](https://bluearchive.wikiru.jp/attach2/E3838BE382B3_E3838BE382B35FE383A1E383A2E383AAE382A2E383ABE383ADE38393E383BC2E706E67.png)
 
 <https://i.imgur.com/yv2xeYb.mp4>

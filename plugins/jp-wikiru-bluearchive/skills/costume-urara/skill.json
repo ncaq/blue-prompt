@@ -3362,6 +3362,15 @@
                     ]
                   ],
                   [
+                    "タイトル",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["人生はアドリブ"]
+                      }
+                    ]
+                  ],
+                  [
                     "解放絆RANK",
                     [
                       {
@@ -3390,6 +3399,15 @@
                       {
                         "Case": "Text",
                         "Fields": ["2"]
+                      }
+                    ]
+                  ],
+                  [
+                    "タイトル",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["秘密の多い少女"]
                       }
                     ]
                   ],
@@ -3426,6 +3444,15 @@
                     ]
                   ],
                   [
+                    "タイトル",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["ルール違反"]
+                      }
+                    ]
+                  ],
+                  [
                     "解放絆RANK",
                     [
                       {
@@ -3458,6 +3485,15 @@
                     ]
                   ],
                   [
+                    "タイトル",
+                    [
+                      {
+                        "Case": "Text",
+                        "Fields": ["秘密の花園"]
+                      }
+                    ]
+                  ],
+                  [
                     "解放絆RANK",
                     [
                       {
@@ -3471,103 +3507,7 @@
                     [
                       {
                         "Case": "Text",
-                        "Fields": ["青輝石x80"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "EP",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["5"]
-                      }
-                    ]
-                  ],
-                  [
-                    "解放絆RANK",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["8"]
-                      }
-                    ]
-                  ],
-                  [
-                    "報酬",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["青輝石x100"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "EP",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["6"]
-                      }
-                    ]
-                  ],
-                  [
-                    "解放絆RANK",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["9"]
-                      }
-                    ]
-                  ],
-                  [
-                    "報酬",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["青輝石x120"]
-                      }
-                    ]
-                  ]
-                ]
-              },
-              {
-                "key": null,
-                "fields": [
-                  [
-                    "EP",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["7"]
-                      }
-                    ]
-                  ],
-                  [
-                    "解放絆RANK",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["15"]
-                      }
-                    ]
-                  ],
-                  [
-                    "報酬",
-                    [
-                      {
-                        "Case": "Text",
-                        "Fields": ["青輝石x120"]
+                        "Fields": ["青輝石x80,メモリアルロビー解禁"]
                       }
                     ]
                   ]
@@ -3583,6 +3523,28 @@
                     {
                       "Case": "Text",
                       "Fields": ["メモリアルロビー"]
+                    }
+                  ]
+                ]
+              },
+              {
+                "Case": "Paragraph",
+                "Fields": [
+                  [
+                    {
+                      "Case": "Strong",
+                      "Fields": [
+                        [
+                          {
+                            "Case": "Text",
+                            "Fields": ["BGM"]
+                          },
+                          {
+                            "Case": "Text",
+                            "Fields": ["：Rewind Again"]
+                          }
+                        ]
+                      ]
                     }
                   ]
                 ]

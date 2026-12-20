@@ -424,9 +424,9 @@ and private readBlock (options: Options) (element: IElement) : Block list =
         |> List.filter (isBlankBlock >> not)
     | _ -> children ()
 
-/// 要素の子をブロックの並びとして読む。
-let blocks (options: Options) (root: INode) : Block list =
-    readBlocks options (Seq.toList root.ChildNodes)
+/// ノードの並びをブロックの並びとして読む。要素の中身を読む時は、その子の並びを渡す。
+let blocks (options: Options) (nodes: INode seq) : Block list =
+    readBlocks options (Seq.toList nodes)
 
 /// ノードの並びを、行の中の要素の並びとして読む。脚注の定義のように、ブロックを成さない並びに使う。
 let inlines (options: Options) (nodes: INode seq) : Inline list =

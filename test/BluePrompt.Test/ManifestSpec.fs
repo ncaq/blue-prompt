@@ -71,6 +71,7 @@ let ``マニフェストの出力先は重複しない`` () =
             | Target.Appellation(_, markdownOutput, jsonOutput)
             | Target.School(_, markdownOutput, jsonOutput) -> [ markdownOutput; jsonOutput ]
             | Target.Knowledge(_, output)
+            | Target.CharacterList(_, output)
             | Target.StudentSkill(output = output)
             | Target.UnplayableSkill(output = output) -> [ output ])
 
@@ -78,9 +79,9 @@ let ``マニフェストの出力先は重複しない`` () =
 
 [<Fact>]
 let ``スナップショットはマニフェストの漏れの確認が読む2つの一覧のページを含む`` () =
-    // 生成の対象が読むページはTarget.wikiruPagesから導出するが、
-    // 漏れの確認が読む一覧は生成の対象ではないので、別に足し忘れていないことを確かめる。
-    // 取り忘れると、取り直した直後のcheck-manifestがSnapshotPageMissingで止まる。
+    // 漏れの確認は2つの一覧を書き出した生成物を読むので、
+    // 両方とも生成の対象としてスナップショットへ取り込まれていることを確かめる。
+    // 取り忘れると、取り直した直後の一括更新がSnapshotPageMissingで止まる。
     let pages = Set.ofList Manifest.snapshotPages
     Assert.Contains("学校別", pages)
     Assert.Contains("キャラクター一覧", pages)

@@ -150,6 +150,14 @@ let rec private tidyLinks (host: string) (inlines: Inline list) : Inline list =
 /// サイトのヘッダ・サイドバー・フッタは読まない。
 /// 脚注の無いページには#noteが無いので、#noteが無いことは正常として扱う。
 /// 本文が無ければBodyNotFoundを送出する。
+///
+/// #bodyの後ろに続く兄弟ノードも本文として読む。
+/// wikiの編集で閉じタグの順序を誤ると、余った`</div>`がHTMLのパーサに#bodyを閉じさせ、
+/// それより後ろの節が#bodyの兄弟へ追い出される。
+/// #bodyはページ全体を組むレイアウトのテーブルのセルに入っていて、
+/// 余った`</div>`はセルの外までは閉じないので、追い出された節は#bodyと同じセルの中に残る。
+/// 壊れていないページでは、同じセルの後ろには広告しか無く、広告はノイズとして既に除いてある。
+/// 脚注の定義は別に読むので、兄弟に#noteが現れたらそこで読み終える。
 let readArticle (document: IDocument) : Article =
     match document.QuerySelector "#body" with
     | null -> raise (BodyNotFound document.Url)
@@ -159,7 +167,18 @@ let readArticle (document: IDocument) : Article =
             | true, uri -> uri.Host
             | _ -> ""
 
-        { Blocks = Html.blocks htmlOptions body |> mapInlines (tidyLinks host)
+        let followingSiblings =
+            (body :> INode)
+            |> Seq.unfold (fun node ->
+                match node.NextSibling with
+                | null -> None
+                | :? IElement as element when element.Id = "note" -> None
+                | next -> Some(next, next))
+
+        { Blocks =
+            Seq.append body.ChildNodes followingSiblings
+            |> Html.blocks htmlOptions
+            |> mapInlines (tidyLinks host)
           Footnotes =
             readFootnotes document
             |> List.map (fun footnote ->
@@ -708,13 +727,23 @@ let writeAppellation
     writeReference Appellation.parse Appellation.toReferenceMarkdown (fun source entries ->
         ({ Source = source; Entries = entries }: Appellation.Document))
 
-/// wikiruの学校別キャラクター一覧ページを読んで、所属のレコードの列へパースする。
-let readSchoolEntries (pageName: string) : Task<School.Entry list> =
-    readPage WikiruDom.structuredNoise pageName School.parse
+/// wikiruのキャラクター一覧ページを読んで、並んでいる生徒個別ページのページ名をJSONへ書き出す。
+/// 整形は掛けず、書き出したパスを返す。
+/// LLMが引く資料ではなくマニフェストの漏れの確認の入力なので、reference.mdは書かない。
+let writeCharacterList
+    (pageName: string)
+    (jsonPath: IAbsoluteFilePath)
+    : Task<IAbsoluteFilePath list> =
+    task {
+        let! pages = readPage WikiruDom.structuredNoise pageName CharacterList.parse
 
-/// wikiruのキャラクター一覧ページを読んで、並んでいる生徒個別ページのページ名を返す。
-let readCharacterListPages (pageName: string) : Task<string list> =
-    readPage WikiruDom.structuredNoise pageName CharacterList.parse
+        let document: CharacterList.Document =
+            { Source = (pageUri pageName).AbsoluteUri
+              Pages = pages }
+
+        do! Files.writeText jsonPath (JsonCodec.serialize document)
+        return [ jsonPath ]
+    }
 
 /// wikiruのページを取りに行き、スナップショットのそのページだけを更新する。
 /// 他のページはそのまま残る。
