@@ -126,7 +126,7 @@ let students: Student list =
           student "サヤ" "saya" [ "私服", "casual" ]
           student "シグレ" "shigure" [ "温泉", "hot-spring" ]
           student "シズコ" "shizuko" [ "水着", "swimsuit" ]
-          student "シミコ" "shimiko" []
+          student "シミコ" "shimiko" [ "マジカル", "magical" ]
           student "シュン" "shun" [ "幼女", "small"; "水着", "swimsuit" ]
           student "シロコ" "shiroko" [ "ライディング", "riding"; "水着", "swimsuit" ]
           student "シロコ＊テラー" "shiroko-terror" []

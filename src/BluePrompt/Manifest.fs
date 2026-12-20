@@ -99,6 +99,7 @@ let unplayables: Unplayable list =
       { Page = "ニヤニヤ教授"
         Slug = "professor-smug" }
       { Page = "ハイネ"; Slug = "haine" }
+      { Page = "ハヤテ"; Slug = "hayate" }
       { Page = "ヒロミ"; Slug = "hiromi" }
       { Page = "プラナ"; Slug = "plana" }
       { Page = "マイ"; Slug = "mai" }
