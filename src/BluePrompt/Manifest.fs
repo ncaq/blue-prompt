@@ -144,6 +144,7 @@ let private schoolJson: IRelativeFilePath =
 /// キャラクター一覧のページ名を書き出した生成物。マニフェストの漏れの確認だけが読む。
 /// 学校別キャラクター一覧と並べて引けるように、同じスキルへ併置する。
 /// 本文からリンクしないので、Open WebUIやMuseへは運ばれない。
+/// Nixで組み立てる配布物からも、flake.nixのnonSkillNamesで同じ名前を除いている。
 let private characterListJson: IRelativeFilePath =
     schoolDirectory + Paths.parseRelativeFile "character-list.json"
 
