@@ -87,6 +87,11 @@ wikiの更新を取り込む時だけ、先に`blue-prompt wikiru refresh`でス
 生徒の一覧の`src/BluePrompt.Shared/Roster.fs`へも足してください。
 生徒ではない対象は`src/BluePrompt/Manifest.fs`へ足します。
 
+生徒ではない対象のスラッグにするグローバル版の英語表記は、
+特定のwikiで探さずに、足すたびに[research:research](https://github.com/ncaq/konoka/blob/master/plugins/research/skills/research/SKILL.md)スキルで調べ、
+複数の情報源を照合して決めてください。
+決め方の詳細は`Manifest.fs`の`Unplayable`の`Slug`にあります。
+
 `Roster.fs`へ生徒や衣装を足した後は、見た目のソースも生成し直します。
 `blue-prompt-appearance refresh --name <対象の名前>`でdanbooruのスナップショットを取り、
 `blue-prompt-appearance generate --root .`で生成します。
