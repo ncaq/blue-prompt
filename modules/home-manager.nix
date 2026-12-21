@@ -15,7 +15,11 @@
 # 中身はテキスト処理だけでターゲット依存が無いので、
 # cross構成でもエミュレーションやリモートビルダーを要求しないように、
 # ビルドはbuildPackages側で実行する。
-{ plugins, skills }:
+#
+# Muse向けのスキル一式は生成コマンドの出力そのものなので、
+# `packagesFor`でsystemからこのflakeのpackagesを受け取り、
+# ホストのsystemの`muse-skills`をそのまま接続する。
+{ plugins, skills, packagesFor }:
 {
   lib,
   pkgs,
@@ -67,6 +71,7 @@ in
   options.blue-prompt = {
     claude-code.enable = lib.mkEnableOption "loading blue-prompt plugins into Claude Code";
     opencode.enable = lib.mkEnableOption "loading blue-prompt skills into OpenCode";
+    muse.enable = lib.mkEnableOption "loading blue-prompt skills into Muse";
   };
 
   config = lib.mkMerge [
@@ -123,6 +128,14 @@ in
       # 1段深い場所に置いてもフロントマターのnameでそのまま登録される。
       # OpenCode 2.3.0で実測して確認している。
       xdg.configFile."opencode/skills/blue-prompt".source = opencodeSkills;
+    })
+    (lib.mkIf cfg.muse.enable {
+      # Museのカスタムスキルは`~/workspace/custom-skills/`の下を探す。
+      # 直下でなくても1段深い配置まで拾うことを実測しているため、
+      # OpenCode側と同じくスキル一式をまとめて1つのリンクで接続する。
+      # スキルごとにリンクを張ると、評価とリンク確認のコストがスキルの数に比例する。
+      home.file."workspace/custom-skills/blue-prompt".source =
+        (packagesFor pkgs.stdenv.hostPlatform.system).muse-skills;
     })
   ];
 }
