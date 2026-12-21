@@ -166,19 +166,35 @@
             )
           ) skills
         );
+
+      systems = [ "x86_64-linux" ];
+
+      # モジュールがsystemからこのflakeのpackagesを引く関数。
+      # `systems`に無いsystemの構成で有効にすると、
+      # 素の属性の参照では`attribute 'aarch64-linux' missing`のような原因の分かりにくい評価エラーになるため、
+      # 提供していないことが分かるエラーにする。
+      packagesFor =
+        system:
+        inputs.self.packages.${system}
+          or (throw "blue-promptのパッケージは${system}向けに提供していません。対応しているsystem: ${toString systems}");
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         treefmt-nix.flakeModule
       ];
 
-      systems = [ "x86_64-linux" ];
+      inherit systems;
 
       flake = {
-        # プラグインとスキル一式をClaude CodeやOpenCodeへ接続するhome-managerモジュール。
+        # プラグインとスキル一式をClaude CodeやOpenCodeやMuseへ接続するhome-managerモジュール。
+        # Muse向けのスキル一式は生成コマンドの出力でsystemに依存するため、
+        # モジュール側でsystemに応じて解決する。
+        # 中身はテキストだけなので、
+        # 構成のホストではなくbuildPackages側のsystemから引く。
         homeModules.default = import ./modules/home-manager.nix {
           plugins = pluginPaths;
           skills = skillPaths;
+          inherit packagesFor;
         };
 
         # スキルから生成したOpen WebUIのワークスペースModelとKnowledgeを、
@@ -186,7 +202,7 @@
         # 同期コマンドと生成物はsystemに依存するため、
         # モジュール側でホストのsystemに応じて解決する。
         nixosModules.default = import ./modules/nixos.nix {
-          packagesFor = system: inputs.self.packages.${system};
+          inherit packagesFor;
         };
       };
 
@@ -454,7 +470,7 @@
 
           # MetaのMuseのカスタムスキルの形式へ変換した全てのスキル。
           # 空の$outへ書き出すので、古いスキルを消す同期はここでは何もしない。
-          # MuseのVMにNixが入るまでは、VMでリポジトリからmuse skillsを直接実行して配置する。
+          # 配置はhome-managerモジュールの`blue-prompt.muse.enable`が行う。
           muse-skills = pkgs.runCommand "muse-skills-${marketplace.metadata.version}" { } ''
             # dotnetランタイムがユーザプロファイルへ書き込もうとするため、
             # サンドボックス内でも書けるHOMEを用意する。
@@ -639,6 +655,7 @@
                       blue-prompt = {
                         claude-code.enable = true;
                         opencode.enable = true;
+                        muse.enable = true;
                       };
                     }
                   ];
@@ -654,6 +671,7 @@
                 opencodeSkillDirs = map (flatName: "${opencodeSkillsFile.source}/${flatName}") (
                   lib.attrNames skillPaths
                 );
+                museSkillsFile = homeConfiguration.config.home.file."workspace/custom-skills/blue-prompt" or null;
               in
               # Claude Code本体はunfreeでビルドにライセンス許諾の設定が必要なため、
               # 構成全体(activationPackage)ではなく接続先の実体だけをビルド時に検証する。
@@ -669,6 +687,7 @@
               assert lib.assertMsg (
                 homeConfiguration.config.programs.opencode.skills == { }
               ) "blue-promptのスキルがprograms.opencode.skillsへ1つずつ登録されています";
+              assert lib.assertMsg (museSkillsFile != null) "blue-promptのスキルがMuseのカスタムスキル置き場へ接続されていません";
               pkgs.runCommand "home-manager-module" { } ''
                 # Claude Code側: 接続されたプラグインがマニフェストを持つ実体である。
                 ${lib.concatMapStrings (pluginPath: ''
@@ -680,7 +699,14 @@
                 ${lib.concatMapStrings (skillPath: ''
                   sed -n '1,/^---$/p' ${skillPath}/SKILL.md | grep -qx "name: $(basename ${skillPath})"
                 '') opencodeSkillDirs}
-                # 配布しないファイルが、どちらへも混ざっていない。
+                # Muse側: 接続された一式の全スキルがSKILL.mdとskill.yamlを持つ。
+                # スキルの列挙が空になると検査が何も確かめずに通ってしまうため、件数も見る。
+                test "$(find ${museSkillsFile.source} -mindepth 1 -maxdepth 1 -type d | wc -l)" -gt 0
+                for skillDir in ${museSkillsFile.source}/*/; do
+                  test -f "$skillDir/SKILL.md"
+                  test -f "$skillDir/skill.yaml"
+                done
+                # 配布しないファイルが、どの接続先へも混ざっていない。
                 ${
                   let
                     assertClean = path: ''
@@ -692,7 +718,13 @@
                       fi
                     '';
                   in
-                  lib.concatMapStrings assertClean (pluginPathList ++ [ opencodeSkillsFile.source ])
+                  lib.concatMapStrings assertClean (
+                    pluginPathList
+                    ++ [
+                      opencodeSkillsFile.source
+                      museSkillsFile.source
+                    ]
+                  )
                 }
                 touch $out
               '';
