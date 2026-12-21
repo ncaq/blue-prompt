@@ -674,9 +674,7 @@
               assert lib.assertMsg (
                 homeConfiguration.config.programs.opencode.skills == { }
               ) "blue-promptのスキルがprograms.opencode.skillsへ1つずつ登録されています";
-              assert lib.assertMsg (
-                museSkillsFile != null
-              ) "blue-promptのスキルがMuseのカスタムスキル置き場へ接続されていません";
+              assert lib.assertMsg (museSkillsFile != null) "blue-promptのスキルがMuseのカスタムスキル置き場へ接続されていません";
               pkgs.runCommand "home-manager-module" { } ''
                 # Claude Code側: 接続されたプラグインがマニフェストを持つ実体である。
                 ${lib.concatMapStrings (pluginPath: ''
@@ -695,7 +693,7 @@
                   test -f "$skillDir/SKILL.md"
                   test -f "$skillDir/skill.yaml"
                 done
-                # 配布しないファイルが、どちらへも混ざっていない。
+                # 配布しないファイルが、どの接続先へも混ざっていない。
                 ${
                   let
                     assertClean = path: ''
@@ -707,7 +705,13 @@
                       fi
                     '';
                   in
-                  lib.concatMapStrings assertClean (pluginPathList ++ [ opencodeSkillsFile.source ])
+                  lib.concatMapStrings assertClean (
+                    pluginPathList
+                    ++ [
+                      opencodeSkillsFile.source
+                      museSkillsFile.source
+                    ]
+                  )
                 }
                 touch $out
               '';
