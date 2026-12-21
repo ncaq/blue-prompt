@@ -188,7 +188,9 @@
       flake = {
         # プラグインとスキル一式をClaude CodeやOpenCodeやMuseへ接続するhome-managerモジュール。
         # Muse向けのスキル一式は生成コマンドの出力でsystemに依存するため、
-        # NixOSモジュールと同じくモジュール側で構成のsystemに応じて解決する。
+        # モジュール側でsystemに応じて解決する。
+        # 中身はテキストだけなので、
+        # 構成のホストではなくbuildPackages側のsystemから引く。
         homeModules.default = import ./modules/home-manager.nix {
           plugins = pluginPaths;
           skills = skillPaths;
