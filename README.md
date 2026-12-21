@@ -76,7 +76,7 @@ wiki独自の解説や考察はそのままの形では置きません。
 ## home-manager
 
 `homeModules.default`をimportすると、
-プラグインとスキル一式をClaude CodeやOpenCodeへ接続できます。
+プラグインとスキル一式をClaude CodeやOpenCodeやMuseへ接続できます。
 
 flakeのinputに追加します。
 
@@ -95,6 +95,7 @@ home-managerの構成に組み込みます。
   blue-prompt = {
     claude-code.enable = true;
     opencode.enable = true;
+    muse.enable = true;
   };
 }
 ```
@@ -109,6 +110,9 @@ home-managerの構成に組み込みます。
   このオプションは使わずディレクトリを1つリンクします。
   `programs.opencode.skills`へ属性セットで登録した他のスキルとは併用でき、
   名前が重なった時はassertionでエラーになります
+- `blue-prompt.muse.enable`は[Muse](#muse)の形式へ変換したスキル一式を、
+  1つのリンクで`~/workspace/custom-skills/blue-prompt/`へまとめて置きます。
+  Museのカスタムスキルの検索は1段深い配置も拾います
 
 `programs.claude-code`や`programs.opencode`自体の有効化や設定は、
 通常通りhome-manager側で行ってください。
@@ -199,6 +203,8 @@ role-playの本文が参照するナレッジの名前も、この名前へ書�
 wikiruやdanbooruのスナップショットの無い環境でも実行できます。
 Nixを使える環境では、
 同じ変換をした一式を`nix build .#muse-skills`で作れます。
+home-managerを使える環境では、
+[home-manager](#home-manager)の`blue-prompt.muse.enable`で一式を宣言的に接続できます。
 
 ナレッジのスキルのtitleには`資料: `を前置し、
 同じキャラのrole-playのスキルと検索の結果で見分けられるようにしています。
