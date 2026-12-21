@@ -18,8 +18,14 @@
 #
 # Muse向けのスキル一式は生成コマンドの出力そのものなので、
 # `packagesFor`でsystemからこのflakeのpackagesを受け取り、
-# ホストのsystemの`muse-skills`をそのまま接続する。
-{ plugins, skills, packagesFor }:
+# `muse-skills`をそのまま接続する。
+# 中身はOpenCode側と同じくテキストだけなので、
+# cross構成でもエミュレーションを要求しないようにbuildPackages側のsystemから引く。
+{
+  plugins,
+  skills,
+  packagesFor,
+}:
 {
   lib,
   pkgs,
@@ -135,7 +141,7 @@ in
       # OpenCode側と同じくスキル一式をまとめて1つのリンクで接続する。
       # スキルごとにリンクを張ると、評価とリンク確認のコストがスキルの数に比例する。
       home.file."workspace/custom-skills/blue-prompt".source =
-        (packagesFor pkgs.stdenv.hostPlatform.system).muse-skills;
+        (packagesFor pkgs.buildPackages.stdenv.hostPlatform.system).muse-skills;
     })
   ];
 }

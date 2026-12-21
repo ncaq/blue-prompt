@@ -166,22 +166,33 @@
             )
           ) skills
         );
+
+      systems = [ "x86_64-linux" ];
+
+      # モジュールがsystemからこのflakeのpackagesを引く関数。
+      # `systems`に無いsystemの構成で有効にすると、
+      # 素の属性の参照では`attribute 'aarch64-linux' missing`のような原因の分かりにくい評価エラーになるため、
+      # 提供していないことが分かるエラーにする。
+      packagesFor =
+        system:
+        inputs.self.packages.${system}
+          or (throw "blue-promptのパッケージは${system}向けに提供していません。対応しているsystem: ${toString systems}");
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         treefmt-nix.flakeModule
       ];
 
-      systems = [ "x86_64-linux" ];
+      inherit systems;
 
       flake = {
         # プラグインとスキル一式をClaude CodeやOpenCodeやMuseへ接続するhome-managerモジュール。
         # Muse向けのスキル一式は生成コマンドの出力でsystemに依存するため、
-        # NixOSモジュールと同じくモジュール側でホストのsystemに応じて解決する。
+        # NixOSモジュールと同じくモジュール側で構成のsystemに応じて解決する。
         homeModules.default = import ./modules/home-manager.nix {
           plugins = pluginPaths;
           skills = skillPaths;
-          packagesFor = system: inputs.self.packages.${system};
+          inherit packagesFor;
         };
 
         # スキルから生成したOpen WebUIのワークスペースModelとKnowledgeを、
@@ -189,7 +200,7 @@
         # 同期コマンドと生成物はsystemに依存するため、
         # モジュール側でホストのsystemに応じて解決する。
         nixosModules.default = import ./modules/nixos.nix {
-          packagesFor = system: inputs.self.packages.${system};
+          inherit packagesFor;
         };
       };
 
