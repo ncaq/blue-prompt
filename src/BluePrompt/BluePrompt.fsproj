@@ -41,7 +41,7 @@
     <PackageReference Include="Polly.Core" Version="8.9.1" />
     <PackageReference Include="Singulink.IO.FileSystem" Version="3.5.0" />
     <PackageReference Include="XParsec" Version="1.0.0" />
-    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup>
     <!-- 見た目の型と語彙。生成された見た目のソースと共有するため、別のプロジェクトにしている。 -->
