@@ -86,7 +86,7 @@ let term (student: Roster.Student) : string =
 ///
 /// 検索に使えるタグの残りに収まる分だけ、頻度の高い相手から載せる。
 /// 衣装違いを2つ持つ生徒の素の衣装には残りが無いので、アカネやユズのように混ざっていても除外できない。
-let private companionExclusions: Map<string, string list> =
+let companionExclusions: Map<string, string list> =
     Map
         [ "airi", [ "kazusa" ]
           "airi-band", [ "kazusa"; "yoshimi" ]

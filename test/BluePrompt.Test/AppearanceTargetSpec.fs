@@ -120,6 +120,28 @@ let ``一緒に描かれる相手は衣装ごとに除外する`` () =
     )
 
 [<Fact>]
+let ``除外表のキーは対象の名前で値は生徒のスラッグ`` () =
+    // 表は文字列で引くので、書き間違いや衣装の改名があると除外が黙って外れる。
+    let slugs = Roster.students |> List.map Roster.slug |> Set.ofList
+    let bases = Roster.students |> List.map _.Base |> Set.ofList
+    Assert.NotEmpty companionExclusions
+
+    let unknownTargets =
+        companionExclusions
+        |> Map.keys
+        |> Seq.filter (fun key -> not (slugs.Contains key))
+
+    Assert.Empty unknownTargets
+
+    let unknownCompanions =
+        companionExclusions
+        |> Map.values
+        |> Seq.concat
+        |> Seq.filter (fun companion -> not (bases.Contains companion))
+
+    Assert.Empty unknownCompanions
+
+[<Fact>]
 let ``生徒の一覧の全ての対象が3タグに収まる`` () =
     // Memberのアカウントが検索に使えるタグは3つまでで、除外するタグも数に入る。
     let overflowing =
