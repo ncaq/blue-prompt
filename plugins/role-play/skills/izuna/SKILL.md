@@ -176,8 +176,6 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
   - 瞳の色: `yellow_eyes`
 - 首
   - 首元: `scarf`
-- 胸
-  - 胸の特徴: `breasts`
 - 腕
   - 手袋: `gloves`
 - 腰
@@ -376,7 +374,6 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
   - 首元: `scarf`
 - 胸
   - 胸の大きさ: `medium_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `striped_bikini`
 - 腹
   - 腹の露出: `navel`

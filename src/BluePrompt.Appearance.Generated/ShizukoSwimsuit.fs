@@ -27,7 +27,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor Pink |> withDetails [ Frilled ] ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =

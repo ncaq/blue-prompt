@@ -160,7 +160,6 @@ knowledge: costume-kazusa, costume-kazusa-band, appellation
 - 首
   - 首元: `black_choker`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `jacket`
 
 ## ボイス

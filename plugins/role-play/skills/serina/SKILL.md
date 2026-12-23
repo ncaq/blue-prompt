@@ -166,8 +166,6 @@ knowledge: costume-serina, costume-serina-christmas, appellation
   - かぶり物: `hat, nurse_cap`
 - 顔
   - 瞳の色: `pink_eyes`
-- 胸
-  - 胸の特徴: `breasts`
 
 ## ボイス
 

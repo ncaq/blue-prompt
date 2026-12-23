@@ -26,7 +26,6 @@ let appearance: Appearance =
                 Neckwear = [ wear WhistleAroundNeck ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops =
                     [ wear Bikini |> withColor Purple
                       wear Shirt |> withColor White |> withDetails [ SeeThrough ] ] }

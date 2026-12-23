@@ -373,7 +373,6 @@ Tシャツは薄く、下に着けた紫色のビキニが透けている。
 - 首
   - 首元: `whistle_around_neck`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `purple_bikini, white_see-through_shirt`
 - 腹
   - 腹の露出: `navel`

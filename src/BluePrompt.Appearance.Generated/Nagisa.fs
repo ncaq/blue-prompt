@@ -20,7 +20,6 @@ let appearance: Appearance =
                 EyeColor = [ Yellow ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Dress ] }
         Back =
             { empty.Back with

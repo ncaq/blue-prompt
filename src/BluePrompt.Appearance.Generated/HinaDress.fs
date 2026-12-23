@@ -27,7 +27,6 @@ let appearance: Appearance =
                 Neckwear = [ wear Necklace ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Dress |> withColor Purple |> withDetails [ Strapless ] ] }
         Back =
             { empty.Back with

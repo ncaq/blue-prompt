@@ -164,7 +164,6 @@ knowledge: costume-umika, appellation
 - 顔
   - 瞳の色: `brown_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `kimono, apron`
 
 ## ボイス

@@ -26,7 +26,6 @@ let appearance: Appearance =
                 Neckwear = [ wear Choker |> withColor Black ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Dress |> withColor Black; wear Jacket ]
                 ChestExposure = [ Collarbone ] }
         Back =

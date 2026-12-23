@@ -23,7 +23,6 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear BikeJersey ] }
         Arms =
             { empty.Arms with

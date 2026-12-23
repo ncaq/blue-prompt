@@ -153,7 +153,6 @@ knowledge: costume-rei, appellation
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `jacket, white_hoodie`
 - 腕
   - 袖: `long_sleeves`

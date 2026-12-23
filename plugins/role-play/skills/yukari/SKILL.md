@@ -167,7 +167,6 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 - 首
   - 首元: `neckerchief`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `haori`
 - 腰
   - 下衣: `skirt`
@@ -389,7 +388,6 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini`
   - 胸の露出: `cleavage`
 - 腹

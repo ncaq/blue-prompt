@@ -356,7 +356,6 @@ knowledge: costume-fubuki, costume-fubuki-swimsuit, appellation
   - 首元: `whistle_around_neck`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_one-piece_swimsuit, school_swimsuit, white_open_jacket`
 - 持ち物: `swim_ring`
 - 置き場所の保留

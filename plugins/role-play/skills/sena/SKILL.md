@@ -174,7 +174,6 @@ knowledge: costume-sena, costume-sena-casual, appellation
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `dress`
 - 腕
   - 手袋: `gloves`
@@ -377,7 +376,6 @@ M79グレネードランチャー
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_dress, sundress`
 
 ## ボイス

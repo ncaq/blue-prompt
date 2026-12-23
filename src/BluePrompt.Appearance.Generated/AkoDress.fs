@@ -19,7 +19,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Dress |> withColor Blue |> withDetails [ Sleeveless; Backless ] ]
                 ChestExposure = [ Sideboob ] }
         Back =

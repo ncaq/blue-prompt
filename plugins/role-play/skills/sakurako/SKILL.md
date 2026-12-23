@@ -163,7 +163,6 @@ knowledge: costume-sakurako, costume-sakurako-idol, appellation
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 脚
   - レッグウェア: `thighhighs`
 
@@ -367,7 +366,6 @@ IMI タボール CTAR-21
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `dress`
 - 腕
   - 袖: `detached_sleeves`

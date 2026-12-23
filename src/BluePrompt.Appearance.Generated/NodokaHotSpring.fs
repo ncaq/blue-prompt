@@ -21,7 +21,6 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Kimono |> withColor Grey |> withDetails [ Striped; VerticalStriped ] ] }
         Arms =
             { empty.Arms with

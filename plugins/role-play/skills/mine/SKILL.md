@@ -177,7 +177,6 @@ knowledge: costume-mine, costume-mine-idol, appellation
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 背中
   - 翼: `blue_wings, feathered_wings`
 
@@ -389,7 +388,6 @@ knowledge: costume-mine, costume-mine-idol, appellation
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `dress`
 - 背中
   - 翼: `blue_wings`

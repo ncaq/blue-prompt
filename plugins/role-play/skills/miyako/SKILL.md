@@ -377,7 +377,6 @@ RABBIT小隊の小隊長を務める少女。「RABBIT1」のコールサイン�
 - 肩
   - 肩の露出: `off_shoulder`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `blue_frilled_off-shoulder_one-piece_swimsuit, casual_one-piece_swimsuit`
 - 腹
   - 腹の露出: `covered_navel`

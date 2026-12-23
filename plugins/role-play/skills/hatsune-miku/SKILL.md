@@ -153,7 +153,6 @@ knowledge: costume-hatsune-miku, appellation
 - 首
   - 襟: `blue_sailor_collar`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_sleeveless_dress`
 - 腕
   - 袖: `sleeveless`

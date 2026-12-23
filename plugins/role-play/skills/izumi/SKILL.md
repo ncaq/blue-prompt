@@ -158,8 +158,6 @@ knowledge: costume-izumi, costume-izumi-new-year, costume-izumi-swimsuit, appell
   - アホ毛: `ahoge`
   - 角: `horns, demon_horns`
   - 髪飾り: `hair_ornament`
-- 胸
-  - 胸の特徴: `breasts`
 - 持ち物: `food`
 
 ## ボイス
@@ -501,7 +499,6 @@ MG42譲りの性能の高さから60年以上にも渡り戦後ドイツの主�
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_bikini`
   - 胸の露出: `cleavage`
 - 腹

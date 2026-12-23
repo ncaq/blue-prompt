@@ -398,7 +398,6 @@ MWSとは、M4カービンのバリエーションの一つでハンドガード
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_jacket, black_bandeau`
 - 背中
   - 翼: `white_wings, feathered_wings`
@@ -568,7 +567,6 @@ PU募集タイトルの『**夢幻**の機動は奇謀なりや？』は、ア�
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `frilled_bikini`
 - 背中
   - 翼: `white_wings, feathered_wings`

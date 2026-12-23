@@ -166,7 +166,6 @@ knowledge: costume-kotori, costume-kotori-cheer-squad, appellation
 - 首
   - 首元: `necktie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 
 ## ボイス
@@ -350,7 +349,6 @@ M134に関する基本的な事柄はノノミの項目を参照。
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 胸の露出: `cleavage`
 - 腕
   - 手袋: `white_gloves`

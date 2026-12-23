@@ -419,7 +419,6 @@ L85A1とL85A2の外観上の大きな相違点はチャージングハンドル�
   - 髪飾り: `black_hairband`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_dress`
 - 腕
   - 手袋: `black_gloves, elbow_gloves, asymmetrical_gloves, single_elbow_glove`
@@ -619,7 +618,6 @@ L85A1とL85A2の外観上の大きな相違点はチャージングハンドル�
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_frilled_ribbon-trimmed_bikini`
 - 腹
   - 腹の露出: `navel`

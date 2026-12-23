@@ -349,7 +349,6 @@ MG5はドイツ連邦軍における制式名称で、メーカー呼称はHK121
   - 首元: `choker`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_sleeveless_dress`
 - 腕
   - 袖: `sleeveless`

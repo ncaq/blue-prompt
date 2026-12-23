@@ -175,7 +175,6 @@ knowledge: costume-hanako, costume-hanako-swimsuit, appellation
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 置き場所の保留
   - 小物: `bow`
 
@@ -391,7 +390,6 @@ L123A2はH＆K社により開発されたグレネードランチャーで、元
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, bikini`
   - 胸の露出: `cleavage, collarbone`
 - 腕

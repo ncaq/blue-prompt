@@ -176,7 +176,6 @@ knowledge: costume-rio, costume-rio-battle, appellation
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 特殊
   - 特殊な瞳: `bright_pupils`
 
@@ -441,7 +440,6 @@ FBIが.40S&W弾を採用していた時期に行った実験においては9mm�
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bodysuit`
 - 特殊
   - 特殊な瞳: `bright_pupils`

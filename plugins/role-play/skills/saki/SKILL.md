@@ -160,8 +160,6 @@ SRT特殊学園所属、RABBIT小隊のポイントマン。厳格な規則に�
   - 髪の長さ: `short_hair`
   - 耳: `animal_ears`
   - かぶり物: `helmet`
-- 胸
-  - 胸の特徴: `breasts`
 
 ## ボイス
 
@@ -338,7 +336,6 @@ RABBIT小隊のポイントマン[^1]を務める少女。「RABBIT2」のコー
   - かぶり物: `hat, bucket_hat`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `blue_bikini, rash_guard`
 - 腕
   - 袖: `long_sleeves, raglan_sleeves`

@@ -20,7 +20,6 @@ let appearance: Appearance =
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor Black; wear Jacket |> withColor Black ] }
         Back =
             { empty.Back with

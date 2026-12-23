@@ -155,7 +155,6 @@ knowledge: costume-sumire, costume-sumire-part-timer, appellation
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_sports_bra`
 - 腹
   - 腹の露出: `navel`
@@ -342,7 +341,6 @@ EXスキルでは鍛え上げられた筋肉と軽いフットワークを活か
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, jersey, baseball_jersey`
 - 腕
   - 袖: `short_sleeves`

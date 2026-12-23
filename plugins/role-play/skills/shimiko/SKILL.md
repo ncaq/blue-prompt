@@ -173,8 +173,6 @@ knowledge: costume-shimiko, appellation
 - 顔
   - 瞳の色: `blue_eyes`
   - 顔の装着物: `glasses`
-- 胸
-  - 胸の特徴: `breasts`
 - 置き場所の保留
   - 小物: `bow`
 
@@ -325,7 +323,6 @@ SCAR-H
   - 首元: `neckerchief`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_leotard, blue_shrug_(clothing)`
 - 腕
   - 手袋: `black_gloves, half_gloves`

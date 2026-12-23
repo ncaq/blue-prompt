@@ -21,7 +21,6 @@ let appearance: Appearance =
                 EyeColoring = [ Heterochromia ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Shirt |> withColor Red ] }
         Back =
             { empty.Back with

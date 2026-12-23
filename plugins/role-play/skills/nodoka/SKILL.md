@@ -297,7 +297,6 @@ PP-2000
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `grey_striped_vertical-striped_kimono`
 - 腕
   - 袖: `long_sleeves`

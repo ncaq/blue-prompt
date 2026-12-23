@@ -160,7 +160,6 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 
 ## ボイス
 
@@ -324,7 +323,6 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_strapless_leotard`
   - 胸の露出: `cleavage, low_neckline`
 - 腕
@@ -495,7 +493,6 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
   - 首元: `bowtie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, blue_cardigan`
 - 腰
   - 下衣: `pleated_skirt`

@@ -179,7 +179,6 @@ knowledge: costume-eimi, costume-eimi-battle, costume-eimi-swimsuit, appellation
   - 首元: `necktie, headphones_around_neck`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini, jacket`
 
 ## ボイス
@@ -375,7 +374,6 @@ FOX小隊のオトギもパッと見ショートヘアの同族。
   - 顔の装着物: `head-mounted_display`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_sports_bra`
   - 胸の露出: `cleavage`
 - 腕
@@ -558,7 +556,6 @@ EXスキルで狙撃体制をとり、4発撃った後に特大の一撃をお�
   - 首元: `white_scarf`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini, pink_open_jacket`
   - 胸の露出: `cleavage`
 - 腕

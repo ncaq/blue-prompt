@@ -21,7 +21,6 @@ let appearance: Appearance =
                 Neckwear = [ wear Necktie |> withColor Red ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Shirt |> withColor Black ] }
         Arms =
             { empty.Arms with

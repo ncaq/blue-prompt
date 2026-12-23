@@ -25,7 +25,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some MediumBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops =
                     [ wear Bikini |> withColor White |> withDetails [ ORing ]
                       wear Shrug |> withDetails [ Fishnet ] ] }

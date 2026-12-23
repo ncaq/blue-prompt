@@ -415,7 +415,6 @@ MG42、そして前身のMG34は世界で初めての「本格的な汎用機関
 - 首
   - 首元: `necklace`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `purple_strapless_dress`
 - 背中
   - 翼: `wings, demon_wings`
@@ -596,7 +595,6 @@ EXスキルを使うと10秒間の間だけ移動と攻撃を止め、固定砲�
   - 首元: `whistle_around_neck`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `school_swimsuit, one-piece_swimsuit`
   - 胸の小物: `name_tag`
 - 背中

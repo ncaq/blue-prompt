@@ -167,7 +167,6 @@ knowledge: costume-subaru, appellation
 - 首
   - 首元: `necktie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 
 ## ボイス

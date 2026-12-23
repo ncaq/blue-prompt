@@ -168,7 +168,6 @@ knowledge: costume-kaho, appellation
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `sideless_kimono`
   - 胸の露出: `sideboob`
 - 腕

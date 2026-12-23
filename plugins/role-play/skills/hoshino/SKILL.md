@@ -671,7 +671,6 @@ Vol.1第3章「夢が残した足跡」で登場したホシノの姿。
   - 瞳の色: `blue_eyes, yellow_eyes`
   - 瞳の配色: `heterochromia`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_frilled_bikini, jacket`
 - 腹
   - 腹の露出: `navel`

@@ -159,7 +159,6 @@ knowledge: costume-tsubaki, costume-tsubaki-guide, appellation
   - 襟: `sailor_collar`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 腕
   - 手袋: `red_gloves, elbow_gloves`
 - 腰
@@ -346,7 +345,6 @@ Vz 61の使用弾薬は小型拳銃用の.32ACP弾（7.65×17mm）である。
   - 首元: `red_bowtie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, jacket`
 - 腕
   - 袖: `long_sleeves`

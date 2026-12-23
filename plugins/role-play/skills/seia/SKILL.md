@@ -451,7 +451,6 @@ EXスキルのコストは高いがハイスペック且つ同じ貫通ストラ
   - 顔の装着物: `sunglasses, tinted_eyewear`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_highleg_one-piece_swimsuit, yellow_jacket`
 - 腹
   - 腹の露出: `covered_navel`

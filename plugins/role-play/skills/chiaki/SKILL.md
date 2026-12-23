@@ -159,7 +159,6 @@ knowledge: costume-chiaki, costume-chiaki-swimsuit, appellation
 - 首
   - 首元: `red_necktie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 - 腕
   - 袖: `long_sleeves`
@@ -355,7 +354,6 @@ StG44
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `medium_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_o-ring_bikini, fishnet_shrug_(clothing)`
 - 腹
   - 腹の露出: `navel`

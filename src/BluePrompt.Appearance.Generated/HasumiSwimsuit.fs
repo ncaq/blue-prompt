@@ -26,7 +26,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some HugeBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor Black ]
                 ChestExposure = [ Cleavage; FullCleavage ] }
         Back =

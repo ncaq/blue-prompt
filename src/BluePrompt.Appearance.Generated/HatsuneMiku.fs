@@ -23,7 +23,6 @@ let appearance: Appearance =
                 Collar = [ wear SailorCollar |> withColor Blue ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Dress |> withColor White |> withDetails [ Sleeveless ] ] }
         Arms =
             { empty.Arms with

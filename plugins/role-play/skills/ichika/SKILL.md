@@ -171,8 +171,6 @@ knowledge: costume-ichika, costume-ichika-swimsuit, appellation
 - 首
   - 襟: `sailor_collar`
   - 首元: `black_choker, red_neckerchief`
-- 胸
-  - 胸の特徴: `breasts`
 - 背中
   - 翼: `black_wings, feathered_wings`
   - 翼の特徴: `low_wings`
@@ -390,7 +388,6 @@ EM-1とEM-2の外観は非常に似通っており、弾倉を銃把よりも後
   - 髪の長さ: `long_hair`
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini, black_jacket`
 - 背中
   - 翼: `black_wings, feathered_wings`

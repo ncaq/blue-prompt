@@ -22,7 +22,6 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Brown ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops =
                     [ wear SweaterVest |> withColor Brown
                       wear Shirt |> withColor White |> withDetails [ Collared ] ] }

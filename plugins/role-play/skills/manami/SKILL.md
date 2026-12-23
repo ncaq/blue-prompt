@@ -158,7 +158,6 @@ knowledge: costume-manami, appellation
   - 瞳の色: `red_eyes, yellow_eyes`
   - 瞳の配色: `heterochromia`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `red_shirt`
 - 背中
   - 翼: `black_wings`

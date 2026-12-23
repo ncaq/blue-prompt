@@ -20,8 +20,7 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] }
+                BreastSize = Some LargeBreasts }
         Back =
             { empty.Back with
                 Wings = [ tinted Blue Wings; untinted FeatheredWings ] } }

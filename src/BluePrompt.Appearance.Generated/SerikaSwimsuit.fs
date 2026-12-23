@@ -27,7 +27,6 @@ let appearance: Appearance =
                 ShoulderExposure = [ BareShoulders; OffShoulders ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor Black |> withDetails [ Frilled; OffShoulder ] ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =

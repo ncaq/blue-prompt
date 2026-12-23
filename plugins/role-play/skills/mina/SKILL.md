@@ -161,7 +161,6 @@ knowledge: costume-mina, appellation
 - 首
   - 首元: `necktie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, dress`
 - 腕
   - 手袋: `black_gloves`

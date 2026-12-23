@@ -155,7 +155,6 @@ knowledge: costume-anna, appellation
   - 首元: `black_necktie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, jacket`
 - 腕
   - 手袋: `gloves`

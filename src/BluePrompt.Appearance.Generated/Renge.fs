@@ -25,8 +25,7 @@ let appearance: Appearance =
                 Collar = [ wear SailorCollar |> withColor Red ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some SmallBreasts
-                BreastTraits = [ NotableBreasts ] }
+                BreastSize = Some SmallBreasts }
         Waist =
             { empty.Waist with
                 Tail = [ untinted Tail; untinted DragonTail ]

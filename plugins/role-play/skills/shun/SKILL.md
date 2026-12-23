@@ -167,7 +167,6 @@ knowledge: costume-shun, costume-shun-small, costume-shun-swimsuit, appellation
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_dress, qipao`
   - 胸の露出: `cleavage`
 
@@ -551,7 +550,6 @@ QBU-88
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini`
 - 腹
   - 腹の露出: `navel`

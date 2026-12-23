@@ -16,9 +16,6 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Headwear = [ wear MaidHeaddress ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow ] } }

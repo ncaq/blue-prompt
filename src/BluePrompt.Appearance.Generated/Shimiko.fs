@@ -20,9 +20,6 @@ let appearance: Appearance =
             { empty.Face with
                 EyeColor = [ Blue ]
                 FaceWear = [ wear Glasses ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow ] } }

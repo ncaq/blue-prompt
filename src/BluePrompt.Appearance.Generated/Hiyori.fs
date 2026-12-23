@@ -16,7 +16,4 @@ let appearance: Appearance =
                 Hairstyle = [ SidePonytail ]
                 Bangs = [ HairOverOneEye ]
                 Headwear = [ wear Hat ]
-                HairOrnaments = [ wear HairOrnament ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] } }
+                HairOrnaments = [ wear HairOrnament ] } }

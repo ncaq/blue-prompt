@@ -374,7 +374,6 @@ HK45は前述の通りP30をベースに開発されており、大まかなシ�
 - 首
   - 首元: `black_choker`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_dress, jacket`
   - 胸の露出: `collarbone`
 - 背中

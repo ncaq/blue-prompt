@@ -21,9 +21,6 @@ let appearance: Appearance =
         Neck =
             { Collar = [ wear SailorCollar ]
               Neckwear = [ wear Choker |> withColor Black; wear Neckerchief |> withColor Red ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] }
         Back =
             { empty.Back with
                 Wings = [ tinted Black Wings; untinted FeatheredWings ]

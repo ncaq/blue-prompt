@@ -31,7 +31,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear SchoolSwimsuit; wear OnePieceSwimsuit ]
                 ChestAccessories = [ wear NameTag ] }
         Back =

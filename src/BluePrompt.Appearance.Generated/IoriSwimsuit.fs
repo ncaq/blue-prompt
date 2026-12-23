@@ -28,7 +28,6 @@ let appearance: Appearance =
                 Neckwear = [ wear Choker ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor Black ] }
         Arms =
             { empty.Arms with

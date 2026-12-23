@@ -24,7 +24,6 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Grey ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear OnePieceSwimsuit |> withColor Pink |> withDetails [ Frilled ] ] }
         Legs =
             { empty.Legs with

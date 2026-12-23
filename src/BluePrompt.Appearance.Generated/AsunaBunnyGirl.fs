@@ -30,7 +30,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Leotard |> withColor Blue |> withDetails [ Strapless ] ]
                 ChestExposure = [ Cleavage; FullCleavage; LowNeckline ] }
         Arms =

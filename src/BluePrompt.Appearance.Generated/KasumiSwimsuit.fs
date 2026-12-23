@@ -28,7 +28,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor Black |> withDetails [ Striped ]; wear LabCoat ] }
         Belly = { BellyExposure = [ Navel ] }
         Waist =

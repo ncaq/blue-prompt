@@ -164,7 +164,6 @@ knowledge: costume-noa, costume-noa-pajama, appellation
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `jacket, shirt`
 
 ## ボイス
@@ -372,7 +371,6 @@ M1911は長らくアメリカ軍で制式拳銃として使用されていた事
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 腕
   - 袖: `long_sleeves`
 

@@ -24,7 +24,6 @@ let appearance: Appearance =
                 EyeColor = [ Yellow ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor White |> withDetails [ Frilled; RibbonTrimmed ] ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =

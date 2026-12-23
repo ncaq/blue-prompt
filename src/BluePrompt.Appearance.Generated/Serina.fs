@@ -15,7 +15,4 @@ let appearance: Appearance =
                 HairColor = [ Pink ]
                 Hairstyle = [ OneSideUp ]
                 Headwear = [ wear Hat; wear NurseCap ] }
-        Face = { empty.Face with EyeColor = [ Pink ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] } }
+        Face = { empty.Face with EyeColor = [ Pink ] } }

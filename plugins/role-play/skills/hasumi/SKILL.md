@@ -193,7 +193,6 @@ knowledge: costume-hasumi, costume-hasumi-swimsuit, costume-hasumi-track, appell
   - 首元: `choker`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 背中
   - 翼: `black_wings, feathered_wings`
 - 特殊
@@ -393,7 +392,6 @@ M1917エンフィールド
   - 首元: `black_choker`
 - 胸
   - 胸の大きさ: `huge_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini`
   - 胸の露出: `cleavage, full_cleavage`
 - 背中
@@ -569,7 +567,6 @@ M1917エンフィールド
   - 首元: `black_choker`
 - 胸
   - 胸の大きさ: `huge_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `jacket, white_shirt, track_jacket`
 - 背中
   - 翼: `black_wings, feathered_wings`

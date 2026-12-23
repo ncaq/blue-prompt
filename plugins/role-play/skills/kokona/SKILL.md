@@ -160,7 +160,6 @@ knowledge: costume-kokona, appellation
   - 耳: `animal_ears, tiger_ears`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `dress, qipao`
 
 ## ボイス

@@ -338,8 +338,6 @@ PMCの戦闘用オートマタ数百台に匹敵するほどの、
   - 耳: `animal_ears, dog_ears`
 - 顔
   - 瞳の色: `purple_eyes`
-- 胸
-  - 胸の特徴: `breasts`
 - 腕
   - 袖: `long_sleeves`
   - 手袋: `white_gloves`

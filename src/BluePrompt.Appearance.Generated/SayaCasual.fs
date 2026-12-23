@@ -25,7 +25,6 @@ let appearance: Appearance =
                 FaceWear = [ wear Mask; wear MouthMask ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Jacket |> withColor Purple; wear CropTop ] }
         Belly = { BellyExposure = [ Navel ] }
         Waist =

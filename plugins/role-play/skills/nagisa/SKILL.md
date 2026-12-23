@@ -185,7 +185,6 @@ knowledge: costume-nagisa, costume-nagisa-swimsuit, appellation
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `dress`
 - 背中
   - 翼: `white_wings, feathered_wings`
@@ -440,7 +439,6 @@ L5榴弾砲の後継として作られ、L5の可搬性を引継ぎつつ、長�
   - 顔の装着物: `sunglasses`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_one-piece_swimsuit`
 - 背中
   - 翼: `white_wings, feathered_wings`

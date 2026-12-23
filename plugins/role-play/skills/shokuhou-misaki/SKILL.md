@@ -153,7 +153,6 @@ knowledge: costume-shokuhou-misaki, appellation
   - 瞳の色: `yellow_eyes, brown_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `brown_sweater_vest, white_collared_shirt`
 - 腕
   - 袖: `short_sleeves`

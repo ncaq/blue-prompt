@@ -174,7 +174,6 @@ knowledge: costume-mika, costume-mika-swimsuit, appellation
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_dress`
 - 背中
   - 翼: `white_wings, feathered_wings, angel_wings`
@@ -432,7 +431,6 @@ PU募集タイトルの「君は無邪気な夜の希望」は、1965〜66年に
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_frilled_bikini`
   - 胸の露出: `cleavage`
 - 背中

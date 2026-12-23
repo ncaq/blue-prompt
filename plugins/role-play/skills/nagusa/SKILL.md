@@ -381,7 +381,6 @@ knowledge: costume-nagusa, costume-nagusa-swimsuit, appellation
   - 目と眉の形: `colored_eyelashes`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_bikini`
 - 腹
   - 腹の露出: `navel`

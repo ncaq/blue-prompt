@@ -156,8 +156,6 @@ knowledge: costume-shigure, costume-shigure-hot-spring, appellation
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `purple_eyes`
-- 胸
-  - 胸の特徴: `breasts`
 - 腰
   - 尾: `tail, weasel_tail`
 
@@ -342,7 +340,6 @@ RG-6
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `kimono, yukata`
 - 腰
   - 尾: `tail, weasel_tail`

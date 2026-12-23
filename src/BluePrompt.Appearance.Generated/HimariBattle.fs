@@ -21,7 +21,6 @@ let appearance: Appearance =
                 FaceWear = [ wear HeadMountedDisplay ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bodysuit |> withColor White; wear Jacket ] }
         Special =
             { empty.Special with

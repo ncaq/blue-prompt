@@ -158,7 +158,6 @@ knowledge: costume-tsurugi, costume-tsurugi-swimsuit, appellation
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 背中
   - 翼: `black_wings`
 
@@ -365,7 +364,6 @@ knowledge: costume-tsurugi, costume-tsurugi-swimsuit, appellation
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini`
   - 胸の露出: `cleavage`
 - 背中

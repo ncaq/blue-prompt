@@ -162,7 +162,6 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
   - 顔の装着物: `glasses`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 
 ## ボイス
 
@@ -340,7 +339,6 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_strapless_leotard`
   - 胸の露出: `cleavage, low_neckline, full_cleavage`
 - 腕
@@ -480,7 +478,6 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
   - 首元: `blue_bowtie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, brown_cardigan`
 - 腰
   - 下衣: `pleated_skirt`

@@ -165,7 +165,6 @@ SRT特殊学園所属、RABBIT小隊のオペレーター。コールサイン�
   - 顔の装着物: `glasses, round_eyewear`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `sweater`
 - 腰
   - 下衣: `skirt`
@@ -316,7 +315,6 @@ MTE224
   - かぶり物: `hood`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini, blue_cropped_hoodie`
 - 腕
   - 袖: `long_sleeves`

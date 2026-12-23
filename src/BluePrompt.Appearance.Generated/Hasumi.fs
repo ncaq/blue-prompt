@@ -21,8 +21,7 @@ let appearance: Appearance =
                 Neckwear = [ wear Choker ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] }
+                BreastSize = Some LargeBreasts }
         Back =
             { empty.Back with
                 Wings = [ tinted Black Wings; untinted FeatheredWings ] }

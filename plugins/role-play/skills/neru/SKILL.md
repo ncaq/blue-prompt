@@ -167,7 +167,6 @@ knowledge: costume-neru, costume-neru-bunny-girl, costume-neru-uniform, appellat
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `jacket`
 - 特殊
   - ほくろ: `mole, mole_under_eye`
@@ -351,7 +350,6 @@ MPX
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_strapless_leotard, jacket`
 - 特殊
   - ほくろ: `mole, mole_under_eye`

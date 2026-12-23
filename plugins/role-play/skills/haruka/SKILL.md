@@ -353,7 +353,6 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `purple_dress`
 - 置き場所の保留
   - 小物: `jewelry, bow`

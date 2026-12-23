@@ -173,7 +173,6 @@ knowledge: costume-saori, costume-saori-dress, costume-saori-swimsuit, appellati
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 - 腹
   - 腹の露出: `navel`
@@ -397,7 +396,6 @@ BLACKHAWK!社とは米国のミリタリーブランドメーカーであり元�
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_strapless_dress`
   - 胸の露出: `cleavage`
 - 腕
@@ -564,7 +562,6 @@ BLACKHAWK!社とは米国のミリタリーブランドメーカーであり元�
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_camisole`
   - 胸の露出: `cleavage`
 - 腰

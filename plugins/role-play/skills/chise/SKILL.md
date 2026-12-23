@@ -156,7 +156,6 @@ knowledge: costume-chise, costume-chise-swimsuit, appellation
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `kimono`
 - 腕
   - 袖: `detached_sleeves`
@@ -335,7 +334,6 @@ knowledge: costume-chise, costume-chise-swimsuit, appellation
   - 襟: `white_sailor_collar`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `striped_bikini`
 - 腹
   - 腹の露出: `navel`

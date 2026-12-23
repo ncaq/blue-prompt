@@ -161,7 +161,6 @@ knowledge: costume-asuna, costume-asuna-bunny-girl, costume-asuna-uniform, appel
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 胸の露出: `cleavage`
 - 特殊
   - ほくろ: `mole, mole_on_breast`
@@ -362,7 +361,6 @@ FA-MASの外観を特徴付けているバレル上部の照準器の保護を�
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `blue_strapless_leotard`
   - 胸の露出: `cleavage, full_cleavage, low_neckline`
 - 腕
@@ -537,7 +535,6 @@ FA-MASの外観を特徴付けているバレル上部の照準器の保護を�
   - 首元: `choker, bowtie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt`
 - 腕
   - 腕の装身具: `wrist_scrunchie`

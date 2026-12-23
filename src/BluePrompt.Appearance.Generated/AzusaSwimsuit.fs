@@ -30,7 +30,6 @@ let appearance: Appearance =
                 ShoulderExposure = [ BareShoulders ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withDetails [ Frilled ] ] }
         Back =
             { empty.Back with

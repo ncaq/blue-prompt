@@ -173,7 +173,6 @@ knowledge: costume-tsukuyo, costume-tsukuyo-dress, appellation
   - 首元: `purple_scarf`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 
 ## ボイス
 
@@ -381,7 +380,6 @@ Orita Model1941（オリタM1941）
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 置き場所の保留
   - 細部: `see-through`
 

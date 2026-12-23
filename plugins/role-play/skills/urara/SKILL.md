@@ -155,7 +155,6 @@ knowledge: costume-urara, appellation
   - アホ毛: `ahoge`
   - かぶり物: `green_hat, beret`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `green_capelet, shirt`
 - 腕
   - 手袋: `white_gloves`

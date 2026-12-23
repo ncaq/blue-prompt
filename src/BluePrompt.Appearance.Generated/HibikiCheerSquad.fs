@@ -26,7 +26,6 @@ let appearance: Appearance =
                 ShoulderExposure = [ BareShoulders ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 ChestExposure = [ Cleavage ] }
         Belly = { BellyExposure = [ Navel ] }
         Waist =

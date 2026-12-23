@@ -19,7 +19,6 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Jacket ] }
         Arms =
             { empty.Arms with

@@ -175,7 +175,6 @@ knowledge: costume-ayane, costume-ayane-swimsuit, appellation
 - 首
   - 首元: `necktie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, jacket`
 - 腰
   - 下衣: `skirt`
@@ -357,7 +356,6 @@ P226と比べて一回りコンパクトな外見とそれに反した高威力�
   - 顔の装着物: `red_glasses`
 - 胸
   - 胸の大きさ: `medium_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `striped_bikini, jacket`
   - 胸の露出: `cleavage`
 - 腹

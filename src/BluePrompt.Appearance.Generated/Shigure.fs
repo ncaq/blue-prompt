@@ -22,9 +22,6 @@ let appearance: Appearance =
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] }
         Waist =
             { empty.Waist with
                 Tail = [ untinted Tail; untinted WeaselTail ] } }

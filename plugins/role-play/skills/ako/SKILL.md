@@ -167,7 +167,6 @@ knowledge: costume-ako, costume-ako-dress, appellation
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 腕
   - 手袋: `gloves`
 
@@ -327,7 +326,6 @@ knowledge: costume-ako, costume-ako-dress, appellation
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `blue_sleeveless_backless_dress`
   - 胸の露出: `sideboob`
 - 背中
