@@ -110,9 +110,12 @@ let ``一緒に描かれることが多すぎる相手の写った投稿を除�
 let ``一緒に描かれる相手は衣装ごとに除外する`` () =
     // アイリは素の衣装でも衣装違いでもカズサと描かれ、バンドの衣装ではヨシミとも描かれる。
     // 素の衣装はバンドの衣装を除外する分だけタグの残りが少なく、ヨシミまでは除外できない。
+    let band =
+        "airi_(band)_(blue_archive) -kazusa_(blue_archive) -yoshimi_(blue_archive)"
+
     Assert.Equal<(string * string) list>(
         [ "airi", "airi_(blue_archive) -airi_(band)_(blue_archive) -kazusa_(blue_archive)"
-          "airi-band", "airi_(band)_(blue_archive) -kazusa_(blue_archive) -yoshimi_(blue_archive)" ],
+          "airi-band", band ],
         queries (student "airi" [ "band" ])
     )
 
