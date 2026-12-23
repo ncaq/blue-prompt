@@ -166,6 +166,7 @@ knowledge: costume-midori, costume-midori-maid, appellation
   - ヘイロー: `green_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
+  - 横髪: `sidelocks`
   - 髪飾り: `hair_bow`
   - 頭の装着物: `fake_animal_ears, cat_ear_headphones`
   - 付け耳の種類: `cat_ears`
@@ -178,7 +179,7 @@ knowledge: costume-midori, costume-midori-maid, appellation
 - 腕
   - 袖: `long_sleeves`
 - 腰
-  - 尾: `tail`
+  - 尾: `cat_tail`
 - 置き場所の保留
   - 小物: `bow`
 

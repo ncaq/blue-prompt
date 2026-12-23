@@ -162,7 +162,7 @@ knowledge: costume-makoto, costume-makoto-swimsuit, appellation
   - 髪の長さ: `very_long_hair`
   - 前髪: `hair_over_one_eye`
   - 耳: `pointy_ears`
-  - 角: `black_demon_horns`
+  - 角: `black_demon_horns, black_multiple_horns`
   - かぶり物: `hat`
 - 腕
   - 手袋: `gloves`
@@ -418,14 +418,14 @@ FlaK 18/36/37はそれぞれ互換性があったので旧型砲架に新型砲�
   - 髪型: `ponytail`
   - 前髪: `hair_over_one_eye`
   - 耳: `pointy_ears`
-  - 角: `black_demon_horns`
+  - 角: `black_demon_horns, black_multiple_horns, black_curved_horns`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_bikini`
+  - 上衣: `white_o-ring_bikini`
 - 腹
   - 腹の露出: `navel`
 - 置き場所の保留
-  - 小物: `jewelry`
+  - 細部: `o-ring`
 
 ## ボイス
 

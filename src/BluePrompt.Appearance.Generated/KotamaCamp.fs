@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     kotama_(camp)_(blue_archive)
+///     kotama_(camp)_(blue_archive) -hare_(blue_archive) -maki_(blue_archive)
 module BluePrompt.Appearance.Generated.KotamaCamp
 
 open BluePrompt.Appearance.Type
@@ -16,11 +16,11 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ]
                 Ahoge = Some PlainAhoge
-                Headwear = [ wear Hat ] }
+                HeadGear = [ wear Earmuffs ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ]
-                FaceWear = [ wear Glasses ] }
+                FaceWear = [ wear SemiRimlessGlasses |> withColor Black ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Scarf |> withColor White ] }
@@ -30,7 +30,10 @@ let appearance: Appearance =
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ]
-                Gloves = [ wear Gloves ] }
+                Gloves = [ wear Gloves |> withColor White ] }
+        Waist =
+            { empty.Waist with
+                Bottoms = [ wear Skirt ] }
         Legs =
             { empty.Legs with
                 Legwear = [ wear Pantyhose |> withColor Black ] }

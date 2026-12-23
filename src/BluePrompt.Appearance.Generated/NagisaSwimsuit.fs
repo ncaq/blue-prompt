@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     nagisa_(swimsuit)_(blue_archive)
+///     nagisa_(swimsuit)_(blue_archive) -mika_(blue_archive)
 module BluePrompt.Appearance.Generated.NagisaSwimsuit
 
 open BluePrompt.Appearance.Type
@@ -15,7 +15,6 @@ let appearance: Appearance =
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
-                HairColor = [ Yellow ]
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ] }
         Face =

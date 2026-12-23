@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     reisa_(blue_archive) -reisa_(magical)_(blue_archive)
+///     reisa_(blue_archive) -reisa_(magical)_(blue_archive) -kazusa_(blue_archive)
 module BluePrompt.Appearance.Generated.Reisa
 
 open BluePrompt.Appearance.Type
@@ -26,16 +26,16 @@ let appearance: Appearance =
                 EyeColor = [ Purple ] }
         Neck =
             { Collar = [ wear SailorCollar |> withColor White ]
-              Neckwear = [ wear Neckerchief ] }
+              Neckwear = [ wear Neckerchief |> withColor Black ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Jacket ] }
+                Tops = [ wear Jacket; wear Shirt ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                Bottoms = [ wear Skirt |> withDetails [ Pleated ] ] }
+                Bottoms = [ wear Skirt |> withColor Grey |> withDetails [ Pleated ] ] }
         Special =
             { empty.Special with
                 Markings = [ StarStickerOnFace ] } }

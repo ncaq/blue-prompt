@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     haruka_(new_year)_(blue_archive) -haruka_(dress)_(blue_archive)
+///     haruka_(new_year)_(blue_archive) -haruka_(dress)_(blue_archive) -kayoko_(blue_archive)
 module BluePrompt.Appearance.Generated.HarukaNewYear
 
 open BluePrompt.Appearance.Type
@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Purple ]
                 Bangs = [ HairBetweenEyes ]
-                HairOrnaments = [ wear HairFlower; wear Hairband ] }
+                HairOrnaments = [ wear HairFlower; wear Hairband |> withColor Purple ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
@@ -32,4 +32,4 @@ let appearance: Appearance =
                 WaistAccessories = [ wear Obi ] }
         Pending =
             { empty.Pending with
-                Details = [ FloralPrint ] } }
+                Details = [ FloralPrint; Frilled ] } }

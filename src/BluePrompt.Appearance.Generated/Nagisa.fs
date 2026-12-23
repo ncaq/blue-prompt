@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     nagisa_(blue_archive) -nagisa_(swimsuit)_(blue_archive)
+///     nagisa_(blue_archive) -nagisa_(swimsuit)_(blue_archive) -mika_(blue_archive)
 module BluePrompt.Appearance.Generated.Nagisa
 
 open BluePrompt.Appearance.Type
@@ -23,4 +23,4 @@ let appearance: Appearance =
                 Tops = [ wear Dress ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White FeatheredWings ] } }
+                Wings = [ tinted White AngelWings ] } }

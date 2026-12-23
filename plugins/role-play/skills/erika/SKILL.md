@@ -159,6 +159,8 @@ knowledge: costume-erika, appellation
 - 腰
   - 尾: `demon_tail`
   - 下衣: `black_skirt`
+- 置き場所の保留
+  - 服の状態: `clothes_around_waist`
 
 ## ボイス
 

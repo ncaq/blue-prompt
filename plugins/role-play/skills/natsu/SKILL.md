@@ -344,6 +344,7 @@ Tシャツの裾から、白い線の入った紺色のプリーツのミニス�
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
+  - 髪型: `hair_bun`
   - アホ毛: `ahoge`
 - 顔
   - 瞳の色: `red_eyes`
@@ -352,7 +353,7 @@ Tシャツの裾から、白い線の入った紺色のプリーツのミニス�
 - 腕
   - 袖: `long_sleeves`
 - 腰
-  - 下衣: `pleated_skirt`
+  - 下衣: `black_pleated_skirt`
 - 置き場所の保留
   - 服の状態: `open_clothes`
 

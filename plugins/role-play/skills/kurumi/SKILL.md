@@ -162,6 +162,7 @@ SRT特殊学園所属、FOX小隊のポイントマン。コールサイン「FO
   - 髪色: `blonde_hair`
   - 髪の長さ: `very_long_hair`
   - 髪型: `two_side_up`
+  - 前髪: `hair_between_eyes`
   - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
@@ -171,6 +172,8 @@ SRT特殊学園所属、FOX小隊のポイントマン。コールサイン「FO
   - 首元: `red_neckerchief`
 - 胸
   - 上衣: `white_shirt`
+- 腕
+  - 袖: `long_sleeves`
 - 腰
   - 下衣: `skirt`
 

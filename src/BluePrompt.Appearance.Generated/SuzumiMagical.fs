@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     suzumi_(magical)_(blue_archive)
+///     suzumi_(magical)_(blue_archive) -reisa_(blue_archive)
 module BluePrompt.Appearance.Generated.SuzumiMagical
 
 open BluePrompt.Appearance.Type
@@ -34,6 +34,7 @@ let appearance: Appearance =
         Special =
             { empty.Special with
                 InhumanParts = [ SingleHeadWing ] }
+        Belongings = [ untinted Staff ]
         Pending =
             { empty.Pending with
                 Items = [ wear Crescent ] } }

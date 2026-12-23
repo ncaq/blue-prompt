@@ -535,20 +535,23 @@ M320の様なサイドアウト式のランチャーは装填可能な弾薬の�
 - 全体
   - 衣装の系統: `maid`
 - 頭
-  - ヘイロー: `halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `very_long_hair`
-  - 髪型: `ponytail, hair_pulled_back`
+  - 髪型: `hair_pulled_back, ponytail`
   - 前髪: `forehead`
   - かぶり物: `maid_headdress`
+  - 髪飾り: `hair_bow`
 - 顔
   - 瞳の色: `purple_eyes`
+- 首
+  - 首元: `bowtie`
 - 胸
   - 上衣: `white_frilled_maid_apron, black_dress`
 - 腕
   - 袖: `puffy_short_sleeves`
 - 置き場所の保留
-  - 小物: `bow`
+  - 小物: `blue_bow, ribbon`
   - 細部: `frilled`
 
 ## ボイス

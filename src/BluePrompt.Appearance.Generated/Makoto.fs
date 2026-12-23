@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     makoto_(blue_archive) -makoto_(swimsuit)_(blue_archive)
+///     makoto_(blue_archive) -makoto_(swimsuit)_(blue_archive) -ibuki_(blue_archive)
 module BluePrompt.Appearance.Generated.Makoto
 
 open BluePrompt.Appearance.Type
@@ -16,7 +16,7 @@ let appearance: Appearance =
                 HairLength = Some VeryLongHair
                 Bangs = [ HairOverOneEye ]
                 Ears = [ PointyEars ]
-                Horns = [ tinted Black DemonHorns ]
+                Horns = [ tinted Black DemonHorns; tinted Black MultipleHorns ]
                 Headwear = [ wear Hat ] }
         Arms =
             { empty.Arms with

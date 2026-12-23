@@ -158,14 +158,15 @@ knowledge: costume-kotori, costume-kotori-cheer-squad, appellation
   - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
+  - 髪型: `braid`
   - アホ毛: `ahoge`
-  - 耳: `animal_ears`
 - 顔
   - 瞳の色: `red_eyes`
   - 顔の装着物: `black_teardrop-framed_glasses, black_under-rim_eyewear`
 - 首
   - 首元: `necktie`
 - 胸
+  - 胸の大きさ: `large_breasts`
   - 上衣: `shirt`
 
 ## ボイス

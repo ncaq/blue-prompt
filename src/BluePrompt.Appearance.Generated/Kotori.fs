@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     kotori_(blue_archive) -kotori_(cheer_squad)_(blue_archive)
+///     kotori_(blue_archive) -kotori_(cheer_squad)_(blue_archive) -hibiki_(blue_archive)
 module BluePrompt.Appearance.Generated.Kotori
 
 open BluePrompt.Appearance.Type
@@ -14,8 +14,8 @@ let appearance: Appearance =
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Yellow ]
                 HairLength = Some ShortHair
-                Ahoge = Some PlainAhoge
-                Ears = [ AnimalEars ] }
+                Hairstyle = [ Braid ]
+                Ahoge = Some PlainAhoge }
         Face =
             { empty.Face with
                 EyeColor = [ Red ]
@@ -27,4 +27,5 @@ let appearance: Appearance =
                 Neckwear = [ wear Necktie ] }
         Chest =
             { empty.Chest with
+                BreastSize = Some LargeBreasts
                 Tops = [ wear Shirt ] } }

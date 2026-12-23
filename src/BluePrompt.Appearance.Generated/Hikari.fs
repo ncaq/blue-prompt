@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     hikari_(blue_archive)
+///     hikari_(blue_archive) -nozomi_(blue_archive)
 module BluePrompt.Appearance.Generated.Hikari
 
 open BluePrompt.Appearance.Type
@@ -14,7 +14,6 @@ let appearance: Appearance =
                 Halo = [ tinted Green Halo ]
                 HairColor = [ Green ]
                 HairLength = Some VeryLongHair
-                Hairstyle = [ Twintails ]
                 Ears = [ PointyEars ]
                 Headwear = [ wear Hat ] }
         Face =

@@ -409,12 +409,12 @@ M17はM18と共通化から「キャリー」のフレームに120 mm (4.7 in)�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
+  - 髪の配色: `streaked_hair`
   - 髪の長さ: `very_long_hair`
-  - 髪型: `ponytail`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
-  - 上衣: `bodysuit, white_jacket`
+  - 上衣: `white_jacket, blue_bodysuit`
 
 ## ボイス
 

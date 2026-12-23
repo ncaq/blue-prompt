@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     erika_(blue_archive)
+///     erika_(blue_archive) -kirara_(blue_archive)
 module BluePrompt.Appearance.Generated.Erika
 
 open BluePrompt.Appearance.Type
@@ -28,4 +28,7 @@ let appearance: Appearance =
         Waist =
             { empty.Waist with
                 Tail = [ untinted DemonTail ]
-                Bottoms = [ wear Skirt |> withColor Black ] } }
+                Bottoms = [ wear Skirt |> withColor Black ] }
+        Pending =
+            { empty.Pending with
+                States = [ ClothesAroundWaist ] } }

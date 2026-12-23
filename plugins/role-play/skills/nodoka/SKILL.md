@@ -152,7 +152,6 @@ knowledge: costume-nodoka, costume-nodoka-hot-spring, appellation
   - 髪色: `blonde_hair`
   - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
-  - 耳: `animal_ears`
   - かぶり物: `hat`
 - 顔
   - 瞳の色: `red_eyes`
@@ -293,13 +292,14 @@ PP-2000
   - ヘイロー: `halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
-  - 髪型: `hair_bun`
+  - 髪型: `hair_bun, braid`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
+  - 胸の大きさ: `small_breasts`
   - 上衣: `grey_vertical-striped_kimono`
 - 腕
-  - 袖: `long_sleeves`
+  - 袖: `long_sleeves, wide_sleeves`
 - 腰
   - 腰の小物: `obi`
 - 置き場所の保留

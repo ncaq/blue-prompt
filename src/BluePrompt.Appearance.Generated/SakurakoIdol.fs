@@ -2,18 +2,21 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     sakurako_(idol)_(blue_archive)
+///     sakurako_(idol)_(blue_archive) -mari_(blue_archive)
 module BluePrompt.Appearance.Generated.SakurakoIdol
 
 open BluePrompt.Appearance.Type
 
 let appearance: Appearance =
     { empty with
+        Whole =
+            { empty.Whole with
+                OutfitStyle = [ wear IdolOutfit ] }
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Bangs = [ CrossedBangs ]
                 Headwear = [ wear MiniTopHat |> withColor Black ]
                 HairOrnaments = [ wear HairFlower ] }

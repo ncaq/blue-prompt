@@ -156,12 +156,11 @@ CCC(中央管制センター)の幹部です。
 - 顔
   - 瞳の色: `yellow_eyes`
 - 腕
-  - 袖: `long_sleeves`
   - 手袋: `white_gloves`
 - 腰
   - 尾: `black_demon_tail`
 - 脚
-  - レッグウェア: `white_pantyhose`
+  - レッグウェア: `pantyhose`
 - 特殊
   - 牙: `fang`
 

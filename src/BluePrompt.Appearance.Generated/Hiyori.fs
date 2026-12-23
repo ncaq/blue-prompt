@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     hiyori_(blue_archive) -hiyori_(swimsuit)_(blue_archive)
+///     hiyori_(blue_archive) -hiyori_(swimsuit)_(blue_archive) -misaki_(blue_archive)
 module BluePrompt.Appearance.Generated.Hiyori
 
 open BluePrompt.Appearance.Type
@@ -12,8 +12,15 @@ let appearance: Appearance =
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
+                HairColor = [ Aqua ]
                 HairLength = Some LongHair
                 Hairstyle = [ SidePonytail ]
                 Bangs = [ HairOverOneEye ]
                 Headwear = [ wear Hat ]
-                HairOrnaments = [ wear HairOrnament ] } }
+                HairOrnaments = [ wear Hairclip ] }
+        Chest =
+            { empty.Chest with
+                BreastSize = Some LargeBreasts }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear LongSleeves ] } }

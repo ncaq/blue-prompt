@@ -357,10 +357,12 @@ IMI タボール CTAR-21
 
 ### danbooruのタグ
 
+- 全体
+  - 衣装の系統: `idol`
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `crossed_bangs`
   - かぶり物: `black_mini_top_hat`
   - 髪飾り: `hair_flower`

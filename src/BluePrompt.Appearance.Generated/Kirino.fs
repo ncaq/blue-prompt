@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     kirino_(blue_archive) -kirino_(swimsuit)_(blue_archive)
+///     kirino_(blue_archive) -kirino_(swimsuit)_(blue_archive) -fubuki_(blue_archive)
 module BluePrompt.Appearance.Generated.Kirino
 
 open BluePrompt.Appearance.Type
@@ -11,7 +11,7 @@ let appearance: Appearance =
     { empty with
         Head =
             { empty.Head with
-                Halo = [ tinted Blue Halo ]
+                Halo = [ untinted Halo ]
                 HairColor = [ White ]
                 HairLength = Some LongHair
                 Hairstyle = [ TwinBraids ]
@@ -23,4 +23,7 @@ let appearance: Appearance =
                 Neckwear = [ wear Necktie ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Jacket; wear Shirt ] } }
+                Tops = [ wear Jacket ] }
+        Arms =
+            { empty.Arms with
+                Gloves = [ wear Gloves ] } }

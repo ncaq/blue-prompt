@@ -147,20 +147,14 @@ knowledge: costume-airi, costume-airi-band, appellation
 
 ### danbooruのタグ
 
-- 全体
-  - 衣装の系統: `school_uniform`
 - 頭
-  - ヘイロー: `halo`
-  - 髪色: `black_hair, brown_hair, pink_hair`
+  - ヘイロー: `green_halo`
+  - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `cat_ears`
-  - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `green_eyes`
-- 腕
-  - 袖: `long_sleeves`
-- 腰
-  - 下衣: `skirt`
+- 胸
+  - 上衣: `shirt`
 
 ## ボイス
 
@@ -312,9 +306,8 @@ Tシャツの裾は、裾に水色の線が入った白いプリーツのミニ�
 
 - 頭
   - ヘイロー: `green_halo`
-  - 髪色: `black_hair, brown_hair, pink_hair`
+  - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸

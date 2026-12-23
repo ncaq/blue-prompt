@@ -151,7 +151,7 @@ knowledge: costume-kirino, costume-kirino-swimsuit, appellation
 ### danbooruのタグ
 
 - 頭
-  - ヘイロー: `blue_halo`
+  - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twin_braids`
@@ -162,7 +162,9 @@ knowledge: costume-kirino, costume-kirino-swimsuit, appellation
 - 首
   - 首元: `necktie`
 - 胸
-  - 上衣: `jacket, shirt`
+  - 上衣: `jacket`
+- 腕
+  - 手袋: `gloves`
 
 ## ボイス
 

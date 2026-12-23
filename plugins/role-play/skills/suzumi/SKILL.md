@@ -394,6 +394,7 @@ M84スタングレネード
   - 袖: `detached_sleeves`
 - 特殊
   - 人外の部位: `single_head_wing`
+- 持ち物: `staff`
 - 置き場所の保留
   - 小物: `crescent`
 

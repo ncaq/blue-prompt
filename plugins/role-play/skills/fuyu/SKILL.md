@@ -148,16 +148,19 @@ knowledge: costume-fuyu, appellation
 ### danbooruのタグ
 
 - 頭
-  - ヘイロー: `green_halo`
+  - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 髪の長さ: `short_hair`
+  - 髪型: `wolf_cut`
+- 顔
+  - 瞳の色: `green_eyes`
 - 首
-  - 首元: `necktie`
+  - 首元: `striped_necktie`
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `white_shirt, jacket`
 - 特殊
-  - ほくろ: `mole`
+  - ほくろ: `mole_under_eye`
 - 置き場所の保留
   - 細部: `striped`
 

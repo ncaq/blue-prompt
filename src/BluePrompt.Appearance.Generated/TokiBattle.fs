@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     toki_(armed)_(blue_archive) -toki_(bunny)_(blue_archive)
+///     toki_(armed)_(blue_archive) -toki_(bunny)_(blue_archive) -rio_(blue_archive)
 module BluePrompt.Appearance.Generated.TokiBattle
 
 open BluePrompt.Appearance.Type
@@ -13,9 +13,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Yellow ]
-                HairLength = Some VeryLongHair
-                Hairstyle = [ Ponytail ] }
+                HairColoring = [ StreakedHair ]
+                HairLength = Some VeryLongHair }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Bodysuit; wear Jacket |> withColor White ] } }
+                Tops = [ wear Jacket |> withColor White; wear Bodysuit |> withColor Blue ] } }

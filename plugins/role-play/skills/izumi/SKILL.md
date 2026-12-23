@@ -343,20 +343,20 @@ MG42譲りの性能の高さから60年以上にも渡り戦後ドイツの主�
   - 衣装の系統: `japanese_clothes`
 - 頭
   - ヘイロー: `yellow_halo`
-  - 髪色: `grey_hair, blonde_hair, red_hair`
+  - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
-  - 角: `demon_horns`
-  - 髪飾り: `hair_flower`
+  - 角: `horns`
+  - 髪飾り: `hair_ornament`
 - 顔
-  - 瞳の色: `red_eyes`
+  - 瞳の色: `yellow_eyes`
 - 胸
-  - 上衣: `red_kimono`
+  - 上衣: `red_print_kimono`
 - 腕
   - 袖: `wide_sleeves`
-  - 手袋: `gloves`
+  - 手袋: `black_gloves`
 - 腰
-  - 腰の小物: `obi`
+  - 腰の小物: `sash`
 - 持ち物: `food`
 
 ## ボイス

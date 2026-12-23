@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     momoi_(blue_archive) -momoi_(maid)_(blue_archive)
+///     momoi_(blue_archive) -momoi_(maid)_(blue_archive) -midori_(blue_archive)
 module BluePrompt.Appearance.Generated.Momoi
 
 open BluePrompt.Appearance.Type
@@ -31,4 +31,4 @@ let appearance: Appearance =
                 Tail = [ untinted Tail ] }
         Pending =
             { empty.Pending with
-                Items = [ wear Bow ] } }
+                Items = [ wear Bow |> withColor Red ] } }

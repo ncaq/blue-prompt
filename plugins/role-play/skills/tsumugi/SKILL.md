@@ -148,8 +148,8 @@ knowledge: costume-tsumugi, appellation
 ### danbooruのタグ
 
 - 頭
-  - ヘイロー: `halo`
-  - 髪色: `green_hair, brown_hair`
+  - ヘイロー: `brown_halo`
+  - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
   - 髪飾り: `hairband`
 - 顔
@@ -157,13 +157,11 @@ knowledge: costume-tsumugi, appellation
 - 首
   - 首元: `bowtie`
 - 胸
-  - 上衣: `shirt, cardigan`
-- 腕
-  - 袖: `long_sleeves`
+  - 上衣: `cardigan, shirt`
 - 腰
   - 下衣: `skirt`
 - 置き場所の保留
-  - 小物: `bow`
+  - 小物: `striped_bow`
 
 ## ボイス
 

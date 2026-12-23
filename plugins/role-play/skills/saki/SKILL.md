@@ -152,13 +152,10 @@ SRT特殊学園所属、RABBIT小隊のポイントマン。厳格な規則に�
 
 ### danbooruのタグ
 
-- 全体
-  - 衣装の系統: `school_uniform`
 - 頭
-  - ヘイロー: `halo`
+  - ヘイロー: `green_halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `animal_ears`
   - かぶり物: `helmet`
 
 ## ボイス

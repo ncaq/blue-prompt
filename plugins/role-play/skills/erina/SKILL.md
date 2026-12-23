@@ -150,18 +150,22 @@ knowledge: costume-erina, appellation
 
 - 頭
   - ヘイロー: `halo`
-  - 髪色: `grey_hair, blonde_hair`
+  - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `fur_papakha`
+  - かぶり物: `fur_hat`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首
-  - 首元: `black_necktie, red_scarf`
+  - 首元: `red_scarf, necktie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_shirt`
+  - 上衣: `white_shirt, sweater_vest`
 - 腕
   - 手袋: `gloves`
+- 腰
+  - 下衣: `pants`
+- 特殊
+  - 牙: `fang`
 
 ## ボイス
 

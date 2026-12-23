@@ -147,8 +147,10 @@ knowledge: costume-ritsu, appellation
   - 髪色: `green_hair`
   - 髪の長さ: `short_hair`
   - アホ毛: `ahoge`
+- 顔
+  - 瞳の色: `green_eyes`
 - 首
-  - 首元: `striped_necktie`
+  - 首元: `black_striped_necktie`
 - 胸
   - 上衣: `white_collared_shirt, jacket`
 - 腕

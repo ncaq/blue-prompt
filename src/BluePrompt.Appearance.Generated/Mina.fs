@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     mina_(blue_archive)
+///     mina_(blue_archive) -kisaki_(blue_archive)
 module BluePrompt.Appearance.Generated.Mina
 
 open BluePrompt.Appearance.Type
@@ -14,14 +14,16 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Green ]
                 HairLength = Some LongHair
+                Hairstyle = [ Braid ]
                 Bangs = [ HairOverOneEye ]
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
+        Face = { empty.Face with EyeColor = [ Red ] }
         Neck =
             { empty.Neck with
-                Neckwear = [ wear Necktie ] }
+                Neckwear = [ wear Necktie |> withColor Black ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Shirt |> withColor White; wear Dress ] }
+                Tops = [ wear Shirt |> withColor White; wear Coat ] }
         Arms =
             { empty.Arms with
                 Gloves = [ wear Gloves |> withColor Black ] }

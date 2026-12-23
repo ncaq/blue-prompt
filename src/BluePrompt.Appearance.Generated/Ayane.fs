@@ -2,26 +2,23 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     ayane_(blue_archive) -ayane_(swimsuit)_(blue_archive)
+///     ayane_(blue_archive) -ayane_(swimsuit)_(blue_archive) -serika_(blue_archive)
 module BluePrompt.Appearance.Generated.Ayane
 
 open BluePrompt.Appearance.Type
 
 let appearance: Appearance =
     { empty with
-        Whole =
-            { empty.Whole with
-                OutfitStyle = [ wear SchoolUniform ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Black ]
                 HairLength = Some ShortHair
-                Ears = [ PointyEars; CatEars ]
-                EarTraits = [ AnimalEarFluff ]
-                HairOrnaments = [ wear HairOrnament ] }
+                Ears = [ PointyEars ]
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
+                EyeColor = [ Yellow ]
                 FaceWear = [ wear Glasses |> withColor Red ] }
         Neck =
             { empty.Neck with

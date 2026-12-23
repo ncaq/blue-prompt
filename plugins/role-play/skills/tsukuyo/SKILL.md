@@ -159,6 +159,7 @@ knowledge: costume-tsukuyo, costume-tsukuyo-dress, appellation
 
 - 全体
   - 種族: `rabbit_girl`
+  - 衣装の系統: `school_uniform`
 - 頭
   - ヘイロー: `halo`
   - 髪色: `purple_hair`

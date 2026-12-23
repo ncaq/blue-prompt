@@ -154,16 +154,18 @@ knowledge: costume-juri, costume-juri-part-timer, appellation
 
 - 頭
   - ヘイロー: `halo`
-  - 髪色: `pink_hair, black_hair`
+  - 髪色: `pink_hair`
   - 髪の長さ: `very_long_hair`
-  - 髪型: `hair_on_horn`
   - 前髪: `hair_between_eyes`
   - 耳: `pointy_ears`
   - 角: `demon_horns`
+- 顔
+  - 瞳の色: `green_eyes`
 - 胸
-  - 上衣: `apron`
-- 腕
-  - 袖: `long_sleeves`
+  - 胸の大きさ: `large_breasts`
+  - 上衣: `white_apron`
+- 特殊
+  - ほくろ: `mole_under_eye`
 
 ## ボイス
 

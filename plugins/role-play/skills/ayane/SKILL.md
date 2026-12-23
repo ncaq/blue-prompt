@@ -161,16 +161,14 @@ knowledge: costume-ayane, costume-ayane-swimsuit, appellation
 
 ### danbooruのタグ
 
-- 全体
-  - 衣装の系統: `school_uniform`
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `pointy_ears, cat_ears`
-  - 耳の特徴: `animal_ear_fluff`
-  - 髪飾り: `hair_ornament`
+  - 耳: `pointy_ears`
+  - 髪飾り: `hair_flower`
 - 顔
+  - 瞳の色: `yellow_eyes`
   - 顔の装着物: `red_glasses`
 - 首
   - 首元: `necktie`
@@ -349,20 +347,21 @@ P226と比べて一回りコンパクトな外見とそれに反した高威力�
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `pointy_ears, animal_ears`
+  - 耳: `pointy_ears`
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `yellow_eyes`
   - 顔の装着物: `red_glasses`
 - 胸
   - 胸の大きさ: `medium_breasts`
-  - 上衣: `striped_bikini, jacket`
+  - 上衣: `striped_front-tie_bikini, white_jacket`
   - 胸の露出: `cleavage`
 - 腹
-  - 腹の露出: `navel`
+  - 腹の露出: `navel, midriff`
 - 腰
   - 下衣: `shorts`
 - 置き場所の保留
+  - 服の状態: `open_clothes`
   - 細部: `striped`
 
 ## ボイス

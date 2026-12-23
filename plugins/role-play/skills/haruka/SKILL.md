@@ -347,6 +347,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
+  - 髪飾り: `hair_bow`
 - 顔
   - 瞳の色: `purple_eyes`
   - 耳飾り: `earrings`
@@ -355,7 +356,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 - 胸
   - 上衣: `purple_dress`
 - 置き場所の保留
-  - 小物: `jewelry, bow`
+  - 小物: `bow, jewelry`
 
 ## ボイス
 
@@ -508,7 +509,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
   - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 前髪: `hair_between_eyes`
-  - 髪飾り: `hair_flower, hairband`
+  - 髪飾り: `hair_flower, purple_hairband`
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
@@ -518,7 +519,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 - 腰
   - 腰の小物: `obi`
 - 置き場所の保留
-  - 細部: `floral_print`
+  - 細部: `floral_print, frilled`
 
 ## ボイス
 

@@ -167,21 +167,26 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `black_serafuku`
+  - 衣装の系統: `serafuku`
 - 頭
-  - ヘイロー: `red_halo`
+  - ヘイロー: `red_winged_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首
+  - 襟: `sailor_collar`
   - 首元: `choker`
 - 胸
   - 上衣: `shirt`
 - 背中
   - 翼: `black_feathered_wings`
+  - 翼の特徴: `low_wings`
+- 腕
+  - 袖: `long_sleeves`
+  - 腕の装身具: `armband`
 - 腰
-  - 下衣: `skirt`
+  - 下衣: `black_pleated_skirt`
 
 ## ボイス
 
@@ -327,8 +332,11 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
   - 髪飾り: `white_hairband`
 - 顔
   - 瞳の色: `purple_eyes`
+- 肩
+  - 肩の露出: `bare_shoulders`
 - 胸
-  - 上衣: `black_frilled_bikini, jacket`
+  - 上衣: `black_frilled_bikini, pink_jacket`
+  - 胸の露出: `collarbone`
 - 背中
   - 翼: `black_wings`
 - 腹

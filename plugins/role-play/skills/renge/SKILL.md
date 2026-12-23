@@ -161,14 +161,12 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
 
 ### danbooruのタグ
 
-- 全体
-  - 衣装の系統: `japanese_clothes`
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
-  - 角: `single_horn`
+  - 角: `black_single_horn`
 - 顔
   - 瞳の色: `red_eyes`
 - 首
@@ -178,6 +176,8 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
 - 腰
   - 尾: `dragon_tail`
   - 下衣: `skirt`
+- 特殊
+  - 化粧: `makeup`
 
 ## ボイス
 
@@ -371,18 +371,20 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
-  - 角: `single_horn`
+  - 角: `single_horn, dragon_horns`
+  - 髪飾り: `hairband`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
+  - 胸の大きさ: `small_breasts`
   - 上衣: `yellow_bikini`
 - 腹
-  - 腹の露出: `navel`
+  - 腹の露出: `navel, midriff`
 - 腰
   - 尾: `dragon_tail`
   - 下衣: `denim_shorts`
 - 置き場所の保留
-  - 細部: `denim`
+  - 細部: `denim, o-ring`
 
 ## ボイス
 

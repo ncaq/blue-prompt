@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     nonomi_(blue_archive) -nonomi_(swimsuit)_(blue_archive)
+///     nonomi_(blue_archive) -nonomi_(swimsuit)_(blue_archive) -hoshino_(blue_archive)
 module BluePrompt.Appearance.Generated.Nonomi
 
 open BluePrompt.Appearance.Type
@@ -18,7 +18,4 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Shirt |> withColor White ] }
-        Waist =
-            { empty.Waist with
-                Bottoms = [ wear Skirt ] } }
+                Tops = [ wear Shirt |> withColor White ] } }

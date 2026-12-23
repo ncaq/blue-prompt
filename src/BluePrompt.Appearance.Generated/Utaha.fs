@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     utaha_(blue_archive) -utaha_(cheer_squad)_(blue_archive)
+///     utaha_(blue_archive) -utaha_(cheer_squad)_(blue_archive) -hibiki_(blue_archive)
 module BluePrompt.Appearance.Generated.Utaha
 
 open BluePrompt.Appearance.Type
@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Purple ]
                 HairLength = Some VeryLongHair
-                HeadGear = [ wear MechanicalHeadgear ] }
+                HeadGear = [ wear FloatingHeadgear ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
@@ -23,7 +23,7 @@ let appearance: Appearance =
                 Neckwear = [ wear Necktie ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Shirt; wear Jacket ] }
+                Tops = [ wear Shirt ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ] } }

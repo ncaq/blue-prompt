@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     mashiro_(swimsuit)_(blue_archive)
+///     mashiro_(swimsuit)_(blue_archive) -tsurugi_(blue_archive)
 module BluePrompt.Appearance.Generated.MashiroSwimsuit
 
 open BluePrompt.Appearance.Type
@@ -21,9 +21,15 @@ let appearance: Appearance =
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
+        Shoulders =
+            { empty.Shoulders with
+                ShoulderExposure = [ BareShoulders ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Bikini |> withColor Black |> withDetails [ Frilled ]; wear Jacket ] }
+                Tops =
+                    [ wear Bikini |> withColor Black |> withDetails [ Frilled ]
+                      wear Jacket |> withColor Pink ]
+                ChestExposure = [ Collarbone ] }
         Back =
             { empty.Back with
                 Wings = [ tinted Black Wings ] }
