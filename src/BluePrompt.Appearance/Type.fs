@@ -11,6 +11,17 @@
 /// `white_collared_shirt`のように色と細部と種類を繋げた、danbooruには無い表記も正規の表記になる。
 /// danbooruの`white_shirt, collared_shirt`のような書き方は、入力の別の表記として読める。
 ///
+/// 値の間に上位と下位の関係がある語彙には、語彙の後ろに上位グラフの組を置く。
+/// `double_bun`があれば`hair_bun`は言い直しでしかない、という関係を先に持っておいて、
+/// 読み取りが一緒に観測された上位の値を下位の値へ寄せるのに使う。
+/// 枠をまたぐ関係は持たない。
+/// 上衣の`bikini`と衣装の系統の`swimsuit`のように、枠が違えば答えている問いも違うので、両方を残す。
+/// danbooru由来のグラフと曖昧グラフの辺は、
+/// 2026-12-24にdanbooruの一般タグの有効な含意を全て取って、過不足が無いことを確かめたもの。
+/// 語彙へケースを足す時は、そのタグの含意をdanbooruのタグのwikiか、
+/// `https://danbooru.donmai.us/tag_implications?search[antecedent_name]=<タグ>`で確かめて、
+/// 当てはまるグラフへ辺を足す。
+///
 /// 部位の中は体を先に、身に着けるものを後に並べる。
 /// 体の値は衣装を替えても変わらない「固有」で、身に着けるものは衣装ごとに変わる「衣装」になる。
 /// 固有が部位ごとに前半へまとまるので、衣装違いでは各部位の後半だけが変わる。
@@ -247,6 +258,26 @@ let detail: Vocabulary<Detail> =
         | Fur -> names "fur" []
         | Ribbed -> names "ribbed" []
         | Torn -> names "torn" [])
+
+/// 細部の上位グラフ。
+/// 細部の語は衣服のタグの一部として現れるので、danbooru由来の辺は、
+/// `floral_print_dress`から`print_dress`、`cat_ear_headphones`から`animal_ear_headphones`のような、
+/// 細部を付けた衣服のタグの間の含意を写している。
+let detailHypernymy: Hypernymy<Detail> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Cutout, [ SideCutout; DiamondCutout ]
+                  AnimalEar, [ CatEar ]
+                  Frilled, [ CenterFrills ]
+                  Striped, [ VerticalStriped; DiagonalStriped ]
+                  Print, [ FloralPrint; StarPrint ]
+                  Multicolored, [ TwoTone ] ]
+          General =
+            hypernymGraph
+                [ Striped, [ Pinstripe ]
+                  Print, [ AnimalPrint; LeafPrint; DragonPrint; SpiderWebPrint ] ]
+          Ambiguous = unrelated }
 
 /// 着方。身に着けるものを、普通とは違う位置や状態で着けていること。
 /// 表記では種類の後ろへ付ける。
@@ -513,6 +544,25 @@ let outfitStyle: Vocabulary<Garment<OutfitStyle>> =
         | SakugawaSchoolUniform -> names "sakugawa_school_uniform" []
         | MillenniumCheerleaderOutfit -> names "millennium_cheerleader_outfit_(blue_archive)" [])
 
+/// 衣装の系統の上位グラフ。
+/// 学校ごとの制服と夏服は、danbooruでは`school_uniform`を含意しない。
+let outfitStyleHypernymy: Hypernymy<OutfitStyle> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ SchoolUniform, [ SailorUniform ]
+                  JapaneseClothes, [ MikoOutfit; WaMaid ]
+                  MaidOutfit, [ WaMaid ] ]
+          General =
+            hypernymGraph
+                [ SchoolUniform,
+                  [ SummerUniform
+                    TacticalSchoolUniform
+                    TokiwadaiSchoolUniform
+                    SakugawaSchoolUniform ]
+                  Cheerleader, [ MillenniumCheerleaderOutfit ] ]
+          Ambiguous = unrelated }
+
 /// 重ね着。何の下に何を着ているかという、衣装全体の重なり方。
 [<Struct>]
 type Layering =
@@ -524,6 +574,15 @@ let layering: Vocabulary<Layering> =
         match layering with
         | BikiniUnderClothes -> names "bikini_under_clothes" []
         | SwimsuitUnderClothes -> names "swimsuit_under_clothes" [])
+
+/// 重ね着の上位グラフ。
+/// danbooruは`bikini_under_clothes`から`bikini`を含意させるだけで、
+/// `swimsuit_under_clothes`へは繋げていない。
+let layeringHypernymy: Hypernymy<Layering> =
+    hypernymy
+        { Danbooru = unrelated
+          General = hypernymGraph [ SwimsuitUnderClothes, [ BikiniUnderClothes ] ]
+          Ambiguous = unrelated }
 
 /// 全体。体のどこか1箇所に結び付かないもの。
 /// 位置に依らないものを先に読ませるために、部位より前に置く。
@@ -575,6 +634,26 @@ let halo: Vocabulary<Colored<HaloKind>> =
             | TwoToneHalo -> names "two-tone_halo" [])
     )
 
+/// ヘイローの形の上位グラフ。
+/// `snowflake_halo`だけは、danbooruで`halo`を含意しない。
+let haloHypernymy: Hypernymy<HaloKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Halo,
+                  [ MechanicalHalo
+                    WingedHalo
+                    RectangularHalo
+                    StarHalo
+                    CrossHalo
+                    MeltingHalo
+                    LiquidHalo
+                    MulticoloredHalo ]
+                  LiquidHalo, [ BloodHalo ]
+                  MulticoloredHalo, [ TwoToneHalo ] ]
+          General = hypernymGraph [ Halo, [ SnowflakeHalo ] ]
+          Ambiguous = unrelated }
+
 /// 髪の配色。2色以上の髪の、色の入り方。
 [<Struct>]
 type HairColoring =
@@ -593,8 +672,17 @@ let hairColoring: Vocabulary<HairColoring> =
         | StreakedHair -> names "streaked_hair" []
         | GradientHair -> names "gradient_hair" [])
 
+/// 髪の配色の上位グラフ。
+let hairColoringHypernymy: Hypernymy<HairColoring> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ MulticoloredHair, [ ColoredInnerHair; TwoToneHair; StreakedHair; GradientHair ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 髪の長さ。短い方から長い方への順。
-/// 値は1つに決まるので、`long_hair, very_long_hair`のような併記は長い方の1つにする。
+/// 値は1つに決まるので、`long_hair, very_long_hair`のような併記はどちらか1つにする。
 [<Struct>]
 type HairLength =
     | ShortHair
@@ -611,6 +699,19 @@ let hairLength: Vocabulary<HairLength> =
         | LongHair -> names "long_hair" []
         | VeryLongHair -> names "very_long_hair" []
         | AbsurdlyLongHair -> names "absurdly_long_hair" [])
+
+/// 髪の長さの上位グラフ。
+/// danbooruは`long_hair`を腰までの髪、`very_long_hair`を腰より長く床までの髪、
+/// `absurdly_long_hair`を床より長い髪と定めていて、定義の上では段どうしが両立しない。
+/// 一方で長い方から短い方への含意があるので、長い方のタグが付いた投稿には短い方のタグも必ず付く。
+/// どの段が正しいのかは観測された頻度で分けるので、どちらの辺も曖昧グラフへ置く。
+/// `short_hair`と`medium_hair`は含意で繋がっていないので、辺を持たない。
+let hairLengthHypernymy: Hypernymy<HairLength> =
+    hypernymy
+        { Danbooru = unrelated
+          General = unrelated
+          Ambiguous =
+            hypernymGraph [ LongHair, [ VeryLongHair ]; VeryLongHair, [ AbsurdlyLongHair ] ] }
 
 /// 髪質。
 [<Struct>]
@@ -694,6 +795,21 @@ let hairstyle: Vocabulary<Hairstyle> =
         | FeatherHair -> names "feather_hair" []
         | FlowerShapedHair -> names "flower-shaped_hair" [])
 
+/// 髪型の上位グラフ。
+/// `side_ponytail`と`braid_over_shoulder`は、danbooruでは`ponytail`と`braid`を含意しない。
+let hairstyleHypernymy: Hypernymy<Hairstyle> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Twintails, [ LowTwintails; ShortTwintails ]
+                  Ponytail, [ LowPonytail ]
+                  HairBun, [ DoubleBun; SingleSideBun ]
+                  Braid, [ TwinBraids; SingleBraid; SideBraid ]
+                  TwinBraids, [ LowTwinBraids ]
+                  DrillHair, [ TwinDrills ] ]
+          General = hypernymGraph [ Ponytail, [ SidePonytail ]; Braid, [ BraidOverShoulder ] ]
+          Ambiguous = unrelated }
+
 /// アホ毛。
 [<Struct>]
 type Ahoge =
@@ -707,6 +823,14 @@ let ahoge: Vocabulary<Ahoge> =
         | PlainAhoge -> names "ahoge" []
         | HugeAhoge -> names "huge_ahoge" []
         | AntennaHair -> names "antenna_hair" [])
+
+/// アホ毛の上位グラフ。
+/// `ahoge`は大きさを言わない語で、`huge_ahoge`と両立しない段を表してはいないので、曖昧グラフには置かない。
+let ahogeHypernymy: Hypernymy<Ahoge> =
+    hypernymy
+        { Danbooru = hypernymGraph [ PlainAhoge, [ HugeAhoge ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 前髪。目にかかる髪も前髪の一部としてここに入れる。
 [<Struct>]
@@ -750,6 +874,13 @@ let sidelocks: Vocabulary<Sidelocks> =
         | PlainSidelocks -> names "sidelocks" []
         | AsymmetricalSidelocks -> names "asymmetrical_sidelocks" [])
 
+/// 横髪の上位グラフ。
+let sidelocksHypernymy: Hypernymy<Sidelocks> =
+    hypernymy
+        { Danbooru = hypernymGraph [ PlainSidelocks, [ AsymmetricalSidelocks ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 耳の種類。人の耳なら書かない。
 /// 付け耳は体ではないので頭の装着物に入れる。
 [<Struct>]
@@ -782,6 +913,26 @@ let ears: Vocabulary<Ears> =
         | PointyEars -> names "pointy_ears" []
         | WeaselEars -> names "weasel_ears" []
         | LopRabbitEars -> names "lop_rabbit_ears" [])
+
+/// 耳の種類の上位グラフ。
+/// `pointy_ears`は獣耳ではないので、辺を持たない。
+let earsHypernymy: Hypernymy<Ears> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ AnimalEars,
+                  [ CatEars
+                    DogEars
+                    FoxEars
+                    WolfEars
+                    RabbitEars
+                    TigerEars
+                    MouseEars
+                    RaccoonEars
+                    WeaselEars ]
+                  RabbitEars, [ LopRabbitEars ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 耳の種類とは別に付く、耳の特徴。
 [<Struct>]
@@ -832,6 +983,25 @@ let horns: Vocabulary<Colored<HornKind>> =
             | TwoToneHorns -> names "two-tone_horns" []
             | GradientHorns -> names "gradient_horns" [])
     )
+
+/// 角の種類の上位グラフ。
+/// `curved_horns`だけは、danbooruで`horns`を含意しない。
+let hornsHypernymy: Hypernymy<HornKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Horns,
+                  [ DemonHorns
+                    DragonHorns
+                    CurledHorns
+                    SingleHorn
+                    SkinCoveredHorns
+                    BrokenHorn
+                    MultipleHorns
+                    MulticoloredHorns ]
+                  MulticoloredHorns, [ TwoToneHorns; GradientHorns ] ]
+          General = hypernymGraph [ Horns, [ CurvedHorns ] ]
+          Ambiguous = unrelated }
 
 /// かぶり物の種類。
 [<Struct>]
@@ -909,6 +1079,38 @@ let headwear: Vocabulary<Garment<HeadwearKind>> =
             | NunHeaddress -> names "nun_headdress" [])
     )
 
+/// かぶり物の種類の上位グラフ。
+/// `visor_cap`と`cabbie_hat`は、danbooruでは`hat`を含意しない。
+let headwearHypernymy: Hypernymy<HeadwearKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Hat,
+                  [ Beret
+                    PeakedCap
+                    BaseballCap
+                    GarrisonCap
+                    ShakoCap
+                    BucketHat
+                    SunHat
+                    StrawHat
+                    WitchHat
+                    PoliceHat
+                    NurseCap
+                    Beanie
+                    TopHat
+                    MiniHat
+                    NewsboyCap
+                    MilitaryHat
+                    Papakha ]
+                  TopHat, [ MiniTopHat ]
+                  MiniHat, [ MiniTopHat ]
+                  Helmet, [ HardHat; CombatHelmet ]
+                  CombatHelmet, [ AltynHelmet ]
+                  Hood, [ AnimalHood ] ]
+          General = hypernymGraph [ Hat, [ VisorCap; CabbieHat ] ]
+          Ambiguous = unrelated }
+
 /// かぶり物に付いている飾りの種類。
 [<Struct>]
 type HatOrnamentKind =
@@ -930,6 +1132,14 @@ let hatOrnament: Vocabulary<Garment<HatOrnamentKind>> =
             | HatBow -> names "hat_bow" []
             | HatFeather -> names "hat_feather" [])
     )
+
+/// かぶり物の飾りの種類の上位グラフ。
+/// 花やリボンは、danbooruでは`hat_ornament`を含意しない別の種類として扱われている。
+let hatOrnamentHypernymy: Hypernymy<HatOrnamentKind> =
+    hypernymy
+        { Danbooru = hypernymGraph [ HatOrnament, [ StarHatOrnament ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 髪飾りの種類。
 [<Struct>]
@@ -994,6 +1204,35 @@ let hairOrnament: Vocabulary<Garment<HairOrnamentKind>> =
             | RibbonInBraid -> names "ribbon_in_braid" [])
     )
 
+/// 髪飾りの種類の上位グラフ。
+/// カチューシャとリボンと蝶結びは、danbooruでは`hair_ornament`を含意しない別の種類として扱われていて、
+/// `hair_ornament`が一緒に観測されても、別の飾りを指していることがあるので辺にしない。
+/// `hairpin`と`hair_tubes`と`fox_hair_ornament`は、髪飾りの一種だが含意が無いので一般グラフで補う。
+let hairOrnamentHypernymy: Hypernymy<HairOrnamentKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ HairOrnament,
+                  [ Hairclip
+                    HairFlower
+                    HairScrunchie
+                    HairBobbles
+                    HairBell
+                    Kanzashi
+                    CrossHairOrnament
+                    StarHairOrnament
+                    ButterflyHairOrnament
+                    HeartHairOrnament
+                    SnowflakeHairOrnament
+                    CrescentHairOrnament
+                    WingHairOrnament
+                    RabbitHairOrnament
+                    PillHairOrnament
+                    BandaidHairOrnament ]
+                  HairRibbon, [ RibbonInBraid ] ]
+          General = hypernymGraph [ HairOrnament, [ Hairpin; HairTubes; FoxHairOrnament ] ]
+          Ambiguous = unrelated }
+
 /// 眼鏡と仮面の種類。眼鏡の色は縁の色を表す。
 /// 顔に着けていれば顔の装着物に、頭に上げていれば頭の枠に入れるので、頭の枠より前に置く。
 [<Struct>]
@@ -1038,6 +1277,31 @@ let faceWear: Vocabulary<Garment<FaceWearKind>> =
             | HeadMountedDisplay -> names "head-mounted_display" [])
     )
 
+/// 眼鏡と仮面の種類の上位グラフ。
+/// Glassesは`eyewear_on_head`や`black-framed_eyewear`の`eyewear`も読むので、
+/// 種類を言わない眼鏡の値を兼ねている。
+/// danbooruは眼鏡の種類のタグから`glasses`を含意させていないので、
+/// 眼鏡とゴーグルの種類は全て、一般グラフでGlassesの下へ置く。
+/// `eyewear_on_head, sunglasses`のように、
+/// 頭に上げていることと眼鏡の種類が別々のタグとして観測された時に、1つの値へ寄せられる。
+let faceWearHypernymy: Hypernymy<FaceWearKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ SemiRimlessGlasses, [ UnderRimEyewear ]
+                  Goggles, [ SkiGoggles ]
+                  Mask, [ MouthMask; FoxMask ] ]
+          General =
+            hypernymGraph
+                [ Glasses,
+                  [ SemiRimlessGlasses
+                    RoundGlasses
+                    Sunglasses
+                    Goggles
+                    TintedEyewear
+                    TeardropFramedGlasses ] ]
+          Ambiguous = unrelated }
+
 /// 頭の装着物。かぶり物でも髪飾りでも眼鏡でもない、頭に着けるもの。
 /// 付け耳もここに入れる。
 /// 獣耳の付いたヘッドホンは種類を分けずに、ヘッドホンへ細部のAnimalEarかCatEarを付けて表す。
@@ -1065,6 +1329,13 @@ let headGear: Vocabulary<Garment<HeadGear>> =
         | Earmuffs -> names "earmuffs" []
         | FakeAntlers -> names "fake_antlers" []
         | FloatingHeadgear -> names "floating_headgear" [])
+
+/// 頭の装着物の上位グラフ。
+let headGearHypernymy: Hypernymy<HeadGear> =
+    hypernymy
+        { Danbooru = hypernymGraph [ MechanicalHeadgear, [ FloatingHeadgear ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 頭。
 /// 髪は全体にかかる色と長さと質を先に、アホ毛や前髪のような部分を後に書く。
@@ -1146,6 +1417,13 @@ let eyeColoring: Vocabulary<EyeColoring> =
         | MulticoloredEyes -> names "multicolored_eyes" []
         | GradientEyes -> names "gradient_eyes" [])
 
+/// 瞳の配色の上位グラフ。
+let eyeColoringHypernymy: Hypernymy<EyeColoring> =
+    hypernymy
+        { Danbooru = hypernymGraph [ MulticoloredEyes, [ GradientEyes ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 耳飾り。
 [<Struct>]
 type Earrings =
@@ -1166,6 +1444,14 @@ let earrings: Vocabulary<Garment<Earrings>> =
         | DangleEarrings -> names "dangle_earrings" []
         | EarPiercing -> names "ear_piercing" []
         | Earclip -> names "earclip" [])
+
+/// 耳飾りの上位グラフ。
+/// `dangle_earrings`は、danbooruでは`earrings`を含意しない。
+let earringsHypernymy: Hypernymy<Earrings> =
+    hypernymy
+        { Danbooru = hypernymGraph [ PlainEarrings, [ HoopEarrings; CrossEarrings ] ]
+          General = hypernymGraph [ PlainEarrings, [ DangleEarrings ] ]
+          Ambiguous = unrelated }
 
 /// 顔。
 type Face =
@@ -1206,6 +1492,13 @@ let collar: Vocabulary<Garment<CollarKind>> =
             | FurCollar -> names "fur_collar" [])
     )
 
+/// 襟の種類の上位グラフ。
+let collarHypernymy: Hypernymy<CollarKind> =
+    hypernymy
+        { Danbooru = hypernymGraph [ Halterneck, [ CrissCrossHalter ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 首元の小物の種類。
 [<Struct>]
 type NeckwearKind =
@@ -1243,6 +1536,13 @@ let neckwear: Vocabulary<Garment<NeckwearKind>> =
             | Ascot -> names "ascot" []
             | TraditionalBowtie -> names "traditional_bowtie" [])
     )
+
+/// 首元の小物の種類の上位グラフ。
+let neckwearHypernymy: Hypernymy<NeckwearKind> =
+    hypernymy
+        { Danbooru = hypernymGraph [ Bowtie, [ TraditionalBowtie ]; Necklace, [ BeadNecklace ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 首。
 /// 衣服の部分は見る時に目が向く位置へ書くので、上衣の襟もここに来る。
@@ -1429,6 +1729,29 @@ let top: Vocabulary<Garment<TopKind>> =
             | DressSwimsuit -> names "dress_swimsuit" [])
     )
 
+/// 上衣の種類の上位グラフ。
+/// danbooruは`school_swimsuit`から`swimsuit`を含意させるだけで、`one-piece_swimsuit`へは繋げていない。
+/// `abydos_high_school_swimsuit`は、danbooruのwikiがワンピース水着だと説明している。
+let topHypernymy: Hypernymy<TopKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Shirt, [ TShirt; GymShirt; Blouse; HawaiianShirt ]
+                  Jacket, [ TrackJacket; Blazer; Sukajan ]
+                  Apron, [ MaidApron ]
+                  Dress, [ Qipao; PinaforeDress; Sundress ]
+                  Kimono, [ Yukata ]
+                  OnePieceSwimsuit, [ CasualOnePieceSwimsuit; CompetitionSwimsuit ]
+                  Jersey, [ BaseballJersey ] ]
+          General =
+            hypernymGraph
+                [ Coat, [ LabCoat ]
+                  OnePieceSwimsuit, [ SchoolSwimsuit; AbydosHighSchoolSwimsuit ]
+                  Bra, [ SportsBra ]
+                  Vest, [ SweaterVest ]
+                  Jersey, [ BikeJersey ] ]
+          Ambiguous = unrelated }
+
 /// 胸の小物の種類。
 [<Struct>]
 type ChestAccessoryKind =
@@ -1489,6 +1812,13 @@ let chestExposure: Vocabulary<ChestExposure> =
         | LowNeckline -> names "low_neckline" []
         | FullCleavage -> names "full_cleavage" [])
 
+/// 胸の露出の上位グラフ。
+let chestExposureHypernymy: Hypernymy<ChestExposure> =
+    hypernymy
+        { Danbooru = hypernymGraph [ Cleavage, [ FullCleavage ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 胸。体の前側の、肩より下で腹より上の部分。
 type Chest =
     {
@@ -1523,6 +1853,16 @@ let wings: Vocabulary<Colored<WingKind>> =
             | BatWings -> names "bat_wings" []
             | MechanicalWings -> names "mechanical_wings" [])
     )
+
+/// 翼の種類の上位グラフ。
+/// danbooruのwikiは`angel_wings`を白い羽の翼だと説明しているが、`feathered_wings`への含意は無い。
+let wingsHypernymy: Hypernymy<WingKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Wings, [ FeatheredWings; AngelWings; DemonWings; BatWings; MechanicalWings ] ]
+          General = hypernymGraph [ FeatheredWings, [ AngelWings ] ]
+          Ambiguous = unrelated }
 
 /// 翼の種類とは別に付く、翼の特徴。生えている位置と数と大きさ。
 [<Struct>]
@@ -1620,6 +1960,21 @@ let sleeves: Vocabulary<Garment<SleeveKind>> =
         | SleevesRolledUp -> names "sleeves_rolled_up" []
         | PuffySleeves -> names "puffy_sleeves" [])
 
+/// 袖の上位グラフ。
+/// danbooruは`sleeves_past_wrists`を手の途中までの袖、`sleeves_past_fingers`を手を全て覆う袖と定めていて、
+/// 定義の上では両立しないが、長い方から短い方への含意がある。
+/// 髪の長さと同じく、どちらが正しいのかを頻度で分けるので、曖昧グラフへ置く。
+/// `sleeves_past_wrists`は、danbooruでは`long_sleeves`を含意しない。
+let sleevesHypernymy: Hypernymy<SleeveKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ LongSleeves, [ PuffyLongSleeves; JulietSleeves ]
+                  ShortSleeves, [ PuffyShortSleeves ]
+                  PuffySleeves, [ PuffyShortSleeves; PuffyLongSleeves; JulietSleeves ] ]
+          General = hypernymGraph [ LongSleeves, [ SleevesPastWrists ] ]
+          Ambiguous = hypernymGraph [ SleevesPastWrists, [ SleevesPastFingers ] ] }
+
 /// 腕の装身具の種類。上腕から手首への順。
 [<Struct>]
 type ArmAccessoryKind =
@@ -1677,6 +2032,22 @@ let gloves: Vocabulary<Garment<GloveKind>> =
             | SingleElbowGlove -> names "single_elbow_glove" []
             | UnderElbowGloves -> names "under-elbow_gloves" [])
     )
+
+/// 手袋の種類の上位グラフ。
+let glovesHypernymy: Hypernymy<GloveKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Gloves,
+                  [ ElbowGloves
+                    FingerlessGloves
+                    HalfGloves
+                    SingleGlove
+                    AsymmetricalGloves
+                    UnderElbowGloves ]
+                  ElbowGloves, [ SingleElbowGlove ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 腕の露出。
 [<Struct>]
@@ -1768,6 +2139,30 @@ let tail: Vocabulary<Colored<TailKind>> =
             | SharpTail -> names "sharp_tail" [])
     )
 
+/// 尾の種類の上位グラフ。
+/// `sharp_tail`は先の尖った尾のことだが、danbooruでは`tail`を含意しない。
+let tailHypernymy: Hypernymy<TailKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Tail,
+                  [ DemonTail
+                    CatTail
+                    DogTail
+                    FoxTail
+                    WolfTail
+                    RabbitTail
+                    TigerTail
+                    MouseTail
+                    RaccoonTail
+                    MechanicalTail
+                    WeaselTail
+                    DragonTail
+                    FishTail ]
+                  FishTail, [ CetaceanTail ] ]
+          General = hypernymGraph [ Tail, [ SharpTail ] ]
+          Ambiguous = unrelated }
+
 /// 尾の本数。1本なら書かない。
 [<Struct>]
 type TailCount =
@@ -1779,6 +2174,13 @@ let tailCount: Vocabulary<TailCount> =
         match count with
         | TwoTails -> names "two_tails" []
         | MultipleTails -> names "multiple_tails" [])
+
+/// 尾の本数の上位グラフ。
+let tailCountHypernymy: Hypernymy<TailCount> =
+    hypernymy
+        { Danbooru = hypernymGraph [ MultipleTails, [ TwoTails ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 下衣の種類。下半身を覆う衣服の本体。
 [<Struct>]
@@ -1826,6 +2228,19 @@ let bottom: Vocabulary<Garment<BottomKind>> =
             | GymShorts -> names "gym_shorts" [])
     )
 
+/// 下衣の種類の上位グラフ。
+/// `bike_shorts`は、danbooruでは`shorts`を含意しない。
+let bottomHypernymy: Hypernymy<BottomKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Skirt, [ Miniskirt; LongSkirt; PencilSkirt; HakamaSkirt ]
+                  Hakama, [ HakamaSkirt ]
+                  Shorts, [ ShortShorts; GymShorts ]
+                  Pants, [ YogaPants ] ]
+          General = hypernymGraph [ Shorts, [ BikeShorts ] ]
+          Ambiguous = unrelated }
+
 /// 腰の小物の種類。着物の帯もここに入れる。
 [<Struct>]
 type WaistAccessoryKind =
@@ -1857,6 +2272,14 @@ let waistAccessory: Vocabulary<Garment<WaistAccessoryKind>> =
             | PelvicCurtain -> names "pelvic_curtain" []
             | FakeTail -> names "fake_tail" [])
     )
+
+/// 腰の小物の種類の上位グラフ。
+/// `rope_belt`は、danbooruでは`belt`を含意しない。
+let waistAccessoryHypernymy: Hypernymy<WaistAccessoryKind> =
+    hypernymy
+        { Danbooru = hypernymGraph [ Sash, [ Obi ] ]
+          General = hypernymGraph [ Belt, [ RopeBelt ] ]
+          Ambiguous = unrelated }
 
 /// 腰の露出。
 [<Struct>]
@@ -1919,6 +2342,18 @@ let legwear: Vocabulary<Garment<LegwearKind>> =
             | ThighbandPantyhose -> names "thighband_pantyhose" []
             | SeamedLegwear -> names "seamed_legwear" [])
     )
+
+/// レッグウェアの種類の上位グラフ。
+let legwearHypernymy: Hypernymy<LegwearKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Pantyhose, [ ThighbandPantyhose ]
+                  Thighhighs, [ SingleThighhigh ]
+                  Socks, [ Kneehighs; LooseSocks ]
+                  AsymmetricalLegwear, [ MismatchedLegwear ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 脚の小物の種類。
 [<Struct>]
@@ -2005,6 +2440,18 @@ let shoes: Vocabulary<Garment<ShoeKind>> =
             | Barefoot -> names "barefoot" [])
     )
 
+/// 靴の種類の上位グラフ。
+/// ブーツとサンダルは、danbooruでは`shoes`を含意しない別の種類として扱われている。
+let shoesHypernymy: Hypernymy<ShoeKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Shoes, [ Loafers; MaryJanes; Sneakers; Uwabaki ]
+                  Boots, [ KneeBoots; ThighBoots ]
+                  Sandals, [ Zouri ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 足。
 type Feet =
     {
@@ -2057,6 +2504,15 @@ let pupils: Vocabulary<Colored<PupilKind>> =
             | BrightPupils -> names "bright_pupils" [])
     )
 
+/// 特殊な瞳の種類の上位グラフ。
+let pupilsHypernymy: Hypernymy<PupilKind> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ SymbolShapedPupils, [ HeartShapedPupils; StarShapedPupils; CrossShapedPupils ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 牙。
 [<Struct>]
 type Fang =
@@ -2072,6 +2528,13 @@ let fang: Vocabulary<Fang> =
         | BothFangs -> names "fangs" []
         | SkinFang -> names "skin_fang" []
         | SharpTeeth -> names "sharp_teeth" [])
+
+/// 牙の上位グラフ。
+let fangHypernymy: Hypernymy<Fang> =
+    hypernymy
+        { Danbooru = hypernymGraph [ SingleFang, [ SkinFang ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// ほくろ。位置ごとに別の値にする。
 [<Struct>]
@@ -2092,6 +2555,17 @@ let mole: Vocabulary<Mole> =
         | MoleOnNeck -> names "mole_on_neck" []
         | MoleOnBreast -> names "mole_on_breast" []
         | MoleOnThigh -> names "mole_on_thigh" [])
+
+/// ほくろの上位グラフ。
+let moleHypernymy: Hypernymy<Mole> =
+    /// 位置を言うほくろ。
+    let located =
+        [ MoleUnderEye; MoleUnderMouth; MoleOnNeck; MoleOnBreast; MoleOnThigh ]
+
+    hypernymy
+        { Danbooru = hypernymGraph [ PlainMole, located ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// そばかす、模様、日焼け跡。顔に貼ったシールもここに入れる。
 [<Struct>]
@@ -2123,6 +2597,14 @@ let marking: Vocabulary<Marking> =
         | Tanlines -> names "tanlines" [ "tan_lines" ]
         | BagsUnderEyes -> names "bags_under_eyes" [])
 
+/// そばかす、模様、日焼け跡の上位グラフ。
+/// danbooruは`star_sticker`から`sticker`を含意させるだけで、`sticker_on_face`へは繋げていない。
+let markingHypernymy: Hypernymy<Marking> =
+    hypernymy
+        { Danbooru = hypernymGraph [ FacialMark, [ WhiskerMarkings; ForeheadMark ] ]
+          General = hypernymGraph [ StickerOnFace, [ StarStickerOnFace ] ]
+          Ambiguous = unrelated }
+
 /// 傷と包帯と絆創膏。位置ごとに別の値にする。
 [<Struct>]
 type Injury =
@@ -2153,6 +2635,19 @@ let injury: Vocabulary<Injury> =
         | BandaidOnFace -> names "bandaid_on_face" []
         | BandaidOnNose -> names "bandaid_on_nose" [])
 
+/// 傷と包帯と絆創膏の上位グラフ。
+let injuryHypernymy: Hypernymy<Injury> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Scar, [ ScarOnFace ]
+                  ScarOnFace, [ ScarAcrossEye ]
+                  Bandages, [ BandagedHead; BandagedNeck; BandagedArm; BandagedLeg ]
+                  Bandaid, [ BandaidOnFace ]
+                  BandaidOnFace, [ BandaidOnNose ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 刺青。位置ごとに別の値にする。
 [<Struct>]
 type Tattoo =
@@ -2168,6 +2663,14 @@ let tattoo: Vocabulary<Tattoo> =
         | FacialTattoo -> names "facial_tattoo" []
         | ArmTattoo -> names "arm_tattoo" []
         | ThighTattoo -> names "thigh_tattoo" [])
+
+/// 刺青の上位グラフ。
+/// `thigh_tattoo`は、danbooruでは`tattoo`を含意しない。
+let tattooHypernymy: Hypernymy<Tattoo> =
+    hypernymy
+        { Danbooru = hypernymGraph [ PlainTattoo, [ FacialTattoo; ArmTattoo ] ]
+          General = hypernymGraph [ PlainTattoo, [ ThighTattoo ] ]
+          Ambiguous = unrelated }
 
 /// 部位の枠には収まらない、人外の部位。
 [<Struct>]
@@ -2188,6 +2691,13 @@ let inhumanPart: Vocabulary<InhumanPart> =
         | Fins -> names "fins" []
         | HeadFins -> names "head_fins" []
         | ExtraEyes -> names "extra_eyes" [])
+
+/// 人外の部位の上位グラフ。
+let inhumanPartHypernymy: Hypernymy<InhumanPart> =
+    hypernymy
+        { Danbooru = hypernymGraph [ HeadWings, [ SingleHeadWing ]; Fins, [ HeadFins ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 機械の部位。機械のヘイローや尾は、ヘイローや尾の枠の値として書く。
 [<Struct>]
@@ -2229,6 +2739,13 @@ let makeup: Vocabulary<Colored<MakeupKind>> =
             | LongFingernails -> names "long_fingernails" [])
     )
 
+/// 化粧とネイルの種類の上位グラフ。
+let makeupHypernymy: Hypernymy<MakeupKind> =
+    hypernymy
+        { Danbooru = hypernymGraph [ Makeup, [ Lipstick; Eyeshadow; Eyeliner ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// そのキャラクターに固有の小道具。身に着けていて、持ち物とも衣服とも言えないもの。
 [<Struct>]
 type SignatureProp =
@@ -2242,6 +2759,13 @@ let signatureProp: Vocabulary<SignatureProp> =
         | FakeMustache -> names "fake_mustache" []
         | LeafOnHead -> names "leaf_on_head" [ "leaf" ]
         | FakeFacialHair -> names "fake_facial_hair" [])
+
+/// 固有の小道具の上位グラフ。
+let signaturePropHypernymy: Hypernymy<SignatureProp> =
+    hypernymy
+        { Danbooru = hypernymGraph [ FakeFacialHair, [ FakeMustache ] ]
+          General = unrelated
+          Ambiguous = unrelated }
 
 /// 特殊な見た目。
 /// ごく少数のキャラクターにしか無い特徴で、部位の枠へ入れても大半が空になるものを分けている。
@@ -2368,6 +2892,23 @@ let belonging: Vocabulary<Colored<Belonging>> =
         | Pendulum -> names "pendulum" []
         | Instrument -> names "instrument" [])
 
+/// 持ち物の上位グラフ。
+/// Gunは`weapon`も読むが、それはこの作品の武器が銃だという読み替えなので、
+/// danbooruの`sword`から`weapon`への含意は、剣から銃への辺にしない。
+/// DoughnutとBagOfChipsは、別の表記の`donut`と`chips_(food)`が`food`を含意している。
+let belongingHypernymy: Hypernymy<Belonging> =
+    hypernymy
+        { Danbooru =
+            hypernymGraph
+                [ Gun, [ Handgun; Rifle; SubmachineGun; MachineGun; Shotgun ]
+                  Rifle, [ AssaultRifle; SniperRifle ]
+                  Bag, [ Backpack; ShoulderBag; Handbag ]
+                  Backpack, [ Randoseru ]
+                  Food, [ Doughnut; Popsicle; BagOfChips ]
+                  Instrument, [ Guitar ] ]
+          General = unrelated
+          Ambiguous = unrelated }
+
 /// 置き場所を決めていないものの種類。
 /// どこに着けているのかや、何についての話なのかを、語そのものが言わないもの。
 [<Struct>]
@@ -2400,6 +2941,14 @@ let pendingItem: Vocabulary<Garment<PendingKind>> =
             | Crescent -> names "crescent" []
             | LightningBoltSymbol -> names "lightning_bolt_symbol" [])
     )
+
+/// 置き場所を決めていないものの種類の上位グラフ。
+/// `school_emblem`は、danbooruでは`emblem`を含意しない。
+let pendingItemHypernymy: Hypernymy<PendingKind> =
+    hypernymy
+        { Danbooru = unrelated
+          General = hypernymGraph [ Emblem, [ SchoolEmblem ] ]
+          Ambiguous = unrelated }
 
 /// どの衣服の話なのかを言わない、服の着方や重なり方。
 /// 表記が`open_clothes`のように細部や着方の語を含むので、色や細部を付けられる小物とは分けて、

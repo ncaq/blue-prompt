@@ -5,6 +5,10 @@
 /// 人の判断を挟まずに、閾値と語彙だけで機械的に決める。
 /// 読めなかったタグと、どの枠か決められなかったタグは、黙って落とさずに結果へ残す。
 /// 語彙の漏れと、置き場所の規則の不足が、そこから分かる。
+///
+/// 1つの枠に上位の値と下位の値が一緒に観測された時は、語彙の上位グラフで下位の値へ寄せる。
+/// `hair_bun, double_bun`は`double_bun`だけで足りる。
+/// 寄せるかどうかに頻度が要る辺があるので、枠ごとに値と頻度を集めてから、まとめて決める。
 module BluePrompt.Appearance.Reader
 
 open BluePrompt.Appearance.Type
@@ -25,6 +29,7 @@ type Reading =
         /// 読めたタグを入れた見た目。
         Appearance: Appearance
         /// 枠へ入れたタグと、入れた枠の名前。頻度の高い順。
+        /// 上位グラフで下位の値へ寄せたタグと、頻度で負けて採らなかったタグも、枠の語彙で読めたものとして含む。
         Placed: (Observation * string) list
         /// 複数の枠の語彙で読めて、どの枠か決められなかったタグと、読めた枠の名前。
         Ambiguous: (Observation * string list) list
@@ -104,32 +109,197 @@ let private ignoredReasons: Map<string, string> =
     |> List.collect (fun (reason, tags) -> tags |> List.map (fun tag -> key tag, reason))
     |> Map.ofList
 
-/// 枠1つの読み方。タグをその枠の語彙で読めたら、見た目へ値を足す関数を返す。
-type private Slot =
-    { Label: string
-      Read: string -> (Appearance -> Appearance) option }
+/// 値の形。値から種類を取り出す方法と、種類だけを付け替える方法と、同じ種類の値の畳み方。
+/// 上位グラフは種類の間に張ってあるので、色や細部を持つ値でも、種類だけを見て寄せる。
+type private Shape<'V, 'K> =
+    {
+        /// 値の種類。
+        KindOf: 'V -> 'K
+        /// 値の種類を付け替える。色と細部と着方は保つ。
+        WithKind: 'K -> 'V -> 'V
+        /// 値の色。色を持たない形ならNone。
+        TintOf: 'V -> Color option
+        /// 同じ種類の値を1つに畳む。
+        Merge: 'V list -> 'V list
+    }
 
-/// 語彙と、読めた値を見た目へ足す関数から、枠の読み方を作る。
+/// 種類そのものが値になる形。色も細部も持たない。
+/// 別の表記が同じ値に読まれた時に値が重ならないように、畳む時に重なりを落とす。
+let private asKind<'K when 'K: equality> : Shape<'K, 'K> =
+    { KindOf = id
+      WithKind = fun kind _ -> kind
+      TintOf = fun _ -> None
+      Merge = List.distinct }
+
+/// 曖昧グラフで、下位の値を採るのに要る割合。
+/// 下位の値の頻度が、上位の値の頻度のこの割合に届かなければ、上位の値の方を採る。
+///
+/// 曖昧グラフの辺はdanbooruの含意でもあるので、上位のタグの頻度は下位のタグの投稿を含んでいる。
+/// 上位のタグが付いた投稿の半分以上に下位のタグも付いていれば、
+/// 「下位の値ほどではない」と言う投稿より、「下位の値だ」と言う投稿の方が多い。
+///
+/// 閾値とは別に線を置くのは、閾値を下げて読む時にも、下位の値を誤って採らないようにするため。
+/// 取りこぼしても上位の値は誤りにならないので、取りこぼす側へ寄せている。
+///
+/// 2026-12-24時点のスナップショットでは、`long_hair`と`very_long_hair`が両方とも0.4以上の対象が48件ある。
+/// 手で書いた見た目の文章から髪の届く位置が分かる45件と突き合わせると、
+/// 半分以上の30件は全て腰より長い髪だった。
+/// 半分に届かない15件も14件は腰より長い髪で、この線はその14件を`long_hair`のままにしている。
+[<Literal>]
+let private majority = 0.5
+
+/// 曖昧グラフで繋がった値の、どちらを採るのかを頻度で決める。
+/// 一緒に観測された上位の値のどれかに対して、頻度が要る割合に届かない下位の値を消す。
+/// 残った下位の値は、他のグラフの下位の値と同じく、後で上位の値を寄せる先になる。
+///
+/// 頻度は種類ごとに見る。同じ種類を表すタグが複数あれば、最も高い頻度を採る。
+let private settle
+    (ambiguous: HypernymGraph<'K>)
+    (kindOf: 'V -> 'K)
+    (entries: ('V * float) list)
+    : 'V list =
+    let frequencies =
+        entries
+        |> List.groupBy (fun (value, _) -> kindOf value)
+        |> List.map (fun (kind, group) -> kind, group |> List.map snd |> List.max)
+        |> Map.ofList
+
+    /// 一緒に観測された上位の値に、頻度で負けた種類かどうか。
+    let outvoted (kind: 'K) : bool =
+        uppers ambiguous kind
+        |> Set.exists (fun upper ->
+            match Map.tryFind upper frequencies with
+            | Some upperFrequency -> frequencies[kind] < upperFrequency * majority
+            | None -> false)
+
+    entries
+    |> List.choose (fun (value, _) -> if outvoted (kindOf value) then None else Some value)
+
+/// 一緒に観測された下位の値がある値を、下位の値として読み替える。
+/// `hair_bun, double_bun`の`hair_bun`は`double_bun`を言い直しているだけなので、`double_bun`にする。
+/// 読み替えた後に同じ種類の値を畳めば、
+/// `black_horns, demon_horns`のように色が上位のタグにだけ付いていても、
+/// 色は消えずに`black_demon_horns`になる。
+///
+/// 読み替える先は、一緒に観測された中で最も下位の値にする。
+/// 下位の値が複数あれば、その全てへ読み替える。
+/// 上位の値と下位の値の色が食い違う時は、別の物を指しているかもしれないので、読み替えずに残す。
+///
+/// graphは由来を問わずに辿るので、3つのグラフを合わせたものを渡す。
+/// 並びは保ち、読み替えて重なった値は畳まずに返す。
+let private narrow (graph: HypernymGraph<'K>) (shape: Shape<'V, 'K>) (values: 'V list) : 'V list =
+    let kinds = values |> List.map shape.KindOf |> List.distinct
+
+    /// 種類の色。同じ種類の値を畳んだ時に残るのと同じ、最初に現れた色。
+    let tint (kind: 'K) : Color option =
+        values
+        |> List.filter (fun value -> shape.KindOf value = kind)
+        |> List.tryPick shape.TintOf
+
+    /// 一緒に観測された、種類より下位の種類。現れた順。
+    let lowers (kind: 'K) : 'K list =
+        kinds |> List.filter (fun other -> (uppers graph other).Contains kind)
+
+    /// 読み替える先の種類。
+    let destinations (kind: 'K) : 'K list =
+        lowers kind
+        |> List.filter (fun lower ->
+            List.isEmpty (lowers lower)
+            && match tint kind, tint lower with
+               | Some upperTint, Some lowerTint -> upperTint = lowerTint
+               | Some _, None
+               | None, Some _
+               | None, None -> true)
+
+    values
+    |> List.collect (fun value ->
+        match destinations (shape.KindOf value) with
+        | [] -> [ value ]
+        | found -> found |> List.map (fun lower -> shape.WithKind lower value))
+
+/// 細部の、由来を問わない上位グラフ。
+let private detailGraph: HypernymGraph<Detail> = combined detailHypernymy
+
+/// 同じ種類の衣服を1つに畳んで、細部のうち、一緒に付いた下位の細部が言い直しているものを落とす。
+/// `striped_shirt, vertical-striped_shirt`は`vertical-striped_shirt`になる。
+let private mergeWorn (garments: Garment<'K> list) : Garment<'K> list =
+    mergeGarments garments
+    |> List.map (fun garment ->
+        { garment with
+            Details = narrow detailGraph asKind garment.Details |> List.distinct })
+
+/// 色を持てるものの形。
+let private asColored<'K when 'K: equality> : Shape<Colored<'K>, 'K> =
+    { KindOf = _.Kind
+      WithKind = fun kind value -> { value with Kind = kind }
+      TintOf = _.Color
+      Merge = mergeColored }
+
+/// 身に着けるものの形。
+let private asGarment<'K when 'K: equality> : Shape<Garment<'K>, 'K> =
+    { KindOf = _.Kind
+      WithKind = fun kind value -> { value with Kind = kind }
+      TintOf = _.Color
+      Merge = mergeWorn }
+
+/// 枠1つの読み方。
+type private Slot =
+    {
+        /// 結果へ残す、枠の名前。
+        Label: string
+        /// タグをこの枠の語彙で読めるかどうか。
+        Reads: string -> bool
+        /// この枠の語彙で読めた観測を、頻度の高い順に受け取って、見た目へ値を入れる。
+        Place: Observation list -> Appearance -> Appearance
+    }
+
+/// 枠の読み方を作る。
+/// 観測を語彙で読んで、曖昧グラフで繋がった値を頻度で決めてから、上位の値を下位の値へ寄せる。
+/// setは寄せた後の値を、頻度の高い順のまま、同じ種類の値を畳む前の形で受け取る。
+/// 着方で入れる枠を分ける枠は、畳む前に分けないと、分けた先の値が1つに混ざる。
+let private slotWith
+    (label: string)
+    (shape: Shape<'V, 'K>)
+    (vocabulary: Vocabulary<'V>)
+    (hypernymy: Hypernymy<'K>)
+    (set: 'V list -> Appearance -> Appearance)
+    : Slot =
+    let graph = combined hypernymy
+
+    { Label = label
+      Reads = fun tag -> (vocabulary.TryParse tag).IsSome
+      Place =
+        fun observations ->
+            observations
+            |> List.choose (fun observation ->
+                vocabulary.TryParse observation.Tag
+                |> Option.map (fun value -> value, observation.Frequency))
+            |> settle hypernymy.Ambiguous shape.KindOf
+            |> narrow graph shape
+            |> set }
+
+/// 値を並べて持つ枠。同じ種類の値を畳んでから入れる。
+/// `halo`と`blue_halo`、`shirt`と`white_shirt`のように、
+/// 種類だけのタグと色や細部を付けたタグが別々に観測されるため。
 let private slot
     (label: string)
-    (vocabulary: Vocabulary<'T>)
-    (add: 'T -> Appearance -> Appearance)
+    (shape: Shape<'V, 'K>)
+    (vocabulary: Vocabulary<'V>)
+    (hypernymy: Hypernymy<'K>)
+    (set: 'V list -> Appearance -> Appearance)
     : Slot =
-    { Label = label
-      Read = fun tag -> vocabulary.TryParse tag |> Option.map add }
+    slotWith label shape vocabulary hypernymy (shape.Merge >> set)
 
-/// 値を並びの末尾へ足す。同じ値が既にあれば足さない。
-/// 別の表記が同じ値に読まれた時に、値が重ならないようにする。
-let private append (value: 'T) (values: 'T list) : 'T list =
-    if List.contains value values then
-        values
-    else
-        values @ [ value ]
-
-/// 値が1つに決まる枠へ値を入れる。既に値があれば入れない。
-/// タグは頻度の高い順に読むので、最も頻度の高い値が残る。
-let private first (value: 'T) (current: 'T option) : 'T option =
-    current |> Option.orElse (Some value)
+/// 値が1つに決まる枠。寄せた後の、最も頻度の高い値を入れる。
+/// 寄せる前に最も頻度の高い値を選ぶと、danbooruの含意がある組では上位の値の頻度が必ず下位の値以上なので、
+/// 下位の値が選ばれることが無くなる。
+let private single
+    (label: string)
+    (vocabulary: Vocabulary<'K>)
+    (hypernymy: Hypernymy<'K>)
+    (set: 'K option -> Appearance -> Appearance)
+    : Slot =
+    slotWith label asKind vocabulary hypernymy (List.tryHead >> set)
 
 let private whole (update: Whole -> Whole) (appearance: Appearance) : Appearance =
     { appearance with
@@ -183,6 +353,10 @@ let private special (update: Special -> Special) (appearance: Appearance) : Appe
     { appearance with
         Special = update appearance.Special }
 
+let private pending (update: Pending -> Pending) (appearance: Appearance) : Appearance =
+    { appearance with
+        Pending = update appearance.Pending }
+
 /// 眼鏡の種類。仮面や眼帯のような、眼鏡ではない顔の装着物を含まない。
 /// 頭に上げた眼鏡の枠へ入れるのは、この種類だけにする。
 let private eyewearKinds: FaceWearKind list =
@@ -205,266 +379,166 @@ let private eyewearKinds: FaceWearKind list =
 /// 顔の装着物とかぶり物として読んで、着方がOnHeadかOnBackなら、そちらの枠へ入れる。
 /// 頭に上げた仮面のような眼鏡ではないものは、着方を付けたまま顔の装着物に残す。
 let private slots: Slot list =
-    [ slot "種族" species (fun value ->
-          whole (fun part ->
+    [ slot "種族" asKind species flat (fun found -> whole (fun part -> { part with Species = found }))
+      slot "体格" asKind build flat (fun found -> whole (fun part -> { part with Build = found }))
+      single "肌の色" skin flat (fun found -> whole (fun part -> { part with Skin = found }))
+      slot "衣装の系統" asGarment outfitStyle outfitStyleHypernymy (fun found ->
+          whole (fun part -> { part with OutfitStyle = found }))
+      slot "重ね着" asKind layering layeringHypernymy (fun found ->
+          whole (fun part -> { part with Layering = found }))
+      slot "ヘイロー" asColored halo haloHypernymy (fun found ->
+          head (fun part -> { part with Halo = found }))
+      slot "髪色" asKind hairColor flat (fun found ->
+          head (fun part -> { part with HairColor = found }))
+      slot "髪の配色" asKind hairColoring hairColoringHypernymy (fun found ->
+          head (fun part -> { part with HairColoring = found }))
+      single "髪の長さ" hairLength hairLengthHypernymy (fun found ->
+          head (fun part -> { part with HairLength = found }))
+      slot "髪質" asKind hairTexture flat (fun found ->
+          head (fun part -> { part with HairTexture = found }))
+      slot "髪型" asKind hairstyle hairstyleHypernymy (fun found ->
+          head (fun part -> { part with Hairstyle = found }))
+      single "アホ毛" ahoge ahogeHypernymy (fun found ->
+          head (fun part -> { part with Ahoge = found }))
+      slot "前髪" asKind bangs flat (fun found -> head (fun part -> { part with Bangs = found }))
+      single "横髪" sidelocks sidelocksHypernymy (fun found ->
+          head (fun part -> { part with Sidelocks = found }))
+      slot "耳" asKind ears earsHypernymy (fun found ->
+          head (fun part -> { part with Ears = found }))
+      slot "耳の特徴" asKind earTrait flat (fun found ->
+          head (fun part -> { part with EarTraits = found }))
+      slot "角" asColored horns hornsHypernymy (fun found ->
+          head (fun part -> { part with Horns = found }))
+      slotWith "かぶり物" asGarment headwear headwearHypernymy (fun found ->
+          let onBack, onHead =
+              found |> List.partition (fun item -> List.contains OnBack item.Wearing)
+
+          back (fun part ->
               { part with
-                  Species = append value part.Species }))
-      slot "体格" build (fun value ->
-          whole (fun part ->
+                  HeadwearOnBack = mergeWorn onBack })
+          >> head (fun part ->
               { part with
-                  Build = append value part.Build }))
-      slot "肌の色" skin (fun value ->
-          whole (fun part ->
-              { part with
-                  Skin = first value part.Skin }))
-      slot "衣装の系統" outfitStyle (fun value ->
-          whole (fun part ->
-              { part with
-                  OutfitStyle = append value part.OutfitStyle }))
-      slot "重ね着" layering (fun value ->
-          whole (fun part ->
-              { part with
-                  Layering = append value part.Layering }))
-      slot "ヘイロー" halo (fun value ->
+                  Headwear = mergeWorn onHead }))
+      slot "かぶり物の飾り" asGarment hatOrnament hatOrnamentHypernymy (fun found ->
+          head (fun part -> { part with HatOrnaments = found }))
+      slot "髪飾り" asGarment hairOrnament hairOrnamentHypernymy (fun found ->
+          head (fun part -> { part with HairOrnaments = found }))
+      slot "頭の装着物" asGarment headGear headGearHypernymy (fun found ->
+          head (fun part -> { part with HeadGear = found }))
+      slot "目と眉の形" asKind eyeShape flat (fun found ->
+          face (fun part -> { part with EyeShape = found }))
+      slot "瞳の色" asKind eyeColor flat (fun found ->
+          face (fun part -> { part with EyeColor = found }))
+      slot "瞳の配色" asKind eyeColoring eyeColoringHypernymy (fun found ->
+          face (fun part -> { part with EyeColoring = found }))
+      slotWith "顔の装着物" asGarment faceWear faceWearHypernymy (fun found ->
+          let onHead, onFace =
+              found
+              |> List.partition (fun item ->
+                  List.contains OnHead item.Wearing && List.contains item.Kind eyewearKinds)
+
           head (fun part ->
               { part with
-                  Halo = append value part.Halo }))
-      slot "髪色" hairColor (fun value ->
-          head (fun part ->
+                  EyewearOnHead = mergeWorn onHead })
+          >> face (fun part ->
               { part with
-                  HairColor = append value part.HairColor }))
-      slot "髪の配色" hairColoring (fun value ->
-          head (fun part ->
-              { part with
-                  HairColoring = append value part.HairColoring }))
-      slot "髪の長さ" hairLength (fun value ->
-          head (fun part ->
-              { part with
-                  HairLength = first value part.HairLength }))
-      slot "髪質" hairTexture (fun value ->
-          head (fun part ->
-              { part with
-                  HairTexture = append value part.HairTexture }))
-      slot "髪型" hairstyle (fun value ->
-          head (fun part ->
-              { part with
-                  Hairstyle = append value part.Hairstyle }))
-      slot "アホ毛" ahoge (fun value ->
-          head (fun part ->
-              { part with
-                  Ahoge = first value part.Ahoge }))
-      slot "前髪" bangs (fun value ->
-          head (fun part ->
-              { part with
-                  Bangs = append value part.Bangs }))
-      slot "横髪" sidelocks (fun value ->
-          head (fun part ->
-              { part with
-                  Sidelocks = first value part.Sidelocks }))
-      slot "耳" ears (fun value ->
-          head (fun part ->
-              { part with
-                  Ears = append value part.Ears }))
-      slot "耳の特徴" earTrait (fun value ->
-          head (fun part ->
-              { part with
-                  EarTraits = append value part.EarTraits }))
-      slot "角" horns (fun value ->
-          head (fun part ->
-              { part with
-                  Horns = append value part.Horns }))
-      slot "かぶり物" headwear (fun value ->
-          if List.contains OnBack value.Wearing then
-              back (fun part ->
-                  { part with
-                      HeadwearOnBack = append value part.HeadwearOnBack })
-          else
-              head (fun part ->
-                  { part with
-                      Headwear = append value part.Headwear }))
-      slot "かぶり物の飾り" hatOrnament (fun value ->
-          head (fun part ->
-              { part with
-                  HatOrnaments = append value part.HatOrnaments }))
-      slot "髪飾り" hairOrnament (fun value ->
-          head (fun part ->
-              { part with
-                  HairOrnaments = append value part.HairOrnaments }))
-      slot "頭の装着物" headGear (fun value ->
-          head (fun part ->
-              { part with
-                  HeadGear = append value part.HeadGear }))
-      slot "目と眉の形" eyeShape (fun value ->
-          face (fun part ->
-              { part with
-                  EyeShape = append value part.EyeShape }))
-      slot "瞳の色" eyeColor (fun value ->
-          face (fun part ->
-              { part with
-                  EyeColor = append value part.EyeColor }))
-      slot "瞳の配色" eyeColoring (fun value ->
-          face (fun part ->
-              { part with
-                  EyeColoring = append value part.EyeColoring }))
-      slot "顔の装着物" faceWear (fun value ->
-          if List.contains OnHead value.Wearing && List.contains value.Kind eyewearKinds then
-              head (fun part ->
-                  { part with
-                      EyewearOnHead = append value part.EyewearOnHead })
-          else
-              face (fun part ->
-                  { part with
-                      FaceWear = append value part.FaceWear }))
-      slot "耳飾り" earrings (fun value ->
-          face (fun part ->
-              { part with
-                  Earrings = append value part.Earrings }))
-      slot "襟" collar (fun value ->
-          neck (fun part ->
-              { part with
-                  Collar = append value part.Collar }))
-      slot "首元" neckwear (fun value ->
-          neck (fun part ->
-              { part with
-                  Neckwear = append value part.Neckwear }))
-      slot "肩の小物" shoulderAccessory (fun value ->
+                  FaceWear = mergeWorn onFace }))
+      slot "耳飾り" asGarment earrings earringsHypernymy (fun found ->
+          face (fun part -> { part with Earrings = found }))
+      slot "襟" asGarment collar collarHypernymy (fun found ->
+          neck (fun part -> { part with Collar = found }))
+      slot "首元" asGarment neckwear neckwearHypernymy (fun found ->
+          neck (fun part -> { part with Neckwear = found }))
+      slot "肩の小物" asGarment shoulderAccessory flat (fun found ->
           shoulders (fun part ->
               { part with
-                  ShoulderAccessories = append value part.ShoulderAccessories }))
-      slot "肩の露出" shoulderExposure (fun value ->
-          shoulders (fun part ->
-              { part with
-                  ShoulderExposure = append value part.ShoulderExposure }))
-      slot "胸の大きさ" breastSize (fun value ->
-          chest (fun part ->
-              { part with
-                  BreastSize = first value part.BreastSize }))
-      slot "上衣" top (fun value ->
-          chest (fun part ->
-              { part with
-                  Tops = append value part.Tops }))
-      slot "胸の小物" chestAccessory (fun value ->
-          chest (fun part ->
-              { part with
-                  ChestAccessories = append value part.ChestAccessories }))
-      slot "胸の露出" chestExposure (fun value ->
-          chest (fun part ->
-              { part with
-                  ChestExposure = append value part.ChestExposure }))
-      slot "翼" wings (fun value ->
-          back (fun part ->
-              { part with
-                  Wings = append value part.Wings }))
-      slot "翼の特徴" wingTrait (fun value ->
-          back (fun part ->
-              { part with
-                  WingTraits = append value part.WingTraits }))
-      slot "背中の小物" backAccessory (fun value ->
-          back (fun part ->
-              { part with
-                  BackAccessories = append value part.BackAccessories }))
-      slot "背中の露出" backExposure (fun value ->
-          back (fun part ->
-              { part with
-                  BackExposure = append value part.BackExposure }))
-      slot "袖" sleeves (fun value ->
-          arms (fun part ->
-              { part with
-                  Sleeves = append value part.Sleeves }))
-      slot "腕の装身具" armAccessory (fun value ->
-          arms (fun part ->
-              { part with
-                  ArmAccessories = append value part.ArmAccessories }))
-      slot "手袋" gloves (fun value ->
-          arms (fun part ->
-              { part with
-                  Gloves = append value part.Gloves }))
-      slot "腕の露出" armExposure (fun value ->
-          arms (fun part ->
-              { part with
-                  ArmExposure = append value part.ArmExposure }))
-      slot "腹の露出" bellyExposure (fun value ->
-          belly (fun part -> { BellyExposure = append value part.BellyExposure }))
-      slot "尾" tail (fun value ->
-          waist (fun part ->
-              { part with
-                  Tail = append value part.Tail }))
-      slot "尾の本数" tailCount (fun value ->
-          waist (fun part ->
-              { part with
-                  TailCount = first value part.TailCount }))
-      slot "下衣" bottom (fun value ->
-          waist (fun part ->
-              { part with
-                  Bottoms = append value part.Bottoms }))
-      slot "腰の小物" waistAccessory (fun value ->
-          waist (fun part ->
-              { part with
-                  WaistAccessories = append value part.WaistAccessories }))
-      slot "腰の露出" waistExposure (fun value ->
-          waist (fun part ->
-              { part with
-                  WaistExposure = append value part.WaistExposure }))
-      slot "レッグウェア" legwear (fun value ->
-          legs (fun part ->
-              { part with
-                  Legwear = append value part.Legwear }))
-      slot "脚の小物" legAccessory (fun value ->
-          legs (fun part ->
-              { part with
-                  LegAccessories = append value part.LegAccessories }))
-      slot "脚の露出" legExposure (fun value ->
-          legs (fun part ->
-              { part with
-                  LegExposure = append value part.LegExposure }))
-      slot "靴" shoes (fun value -> feet (fun part -> { Shoes = append value part.Shoes }))
-      slot "人外の肌" inhumanSkin (fun value ->
-          special (fun part ->
-              { part with
-                  InhumanSkin = append value part.InhumanSkin }))
-      slot "特殊な瞳" pupils (fun value ->
-          special (fun part ->
-              { part with
-                  Pupils = append value part.Pupils }))
-      slot "牙" fang (fun value ->
-          special (fun part ->
-              { part with
-                  Fangs = append value part.Fangs }))
-      slot "ほくろ" mole (fun value ->
-          special (fun part ->
-              { part with
-                  Moles = append value part.Moles }))
-      slot "模様" marking (fun value ->
-          special (fun part ->
-              { part with
-                  Markings = append value part.Markings }))
-      slot "傷" injury (fun value ->
-          special (fun part ->
-              { part with
-                  Injuries = append value part.Injuries }))
-      slot "刺青" tattoo (fun value ->
-          special (fun part ->
-              { part with
-                  Tattoos = append value part.Tattoos }))
-      slot "人外の部位" inhumanPart (fun value ->
-          special (fun part ->
-              { part with
-                  InhumanParts = append value part.InhumanParts }))
-      slot "機械の部位" mechanicalPart (fun value ->
-          special (fun part ->
-              { part with
-                  MechanicalParts = append value part.MechanicalParts }))
-      slot "化粧" makeup (fun value ->
-          special (fun part ->
-              { part with
-                  Makeup = append value part.Makeup }))
-      slot "固有の小道具" signatureProp (fun value ->
-          special (fun part ->
-              { part with
-                  SignatureProps = append value part.SignatureProps }))
-      slot "持ち物" belonging (fun value appearance ->
-          { appearance with
-              Belongings = append value appearance.Belongings }) ]
+                  ShoulderAccessories = found }))
+      slot "肩の露出" asKind shoulderExposure flat (fun found ->
+          shoulders (fun part -> { part with ShoulderExposure = found }))
+      single "胸の大きさ" breastSize flat (fun found ->
+          chest (fun part -> { part with BreastSize = found }))
+      slot "上衣" asGarment top topHypernymy (fun found ->
+          chest (fun part -> { part with Tops = found }))
+      slot "胸の小物" asGarment chestAccessory flat (fun found ->
+          chest (fun part -> { part with ChestAccessories = found }))
+      slot "胸の露出" asKind chestExposure chestExposureHypernymy (fun found ->
+          chest (fun part -> { part with ChestExposure = found }))
+      slot "翼" asColored wings wingsHypernymy (fun found ->
+          back (fun part -> { part with Wings = found }))
+      slot "翼の特徴" asKind wingTrait flat (fun found ->
+          back (fun part -> { part with WingTraits = found }))
+      slot "背中の小物" asGarment backAccessory flat (fun found ->
+          back (fun part -> { part with BackAccessories = found }))
+      slot "背中の露出" asKind backExposure flat (fun found ->
+          back (fun part -> { part with BackExposure = found }))
+      slot "袖" asGarment sleeves sleevesHypernymy (fun found ->
+          arms (fun part -> { part with Sleeves = found }))
+      slot "腕の装身具" asGarment armAccessory flat (fun found ->
+          arms (fun part -> { part with ArmAccessories = found }))
+      slot "手袋" asGarment gloves glovesHypernymy (fun found ->
+          arms (fun part -> { part with Gloves = found }))
+      slot "腕の露出" asKind armExposure flat (fun found ->
+          arms (fun part -> { part with ArmExposure = found }))
+      slot "腹の露出" asKind bellyExposure flat (fun found ->
+          belly (fun _ -> { BellyExposure = found }))
+      slot "尾" asColored tail tailHypernymy (fun found ->
+          waist (fun part -> { part with Tail = found }))
+      single "尾の本数" tailCount tailCountHypernymy (fun found ->
+          waist (fun part -> { part with TailCount = found }))
+      slot "下衣" asGarment bottom bottomHypernymy (fun found ->
+          waist (fun part -> { part with Bottoms = found }))
+      slot "腰の小物" asGarment waistAccessory waistAccessoryHypernymy (fun found ->
+          waist (fun part -> { part with WaistAccessories = found }))
+      slot "腰の露出" asKind waistExposure flat (fun found ->
+          waist (fun part -> { part with WaistExposure = found }))
+      slot "レッグウェア" asGarment legwear legwearHypernymy (fun found ->
+          legs (fun part -> { part with Legwear = found }))
+      slot "脚の小物" asGarment legAccessory flat (fun found ->
+          legs (fun part -> { part with LegAccessories = found }))
+      slot "脚の露出" asKind legExposure flat (fun found ->
+          legs (fun part -> { part with LegExposure = found }))
+      slot "靴" asGarment shoes shoesHypernymy (fun found -> feet (fun _ -> { Shoes = found }))
+      slot "人外の肌" asColored inhumanSkin flat (fun found ->
+          special (fun part -> { part with InhumanSkin = found }))
+      slot "特殊な瞳" asColored pupils pupilsHypernymy (fun found ->
+          special (fun part -> { part with Pupils = found }))
+      slot "牙" asKind fang fangHypernymy (fun found ->
+          special (fun part -> { part with Fangs = found }))
+      slot "ほくろ" asKind mole moleHypernymy (fun found ->
+          special (fun part -> { part with Moles = found }))
+      slot "模様" asKind marking markingHypernymy (fun found ->
+          special (fun part -> { part with Markings = found }))
+      slot "傷" asKind injury injuryHypernymy (fun found ->
+          special (fun part -> { part with Injuries = found }))
+      slot "刺青" asKind tattoo tattooHypernymy (fun found ->
+          special (fun part -> { part with Tattoos = found }))
+      slot "人外の部位" asKind inhumanPart inhumanPartHypernymy (fun found ->
+          special (fun part -> { part with InhumanParts = found }))
+      slot "機械の部位" asKind mechanicalPart flat (fun found ->
+          special (fun part -> { part with MechanicalParts = found }))
+      slot "化粧" asColored makeup makeupHypernymy (fun found ->
+          special (fun part -> { part with Makeup = found }))
+      slot "固有の小道具" asKind signatureProp signaturePropHypernymy (fun found ->
+          special (fun part -> { part with SignatureProps = found }))
+      slot "持ち物" asColored belonging belongingHypernymy (fun found appearance ->
+          { appearance with Belongings = found }) ]
+
+/// 置き場所の保留へ入れたタグの、結果での枠の名前。
+[<Literal>]
+let private pendingLabel = "置き場所の保留"
+
+/// 置き場所の保留の読み方。どの枠の語彙でも読めなかったタグを、上から順に試す。
+/// 位置を言わない小物か、どの衣服の話なのかを言わない服の状態と細部なら読める。
+/// 枠の語彙を先に試すので、枠が決まるタグが保留へ入ることは無い。
+///
+/// 服の状態の語は細部や着方の語を含むので、小物として読む前に試す。
+let private pendingSlots: Slot list =
+    [ slot pendingLabel asKind pendingState flat (fun found ->
+          pending (fun part -> { part with States = found }))
+      slot pendingLabel asGarment pendingItem pendingItemHypernymy (fun found ->
+          pending (fun part -> { part with Items = found }))
+      slot pendingLabel asKind detail detailHypernymy (fun found ->
+          pending (fun part -> { part with Details = found })) ]
 
 /// 付け耳のタグが一緒にあれば、耳として読んだ種類を付け耳の種類へ移す。
 /// 兎耳や猫耳のタグは、体の耳にも付け耳にも同じ表記が使われるため。
@@ -481,7 +555,8 @@ let private moveFakeEars (appearance: Appearance) : Appearance =
 /// 頭に上げた眼鏡のタグが一緒にあれば、顔の装着物として読んだ眼鏡を頭の側へ移す。
 /// danbooruは頭に上げていることを`eyewear_on_head`で、眼鏡の種類を`sunglasses`で、
 /// 別々のタグとして書くので、種類のタグだけを読むと顔に着けていることになってしまう。
-/// 移した後は、種類を言わない眼鏡の値を、種類の分かる値があれば消す。同じ物を二重に数えないため。
+/// 種類を言わない眼鏡の値は、種類の分かる値が一緒にあれば、
+/// 枠を読む時に上位グラフで種類の分かる値へ寄せてあるので、同じ物を二重に数えることは無い。
 ///
 /// 頭に上げた眼鏡の枠には眼鏡の種類の値しか入らないので、
 /// 頭に上げた仮面のような眼鏡ではないものをきっかけに、顔の眼鏡が移ることは無い。
@@ -496,171 +571,113 @@ let private moveEyewearOnHead (appearance: Appearance) : Appearance =
             appearance.Face.FaceWear
             |> List.partition (fun item -> List.contains item.Kind eyewearKinds)
 
-        let all =
-            onHead
-            @ (moving
-               |> List.map (fun item ->
-                   { item with
-                       Wearing = OnHead :: item.Wearing |> List.distinct }))
-            |> mergeGarments
-
-        let specific = all |> List.filter (fun item -> item.Kind <> Glasses)
-
         { appearance with
             Head =
                 { appearance.Head with
-                    EyewearOnHead = if List.isEmpty specific then all else specific }
+                    EyewearOnHead =
+                        onHead
+                        @ (moving
+                           |> List.map (fun item ->
+                               { item with
+                                   Wearing = OnHead :: item.Wearing |> List.distinct }))
+                        |> mergeWorn }
             Face =
                 { appearance.Face with
                     FaceWear = staying } }
 
-/// 同じ種類の値を1つに畳む。
-/// `halo`と`blue_halo`、`shirt`と`white_shirt`のように、
-/// 種類だけのタグと色や細部を付けたタグが別々に観測されるため。
-let private merge (appearance: Appearance) : Appearance =
-    { appearance with
-        Whole =
-            { appearance.Whole with
-                OutfitStyle = mergeGarments appearance.Whole.OutfitStyle }
-        Head =
-            { appearance.Head with
-                Halo = mergeColored appearance.Head.Halo
-                Horns = mergeColored appearance.Head.Horns
-                Headwear = mergeGarments appearance.Head.Headwear
-                HatOrnaments = mergeGarments appearance.Head.HatOrnaments
-                HairOrnaments = mergeGarments appearance.Head.HairOrnaments
-                HeadGear = mergeGarments appearance.Head.HeadGear
-                EyewearOnHead = mergeGarments appearance.Head.EyewearOnHead }
-        Face =
-            { appearance.Face with
-                FaceWear = mergeGarments appearance.Face.FaceWear
-                Earrings = mergeGarments appearance.Face.Earrings }
-        Neck =
-            { Collar = mergeGarments appearance.Neck.Collar
-              Neckwear = mergeGarments appearance.Neck.Neckwear }
-        Shoulders =
-            { appearance.Shoulders with
-                ShoulderAccessories = mergeGarments appearance.Shoulders.ShoulderAccessories }
-        Chest =
-            { appearance.Chest with
-                Tops = mergeGarments appearance.Chest.Tops
-                ChestAccessories = mergeGarments appearance.Chest.ChestAccessories }
-        Back =
-            { appearance.Back with
-                Wings = mergeColored appearance.Back.Wings
-                BackAccessories = mergeGarments appearance.Back.BackAccessories
-                HeadwearOnBack = mergeGarments appearance.Back.HeadwearOnBack }
-        Arms =
-            { appearance.Arms with
-                Sleeves = mergeGarments appearance.Arms.Sleeves
-                ArmAccessories = mergeGarments appearance.Arms.ArmAccessories
-                Gloves = mergeGarments appearance.Arms.Gloves }
-        Waist =
-            { appearance.Waist with
-                Tail = mergeColored appearance.Waist.Tail
-                Bottoms = mergeGarments appearance.Waist.Bottoms
-                WaistAccessories = mergeGarments appearance.Waist.WaistAccessories }
-        Legs =
-            { appearance.Legs with
-                Legwear = mergeGarments appearance.Legs.Legwear
-                LegAccessories = mergeGarments appearance.Legs.LegAccessories }
-        Feet = { Shoes = mergeGarments appearance.Feet.Shoes }
-        Special =
-            { appearance.Special with
-                InhumanSkin = mergeColored appearance.Special.InhumanSkin
-                Pupils = mergeColored appearance.Special.Pupils
-                Makeup = mergeColored appearance.Special.Makeup }
-        Belongings = mergeColored appearance.Belongings
-        Pending =
-            { appearance.Pending with
-                Items = mergeGarments appearance.Pending.Items } }
+/// 観測したタグ1つの行き先。
+type private Route =
+    /// 枠へ入れる。indexは枠の並びの中の位置で、labelは結果へ残す枠の名前。
+    | Slotted of index: int * label: string
+    /// 複数の枠の語彙で読めて、どの枠か決められない。
+    | Undecided of labels: string list
+    /// 見た目ではないので読まない。
+    | Excluded of reason: string
+    /// どの枠の語彙でも読めない。
+    | Unknown
 
-/// 置き場所の保留へ入れたタグの、結果での枠の名前。
-[<Literal>]
-let private pendingLabel = "置き場所の保留"
+/// 枠の読み方に、並びの中の位置を振ったもの。
+let private indexedSlots: (int * Slot) list = List.indexed slots
 
-/// どの枠の語彙でも読めなかったタグを、置き場所の保留として読む。
-/// 位置を言わない小物か、どの衣服の話なのかを言わない服の状態と細部なら読める。
-/// 枠の語彙を先に試すので、枠が決まるタグが保留へ入ることは無い。
-let private readPending (tag: string) : (Appearance -> Appearance) option =
-    let pending (update: Pending -> Pending) (appearance: Appearance) : Appearance =
-        { appearance with
-            Pending = update appearance.Pending }
+/// 置き場所の保留の読み方に、枠の後ろへ続く位置を振ったもの。
+let private indexedPendingSlots: (int * Slot) list =
+    pendingSlots |> List.mapi (fun index slot -> slots.Length + index, slot)
 
-    let item () : (Appearance -> Appearance) option =
-        pendingItem.TryParse tag
-        |> Option.map (fun found ->
-            pending (fun part ->
-                { part with
-                    Items = append found part.Items }))
-
-    let state () : (Appearance -> Appearance) option =
-        pendingState.TryParse tag
-        |> Option.map (fun found ->
-            pending (fun part ->
-                { part with
-                    States = append found part.States }))
-
-    let floating () : (Appearance -> Appearance) option =
-        detail.TryParse tag
-        |> Option.map (fun found ->
-            pending (fun part ->
-                { part with
-                    Details = append found part.Details }))
-
-    // 服の状態の語は細部や着方の語を含むので、小物として読む前に試す。
-    state () |> Option.orElseWith item |> Option.orElseWith floating
-
-/// 頻度が閾値以上のタグを、頻度の高い順に読んで見た目にする。
+/// タグの行き先を決める。
 /// 1つの枠の語彙でだけ読めたタグを、その枠へ入れる。
 /// 複数の枠の語彙で読めたタグは、どの枠か決められないので入れずに残す。
 /// 語彙は1つのタグが1つの枠でだけ読めるように作っているので、ここへ来るのは語彙の作りの誤りになる。
 /// どの枠でも読めないが見た目の話だと分かるタグは、置き場所の保留へ入れる。
-let read (threshold: float) (observations: Observation list) : Reading =
-    let initial =
-        { Appearance = empty
-          Placed = []
-          Ambiguous = []
-          Ignored = []
-          Unread = [] }
+let private route (tag: string) : Route =
+    match indexedSlots |> List.filter (fun (_, slot) -> slot.Reads tag) with
+    | [ index, slot ] -> Slotted(index, slot.Label)
+    | [] ->
+        match
+            indexedPendingSlots |> List.tryFind (fun (_, slot) -> slot.Reads tag),
+            Map.tryFind (key tag) ignoredReasons
+        with
+        | Some(index, slot), _ -> Slotted(index, slot.Label)
+        | None, Some reason -> Excluded reason
+        | None, None -> Unknown
+    | several -> Undecided(several |> List.map (fun (_, slot) -> slot.Label))
 
-    let reading =
+/// 頻度が閾値以上のタグを読んで見た目にする。
+/// タグごとに行き先を決めてから、枠ごとに、その枠へ入るタグをまとめて読む。
+/// 上位グラフで寄せるのに、同じ枠の他の値と頻度が要るため。
+let read (threshold: float) (observations: Observation list) : Reading =
+    let routed =
         observations
         |> List.filter (fun observation -> observation.Frequency >= threshold)
         |> List.sortByDescending _.Frequency
+        |> List.map (fun observation -> observation, route observation.Tag)
+
+    let appearance =
+        indexedSlots @ indexedPendingSlots
         |> List.fold
-            (fun reading observation ->
-                let readers =
-                    slots
-                    |> List.choose (fun slot ->
-                        slot.Read observation.Tag |> Option.map (fun add -> slot.Label, add))
+            (fun appearance (index, slot) ->
+                let own =
+                    routed
+                    |> List.choose (fun (observation, destination) ->
+                        match destination with
+                        | Slotted(index = target) when target = index -> Some observation
+                        | Slotted _
+                        | Undecided _
+                        | Excluded _
+                        | Unknown -> None)
 
-                let place (label: string) (add: Appearance -> Appearance) : Reading =
-                    { reading with
-                        Appearance = add reading.Appearance
-                        Placed = (observation, label) :: reading.Placed }
+                slot.Place own appearance)
+            empty
 
-                match readers with
-                | [] ->
-                    match
-                        readPending observation.Tag,
-                        Map.tryFind (key observation.Tag) ignoredReasons
-                    with
-                    | Some add, _ -> place pendingLabel add
-                    | None, Some reason ->
-                        { reading with
-                            Ignored = (observation, reason) :: reading.Ignored }
-                    | None, None ->
-                        { reading with
-                            Unread = observation :: reading.Unread }
-                | [ label, add ] -> place label add
-                | several ->
-                    { reading with
-                        Ambiguous = (observation, List.map fst several) :: reading.Ambiguous })
-            initial
-
-    { Appearance = reading.Appearance |> moveFakeEars |> moveEyewearOnHead |> merge
-      Placed = List.rev reading.Placed
-      Ambiguous = List.rev reading.Ambiguous
-      Ignored = List.rev reading.Ignored
-      Unread = List.rev reading.Unread }
+    { Appearance = appearance |> moveFakeEars |> moveEyewearOnHead
+      Placed =
+        routed
+        |> List.choose (fun (observation, destination) ->
+            match destination with
+            | Slotted(label = label) -> Some(observation, label)
+            | Undecided _
+            | Excluded _
+            | Unknown -> None)
+      Ambiguous =
+        routed
+        |> List.choose (fun (observation, destination) ->
+            match destination with
+            | Undecided(labels = labels) -> Some(observation, labels)
+            | Slotted _
+            | Excluded _
+            | Unknown -> None)
+      Ignored =
+        routed
+        |> List.choose (fun (observation, destination) ->
+            match destination with
+            | Excluded(reason = reason) -> Some(observation, reason)
+            | Slotted _
+            | Undecided _
+            | Unknown -> None)
+      Unread =
+        routed
+        |> List.choose (fun (observation, destination) ->
+            match destination with
+            | Unknown -> Some observation
+            | Slotted _
+            | Undecided _
+            | Excluded _ -> None) }

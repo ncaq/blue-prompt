@@ -55,6 +55,50 @@ let ``2つのケースが同じ表記を持つ語彙は作れない`` () =
             | Second -> names "other" [ "same" ]))
 
 [<Fact>]
+let ``上位グラフは辺を辿った先の値まで上位の値として返す`` () =
+    let graph =
+        hypernymGraph [ LongHair, [ VeryLongHair ]; VeryLongHair, [ AbsurdlyLongHair ] ]
+
+    Assert.Equal<Set<HairLength>>(Set [ LongHair; VeryLongHair ], uppers graph AbsurdlyLongHair)
+    // 値そのものと、辺で繋がっていない値は、上位の値に入らない。
+    Assert.Equal<Set<HairLength>>(Set.empty, uppers graph LongHair)
+    Assert.Equal<Set<HairLength>>(Set.empty, uppers graph ShortHair)
+
+[<Fact>]
+let ``循環する上位グラフは作れない`` () =
+    Expect.raises (VocabularyError "Clashの上位グラフが循環しています: First, Second") (fun () ->
+        hypernymGraph [ First, [ Second ]; Second, [ First ] ])
+
+[<Fact>]
+let ``同じ辺を2つのグラフへ書いた上位グラフの組は作れない`` () =
+    Expect.raises (VocabularyError "Clashの上位グラフの辺が重なっています: SecondからFirst") (fun () ->
+        hypernymy
+            { Danbooru = hypernymGraph [ First, [ Second ] ]
+              General = hypernymGraph [ First, [ Second ] ]
+              Ambiguous = unrelated })
+
+[<Fact>]
+let ``合わせると循環する上位グラフの組は作れない`` () =
+    Expect.raises (VocabularyError "Clashの上位グラフが循環しています: First, Second") (fun () ->
+        hypernymy
+            { Danbooru = hypernymGraph [ First, [ Second ] ]
+              General = hypernymGraph [ Second, [ First ] ]
+              Ambiguous = unrelated })
+
+[<Fact>]
+let ``合わせた上位グラフは由来の違う辺を跨いで辿る`` () =
+    // `under-rim_eyewear`から`semi-rimless_eyewear`はdanbooru由来で、そこから`glasses`は一般グラフ。
+    Assert.Equal<Set<FaceWearKind>>(
+        Set [ SemiRimlessGlasses ],
+        uppers faceWearHypernymy.Danbooru UnderRimEyewear
+    )
+
+    Assert.Equal<Set<FaceWearKind>>(
+        Set [ SemiRimlessGlasses; Glasses ],
+        uppers (combined faceWearHypernymy) UnderRimEyewear
+    )
+
+[<Fact>]
 let ``色を持てるものは種類だけでも色付きでも読める`` () =
     Assert.Equal(Some(tinted Halo None), halo.TryParse "halo")
     Assert.Equal(Some(tinted Halo (Some Blue)), halo.TryParse "blue_halo")
