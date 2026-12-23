@@ -19,7 +19,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bodysuit |> withColor Red ] }
         Arms =
             { empty.Arms with

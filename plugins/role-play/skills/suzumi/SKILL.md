@@ -387,7 +387,6 @@ M84スタングレネード
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `dress`
 - 背中
   - 翼: `wings`

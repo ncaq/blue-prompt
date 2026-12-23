@@ -21,7 +21,6 @@ let appearance: Appearance =
                 Neckwear = [ wear Bowtie ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Shirt; wear Cardigan ] }
         Arms =
             { empty.Arms with

@@ -162,7 +162,6 @@ knowledge: costume-iori, costume-iori-swimsuit, appellation
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 - 腕
   - 手袋: `gloves`
@@ -396,7 +395,6 @@ Gew98はストレートボルトハンドルという直線型のハンドルで
 - 首
   - 首元: `choker`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini`
 - 腕
   - 手袋: `black_gloves`

@@ -159,7 +159,6 @@ knowledge: costume-akari, costume-akari-new-year, appellation
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 
 ## ボイス
 
@@ -392,7 +391,6 @@ H＆K社で開発されアメリカ軍で採用されている、アンダーバ
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_kimono`
 - 腕
   - 手袋: `black_gloves`

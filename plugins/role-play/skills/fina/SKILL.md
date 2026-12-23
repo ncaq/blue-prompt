@@ -159,7 +159,6 @@ knowledge: costume-fina, costume-fina-guide, appellation
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `kimono`
 
 ## ボイス
@@ -354,7 +353,6 @@ knowledge: costume-fina, costume-fina-guide, appellation
   - 首元: `red_bowtie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_collared_shirt`
 - 腕
   - 袖: `long_sleeves`

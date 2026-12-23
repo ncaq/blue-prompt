@@ -23,7 +23,6 @@ let appearance: Appearance =
                 EyeColor = [ Purple ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Kimono; wear Yukata ] }
         Waist =
             { empty.Waist with

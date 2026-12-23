@@ -18,7 +18,4 @@ let appearance: Appearance =
                 Ahoge = Some PlainAhoge
                 Horns = [ untinted Horns; untinted DemonHorns ]
                 HairOrnaments = [ wear HairOrnament ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] }
         Belongings = [ untinted Food ] }

@@ -153,7 +153,6 @@ knowledge: costume-erika, appellation
 - 首
   - 首元: `red_necktie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_shirt`
 - 腕
   - 手袋: `black_gloves`

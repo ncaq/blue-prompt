@@ -162,7 +162,6 @@ knowledge: costume-satsuki, costume-satsuki-swimsuit, appellation
   - 首元: `red_necktie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 胸の露出: `cleavage`
 - 腕
   - 手袋: `black_gloves`
@@ -350,7 +349,6 @@ C96
   - 耳飾り: `earrings, hoop_earrings`
 - 胸
   - 胸の大きさ: `huge_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_bikini`
   - 胸の露出: `cleavage`
 - 腹

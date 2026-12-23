@@ -165,7 +165,6 @@ knowledge: costume-saya, costume-saya-casual, appellation
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `dress`
 
 ## ボイス
@@ -338,7 +337,6 @@ knowledge: costume-saya, costume-saya-casual, appellation
   - 瞳の色: `red_eyes`
   - 顔の装着物: `mask, mouth_mask`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `purple_jacket, crop_top`
 - 腹
   - 腹の露出: `navel`

@@ -26,7 +26,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some HugeBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Jacket; wear Shirt |> withColor White; wear TrackJacket ] }
         Back =
             { empty.Back with

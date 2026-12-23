@@ -382,7 +382,6 @@ knowledge: costume-koharu, costume-koharu-swimsuit, appellation
   - 瞳の色: `pink_eyes`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_print_bikini`
 - 背中
   - 翼: `black_wings, feathered_wings`

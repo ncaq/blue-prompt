@@ -377,7 +377,6 @@ knowledge: costume-ui, costume-ui-swimsuit, appellation
   - 首元: `necklace`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini`
 - 腹
   - 腹の露出: `navel`

@@ -155,7 +155,6 @@ knowledge: costume-fuyu, appellation
   - 首元: `necktie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, jacket`
 - 特殊
   - ほくろ: `mole`

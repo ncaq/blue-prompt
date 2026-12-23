@@ -23,7 +23,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Dress |> withColor Black; wear Qipao ] }
         Arms =
             { empty.Arms with

@@ -95,8 +95,8 @@ let private ignoredTags: (string * string list) list =
       // 髪型が素の衣装と違うという印。見た目は姿ごとに独立して読むので、その姿の髪型のタグがあれば足りる。
       "素の衣装と違うという印", [ "official_alternate_hairstyle" ]
       "絵の雰囲気", [ "yume_kawaii" ]
-      // 爪が描かれているというだけの語。長い爪は別のタグが表す。
-      "体の部位が描かれているだけの語", [ "fingernails" ] ]
+      // 爪や胸が描かれているというだけの語。長い爪や胸の大きさは別のタグが表す。
+      "体の部位が描かれているだけの語", [ "fingernails"; "breasts" ] ]
 
 /// 読まないタグから、読まない理由への対応。
 let private ignoredReasons: Map<string, string> =
@@ -339,10 +339,6 @@ let private slots: Slot list =
           chest (fun part ->
               { part with
                   BreastSize = first value part.BreastSize }))
-      slot "胸の特徴" breastTrait (fun value ->
-          chest (fun part ->
-              { part with
-                  BreastTraits = append value part.BreastTraits }))
       slot "上衣" top (fun value ->
           chest (fun part ->
               { part with

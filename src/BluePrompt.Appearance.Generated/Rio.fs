@@ -19,8 +19,7 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] }
+                BreastSize = Some LargeBreasts }
         Special =
             { empty.Special with
                 Pupils = [ untinted BrightPupils ] } }

@@ -154,7 +154,6 @@ knowledge: costume-kotone, appellation
   - 首元: `black_choker`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_one-piece_swimsuit, white_hooded_shrug_(clothing)`
   - 胸の露出: `cleavage`
 - 腰

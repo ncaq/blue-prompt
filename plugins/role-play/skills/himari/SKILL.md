@@ -487,7 +487,6 @@ M40は1952年に発売した内臓ハンマー式ダブルアクションオン�
   - 瞳の色: `purple_eyes`
   - 顔の装着物: `head-mounted_display`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_bodysuit, jacket`
 - 特殊
   - ほくろ: `mole, mole_under_eye`

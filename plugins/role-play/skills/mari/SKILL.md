@@ -331,7 +331,6 @@ knowledge: costume-mari, costume-mari-idol, costume-mari-track, appellation
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_dress`
 - 置き場所の保留
   - 細部: `frilled`

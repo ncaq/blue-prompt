@@ -462,7 +462,6 @@ AL-1Sという型番から考えてもALICEを意識していることはまず�
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `leotard`
 - 腕
   - 手袋: `gloves`

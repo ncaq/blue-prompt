@@ -167,7 +167,6 @@ knowledge: costume-shiroko-terror, appellation
   - 首元: `black_choker`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `dress`
   - 胸の露出: `cleavage`
 - 特殊

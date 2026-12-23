@@ -515,7 +515,6 @@ EXスキルのカットインでは掃除を終えた傍から不良生徒に散
 - 肩
   - 肩の露出: `bare_shoulders, off_shoulder`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_frilled_off-shoulder_bikini`
 - 腹
   - 腹の露出: `navel`

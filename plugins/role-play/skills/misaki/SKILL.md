@@ -363,7 +363,6 @@ LCRは「Lightweight Compact Revolver」の略でその名の通り徹底的な�
 - 首
   - 首元: `black_choker`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini, striped_shirt`
 - 腹
   - 腹の露出: `navel`

@@ -166,7 +166,6 @@ knowledge: costume-reijo, appellation
   - 首元: `choker`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_dress, qipao, jacket`
 - 脚
   - 脚の小物: `thigh_strap`

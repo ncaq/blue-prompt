@@ -159,7 +159,6 @@ knowledge: costume-erina, appellation
   - 首元: `black_necktie, red_scarf`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt`
 - 腕
   - 手袋: `gloves`

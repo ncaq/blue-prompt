@@ -172,7 +172,6 @@ knowledge: costume-niya, appellation
   - 耳飾り: `earrings, hoop_earrings`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_kimono`
   - 胸の露出: `sideboob`
 - 腕

@@ -23,7 +23,6 @@ let appearance: Appearance =
                 EyeColor = [ Purple ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops =
                     [ wear Shirt |> withColor Black
                       wear Jacket |> withColor Blue |> withWearing [ PartiallyRemoved ]

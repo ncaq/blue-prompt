@@ -18,7 +18,4 @@ let appearance: Appearance =
                 HairColor = [ Purple ]
                 HairLength = Some ShortHair
                 Ears = [ AnimalEars ]
-                Headwear = [ wear Helmet ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] } }
+                Headwear = [ wear Helmet ] } }

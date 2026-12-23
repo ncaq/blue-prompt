@@ -27,7 +27,6 @@ let appearance: Appearance =
                 EyeColoring = [ Heterochromia ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor White |> withDetails [ Frilled ]; wear Jacket ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =

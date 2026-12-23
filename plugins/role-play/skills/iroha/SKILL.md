@@ -433,7 +433,6 @@ VI号戦車ティーガーにはこのティーガーIと発展型のティー�
 - 顔
   - 瞳の色: `grey_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `pink_frilled_one-piece_swimsuit`
 - 脚
   - 脚の小物: `frilled_thigh_strap`

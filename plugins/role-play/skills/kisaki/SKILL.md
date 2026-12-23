@@ -166,7 +166,6 @@ knowledge: costume-kisaki, costume-kisaki-swimsuit, appellation
   - 瞳の色: `grey_eyes`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_dress, qipao`
 - 腕
   - 袖: `sleeveless`
@@ -350,7 +349,6 @@ CS/LS06式9mmサブマシンガン
   - 顔の装着物: `sunglasses`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_bikini`
 - 腹
   - 腹の露出: `navel, midriff`

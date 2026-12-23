@@ -21,7 +21,6 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor White |> withDetails [ Frilled ] ] }
         Pending =
             { empty.Pending with

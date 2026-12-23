@@ -439,7 +439,6 @@ Walther Volkspistole
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_striped_bikini, lab_coat`
 - 腹
   - 腹の露出: `navel`

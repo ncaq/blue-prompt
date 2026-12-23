@@ -18,7 +18,6 @@ let appearance: Appearance =
                 Headwear = [ wear Hat |> withColor Green; wear Beret ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Capelet |> withColor Green; wear Shirt ] }
         Arms =
             { empty.Arms with

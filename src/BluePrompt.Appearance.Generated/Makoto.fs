@@ -18,9 +18,6 @@ let appearance: Appearance =
                 Ears = [ PointyEars ]
                 Horns = [ tinted Black Horns; untinted DemonHorns ]
                 Headwear = [ wear Hat ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] }
         Arms =
             { empty.Arms with
                 Gloves = [ wear Gloves ] } }

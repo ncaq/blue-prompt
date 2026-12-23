@@ -172,7 +172,6 @@ knowledge: costume-hanae, costume-hanae-christmas, appellation
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 脚
   - レッグウェア: `thighhighs`
 - 特殊
@@ -341,7 +340,6 @@ Key(鍵)の名の通り取付用の穴が創作等でよく見られる前方後
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_sweater`
 - 腕
   - 袖: `long_sleeves`

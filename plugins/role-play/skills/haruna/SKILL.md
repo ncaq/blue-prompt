@@ -166,7 +166,6 @@ knowledge: costume-haruna, costume-haruna-new-year, costume-haruna-track, appell
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 - 背中
   - 翼: `wings, demon_wings`
@@ -528,7 +527,6 @@ EXでおせちのエビの天ぷらを一口食べるなり、殲滅モードへ
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt, gym_shirt, jacket`
 - 背中
   - 翼: `black_wings, demon_wings`

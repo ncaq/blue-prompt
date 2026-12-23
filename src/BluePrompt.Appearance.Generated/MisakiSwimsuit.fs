@@ -22,7 +22,6 @@ let appearance: Appearance =
                 Neckwear = [ wear Choker |> withColor Black ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Bikini |> withColor Black; wear Shirt |> withDetails [ Striped ] ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =

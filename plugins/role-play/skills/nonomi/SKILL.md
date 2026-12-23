@@ -160,7 +160,6 @@ knowledge: costume-nonomi, costume-nonomi-swimsuit, appellation
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt`
 - 腰
   - 下衣: `skirt`
@@ -390,7 +389,6 @@ M134
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `yellow_bikini`
   - 胸の露出: `cleavage`
 - 腹

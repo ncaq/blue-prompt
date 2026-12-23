@@ -24,7 +24,6 @@ let appearance: Appearance =
                 ShoulderExposure = [ BareShoulders ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Dress |> withColor Purple ] }
         Pending =
             { empty.Pending with

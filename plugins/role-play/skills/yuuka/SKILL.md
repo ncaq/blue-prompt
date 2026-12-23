@@ -167,7 +167,6 @@ knowledge: costume-yuuka, costume-yuuka-track, costume-yuuka-pajama, appellation
 - 首
   - 首元: `necktie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt, jacket`
 
 ## ボイス
@@ -369,7 +368,6 @@ MPX-K
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 
 ## ボイス
@@ -521,7 +519,6 @@ MPX-K
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_shirt, blue_jacket_partially_removed, track_jacket`
 - 腕
   - 袖: `short_sleeves`

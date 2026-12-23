@@ -19,7 +19,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ]
                 ChestExposure = [ Cleavage ] }
         Special =
             { empty.Special with

@@ -161,7 +161,6 @@ knowledge: costume-juri, costume-juri-part-timer, appellation
   - 耳: `pointy_ears`
   - 角: `horns, demon_horns`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `apron`
 - 腕
   - 袖: `long_sleeves`
@@ -327,7 +326,6 @@ M30 Luftwaffe drilling
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_dress, apron`
   - 胸の露出: `cleavage`
 - 腕

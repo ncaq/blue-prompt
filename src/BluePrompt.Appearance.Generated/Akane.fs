@@ -20,5 +20,4 @@ let appearance: Appearance =
                 FaceWear = [ wear Glasses ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] } }
+                BreastSize = Some LargeBreasts } }

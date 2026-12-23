@@ -167,7 +167,6 @@ knowledge: costume-aru, costume-aru-dress, costume-aru-new-year, appellation
   - 髪の長さ: `long_hair`
   - 角: `horns, demon_horns`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt`
 - 腰
   - 下衣: `skirt`
@@ -371,7 +370,6 @@ PSG-1とはドイツ語で「**P**räzisions**S**chützen**G**ewehr 1」(1号精
   - 首元: `necklace`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_dress`
   - 胸の露出: `cleavage`
 - 腕

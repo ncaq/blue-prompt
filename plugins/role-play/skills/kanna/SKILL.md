@@ -169,7 +169,6 @@ knowledge: costume-kanna, costume-kanna-swimsuit, appellation
   - 首元: `necktie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 - 特殊
   - 牙: `sharp_teeth`
@@ -355,7 +354,6 @@ Glock17
   - 首元: `whistle_around_neck`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_highleg_one-piece_swimsuit, competition_swimsuit, jacket`
 - 腹
   - 腹の露出: `covered_navel`

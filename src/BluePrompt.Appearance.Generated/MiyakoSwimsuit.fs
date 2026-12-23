@@ -26,7 +26,6 @@ let appearance: Appearance =
                 ShoulderExposure = [ OffShoulders ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops =
                     [ wear OnePieceSwimsuit
                       |> withColor Blue

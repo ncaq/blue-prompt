@@ -29,5 +29,4 @@ let appearance: Appearance =
                 Neckwear = [ wear Scarf |> withColor Purple ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] } }
+                BreastSize = Some LargeBreasts } }

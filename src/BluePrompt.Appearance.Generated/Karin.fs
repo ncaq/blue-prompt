@@ -22,5 +22,4 @@ let appearance: Appearance =
                 EyeColor = [ Yellow ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] } }
+                BreastSize = Some LargeBreasts } }

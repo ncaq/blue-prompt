@@ -379,7 +379,6 @@ M320の様なサイドアウト式のランチャーは装填可能な弾薬の�
   - 前髪: `forehead`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `red_bodysuit`
 - 腕
   - 手袋: `gloves`

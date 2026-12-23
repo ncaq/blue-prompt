@@ -165,7 +165,6 @@ knowledge: costume-kirara, appellation
   - 首元: `black_choker, necklace`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_shirt`
   - 胸の露出: `cleavage`
 - 腰

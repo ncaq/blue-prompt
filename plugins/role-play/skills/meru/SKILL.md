@@ -163,8 +163,6 @@ knowledge: costume-meru, appellation
 - 顔
   - 瞳の色: `blue_eyes`
   - 顔の装着物: `glasses`
-- 胸
-  - 胸の特徴: `breasts`
 
 ## ボイス
 

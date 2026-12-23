@@ -162,7 +162,6 @@ knowledge: costume-kaede, appellation
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 特殊
   - 牙: `fang`
 

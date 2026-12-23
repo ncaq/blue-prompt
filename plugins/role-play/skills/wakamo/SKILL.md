@@ -156,7 +156,6 @@ knowledge: costume-wakamo, costume-wakamo-swimsuit, appellation
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 - 腰
   - 尾: `tail, fox_tail`
 
@@ -402,7 +401,6 @@ EXスキルの花びらは何故か障害物にも付与されるという挙動
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_bikini`
   - 胸の露出: `cleavage`
 - 腹

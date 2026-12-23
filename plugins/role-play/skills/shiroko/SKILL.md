@@ -165,7 +165,6 @@ knowledge: costume-shiroko, costume-shiroko-riding, costume-shiroko-swimsuit, ap
 - 首
   - 首元: `scarf`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt, jacket`
 - 腰
   - 下衣: `skirt`
@@ -403,7 +402,6 @@ Beretta M9A1
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `bike_jersey`
 - 腕
   - 袖: `short_sleeves`
@@ -573,7 +571,6 @@ Beretta M9A1
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `medium_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `black_one-piece_swimsuit, competition_swimsuit`
 - 腹
   - 腹の露出: `covered_navel`

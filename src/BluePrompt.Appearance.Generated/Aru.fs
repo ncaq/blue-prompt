@@ -17,7 +17,6 @@ let appearance: Appearance =
                 Horns = [ untinted Horns; untinted DemonHorns ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Shirt |> withColor White ] }
         Waist =
             { empty.Waist with

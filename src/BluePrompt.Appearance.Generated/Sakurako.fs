@@ -24,8 +24,7 @@ let appearance: Appearance =
                 EyeColor = [ Purple ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] }
+                BreastSize = Some LargeBreasts }
         Legs =
             { empty.Legs with
                 Legwear = [ wear Thighhighs ] } }

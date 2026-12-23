@@ -161,7 +161,6 @@ knowledge: costume-tomoe, costume-tomoe-qipao, appellation
   - 瞳の色: `pink_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 - 腕
   - 袖: `long_sleeves`
@@ -332,7 +331,6 @@ TsKIB SOOが2000年頃モシン・ナガン小銃をベースに狩猟・スポ�
   - 瞳の色: `pink_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_dress, qipao`
 
 ## ボイス

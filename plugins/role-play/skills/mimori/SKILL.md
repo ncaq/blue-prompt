@@ -163,7 +163,6 @@ knowledge: costume-mimori, costume-mimori-swimsuit, appellation
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
 
 ## ボイス
 
@@ -335,7 +334,6 @@ knowledge: costume-mimori, costume-mimori-swimsuit, appellation
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_bikini`
   - 胸の露出: `cleavage, collarbone`
 - 腹

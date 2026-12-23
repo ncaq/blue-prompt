@@ -30,7 +30,6 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Leotard |> withColor Red |> withDetails [ Strapless ]; wear Jacket ] }
         Special =
             { empty.Special with

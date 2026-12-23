@@ -28,7 +28,6 @@ let appearance: Appearance =
                 ShoulderExposure = [ BareShoulders ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Leotard ] }
         Arms =
             { empty.Arms with

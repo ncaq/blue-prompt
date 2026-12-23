@@ -165,8 +165,6 @@ knowledge: costume-hiyori, costume-hiyori-swimsuit, appellation
   - 前髪: `hair_over_one_eye`
   - かぶり物: `hat`
   - 髪飾り: `hair_ornament`
-- 胸
-  - 胸の特徴: `breasts`
 
 ## ボイス
 
@@ -336,7 +334,6 @@ knowledge: costume-hiyori, costume-hiyori-swimsuit, appellation
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `orange_print_floral_print_bikini`
   - 胸の露出: `cleavage`
 - 腹

@@ -26,7 +26,6 @@ let appearance: Appearance =
                 Neckwear = [ wear Neckerchief ] }
         Chest =
             { empty.Chest with
-                BreastTraits = [ NotableBreasts ]
                 Tops = [ wear Haori ] }
         Waist =
             { empty.Waist with

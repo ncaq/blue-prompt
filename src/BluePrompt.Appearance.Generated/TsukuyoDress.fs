@@ -28,8 +28,7 @@ let appearance: Appearance =
                 ShoulderExposure = [ BareShoulders ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] }
+                BreastSize = Some LargeBreasts }
         Pending =
             { empty.Pending with
                 Details = [ SeeThrough ] } }

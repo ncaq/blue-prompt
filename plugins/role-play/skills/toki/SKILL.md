@@ -169,8 +169,6 @@ knowledge: costume-toki, costume-toki-battle, costume-toki-bunny-girl, appellati
   - かぶり物: `maid_headdress`
 - 顔
   - 瞳の色: `blue_eyes`
-- 胸
-  - 胸の特徴: `breasts`
 - 置き場所の保留
   - 小物: `bow`
 
@@ -416,7 +414,6 @@ M17はM18と共通化から「キャリー」のフレームに120 mm (4.7 in)�
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `bodysuit, white_jacket`
 
 ## ボイス
@@ -598,7 +595,6 @@ Ex. デカグラマトン編「第3章 不離一体の空」において浸食�
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `medium_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `blue_strapless_highleg_leotard`
 - 腕
   - 腕の装身具: `wrist_cuffs`

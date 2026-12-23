@@ -23,8 +23,7 @@ let appearance: Appearance =
                 EyeColor = [ Purple ] }
         Chest =
             { empty.Chest with
-                BreastSize = Some LargeBreasts
-                BreastTraits = [ NotableBreasts ] }
+                BreastSize = Some LargeBreasts }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ] } }

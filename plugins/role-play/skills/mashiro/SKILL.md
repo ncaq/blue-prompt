@@ -177,7 +177,6 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 - 首
   - 首元: `choker`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt`
 - 背中
   - 翼: `black_wings, feathered_wings`
@@ -329,7 +328,6 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `black_frilled_bikini, jacket`
 - 背中
   - 翼: `black_wings`

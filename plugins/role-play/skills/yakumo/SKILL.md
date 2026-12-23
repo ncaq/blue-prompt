@@ -162,7 +162,6 @@ knowledge: costume-yakumo, appellation
 - 顔
   - 瞳の色: `green_eyes`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `coat`
 - 腕
   - 袖: `long_sleeves`

@@ -164,8 +164,6 @@ knowledge: costume-makoto, costume-makoto-swimsuit, appellation
   - 耳: `pointy_ears`
   - 角: `black_horns, demon_horns`
   - かぶり物: `hat`
-- 胸
-  - 胸の特徴: `breasts`
 - 腕
   - 手袋: `gloves`
 
@@ -423,7 +421,6 @@ FlaK 18/36/37はそれぞれ互換性があったので旧型砲架に新型砲�
   - 角: `black_horns, demon_horns`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_bikini`
 - 腹
   - 腹の露出: `navel`

@@ -161,7 +161,6 @@ knowledge: costume-marina, costume-marina-qipao, appellation
   - 瞳の色: `yellow_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `jacket`
 - 腕
   - 手袋: `gloves`
@@ -356,7 +355,6 @@ PPSh-41の欠点としては比較的重く取り回しがし辛いことで、�
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 上衣: `white_sleeveless_dress, qipao`
 - 腕
   - 袖: `sleeveless`

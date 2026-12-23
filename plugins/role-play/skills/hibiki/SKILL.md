@@ -160,8 +160,6 @@ knowledge: costume-hibiki, costume-hibiki-cheer-squad, appellation
   - 頭に上げた眼鏡: `goggles_on_head`
 - 顔
   - 瞳の色: `blue_eyes`
-- 胸
-  - 胸の特徴: `breasts`
 - 腰
   - 尾: `tail, dog_tail`
 
@@ -323,7 +321,6 @@ LRM vz. 99 ANTOS
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
-  - 胸の特徴: `breasts`
   - 胸の露出: `cleavage`
 - 腹
   - 腹の露出: `navel`

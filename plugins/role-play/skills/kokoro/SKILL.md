@@ -157,7 +157,6 @@ knowledge: costume-kokoro, appellation
   - 瞳の色: `pink_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 胸の特徴: `breasts`
   - 胸の露出: `cleavage`
 - 腹
   - 腹の露出: `navel`

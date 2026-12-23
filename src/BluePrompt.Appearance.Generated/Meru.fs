@@ -18,7 +18,4 @@ let appearance: Appearance =
         Face =
             { empty.Face with
                 EyeColor = [ Blue ]
-                FaceWear = [ wear Glasses ] }
-        Chest =
-            { empty.Chest with
-                BreastTraits = [ NotableBreasts ] } }
+                FaceWear = [ wear Glasses ] } }

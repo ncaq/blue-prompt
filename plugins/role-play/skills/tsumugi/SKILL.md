@@ -157,7 +157,6 @@ knowledge: costume-tsumugi, appellation
 - 首
   - 首元: `bowtie`
 - 胸
-  - 胸の特徴: `breasts`
   - 上衣: `shirt, cardigan`
 - 腕
   - 袖: `long_sleeves`
