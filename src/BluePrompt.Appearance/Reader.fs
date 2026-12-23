@@ -299,10 +299,18 @@ type private Slot =
         Place: Observation list -> Observation list -> Placement
     }
 
+/// 1つの枠へ入る値を、上位の値を下位の値へ寄せてから、同じ種類の値を1つに畳む。
+/// `halo`と`blue_halo`、`shirt`と`white_shirt`のように、
+/// 種類だけのタグと色や細部を付けたタグが別々に観測されるため。
+/// graphは由来を問わずに辿るので、3つのグラフを合わせたものを渡す。
+let private gather (shape: Shape<'V, 'K>) (graph: HypernymGraph<'K>) (values: 'V list) : 'V list =
+    values |> narrow graph shape |> shape.Merge
+
 /// 枠の読み方を作る。
-/// 観測を語彙で読んで、曖昧グラフで繋がった値を頻度で決めてから、上位の値を下位の値へ寄せる。
-/// setは寄せた後の値を、頻度の高い順のまま、同じ種類の値を畳む前の形で受け取る。
-/// 着方で入れる枠を分ける枠は、畳む前に分けないと、分けた先の値が1つに混ざる。
+/// 観測を語彙で読んで、曖昧グラフで繋がった値のどの段を採るのかを頻度で決める。
+/// setは段を決めた後の値を、頻度の高い順のまま、上位の値を下位の値へ寄せる前の形で受け取る。
+/// 寄せるのは値を入れる枠の中だけなので、着方で入れる枠を分ける枠は、分けてから寄せる。
+/// 分ける前に寄せると、背中に下げた帽子の種類を、頭にかぶった帽子から作り出してしまう。
 let private slotWith
     (label: string)
     (shape: Shape<'V, 'K>)
@@ -310,7 +318,6 @@ let private slotWith
     (hypernymy: Hypernymy<'K>)
     (set: 'V list -> Appearance -> Appearance)
     : Slot =
-    let graph = combined hypernymy
     let ambiguousLowers = lowers hypernymy.Ambiguous
 
     let parse (observations: Observation list) : (Observation * 'V) list =
@@ -333,12 +340,10 @@ let private slotWith
             let held, adopted =
                 settle hypernymy.Ambiguous shape.KindOf (parse strong) (parse faint)
 
-            { Fill = held @ adopted |> List.map snd |> narrow graph shape |> set
+            { Fill = held @ adopted |> List.map snd |> set
               Adopted = adopted |> List.map fst } }
 
-/// 値を並べて持つ枠。同じ種類の値を畳んでから入れる。
-/// `halo`と`blue_halo`、`shirt`と`white_shirt`のように、
-/// 種類だけのタグと色や細部を付けたタグが別々に観測されるため。
+/// 値を並べて持つ枠。上位の値を下位の値へ寄せて、同じ種類の値を畳んでから入れる。
 let private slot
     (label: string)
     (shape: Shape<'V, 'K>)
@@ -346,7 +351,7 @@ let private slot
     (hypernymy: Hypernymy<'K>)
     (set: 'V list -> Appearance -> Appearance)
     : Slot =
-    slotWith label shape vocabulary hypernymy (shape.Merge >> set)
+    slotWith label shape vocabulary hypernymy (gather shape (combined hypernymy) >> set)
 
 /// 値が1つに決まる枠。寄せた後の、最も頻度の高い値を入れる。
 /// 寄せる前に最も頻度の高い値を選ぶと、danbooruの含意がある組では上位の値の頻度が必ず下位の値以上なので、
@@ -357,7 +362,12 @@ let private single
     (hypernymy: Hypernymy<'K>)
     (set: 'K option -> Appearance -> Appearance)
     : Slot =
-    slotWith label asKind vocabulary hypernymy (List.tryHead >> set)
+    slotWith
+        label
+        asKind
+        vocabulary
+        hypernymy
+        (narrow (combined hypernymy) asKind >> List.tryHead >> set)
 
 let private whole (update: Whole -> Whole) (appearance: Appearance) : Appearance =
     { appearance with
@@ -428,6 +438,12 @@ let private eyewearKinds: FaceWearKind list =
       UnderRimEyewear
       TeardropFramedGlasses ]
 
+/// かぶり物の、由来を問わない上位グラフ。頭の枠と背中の枠へ分けた後で、それぞれの中で寄せるのに使う。
+let private headwearGraph: HypernymGraph<HeadwearKind> = combined headwearHypernymy
+
+/// 眼鏡と仮面の、由来を問わない上位グラフ。顔の枠と頭の枠へ分けた後で、それぞれの中で寄せるのに使う。
+let private faceWearGraph: HypernymGraph<FaceWearKind> = combined faceWearHypernymy
+
 /// 全ての枠の読み方。並びはAppearanceの枠の順。
 ///
 /// 付け耳の種類の枠は、体の耳と同じ語彙なのでここには置かない。
@@ -473,10 +489,10 @@ let private slots: Slot list =
 
           back (fun part ->
               { part with
-                  HeadwearOnBack = mergeWorn onBack })
+                  HeadwearOnBack = gather asGarment headwearGraph onBack })
           >> head (fun part ->
               { part with
-                  Headwear = mergeWorn onHead }))
+                  Headwear = gather asGarment headwearGraph onHead }))
       slot "かぶり物の飾り" asGarment hatOrnament hatOrnamentHypernymy (fun found ->
           head (fun part -> { part with HatOrnaments = found }))
       slot "髪飾り" asGarment hairOrnament hairOrnamentHypernymy (fun found ->
@@ -497,10 +513,10 @@ let private slots: Slot list =
 
           head (fun part ->
               { part with
-                  EyewearOnHead = mergeWorn onHead })
+                  EyewearOnHead = gather asGarment faceWearGraph onHead })
           >> face (fun part ->
               { part with
-                  FaceWear = mergeWorn onFace }))
+                  FaceWear = gather asGarment faceWearGraph onFace }))
       slot "耳飾り" asGarment earrings earringsHypernymy (fun found ->
           face (fun part -> { part with Earrings = found }))
       slot "襟" asGarment collar collarHypernymy (fun found ->
@@ -613,8 +629,8 @@ let private moveFakeEars (appearance: Appearance) : Appearance =
 /// 頭に上げた眼鏡のタグが一緒にあれば、顔の装着物として読んだ眼鏡を頭の側へ移す。
 /// danbooruは頭に上げていることを`eyewear_on_head`で、眼鏡の種類を`sunglasses`で、
 /// 別々のタグとして書くので、種類のタグだけを読むと顔に着けていることになってしまう。
-/// 種類を言わない眼鏡の値は、種類の分かる値が一緒にあれば、
-/// 枠を読む時に上位グラフで種類の分かる値へ寄せてあるので、同じ物を二重に数えることは無い。
+/// 移した後は同じ枠の値になるので、もう一度上位グラフで寄せる。
+/// 種類を言わない眼鏡の値は、種類の分かる値が一緒にあればそちらへ寄るので、同じ物を二重に数えない。
 ///
 /// 頭に上げた眼鏡の枠には眼鏡の種類の値しか入らないので、
 /// 頭に上げた仮面のような眼鏡ではないものをきっかけに、顔の眼鏡が移ることは無い。
@@ -638,7 +654,7 @@ let private moveEyewearOnHead (appearance: Appearance) : Appearance =
                            |> List.map (fun item ->
                                { item with
                                    Wearing = OnHead :: item.Wearing |> List.distinct }))
-                        |> mergeWorn }
+                        |> gather asGarment faceWearGraph }
             Face =
                 { appearance.Face with
                     FaceWear = staying } }
