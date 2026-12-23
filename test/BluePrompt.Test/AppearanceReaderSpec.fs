@@ -355,6 +355,21 @@ let ``頭に上げた眼鏡と背中に下げたかぶり物は着方で枠を�
     Assert.Equal<Garment<FaceWearKind> list>([ wear Mask ], reading.Appearance.Face.FaceWear)
 
 [<Fact>]
+let ``背中に下げたかぶり物は頭のかぶり物の種類へ寄せない`` () =
+    // ベレー帽をかぶって、別の帽子を背中に下げている姿。
+    // 頭と背中は別の枠なので、背中の帽子の種類を頭のベレー帽から作り出さない。
+    Assert.Equal(
+        String.concat "\n" [ "- 頭"; "  - かぶり物: `beret`"; "- 背中"; "  - 背中に下げたかぶり物: `hat_on_back`" ],
+        rendered 0.4 [ "hat", 0.9; "beret", 0.7; "hat_on_back", 0.5 ]
+    )
+
+    // 背中の枠の中では寄せる。
+    Assert.Equal(
+        String.concat "\n" [ "- 背中"; "  - 背中に下げたかぶり物: `straw_hat_on_back`" ],
+        rendered 0.4 [ "hat_on_back", 0.7; "straw_hat_on_back", 0.5 ]
+    )
+
+[<Fact>]
 let ``頭に上げた眼鏡のタグが一緒にあれば眼鏡の種類を頭の側へ移す`` () =
     // レイのように、帽子の上へ橙色のレンズのサングラスを上げている姿。
     // 頭に上げていることと、眼鏡の種類と色は、別々のタグとして観測される。
