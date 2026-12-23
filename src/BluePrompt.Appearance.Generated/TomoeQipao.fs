@@ -16,10 +16,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
-                Hairstyle = [ HairBun; DoubleBun ]
+                Hairstyle = [ DoubleBun ]
                 HairOrnaments = [ wear BunCover ] }
         Face = { empty.Face with EyeColor = [ Pink ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Dress |> withColor White; wear Qipao ] } }
+                Tops = [ wear Qipao |> withColor White ] } }

@@ -20,7 +20,7 @@ let appearance: Appearance =
                 HeadGear = [ wear Headphones ] }
         Face =
             { empty.Face with
-                FaceWear = [ wear RoundGlasses; wear Glasses ] }
+                FaceWear = [ wear RoundGlasses ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Choker |> withColor Black ] }
@@ -33,7 +33,7 @@ let appearance: Appearance =
                 ChestExposure = [ Cleavage ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted FishTail; untinted CetaceanTail ] }
+                Tail = [ untinted CetaceanTail ] }
         Special =
             { empty.Special with
                 InhumanParts = [ Fins ] } }

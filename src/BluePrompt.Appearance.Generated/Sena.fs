@@ -15,8 +15,8 @@ let appearance: Appearance =
                 HairColor = [ White ]
                 HairLength = Some ShortHair
                 Hairstyle = [ Braid ]
-                Horns = [ untinted Horns; untinted DemonHorns ]
-                Headwear = [ wear Hat; wear NurseCap ] }
+                Horns = [ untinted DemonHorns ]
+                Headwear = [ wear NurseCap ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }

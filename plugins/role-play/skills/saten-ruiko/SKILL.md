@@ -145,12 +145,12 @@ knowledge: costume-saten-ruiko, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `school_uniform, summer_uniform, sakugawa_school_uniform, serafuku`
+  - 衣装の系統: `summer_uniform, sakugawa_school_uniform, serafuku`
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 髪飾り: `hair_ornament, white_hair_flower`
+  - 髪飾り: `white_hair_flower`
 - 顔
   - 瞳の色: `blue_eyes`
 - 首
@@ -165,7 +165,7 @@ knowledge: costume-saten-ruiko, appellation
 - 脚
   - レッグウェア: `socks`
 - 足
-  - 靴: `shoes, loafers`
+  - 靴: `loafers`
 
 ## ボイス
 

@@ -17,10 +17,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Blue ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ SidePonytail ]
-                Horns = [ tinted Red Horns; untinted SkinCoveredHorns ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                Horns = [ tinted Red SkinCoveredHorns ]
+                HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Neck =
             { empty.Neck with

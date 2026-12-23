@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Grey; White ]
                 HairLength = Some LongHair
-                Hairstyle = [ Braid; SingleBraid ]
+                Hairstyle = [ SingleBraid ]
                 Ahoge = Some PlainAhoge
                 EyewearOnHead = [ wear Goggles |> withWearing [ OnHead ] ] }
         Face = { empty.Face with EyeColor = [ Blue ] }

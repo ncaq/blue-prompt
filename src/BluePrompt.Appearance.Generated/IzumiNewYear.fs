@@ -18,8 +18,8 @@ let appearance: Appearance =
                 HairColor = [ Grey; Yellow; Red ]
                 HairLength = Some LongHair
                 Ahoge = Some PlainAhoge
-                Horns = [ untinted Horns; untinted DemonHorns ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                Horns = [ untinted DemonHorns ]
+                HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
@@ -30,5 +30,5 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] }
+                WaistAccessories = [ wear Obi ] }
         Belongings = [ untinted Food ] }

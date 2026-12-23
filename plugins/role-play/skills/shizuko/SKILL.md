@@ -158,7 +158,7 @@ knowledge: costume-shizuko, costume-shizuko-swimsuit, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `japanese_clothes, maid, wa_maid`
+  - 衣装の系統: `wa_maid`
 - 頭
   - ヘイロー: `halo`
   - 髪色: `brown_hair`
@@ -329,11 +329,11 @@ knowledge: costume-shizuko, costume-shizuko-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `brown_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 耳: `animal_ears`
   - かぶり物: `maid_headdress`
-  - 髪飾り: `hair_ornament, hair_flower, kanzashi`
+  - 髪飾り: `hair_flower, kanzashi`
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸

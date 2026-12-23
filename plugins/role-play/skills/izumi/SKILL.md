@@ -156,7 +156,7 @@ knowledge: costume-izumi, costume-izumi-new-year, costume-izumi-swimsuit, appell
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
   - アホ毛: `ahoge`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
   - 髪飾り: `hair_ornament`
 - 持ち物: `food`
 
@@ -346,8 +346,8 @@ MG42譲りの性能の高さから60年以上にも渡り戦後ドイツの主�
   - 髪色: `grey_hair, blonde_hair, red_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
-  - 角: `horns, demon_horns`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 角: `demon_horns`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
@@ -356,7 +356,7 @@ MG42譲りの性能の高さから60年以上にも渡り戦後ドイツの主�
   - 袖: `wide_sleeves`
   - 手袋: `gloves`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 - 持ち物: `food`
 
 ## ボイス
@@ -493,8 +493,8 @@ MG42譲りの性能の高さから60年以上にも渡り戦後ドイツの主�
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 角: `horns`
-  - かぶり物: `hat, straw_hat`
-  - 髪飾り: `hair_ornament, hairclip, hair_flower`
+  - かぶり物: `straw_hat`
+  - 髪飾り: `hairclip, hair_flower`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸

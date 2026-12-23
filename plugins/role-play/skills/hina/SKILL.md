@@ -182,7 +182,7 @@ knowledge: costume-hina, costume-hina-dress, costume-hina-swimsuit, appellation
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 顔
   - 瞳の色: `purple_eyes`
 - 背中
@@ -408,7 +408,7 @@ MG42、そして前身のMG34は世界で初めての「本格的な汎用機関
   - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
-  - 角: `black_horns, demon_horns, multiple_horns`
+  - 角: `black_demon_horns, black_multiple_horns`
 - 顔
   - 瞳の色: `purple_eyes`
   - 耳飾り: `earrings`
@@ -417,9 +417,9 @@ MG42、そして前身のMG34は世界で初めての「本格的な汎用機関
 - 胸
   - 上衣: `purple_strapless_dress`
 - 背中
-  - 翼: `wings, demon_wings`
+  - 翼: `demon_wings`
 - 腕
-  - 手袋: `purple_gloves, elbow_gloves`
+  - 手袋: `purple_elbow_gloves`
 - 置き場所の保留
   - 小物: `jewelry`
   - 細部: `strapless`
@@ -584,21 +584,21 @@ EXスキルを使うと10秒間の間だけ移動と攻撃を止め、固定砲�
 - 頭
   - ヘイロー: `halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - アホ毛: `ahoge`
   - 前髪: `parted_bangs`
-  - 角: `horns, demon_horns`
-  - 髪飾り: `hair_ornament, hairclip`
+  - 角: `demon_horns`
+  - 髪飾り: `hairclip`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首
   - 首元: `whistle_around_neck`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 上衣: `school_swimsuit, one-piece_swimsuit`
+  - 上衣: `school_swimsuit`
   - 胸の小物: `name_tag`
 - 背中
-  - 翼: `wings, demon_wings`
+  - 翼: `demon_wings`
 
 ## ボイス
 

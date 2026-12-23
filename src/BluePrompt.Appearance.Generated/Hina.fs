@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ White ]
                 HairLength = Some LongHair
                 Ahoge = Some PlainAhoge
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

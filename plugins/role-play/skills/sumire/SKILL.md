@@ -148,7 +148,7 @@ knowledge: costume-sumire, costume-sumire-part-timer, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 髪飾り: `hair_ornament`
 - 顔
@@ -334,14 +334,14 @@ EXスキルでは鍛え上げられた筋肉と軽いフットワークを活か
   - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails, low_twintails`
-  - かぶり物: `hat, baseball_cap`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪型: `low_twintails`
+  - かぶり物: `baseball_cap`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_shirt, jersey, baseball_jersey`
+  - 上衣: `white_shirt, baseball_jersey`
 - 腕
   - 袖: `short_sleeves`
 - 腰

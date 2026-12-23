@@ -17,9 +17,9 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
-                Hairstyle = [ Twintails; LowTwintails ]
+                Hairstyle = [ LowTwintails ]
                 Ahoge = Some PlainAhoge
-                HairOrnaments = [ wear HairOrnament; wear HairBobbles ]
+                HairOrnaments = [ wear HairBobbles ]
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
         Face =
             { empty.Face with

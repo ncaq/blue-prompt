@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Green Halo ]
                 HairLength = Some ShortHair
-                Headwear = [ wear Hat; wear BucketHat ] }
+                Headwear = [ wear BucketHat ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts

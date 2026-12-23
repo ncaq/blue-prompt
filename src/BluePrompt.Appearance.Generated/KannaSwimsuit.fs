@@ -20,7 +20,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ]
                 Bangs = [ HairOverOneEye ]
-                Ears = [ AnimalEars; DogEars ]
+                Ears = [ DogEars ]
                 EarTraits = [ AnimalEarFluff; ExtraEars ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
@@ -30,8 +30,7 @@ let appearance: Appearance =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
                 Tops =
-                    [ wear OnePieceSwimsuit |> withColor White |> withDetails [ Highleg ]
-                      wear CompetitionSwimsuit
+                    [ wear CompetitionSwimsuit |> withColor White |> withDetails [ Highleg ]
                       wear Jacket ] }
         Belly = { BellyExposure = [ CoveredNavel ] }
         Special =

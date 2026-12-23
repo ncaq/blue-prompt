@@ -13,8 +13,8 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Orange ]
-                HairLength = Some LongHair
-                Hairstyle = [ Braid; TwinBraids ]
+                HairLength = Some VeryLongHair
+                Hairstyle = [ TwinBraids ]
                 Ahoge = Some PlainAhoge }
         Face =
             { empty.Face with
@@ -29,4 +29,4 @@ let appearance: Appearance =
                 Tops = [ wear Leotard |> withColor Black; wear Shrug |> withColor Blue ] }
         Arms =
             { empty.Arms with
-                Gloves = [ wear Gloves |> withColor Black; wear HalfGloves ] } }
+                Gloves = [ wear HalfGloves |> withColor Black ] } }

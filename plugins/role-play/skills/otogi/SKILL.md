@@ -159,7 +159,7 @@ SRT特殊学園所属、FOX小隊のスナイパー。コールサイン「FOX4�
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
   - アホ毛: `ahoge`
-  - 耳: `animal_ears, fox_ears`
+  - 耳: `fox_ears`
 - 顔
   - 瞳の色: `green_eyes`
 - 首

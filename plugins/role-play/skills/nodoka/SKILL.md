@@ -297,13 +297,13 @@ PP-2000
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
-  - 上衣: `grey_striped_vertical-striped_kimono`
+  - 上衣: `grey_vertical-striped_kimono`
 - 腕
   - 袖: `long_sleeves`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 - 置き場所の保留
-  - 細部: `striped, vertical-striped`
+  - 細部: `vertical-striped`
 
 ## ボイス
 

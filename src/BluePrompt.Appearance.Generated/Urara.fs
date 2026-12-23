@@ -15,7 +15,7 @@ let appearance: Appearance =
                 HairColor = [ Blue ]
                 HairLength = Some LongHair
                 Ahoge = Some PlainAhoge
-                Headwear = [ wear Hat |> withColor Green; wear Beret ] }
+                Headwear = [ wear Beret |> withColor Green ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Capelet |> withColor Green; wear Shirt ] }

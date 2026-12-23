@@ -27,10 +27,9 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 Tops =
-                    [ wear OnePieceSwimsuit
+                    [ wear CasualOnePieceSwimsuit
                       |> withColor Blue
-                      |> withDetails [ Frilled; OffShoulder ]
-                      wear CasualOnePieceSwimsuit ] }
+                      |> withDetails [ Frilled; OffShoulder ] ] }
         Belly = { BellyExposure = [ CoveredNavel ] }
         Pending =
             { empty.Pending with

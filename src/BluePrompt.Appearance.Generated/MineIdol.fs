@@ -15,8 +15,7 @@ let appearance: Appearance =
                 HairColor = [ Blue ]
                 HairLength = Some LongHair
                 Ears = [ PointyEars ]
-                Headwear =
-                    [ wear Hat |> withColor Black; wear TopHat; wear MiniHat; wear MiniTopHat ]
+                Headwear = [ wear MiniTopHat |> withColor Black ]
                 HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =

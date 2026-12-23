@@ -19,7 +19,7 @@ let appearance: Appearance =
                 HairColor = [ Yellow ]
                 HairLength = Some LongHair
                 Hairstyle = [ SidePonytail ]
-                Ears = [ AnimalEars; FoxEars ]
+                Ears = [ FoxEars ]
                 EarTraits = [ AnimalEarFluff; ExtraEars ]
                 Headwear = [ wear VisorCap |> withColor Yellow ] }
         Face =
@@ -34,7 +34,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ CoveredNavel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted FoxTail ] }
+                Tail = [ untinted FoxTail ] }
         Pending =
             { empty.Pending with
                 Details = [ Cutout ] } }

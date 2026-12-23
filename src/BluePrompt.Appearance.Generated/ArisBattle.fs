@@ -14,9 +14,9 @@ let appearance: Appearance =
                 OutfitStyle = [ wear MechaMusume ] }
         Head =
             { empty.Head with
-                Halo = [ untinted Halo; untinted RectangularHalo ]
+                Halo = [ untinted RectangularHalo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
                 Bangs = [ HairBetweenEyes; DoublePartedBangs ] }
         Face = { empty.Face with EyeColor = [ Blue ] }

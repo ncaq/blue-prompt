@@ -155,7 +155,7 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
 - 頭
   - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
@@ -310,10 +310,10 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 首
@@ -328,7 +328,7 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
 - 腕
   - 手袋: `white_gloves`
 - 腰
-  - 尾: `tail, rabbit_tail`
+  - 尾: `rabbit_tail`
 - 脚
   - レッグウェア: `fishnet_pantyhose`
 - 置き場所の保留
@@ -486,7 +486,7 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
 - 頭
   - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 首

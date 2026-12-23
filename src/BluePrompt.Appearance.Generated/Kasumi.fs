@@ -16,7 +16,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Ahoge = Some PlainAhoge
                 Bangs = [ HairIntakes ]
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -24,11 +24,10 @@ let appearance: Appearance =
             { empty.Chest with
                 Tops =
                     [ wear Shirt |> withColor Red |> withDetails [ Collared ]
-                      wear LabCoat
-                      wear Coat |> withColor White ] }
+                      wear LabCoat |> withColor White ] }
         Arms =
             { empty.Arms with
-                Sleeves = [ wear LongSleeves; wear SleevesPastWrists; wear SleevesPastFingers ] }
+                Sleeves = [ wear SleevesPastFingers ] }
         Waist =
             { empty.Waist with
                 Tail = [ untinted Tail ]

@@ -19,7 +19,7 @@ let appearance: Appearance =
                 HairColoring = [ MulticoloredHair ]
                 HairLength = Some LongHair
                 Bangs = [ HairOverOneEye ]
-                Ears = [ AnimalEars; RabbitEars; LopRabbitEars ]
+                Ears = [ LopRabbitEars ]
                 EarTraits = [ FloppyEars ] }
         Face =
             { empty.Face with

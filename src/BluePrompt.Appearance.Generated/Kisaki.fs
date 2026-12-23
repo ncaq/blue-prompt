@@ -17,13 +17,13 @@ let appearance: Appearance =
                 Halo = [ tinted Grey Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                Hairstyle = [ HairBun; DoubleBun; Twintails ]
-                HairOrnaments = [ wear HairOrnament; wear ButterflyHairOrnament ] }
+                Hairstyle = [ DoubleBun; Twintails ]
+                HairOrnaments = [ wear ButterflyHairOrnament ] }
         Face = { empty.Face with EyeColor = [ Grey ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                Tops = [ wear Dress |> withColor Black; wear Qipao ] }
+                Tops = [ wear Qipao |> withColor Black ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear NoSleeves ] }

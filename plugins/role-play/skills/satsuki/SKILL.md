@@ -157,7 +157,7 @@ knowledge: costume-satsuki, costume-satsuki-swimsuit, appellation
   - ヘイロー: `halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
-  - 角: `red_horns, demon_horns`
+  - 角: `red_demon_horns`
 - 首
   - 首元: `red_necktie`
 - 胸
@@ -166,7 +166,7 @@ knowledge: costume-satsuki, costume-satsuki-swimsuit, appellation
 - 腕
   - 手袋: `black_gloves`
 - 特殊
-  - ほくろ: `mole, mole_on_breast`
+  - ほくろ: `mole_on_breast`
 
 ## ボイス
 
@@ -344,9 +344,9 @@ C96
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 角: `red_horns`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪飾り: `hair_flower`
 - 顔
-  - 耳飾り: `earrings, hoop_earrings`
+  - 耳飾り: `hoop_earrings`
 - 胸
   - 胸の大きさ: `huge_breasts`
   - 上衣: `red_bikini`
@@ -354,7 +354,7 @@ C96
 - 腹
   - 腹の露出: `navel`
 - 特殊
-  - ほくろ: `mole, mole_on_breast`
+  - ほくろ: `mole_on_breast`
 - 置き場所の保留
   - 小物: `jewelry`
 

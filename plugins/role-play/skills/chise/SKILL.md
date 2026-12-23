@@ -151,8 +151,8 @@ knowledge: costume-chise, costume-chise-swimsuit, appellation
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
-  - 角: `horns, skin-covered_horns`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 角: `skin-covered_horns`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
@@ -324,10 +324,10 @@ knowledge: costume-chise, costume-chise-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blue_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `side_ponytail`
-  - 角: `red_horns, skin-covered_horns`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 角: `red_skin-covered_horns`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `red_eyes`
 - 首

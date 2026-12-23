@@ -179,7 +179,7 @@ knowledge: costume-hifumi, costume-hifumi-racing, costume-hifumi-swimsuit, appel
   - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails, low_twintails`
+  - 髪型: `low_twintails`
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `yellow_eyes`
@@ -421,9 +421,9 @@ L85A1とL85A2の外観上の大きな相違点はチャージングハンドル�
   - 胸の大きさ: `small_breasts`
   - 上衣: `black_dress`
 - 腕
-  - 手袋: `black_gloves, elbow_gloves, asymmetrical_gloves, single_elbow_glove`
+  - 手袋: `black_asymmetrical_gloves, black_single_elbow_glove`
 - 脚
-  - レッグウェア: `thighhighs, asymmetrical_legwear, mismatched_legwear`
+  - レッグウェア: `thighhighs, mismatched_legwear`
 
 ## ボイス
 
@@ -612,7 +612,7 @@ L85A1とL85A2の外観上の大きな相違点はチャージングハンドル�
   - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails, low_twintails`
+  - 髪型: `low_twintails`
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 顔
   - 瞳の色: `yellow_eyes`

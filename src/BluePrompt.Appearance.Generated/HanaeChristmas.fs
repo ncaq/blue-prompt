@@ -16,7 +16,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
                 Headwear = [ wear Hat ]
-                HairOrnaments = [ wear HairOrnament; wear HeartHairOrnament; wear Hairclip ] }
+                HairOrnaments = [ wear HeartHairOrnament; wear Hairclip ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with

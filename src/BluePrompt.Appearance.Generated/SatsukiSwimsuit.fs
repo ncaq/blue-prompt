@@ -18,10 +18,10 @@ let appearance: Appearance =
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
                 Horns = [ tinted Red Horns ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
-                Earrings = [ wear PlainEarrings; wear HoopEarrings ] }
+                Earrings = [ wear HoopEarrings ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some HugeBreasts
@@ -30,7 +30,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleOnBreast ] }
+                Moles = [ MoleOnBreast ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Jewelry ] } }

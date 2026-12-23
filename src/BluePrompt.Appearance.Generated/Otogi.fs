@@ -20,7 +20,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Braid ]
                 Ahoge = Some PlainAhoge
-                Ears = [ AnimalEars; FoxEars ] }
+                Ears = [ FoxEars ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Neck =
             { empty.Neck with

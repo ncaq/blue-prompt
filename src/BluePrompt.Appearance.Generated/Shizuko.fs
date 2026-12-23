@@ -11,7 +11,7 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear JapaneseClothes; wear MaidOutfit; wear WaMaid ] }
+                OutfitStyle = [ wear WaMaid ] }
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]

@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
                 Bangs = [ HairOverOneEye ]
                 Ears = [ PointyEars ] }
@@ -29,5 +29,5 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DemonTail ]
+                Tail = [ untinted DemonTail ]
                 Bottoms = [ wear Skirt ] } }

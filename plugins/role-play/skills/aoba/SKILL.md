@@ -140,8 +140,8 @@ knowledge: costume-aoba, appellation
   - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails, low_twintails`
-  - かぶり物: `hat, newsboy_cap`
+  - 髪型: `low_twintails`
+  - かぶり物: `newsboy_cap`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸

@@ -15,13 +15,13 @@ let appearance: Appearance =
                 HairColor = [ White ]
                 HairLength = Some LongHair
                 Bangs = [ HairBetweenEyes ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings ] }
+                Wings = [ tinted White FeatheredWings ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ] } }

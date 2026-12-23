@@ -339,7 +339,7 @@ C96は当時としては破格の総弾数に高い威力と信頼性を持つ�
   - 顔の装着物: `glasses`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `kimono, yukata`
+  - 上衣: `yukata`
 
 ## ボイス
 

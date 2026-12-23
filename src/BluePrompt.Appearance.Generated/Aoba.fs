@@ -14,8 +14,8 @@ let appearance: Appearance =
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Yellow ]
                 HairLength = Some LongHair
-                Hairstyle = [ Twintails; LowTwintails ]
-                Headwear = [ wear Hat; wear NewsboyCap ] }
+                Hairstyle = [ LowTwintails ]
+                Headwear = [ wear NewsboyCap ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

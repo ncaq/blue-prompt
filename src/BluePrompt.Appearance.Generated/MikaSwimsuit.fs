@@ -27,7 +27,7 @@ let appearance: Appearance =
                 ChestExposure = [ Cleavage ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings ]
+                Wings = [ tinted White FeatheredWings ]
                 WingTraits = [ LowWings ]
                 BackAccessories = [ wear WingOrnament ] }
         Belly = { BellyExposure = [ Navel ] }

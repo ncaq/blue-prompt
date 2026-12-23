@@ -16,10 +16,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Black; White ]
-                HairColoring = [ MulticoloredHair; TwoToneHair ]
+                HairColoring = [ TwoToneHair ]
                 HairLength = Some LongHair
-                Horns = [ untinted Horns; untinted DemonHorns ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower; wear Hairclip ] }
+                Horns = [ untinted DemonHorns ]
+                HairOrnaments = [ wear HairFlower; wear Hairclip ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Neck =
             { empty.Neck with
@@ -29,4 +29,4 @@ let appearance: Appearance =
                 Tops = [ wear Kimono |> withColor Black ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] } }
+                WaistAccessories = [ wear Obi ] } }

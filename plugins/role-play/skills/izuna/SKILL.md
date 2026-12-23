@@ -169,7 +169,7 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
   - ヘイロー: `pink_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `animal_ears, fox_ears`
+  - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff, colored_inner_animal_ears`
   - 髪飾り: `hair_ornament`
 - 顔
@@ -179,7 +179,7 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
 - 腕
   - 手袋: `gloves`
 - 腰
-  - 尾: `tail, fox_tail`
+  - 尾: `fox_tail`
 - 特殊
   - 牙: `fang`
 
@@ -364,7 +364,7 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
   - ヘイロー: `pink_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `animal_ears, fox_ears`
+  - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff, colored_inner_animal_ears`
   - かぶり物: `visor_cap`
   - 髪飾り: `hair_ornament`
@@ -378,7 +378,7 @@ knowledge: costume-izuna, costume-izuna-swimsuit, appellation
 - 腹
   - 腹の露出: `navel`
 - 腰
-  - 尾: `tail, fox_tail`
+  - 尾: `fox_tail`
   - 下衣: `denim_shorts`
 - 特殊
   - 牙: `fang`

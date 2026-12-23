@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Hairstyle = [ HairOnHorn ]
                 Bangs = [ HairBetweenEyes ]
                 Ears = [ PointyEars ]
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Apron ] }

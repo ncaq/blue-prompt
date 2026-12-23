@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ Grey ]
                 HairLength = Some LongHair
                 Hairstyle = [ Braid; HairBun ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
@@ -32,7 +32,7 @@ let appearance: Appearance =
                 Sleeves = [ wear WideSleeves; wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] }
+                WaistAccessories = [ wear Obi ] }
         Pending =
             { empty.Pending with
                 Details = [ FurTrimmed; FloralPrint ] } }

@@ -28,11 +28,11 @@ let appearance: Appearance =
                 Tops = [ wear Jacket |> withColor Red; wear Bandeau |> withColor Black ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings ] }
+                Wings = [ tinted White FeatheredWings ] }
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Skirt ] }
         Legs =
             { empty.Legs with
-                Legwear = [ wear Thighhighs; wear AsymmetricalLegwear; wear MismatchedLegwear ] } }
+                Legwear = [ wear Thighhighs; wear MismatchedLegwear ] } }

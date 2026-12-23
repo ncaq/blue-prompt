@@ -16,11 +16,11 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Braid ]
                 Ears = [ PointyEars ]
-                Headwear = [ wear Hat; wear NurseCap ] }
+                Headwear = [ wear NurseCap ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts }
         Back =
             { empty.Back with
-                Wings = [ tinted Blue Wings; untinted FeatheredWings ] } }
+                Wings = [ tinted Blue FeatheredWings ] } }

@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Red ]
                 HairLength = Some LongHair
-                Hairstyle = [ HairBun; SingleSideBun ]
+                Hairstyle = [ SingleSideBun ]
                 Bangs = [ HairBetweenEyes ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Neck =
@@ -26,10 +26,10 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Dress |> withColor Red; wear Qipao; wear Jacket ] }
+                Tops = [ wear Qipao |> withColor Red; wear Jacket ] }
         Legs =
             { empty.Legs with
                 LegAccessories = [ wear ThighStrap ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye; MoleOnThigh ] } }
+                Moles = [ MoleUnderEye; MoleOnThigh ] } }

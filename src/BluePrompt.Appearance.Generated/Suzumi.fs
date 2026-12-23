@@ -30,4 +30,4 @@ let appearance: Appearance =
                 Bottoms = [ wear Skirt ] }
         Special =
             { empty.Special with
-                InhumanParts = [ HeadWings; SingleHeadWing ] } }
+                InhumanParts = [ SingleHeadWing ] } }

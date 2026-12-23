@@ -15,14 +15,14 @@ let appearance: Appearance =
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
-                Headwear = [ wear Hat |> withColor Black; wear Beret ] }
+                Headwear = [ wear Beret |> withColor Black ] }
         Face = { empty.Face with EyeColor = [ Pink ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Shirt ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ] }
+                Wings = [ tinted Black FeatheredWings ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ] }

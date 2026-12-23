@@ -162,12 +162,12 @@ knowledge: costume-shun, costume-shun-small, costume-shun-swimsuit, appellation
   - ヘイロー: `blue_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, tiger_ears`
+  - 耳: `tiger_ears`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `black_dress, qipao`
+  - 上衣: `black_qipao`
   - 胸の露出: `cleavage`
 
 ## ボイス
@@ -341,12 +341,12 @@ QBU-88
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
-  - 耳: `animal_ears, tiger_ears`
+  - 耳: `tiger_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸
-  - 上衣: `black_dress, qipao`
+  - 上衣: `black_qipao`
 - 腕
   - 袖: `short_sleeves`
 - 脚
@@ -543,8 +543,8 @@ QBU-88
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, tiger_ears`
+  - 髪の長さ: `very_long_hair`
+  - 耳: `tiger_ears`
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `green_eyes`

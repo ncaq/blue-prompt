@@ -17,16 +17,16 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Green ]
-                Ears = [ AnimalEars; WeaselEars ] }
+                Ears = [ WeaselEars ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Kimono; wear Yukata ] }
+                Tops = [ wear Yukata ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted WeaselTail ] }
+                Tail = [ untinted WeaselTail ] }
         Pending =
             { empty.Pending with
                 Details = [ Yagasuri ] } }

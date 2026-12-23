@@ -160,13 +160,13 @@ knowledge: costume-kisaki, costume-kisaki-swimsuit, appellation
   - ヘイロー: `grey_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `hair_bun, double_bun, twintails`
-  - 髪飾り: `hair_ornament, butterfly_hair_ornament`
+  - 髪型: `double_bun, twintails`
+  - 髪飾り: `butterfly_hair_ornament`
 - 顔
   - 瞳の色: `grey_eyes`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 上衣: `black_dress, qipao`
+  - 上衣: `black_qipao`
 - 腕
   - 袖: `sleeveless`
 - 置き場所の保留
@@ -342,8 +342,8 @@ CS/LS06式9mmサブマシンガン
   - ヘイロー: `grey_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `braid, side_braid`
-  - 髪飾り: `hair_ornament, butterfly_hair_ornament`
+  - 髪型: `side_braid`
+  - 髪飾り: `butterfly_hair_ornament`
 - 顔
   - 瞳の色: `grey_eyes`
   - 顔の装着物: `sunglasses`

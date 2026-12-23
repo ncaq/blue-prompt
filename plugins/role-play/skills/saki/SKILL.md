@@ -333,7 +333,7 @@ RABBIT小隊のポイントマン[^1]を務める少女。「RABBIT2」のコー
 - 頭
   - ヘイロー: `green_halo`
   - 髪の長さ: `short_hair`
-  - かぶり物: `hat, bucket_hat`
+  - かぶり物: `bucket_hat`
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `blue_bikini, rash_guard`

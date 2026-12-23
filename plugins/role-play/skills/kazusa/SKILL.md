@@ -151,9 +151,9 @@ knowledge: costume-kazusa, costume-kazusa-band, appellation
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `black_hair, pink_hair`
-  - 髪の配色: `multicolored_hair, colored_inner_hair, two-tone_hair`
+  - 髪の配色: `colored_inner_hair, two-tone_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `animal_ears, cat_ears`
+  - 耳: `cat_ears`
   - 耳の特徴: `extra_ears, colored_inner_animal_ears`
 - 顔
   - 瞳の色: `red_eyes`
@@ -357,13 +357,13 @@ Tシャツの胸には、黒い猫の顔と「SUGAR RUSH」の文字のバンド
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `black_hair, pink_hair`
-  - 髪の配色: `multicolored_hair, colored_inner_hair, two-tone_hair`
+  - 髪の配色: `colored_inner_hair, two-tone_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `animal_ears, cat_ears`
+  - 耳: `cat_ears`
   - 耳の特徴: `extra_ears, colored_inner_animal_ears`
 - 顔
   - 瞳の色: `red_eyes`
-  - 顔の装着物: `mask, mouth_mask`
+  - 顔の装着物: `mouth_mask`
 - 首
   - 首元: `black_choker`
 - 胸

@@ -181,13 +181,13 @@ knowledge: costume-nagisa, costume-nagisa-swimsuit, appellation
   - ヘイロー: `halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
   - 上衣: `dress`
 - 背中
-  - 翼: `white_wings, feathered_wings`
+  - 翼: `white_feathered_wings`
 
 ## ボイス
 
@@ -441,7 +441,7 @@ L5榴弾砲の後継として作られ、L5の可搬性を引継ぎつつ、長�
   - 胸の大きさ: `large_breasts`
   - 上衣: `black_one-piece_swimsuit`
 - 背中
-  - 翼: `white_wings, feathered_wings`
+  - 翼: `white_feathered_wings`
   - 翼の特徴: `low_wings`
 - 置き場所の保留
   - 小物: `jewelry`

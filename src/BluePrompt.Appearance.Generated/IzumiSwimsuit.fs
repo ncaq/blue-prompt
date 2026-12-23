@@ -18,8 +18,8 @@ let appearance: Appearance =
                 HairColor = [ Grey ]
                 HairLength = Some LongHair
                 Horns = [ untinted Horns ]
-                Headwear = [ wear Hat; wear StrawHat ]
-                HairOrnaments = [ wear HairOrnament; wear Hairclip; wear HairFlower ] }
+                Headwear = [ wear StrawHat ]
+                HairOrnaments = [ wear Hairclip; wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }

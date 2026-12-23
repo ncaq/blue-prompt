@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey; Yellow ]
                 HairLength = Some LongHair
-                Headwear = [ wear Hat |> withDetails [ Fur ]; wear Papakha ] }
+                Headwear = [ wear Papakha |> withDetails [ Fur ] ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

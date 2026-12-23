@@ -23,7 +23,7 @@ let appearance: Appearance =
                 Tops = [ wear Bikini |> withColor Black; wear Jacket |> withColor Black ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ]
+                Wings = [ tinted Black FeatheredWings ]
                 WingTraits = [ LowWings ] }
         Belly = { BellyExposure = [ Navel; Midriff ] }
         Waist =

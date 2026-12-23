@@ -152,7 +152,7 @@ knowledge: costume-erina, appellation
   - ヘイロー: `halo`
   - 髪色: `grey_hair, blonde_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `fur_hat, papakha`
+  - かぶり物: `fur_papakha`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首

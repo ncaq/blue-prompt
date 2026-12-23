@@ -144,7 +144,7 @@ knowledge: costume-hatsune-miku, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `aqua_hair, blue_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 前髪: `hair_between_eyes`
   - 髪飾り: `hair_ornament`
@@ -160,7 +160,7 @@ knowledge: costume-hatsune-miku, appellation
   - 下衣: `skirt`
 - 置き場所の保留
   - 小物: `bow`
-  - 細部: `frilled, center_frills`
+  - 細部: `center_frills`
 
 ## ボイス
 

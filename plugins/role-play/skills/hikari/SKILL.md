@@ -160,7 +160,7 @@ CCC(中央管制センター)の幹部です。
   - 袖: `long_sleeves`
   - 手袋: `white_gloves`
 - 腰
-  - 尾: `black_tail, demon_tail`
+  - 尾: `black_demon_tail`
   - 下衣: `skirt`
 - 脚
   - レッグウェア: `white_pantyhose`

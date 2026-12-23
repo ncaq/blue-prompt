@@ -20,7 +20,7 @@ let appearance: Appearance =
                 Hairstyle = [ Braid ]
                 HairOrnaments = [ wear Hairband ]
                 HeadGear = [ wear FakeAnimalEars ]
-                FakeEars = [ AnimalEars; RabbitEars ] }
+                FakeEars = [ RabbitEars ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
             { Collar = [ wear DetachedCollar ]
@@ -37,7 +37,7 @@ let appearance: Appearance =
                 ArmAccessories = [ wear WristCuffs ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted RabbitTail ] }
+                Tail = [ untinted RabbitTail ] }
         Legs =
             { empty.Legs with
                 Legwear = [ wear Thighhighs |> withColor White ] }

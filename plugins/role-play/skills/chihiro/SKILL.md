@@ -157,7 +157,7 @@ knowledge: costume-chihiro, appellation
   - 髪の長さ: `short_hair`
   - 髪飾り: `hair_ornament`
 - 顔
-  - 顔の装着物: `glasses, semi-rimless_eyewear`
+  - 顔の装着物: `semi-rimless_eyewear`
 - 首
   - 首元: `necktie`
 - 胸

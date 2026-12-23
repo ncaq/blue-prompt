@@ -155,7 +155,7 @@ knowledge: costume-asuna, costume-asuna-bunny-girl, costume-asuna-uniform, appel
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_over_one_eye`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -163,7 +163,7 @@ knowledge: costume-asuna, costume-asuna-bunny-girl, costume-asuna-uniform, appel
   - 胸の大きさ: `large_breasts`
   - 胸の露出: `cleavage`
 - 特殊
-  - ほくろ: `mole, mole_on_breast`
+  - ほくろ: `mole_on_breast`
 
 ## ボイス
 
@@ -348,10 +348,10 @@ FA-MASの外観を特徴付けているバレル上部の照準器の保護を�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_over_one_eye`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
   - 瞳の色: `blue_eyes`
 - 首
@@ -362,13 +362,13 @@ FA-MASの外観を特徴付けているバレル上部の照準器の保護を�
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `blue_strapless_leotard`
-  - 胸の露出: `cleavage, full_cleavage, low_neckline`
+  - 胸の露出: `full_cleavage, low_neckline`
 - 腕
   - 手袋: `white_gloves`
 - 脚
-  - レッグウェア: `pantyhose, thighband_pantyhose`
+  - レッグウェア: `thighband_pantyhose`
 - 特殊
-  - ほくろ: `mole, mole_on_breast`
+  - ほくろ: `mole_on_breast`
 - 置き場所の保留
   - 小物: `blue_bow`
   - 細部: `strapless`
@@ -526,7 +526,7 @@ FA-MASの外観を特徴付けているバレル上部の照準器の保護を�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_over_one_eye`
   - 髪飾り: `hair_ribbon, hair_scrunchie`
 - 顔

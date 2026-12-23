@@ -20,7 +20,7 @@ let appearance: Appearance =
         Face =
             { empty.Face with
                 EyeColor = [ Purple ]
-                FaceWear = [ wear Glasses |> withColor Black; wear SemiRimlessGlasses ] }
+                FaceWear = [ wear SemiRimlessGlasses |> withColor Black ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Necktie ] }

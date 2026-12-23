@@ -16,7 +16,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Bangs = [ HairOverOneEye ]
                 Ears = [ PointyEars ]
-                Horns = [ tinted Black Horns; untinted DemonHorns ]
+                Horns = [ tinted Black DemonHorns ]
                 Headwear = [ wear Hat ] }
         Arms =
             { empty.Arms with

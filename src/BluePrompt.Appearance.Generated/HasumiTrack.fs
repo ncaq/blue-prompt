@@ -26,13 +26,13 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some HugeBreasts
-                Tops = [ wear Jacket; wear Shirt |> withColor White; wear TrackJacket ] }
+                Tops = [ wear TrackJacket; wear Shirt |> withColor White ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ] }
+                Wings = [ tinted Black FeatheredWings ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Shorts ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] } }
+                Moles = [ MoleUnderEye ] } }

@@ -11,7 +11,7 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear SchoolUniform; wear SailorUniform |> withColor Black ] }
+                OutfitStyle = [ wear SailorUniform |> withColor Black ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
@@ -28,7 +28,7 @@ let appearance: Appearance =
                 Tops = [ wear Shirt ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ] }
+                Wings = [ tinted Black FeatheredWings ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Skirt ] } }

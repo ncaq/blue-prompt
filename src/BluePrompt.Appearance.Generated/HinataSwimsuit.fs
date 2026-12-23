@@ -19,7 +19,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Braid ]
                 Bangs = [ HairOverOneEye ]
-                Headwear = [ wear Hat; wear SunHat ] }
+                Headwear = [ wear SunHat ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

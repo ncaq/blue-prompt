@@ -16,11 +16,11 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Brown ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
                 Ears = [ AnimalEars ]
                 Headwear = [ wear MaidHeaddress ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower; wear Kanzashi ] }
+                HairOrnaments = [ wear HairFlower; wear Kanzashi ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

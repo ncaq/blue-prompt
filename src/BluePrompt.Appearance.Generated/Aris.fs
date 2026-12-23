@@ -11,9 +11,9 @@ let appearance: Appearance =
     { empty with
         Head =
             { empty.Head with
-                Halo = [ untinted Halo; untinted RectangularHalo ]
+                Halo = [ untinted RectangularHalo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ OneSideUp ]
                 Bangs = [ HairBetweenEyes ]
                 HairOrnaments = [ wear Hairband ] }

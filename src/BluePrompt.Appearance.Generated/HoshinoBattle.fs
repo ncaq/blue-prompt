@@ -11,7 +11,7 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear SchoolUniform; wear TacticalSchoolUniform ] }
+                OutfitStyle = [ wear TacticalSchoolUniform ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
@@ -36,4 +36,4 @@ let appearance: Appearance =
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Skirt ] }
-        Belongings = [ untinted Gun; untinted Handgun ] }
+        Belongings = [ untinted Handgun ] }

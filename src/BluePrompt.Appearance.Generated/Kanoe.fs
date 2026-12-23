@@ -21,8 +21,7 @@ let appearance: Appearance =
             { empty.Chest with
                 Tops =
                     [ wear Shirt |> withColor White
-                      wear Dress |> withDetails [ Sleeveless ]
-                      wear PinaforeDress ] }
+                      wear PinaforeDress |> withDetails [ Sleeveless ] ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves; wear NoSleeves ] } }

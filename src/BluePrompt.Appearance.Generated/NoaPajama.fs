@@ -14,7 +14,7 @@ let appearance: Appearance =
                 OutfitStyle = [ wear PajamasOutfit |> withColor White ] }
         Head =
             { empty.Head with
-                Halo = [ tinted White Halo; untinted MechanicalHalo ]
+                Halo = [ tinted White MechanicalHalo ]
                 HairColor = [ White; Grey ]
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ] }

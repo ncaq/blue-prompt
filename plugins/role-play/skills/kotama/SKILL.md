@@ -161,7 +161,7 @@ knowledge: costume-kotama, costume-kotama-camp, appellation
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `purple_eyes`
-  - 顔の装着物: `black_glasses, semi-rimless_eyewear`
+  - 顔の装着物: `black_semi-rimless_eyewear`
 - 首
   - 首元: `necktie`
 - 胸

@@ -24,7 +24,7 @@ let appearance: Appearance =
                 BreastSize = Some LargeBreasts }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ] }
+                Wings = [ tinted Black FeatheredWings ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] } }
+                Moles = [ MoleUnderEye ] } }

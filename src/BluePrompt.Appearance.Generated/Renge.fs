@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ Red ]
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ]
-                Horns = [ untinted Horns; untinted SingleHorn ] }
+                Horns = [ untinted SingleHorn ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Neck =
             { empty.Neck with
@@ -28,5 +28,5 @@ let appearance: Appearance =
                 BreastSize = Some SmallBreasts }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DragonTail ]
+                Tail = [ untinted DragonTail ]
                 Bottoms = [ wear Skirt ] } }

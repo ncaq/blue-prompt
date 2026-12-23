@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Brown ]
                 HairLength = Some ShortHair
-                Ears = [ AnimalEars; FoxEars ]
+                Ears = [ FoxEars ]
                 EarTraits = [ AnimalEarFluff; ColoredInnerAnimalEars ]
                 HairOrnaments = [ wear HairOrnament ] }
         Face =
@@ -31,7 +31,7 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted FoxTail ] }
+                Tail = [ untinted FoxTail ] }
         Special =
             { empty.Special with
                 Fangs = [ SingleFang ] } }

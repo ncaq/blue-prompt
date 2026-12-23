@@ -19,9 +19,9 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Ahoge = Some PlainAhoge
                 Bangs = [ HairBetweenEyes ]
-                Ears = [ AnimalEars; WolfEars ]
+                Ears = [ WolfEars ]
                 EarTraits = [ AnimalEarFluff; ExtraEars ]
-                HairOrnaments = [ wear HairOrnament; wear CrossHairOrnament ] }
+                HairOrnaments = [ wear CrossHairOrnament ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
             { empty.Neck with

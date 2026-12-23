@@ -159,7 +159,7 @@ knowledge: costume-umika, appellation
 - 頭
   - ヘイロー: `blue_halo`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, dog_ears`
+  - 耳: `dog_ears`
   - かぶり物: `maid_headdress`
 - 顔
   - 瞳の色: `brown_eyes`

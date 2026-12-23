@@ -18,13 +18,13 @@ let appearance: Appearance =
                 HairColor = [ White ]
                 HairLength = Some LongHair
                 Bangs = [ HairBetweenEyes ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower |> withColor Purple ] }
+                HairOrnaments = [ wear HairFlower |> withColor Purple ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
         Neck =
             { empty.Neck with
-                Neckwear = [ wear Necklace; wear BeadNecklace ] }
+                Neckwear = [ wear BeadNecklace ] }
         Shoulders =
             { empty.Shoulders with
                 ShoulderExposure = [ BareShoulders ] }
@@ -33,7 +33,7 @@ let appearance: Appearance =
                 Tops = [ wear Bikini |> withDetails [ Frilled ] ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings ] }
+                Wings = [ tinted White FeatheredWings ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =
             { empty.Pending with

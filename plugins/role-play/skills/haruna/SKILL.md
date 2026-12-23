@@ -168,7 +168,7 @@ knowledge: costume-haruna, costume-haruna-new-year, costume-haruna-track, appell
   - 胸の大きさ: `large_breasts`
   - 上衣: `shirt`
 - 背中
-  - 翼: `wings, demon_wings`
+  - 翼: `demon_wings`
   - 翼の特徴: `single_wing`
 - 腰
   - 尾: `tail`
@@ -351,7 +351,7 @@ H&K PSG-1(1号精密狙撃銃)
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid, hair_bun`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
@@ -362,7 +362,7 @@ H&K PSG-1(1号精密狙撃銃)
 - 腕
   - 袖: `wide_sleeves, long_sleeves`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 - 置き場所の保留
   - 細部: `fur-trimmed, floral_print`
 
@@ -527,9 +527,9 @@ EXでおせちのエビの天ぷらを一口食べるなり、殲滅モードへ
   - 瞳の色: `red_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_shirt, gym_shirt, jacket`
+  - 上衣: `white_gym_shirt, jacket`
 - 背中
-  - 翼: `black_wings, demon_wings`
+  - 翼: `black_demon_wings`
   - 翼の特徴: `single_wing`
 - 腕
   - 袖: `short_sleeves`

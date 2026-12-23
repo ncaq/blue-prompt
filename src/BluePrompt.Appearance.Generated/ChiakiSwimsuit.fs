@@ -19,8 +19,8 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ HairBun ]
                 Ears = [ PointyEars ]
-                Horns = [ tinted Black Horns; untinted DemonHorns; untinted CurvedHorns ]
-                HairOrnaments = [ wear HairScrunchie; wear HairOrnament ] }
+                Horns = [ tinted Black DemonHorns; tinted Black CurvedHorns ]
+                HairOrnaments = [ wear HairScrunchie ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

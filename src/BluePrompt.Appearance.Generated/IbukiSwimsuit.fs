@@ -18,9 +18,9 @@ let appearance: Appearance =
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Yellow ]
                 HairLength = Some LongHair
-                Hairstyle = [ Braid; TwinBraids; LowTwinBraids ]
+                Hairstyle = [ LowTwinBraids ]
                 Ears = [ PointyEars ]
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -29,11 +29,11 @@ let appearance: Appearance =
                 Tops = [ wear OnePieceSwimsuit |> withColor Pink ] }
         Back =
             { empty.Back with
-                Wings = [ untinted Wings; untinted DemonWings ]
+                Wings = [ untinted DemonWings ]
                 WingTraits = [ LowWings ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DemonTail ] }
+                Tail = [ untinted DemonTail ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow |> withDetails [ PolkaDot ] ]

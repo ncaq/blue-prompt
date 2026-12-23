@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ Black ]
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
-                Ears = [ AnimalEars; CatEars ]
+                Ears = [ CatEars ]
                 EarTraits = [ AnimalEarFluff ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =

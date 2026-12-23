@@ -12,14 +12,14 @@ let appearance: Appearance =
         Whole =
             { empty.Whole with
                 Species = [ FoxGirl ]
-                OutfitStyle = [ wear SchoolUniform; wear SailorUniform ] }
+                OutfitStyle = [ wear SailorUniform ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Green Halo ]
                 HairColor = [ Yellow ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ TwoSideUp ]
-                Ears = [ AnimalEars; FoxEars ]
+                Ears = [ FoxEars ]
                 EarTraits = [ AnimalEarFluff ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Neck =

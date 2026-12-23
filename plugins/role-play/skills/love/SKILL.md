@@ -161,7 +161,7 @@ knowledge: costume-love, appellation
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
-  - かぶり物: `helmet, combat_helmet, altyn_helmet`
+  - かぶり物: `altyn_helmet`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸

@@ -168,7 +168,7 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
-  - 角: `horns, single_horn`
+  - 角: `single_horn`
 - 顔
   - 瞳の色: `red_eyes`
 - 首
@@ -176,7 +176,7 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
 - 胸
   - 胸の大きさ: `small_breasts`
 - 腰
-  - 尾: `tail, dragon_tail`
+  - 尾: `dragon_tail`
   - 下衣: `skirt`
 
 ## ボイス
@@ -371,7 +371,7 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
-  - 角: `horns, single_horn`
+  - 角: `single_horn`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
@@ -379,7 +379,7 @@ knowledge: costume-renge, costume-renge-swimsuit, appellation
 - 腹
   - 腹の露出: `navel`
 - 腰
-  - 尾: `tail, dragon_tail`
+  - 尾: `dragon_tail`
   - 下衣: `denim_shorts`
 - 置き場所の保留
   - 細部: `denim`

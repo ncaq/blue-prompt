@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Shirt |> withColor White ] }

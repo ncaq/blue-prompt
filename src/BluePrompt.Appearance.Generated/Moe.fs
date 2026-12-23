@@ -16,10 +16,10 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
                 HeadGear = [ wear FakeAnimalEars ]
-                FakeEars = [ AnimalEars; RabbitEars ] }
+                FakeEars = [ RabbitEars ] }
         Face =
             { empty.Face with
-                FaceWear = [ wear Glasses; wear RoundGlasses ] }
+                FaceWear = [ wear RoundGlasses ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts

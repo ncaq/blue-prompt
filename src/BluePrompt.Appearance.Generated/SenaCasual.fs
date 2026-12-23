@@ -17,8 +17,8 @@ let appearance: Appearance =
                 Halo = [ tinted Grey Halo ]
                 HairColor = [ White ]
                 HairLength = Some ShortHair
-                Horns = [ tinted Black Horns; untinted DemonHorns ]
-                Headwear = [ wear Hat |> withColor White; wear SunHat ] }
+                Horns = [ tinted Black DemonHorns ]
+                Headwear = [ wear SunHat |> withColor White ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -28,4 +28,4 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Dress |> withColor White; wear Sundress ] } }
+                Tops = [ wear Sundress |> withColor White ] } }

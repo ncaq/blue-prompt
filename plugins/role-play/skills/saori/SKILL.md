@@ -168,7 +168,7 @@ knowledge: costume-saori, costume-saori-dress, costume-saori-swimsuit, appellati
   - 髪色: `blue_hair, black_hair`
   - 髪の配色: `multicolored_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `hat, baseball_cap`
+  - かぶり物: `baseball_cap`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
@@ -386,7 +386,7 @@ BLACKHAWK!社とは米国のミリタリーブランドメーカーであり元�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `black_hair, blue_hair`
-  - 髪の配色: `multicolored_hair, colored_inner_hair`
+  - 髪の配色: `colored_inner_hair`
   - 髪の長さ: `long_hair`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -399,7 +399,7 @@ BLACKHAWK!社とは米国のミリタリーブランドメーカーであり元�
   - 上衣: `white_strapless_dress`
   - 胸の露出: `cleavage`
 - 腕
-  - 手袋: `white_gloves, elbow_gloves`
+  - 手袋: `white_elbow_gloves`
 - 置き場所の保留
   - 細部: `strapless`
 
@@ -554,10 +554,10 @@ BLACKHAWK!社とは米国のミリタリーブランドメーカーであり元�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blue_hair, black_hair`
-  - 髪の配色: `multicolored_hair, colored_inner_hair`
+  - 髪の配色: `colored_inner_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
-  - かぶり物: `white_hat, baseball_cap`
+  - かぶり物: `white_baseball_cap`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸

@@ -17,9 +17,9 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                Hairstyle = [ Braid; TwinBraids ]
+                Hairstyle = [ TwinBraids ]
                 Ahoge = Some PlainAhoge
-                Headwear = [ wear Hat; wear StrawHat ] }
+                Headwear = [ wear StrawHat ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

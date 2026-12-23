@@ -27,7 +27,7 @@ let appearance: Appearance =
                 Tops = [ wear OnePieceSwimsuit |> withColor Black ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings ]
+                Wings = [ tinted White FeatheredWings ]
                 WingTraits = [ LowWings ] }
         Pending =
             { empty.Pending with

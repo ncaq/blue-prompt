@@ -153,7 +153,7 @@ knowledge: costume-urara, appellation
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
-  - かぶり物: `green_hat, beret`
+  - かぶり物: `green_beret`
 - 胸
   - 上衣: `green_capelet, shirt`
 - 腕

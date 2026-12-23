@@ -12,13 +12,13 @@ let appearance: Appearance =
         Whole =
             { empty.Whole with
                 Species = [ DogGirl ]
-                OutfitStyle = [ wear Cheerleader; wear MillenniumCheerleaderOutfit ] }
+                OutfitStyle = [ wear MillenniumCheerleaderOutfit ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                Ears = [ AnimalEars; DogEars ]
+                Ears = [ DogEars ]
                 EyewearOnHead = [ wear Goggles |> withWearing [ OnHead ] ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Shoulders =
@@ -30,7 +30,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DogTail ]
+                Tail = [ untinted DogTail ]
                 Bottoms = [ wear Skirt |> withColor White ] }
         Special =
             { empty.Special with

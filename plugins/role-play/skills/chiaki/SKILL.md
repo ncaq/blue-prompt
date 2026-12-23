@@ -152,7 +152,7 @@ knowledge: costume-chiaki, costume-chiaki-swimsuit, appellation
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
-  - 角: `black_horns, demon_horns`
+  - 角: `black_demon_horns`
   - かぶり物: `hat`
 - 顔
   - 瞳の色: `red_eyes`
@@ -348,8 +348,8 @@ StG44
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`
   - 耳: `pointy_ears`
-  - 角: `black_horns, demon_horns, curved_horns`
-  - 髪飾り: `hair_scrunchie, hair_ornament`
+  - 角: `black_demon_horns, black_curved_horns`
+  - 髪飾り: `hair_scrunchie`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸

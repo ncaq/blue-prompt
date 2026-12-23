@@ -17,8 +17,8 @@ let appearance: Appearance =
                 Halo = [ tinted Grey Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                Hairstyle = [ Braid; SideBraid ]
-                HairOrnaments = [ wear HairOrnament; wear ButterflyHairOrnament ] }
+                Hairstyle = [ SideBraid ]
+                HairOrnaments = [ wear ButterflyHairOrnament ] }
         Face =
             { empty.Face with
                 EyeColor = [ Grey ]

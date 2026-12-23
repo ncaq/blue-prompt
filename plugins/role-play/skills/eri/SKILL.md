@@ -158,7 +158,7 @@ knowledge: costume-eri, appellation
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
   - 前髪: `hair_between_eyes`
-  - かぶり物: `black_hat, witch_hat`
+  - かぶり物: `black_witch_hat`
 - 首
   - 首元: `bowtie`
 - 胸

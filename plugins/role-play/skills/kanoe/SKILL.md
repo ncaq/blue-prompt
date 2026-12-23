@@ -158,7 +158,7 @@ knowledge: costume-kanoe, appellation
 - 顔
   - 瞳の色: `brown_eyes`
 - 胸
-  - 上衣: `white_shirt, sleeveless_dress, pinafore_dress`
+  - 上衣: `white_shirt, sleeveless_pinafore_dress`
 - 腕
   - 袖: `long_sleeves, sleeveless`
 

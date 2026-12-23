@@ -16,7 +16,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Braid ]
                 Bangs = [ HairBetweenEyes ]
-                Headwear = [ wear Hat |> withColor Black; wear WitchHat ] }
+                Headwear = [ wear WitchHat |> withColor Black ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Bowtie ] }

@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
-                Horns = [ tinted Red Horns; untinted DemonHorns ] }
+                Horns = [ tinted Red DemonHorns ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Necktie |> withColor Red ] }
@@ -27,4 +27,4 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves |> withColor Black ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleOnBreast ] } }
+                Moles = [ MoleOnBreast ] } }

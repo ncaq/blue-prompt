@@ -19,16 +19,16 @@ let appearance: Appearance =
                 HairColor = [ Yellow ]
                 HairLength = Some LongHair
                 Ears = [ PointyEars ]
-                Horns = [ tinted Black Horns; untinted DemonHorns ] }
+                Horns = [ tinted Black DemonHorns ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
         Back =
             { empty.Back with
-                Wings = [ untinted Wings; untinted DemonWings ] }
+                Wings = [ untinted DemonWings ] }
         Waist =
             { empty.Waist with
-                Tail = [ tinted Black Tail; untinted DemonTail ] }
+                Tail = [ tinted Black DemonTail ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Ribbon ] } }

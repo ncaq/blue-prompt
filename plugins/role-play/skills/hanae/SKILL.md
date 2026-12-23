@@ -166,8 +166,8 @@ knowledge: costume-hanae, costume-hanae-christmas, appellation
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
-  - かぶり物: `hat, nurse_cap`
-  - 髪飾り: `hair_ornament, pill_hair_ornament, bandaid_hair_ornament`
+  - かぶり物: `nurse_cap`
+  - 髪飾り: `pill_hair_ornament, bandaid_hair_ornament`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
@@ -175,7 +175,7 @@ knowledge: costume-hanae, costume-hanae-christmas, appellation
 - 脚
   - レッグウェア: `thighhighs`
 - 特殊
-  - 牙: `fang, skin_fang`
+  - 牙: `skin_fang`
   - 傷: `bandaid`
 - 置き場所の保留
   - 小物: `heart`
@@ -335,7 +335,7 @@ Key(鍵)の名の通り取付用の穴が創作等でよく見られる前方後
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
   - かぶり物: `hat`
-  - 髪飾り: `hair_ornament, heart_hair_ornament, hairclip`
+  - 髪飾り: `heart_hair_ornament, hairclip`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸

@@ -13,7 +13,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Yellow ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Bangs = [ HairOverOneEye ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
@@ -22,4 +22,4 @@ let appearance: Appearance =
                 ChestExposure = [ Cleavage ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleOnBreast ] } }
+                Moles = [ MoleOnBreast ] } }

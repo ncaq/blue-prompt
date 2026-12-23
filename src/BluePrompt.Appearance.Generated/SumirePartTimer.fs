@@ -14,16 +14,16 @@ let appearance: Appearance =
                 Halo = [ tinted Purple Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                Hairstyle = [ Twintails; LowTwintails ]
-                Headwear = [ wear Hat; wear BaseballCap ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                Hairstyle = [ LowTwintails ]
+                Headwear = [ wear BaseballCap ]
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Shirt |> withColor White; wear Jersey; wear BaseballJersey ] }
+                Tops = [ wear Shirt |> withColor White; wear BaseballJersey ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear ShortSleeves ] }

@@ -159,7 +159,7 @@ knowledge: costume-juri, costume-juri-part-timer, appellation
   - 髪型: `hair_on_horn`
   - 前髪: `hair_between_eyes`
   - 耳: `pointy_ears`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 胸
   - 上衣: `apron`
 - 腕
@@ -321,7 +321,7 @@ M30 Luftwaffe drilling
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
   - 耳: `pointy_ears`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸

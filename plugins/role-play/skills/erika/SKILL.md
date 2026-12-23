@@ -147,7 +147,7 @@ knowledge: costume-erika, appellation
   - ヘイロー: `halo`
   - 髪色: `white_hair`
   - 髪の長さ: `short_hair`
-  - 角: `black_horns, demon_horns`
+  - 角: `black_demon_horns`
 - 顔
   - 瞳の色: `blue_eyes`
 - 首
@@ -157,7 +157,7 @@ knowledge: costume-erika, appellation
 - 腕
   - 手袋: `black_gloves`
 - 腰
-  - 尾: `tail, demon_tail`
+  - 尾: `demon_tail`
   - 下衣: `black_skirt`
 
 ## ボイス

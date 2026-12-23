@@ -11,7 +11,7 @@ let appearance: Appearance =
     { empty with
         Head =
             { empty.Head with
-                Halo = [ tinted White Halo; untinted MulticoloredHalo; untinted TwoToneHalo ]
+                Halo = [ tinted White TwoToneHalo ]
                 HairColor = [ White ]
                 HairLength = Some LongHair
                 Ears = [ PointyEars ] }
@@ -24,4 +24,4 @@ let appearance: Appearance =
                 Tops = [ wear Bodysuit |> withColor White; wear Jacket ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] } }
+                Moles = [ MoleUnderEye ] } }

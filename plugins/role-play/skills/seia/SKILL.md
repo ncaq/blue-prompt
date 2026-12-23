@@ -212,7 +212,7 @@ knowledge: costume-seia, costume-seia-swimsuit, appellation
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `forehead`
-  - 耳: `animal_ears, fox_ears`
+  - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`
 - 顔
   - 瞳の色: `yellow_eyes`
@@ -444,7 +444,7 @@ EXスキルのコストは高いがハイスペック且つ同じ貫通ストラ
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `side_ponytail`
-  - 耳: `animal_ears, fox_ears`
+  - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`
   - かぶり物: `yellow_visor_cap`
 - 顔
@@ -455,7 +455,7 @@ EXスキルのコストは高いがハイスペック且つ同じ貫通ストラ
 - 腹
   - 腹の露出: `covered_navel`
 - 腰
-  - 尾: `tail, fox_tail`
+  - 尾: `fox_tail`
 - 置き場所の保留
   - 細部: `cutout`
 

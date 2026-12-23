@@ -154,7 +154,7 @@ knowledge: costume-kirino, costume-kirino-swimsuit, appellation
   - ヘイロー: `blue_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `braid, twin_braids`
+  - 髪型: `twin_braids`
   - アホ毛: `ahoge`
   - かぶり物: `hat`
 - 顔
@@ -365,7 +365,7 @@ Tシャツは薄く、下に着けた紫色のビキニが透けている。
   - ヘイロー: `blue_halo`
   - 髪色: `grey_hair, white_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `braid, single_braid`
+  - 髪型: `single_braid`
   - アホ毛: `ahoge`
   - 頭に上げた眼鏡: `goggles_on_head`
 - 顔

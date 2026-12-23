@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Orange ]
                 HairLength = Some ShortHair
-                Hairstyle = [ Braid; SingleBraid ]
+                Hairstyle = [ SingleBraid ]
                 Ahoge = Some PlainAhoge }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
@@ -22,4 +22,4 @@ let appearance: Appearance =
                 Tops = [ wear Jacket ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] } }
+                Moles = [ MoleUnderEye ] } }

@@ -16,10 +16,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairLength = Some ShortHair
-                Hairstyle = [ Braid; SingleBraid ]
+                Hairstyle = [ SingleBraid ]
                 Ahoge = Some PlainAhoge
                 HeadGear = [ wear FakeAnimalEars ]
-                FakeEars = [ AnimalEars; RabbitEars ] }
+                FakeEars = [ RabbitEars ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Neck =
             { Collar = [ wear DetachedCollar ]
@@ -33,7 +33,7 @@ let appearance: Appearance =
                 Tops = [ wear Leotard |> withColor Red |> withDetails [ Strapless ]; wear Jacket ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] }
+                Moles = [ MoleUnderEye ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow |> withColor Red ]

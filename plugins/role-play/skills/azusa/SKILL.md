@@ -162,11 +162,11 @@ knowledge: costume-azusa, costume-azusa-racing, costume-azusa-swimsuit, appellat
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`
 - 背中
-  - 翼: `white_wings, feathered_wings`
+  - 翼: `white_feathered_wings`
 - 腕
   - 袖: `long_sleeves`
 
@@ -400,13 +400,13 @@ MWSとは、M4カービンのバリエーションの一つでハンドガード
   - 胸の大きさ: `small_breasts`
   - 上衣: `red_jacket, black_bandeau`
 - 背中
-  - 翼: `white_wings, feathered_wings`
+  - 翼: `white_feathered_wings`
 - 腹
   - 腹の露出: `navel`
 - 腰
   - 下衣: `skirt`
 - 脚
-  - レッグウェア: `thighhighs, asymmetrical_legwear, mismatched_legwear`
+  - レッグウェア: `thighhighs, mismatched_legwear`
 
 ## ボイス
 
@@ -559,17 +559,17 @@ PU募集タイトルの『**夢幻**の機動は奇謀なりや？』は、ア�
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
-  - 髪飾り: `hair_ornament, purple_hair_flower`
+  - 髪飾り: `purple_hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首
-  - 首元: `necklace, bead_necklace`
+  - 首元: `bead_necklace`
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
   - 上衣: `frilled_bikini`
 - 背中
-  - 翼: `white_wings, feathered_wings`
+  - 翼: `white_feathered_wings`
 - 腹
   - 腹の露出: `navel`
 - 置き場所の保留

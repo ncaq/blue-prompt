@@ -549,7 +549,7 @@ EXスキルで狙撃体制をとり、4発撃った後に特大の一撃をお�
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
-  - 頭に上げた眼鏡: `goggles_on_head, ski_goggles_on_head`
+  - 頭に上げた眼鏡: `ski_goggles_on_head`
 - 顔
   - 瞳の色: `pink_eyes`
 - 首

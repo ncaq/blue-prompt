@@ -19,8 +19,8 @@ let appearance: Appearance =
                 HairColor = [ Blue ]
                 HairLength = Some LongHair
                 Hairstyle = [ Braid ]
-                Horns = [ untinted Horns; untinted SkinCoveredHorns ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                Horns = [ untinted SkinCoveredHorns ]
+                HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

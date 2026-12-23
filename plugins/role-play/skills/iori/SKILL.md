@@ -155,7 +155,7 @@ knowledge: costume-iori, costume-iori-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 前髪: `hair_over_one_eye`
   - 耳: `pointy_ears`
@@ -166,7 +166,7 @@ knowledge: costume-iori, costume-iori-swimsuit, appellation
 - 腕
   - 手袋: `gloves`
 - 腰
-  - 尾: `tail, demon_tail`
+  - 尾: `demon_tail`
   - 下衣: `skirt`
 
 ## ボイス
@@ -385,7 +385,7 @@ Gew98はストレートボルトハンドルという直線型のハンドルで
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 前髪: `hair_over_one_eye`
   - 耳: `pointy_ears`
@@ -401,7 +401,7 @@ Gew98はストレートボルトハンドルという直線型のハンドルで
 - 腹
   - 腹の露出: `navel`
 - 腰
-  - 尾: `black_tail, demon_tail, sharp_tail`
+  - 尾: `black_demon_tail, black_sharp_tail`
   - 下衣: `multi-strapped_bikini_bottom`
 - 脚
   - 脚の小物: `thigh_strap`

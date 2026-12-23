@@ -15,7 +15,7 @@ let appearance: Appearance =
                 HairColor = [ Red ]
                 HairLength = Some LongHair
                 Bangs = [ HairBetweenEyes ]
-                Headwear = [ wear Hat; wear PeakedCap ] }
+                Headwear = [ wear PeakedCap ] }
         Face = { empty.Face with EyeColor = [ Grey ] }
         Neck =
             { empty.Neck with

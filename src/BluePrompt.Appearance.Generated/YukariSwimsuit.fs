@@ -16,9 +16,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Purple ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ]
+                HairOrnaments = [ wear HairFlower ]
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
         Face =
             { empty.Face with
@@ -31,7 +31,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Special =
             { empty.Special with
-                Fangs = [ SingleFang; SkinFang ] }
+                Fangs = [ SkinFang ] }
         Pending =
             { empty.Pending with
                 Details = [ ORing ] } }

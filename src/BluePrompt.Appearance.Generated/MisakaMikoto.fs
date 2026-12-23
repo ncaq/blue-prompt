@@ -11,8 +11,7 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle =
-                    [ wear SchoolUniform; wear TokiwadaiSchoolUniform; wear SummerUniform ] }
+                OutfitStyle = [ wear TokiwadaiSchoolUniform; wear SummerUniform ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
@@ -33,4 +32,4 @@ let appearance: Appearance =
                 Bottoms = [ wear Skirt |> withDetails [ Pleated ] ] }
         Pending =
             { empty.Pending with
-                Items = [ wear SchoolEmblem; wear Emblem; wear LightningBoltSymbol ] } }
+                Items = [ wear SchoolEmblem; wear LightningBoltSymbol ] } }

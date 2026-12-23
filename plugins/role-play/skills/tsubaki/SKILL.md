@@ -154,13 +154,13 @@ knowledge: costume-tsubaki, costume-tsubaki-guide, appellation
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 前髪: `hair_between_eyes`
-  - 耳: `animal_ears, raccoon_ears`
+  - 耳: `raccoon_ears`
 - 首
   - 襟: `sailor_collar`
 - 胸
   - 胸の大きさ: `large_breasts`
 - 腕
-  - 手袋: `red_gloves, elbow_gloves`
+  - 手袋: `red_elbow_gloves`
 - 腰
   - 下衣: `skirt`
 
@@ -338,7 +338,7 @@ Vz 61の使用弾薬は小型拳銃用の.32ACP弾（7.65×17mm）である。
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `animal_ears, raccoon_ears`
+  - 耳: `raccoon_ears`
   - 耳の特徴: `extra_ears`
   - かぶり物: `black_hat`
 - 首

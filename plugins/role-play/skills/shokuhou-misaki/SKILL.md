@@ -144,11 +144,11 @@ knowledge: costume-shokuhou-misaki, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `school_uniform, tokiwadai_school_uniform, summer_uniform`
+  - 衣装の系統: `tokiwadai_school_uniform, summer_uniform`
 - 頭
-  - ヘイロー: `pink_halo, star_halo`
+  - ヘイロー: `pink_star_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
 - 顔
   - 瞳の色: `yellow_eyes, brown_eyes`
 - 胸
@@ -156,16 +156,16 @@ knowledge: costume-shokuhou-misaki, appellation
   - 上衣: `brown_sweater_vest, white_collared_shirt`
 - 腕
   - 袖: `short_sleeves`
-  - 手袋: `white_gloves, under-elbow_gloves`
+  - 手袋: `white_under-elbow_gloves`
 - 腰
-  - 下衣: `grey_pleated_skirt, miniskirt`
+  - 下衣: `grey_pleated_miniskirt`
 - 脚
   - レッグウェア: `white_thighhighs`
 - 特殊
-  - 特殊な瞳: `symbol-shaped_pupils, star-shaped_pupils`
+  - 特殊な瞳: `star-shaped_pupils`
   - 模様: `star_sticker_on_face`
 - 置き場所の保留
-  - 小物: `school_emblem, emblem`
+  - 小物: `school_emblem`
 
 ## ボイス
 

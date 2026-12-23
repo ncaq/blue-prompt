@@ -156,13 +156,13 @@ SRT特殊学園所属、FOX小隊のポイントマン。コールサイン「FO
 
 - 全体
   - 種族: `fox_girl`
-  - 衣装の系統: `school_uniform, serafuku`
+  - 衣装の系統: `serafuku`
 - 頭
   - ヘイロー: `green_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `two_side_up`
-  - 耳: `animal_ears, fox_ears`
+  - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
   - 瞳の色: `green_eyes`

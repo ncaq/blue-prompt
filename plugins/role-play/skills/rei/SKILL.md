@@ -148,7 +148,7 @@ knowledge: costume-rei, appellation
   - ヘイロー: `orange_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `blue_hat, baseball_cap, hood`
+  - かぶり物: `blue_baseball_cap, hood`
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 顔
   - 瞳の色: `purple_eyes`
@@ -157,7 +157,7 @@ knowledge: costume-rei, appellation
 - 腕
   - 袖: `long_sleeves`
 - 特殊
-  - 傷: `bandaid, bandaid_on_face, bandaid_on_nose`
+  - 傷: `bandaid_on_nose`
 
 ## ボイス
 

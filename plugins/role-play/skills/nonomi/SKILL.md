@@ -384,7 +384,7 @@ M134
   - ヘイロー: `halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `white_hat, sun_hat`
+  - かぶり物: `white_sun_hat`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸

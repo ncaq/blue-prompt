@@ -19,7 +19,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Bangs = [ HairBetweenEyes ]
                 HeadGear = [ wear FakeAnimalEars ]
-                FakeEars = [ AnimalEars; RabbitEars ] }
+                FakeEars = [ RabbitEars ] }
         Face =
             { empty.Face with
                 EyeColor = [ Brown ]
@@ -34,7 +34,7 @@ let appearance: Appearance =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
                 Tops = [ wear Leotard |> withColor White |> withDetails [ Strapless ] ]
-                ChestExposure = [ Cleavage; LowNeckline; FullCleavage ] }
+                ChestExposure = [ FullCleavage; LowNeckline ] }
         Arms =
             { empty.Arms with
                 Gloves = [ wear Gloves |> withColor White ] }

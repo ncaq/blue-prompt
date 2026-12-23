@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ White ]
                 HairLength = Some LongHair
-                HairOrnaments = [ wear HairOrnament; wear CrescentHairOrnament ] }
+                HairOrnaments = [ wear CrescentHairOrnament ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Shoulders =
             { empty.Shoulders with
@@ -33,7 +33,7 @@ let appearance: Appearance =
                 Sleeves = [ wear DetachedSleeves ] }
         Special =
             { empty.Special with
-                InhumanParts = [ HeadWings; SingleHeadWing ] }
+                InhumanParts = [ SingleHeadWing ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Crescent ] } }

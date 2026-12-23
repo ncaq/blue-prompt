@@ -347,7 +347,7 @@ knowledge: costume-fubuki, costume-fubuki-swimsuit, appellation
   - 髪色: `blue_hair`
   - 髪の配色: `multicolored_hair`
   - 髪の長さ: `short_hair`
-  - 髪型: `hair_bun, double_bun`
+  - 髪型: `double_bun`
   - アホ毛: `antenna_hair`
   - かぶり物: `visor_cap`
 - 顔
@@ -356,7 +356,7 @@ knowledge: costume-fubuki, costume-fubuki-swimsuit, appellation
   - 首元: `whistle_around_neck`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 上衣: `white_one-piece_swimsuit, school_swimsuit, white_open_jacket`
+  - 上衣: `white_school_swimsuit, white_open_jacket`
 - 持ち物: `swim_ring`
 - 置き場所の保留
   - 服の状態: `open_clothes`

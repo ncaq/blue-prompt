@@ -156,13 +156,13 @@ SRT特殊学園所属、RABBIT小隊のスナイパー。狙撃手としての�
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `school_uniform, serafuku`
+  - 衣装の系統: `serafuku`
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
@@ -359,9 +359,9 @@ RABBIT小隊の狙撃手を務める少女。「RABBIT4」のコールサイン�
   - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `braid, twin_braids`
+  - 髪型: `twin_braids`
   - アホ毛: `ahoge`
-  - かぶり物: `hat, straw_hat`
+  - かぶり物: `straw_hat`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸

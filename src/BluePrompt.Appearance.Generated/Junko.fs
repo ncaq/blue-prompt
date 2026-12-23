@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ Red ]
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Shirt ] }

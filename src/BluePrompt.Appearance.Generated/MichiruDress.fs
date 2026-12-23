@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Grey ]
                 HairLength = Some LongHair
-                Ears = [ AnimalEars; RaccoonEars ]
+                Ears = [ RaccoonEars ]
                 Headwear = [ wear Hat ]
                 HairOrnaments = [ wear HairBell ] }
         Face =
@@ -31,7 +31,7 @@ let appearance: Appearance =
                 Tops = [ wear Dress |> withColor White ] }
         Arms =
             { empty.Arms with
-                Gloves = [ wear Gloves |> withColor White; wear ElbowGloves ] }
+                Gloves = [ wear ElbowGloves |> withColor White ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted RaccoonTail ] } }
+                Tail = [ untinted RaccoonTail ] } }

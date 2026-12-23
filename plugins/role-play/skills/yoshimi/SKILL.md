@@ -302,7 +302,7 @@ Tシャツの胸には、黒い猫の顔の絵と「SUGAR RUSH」のロゴが入
   - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair, pink_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails, low_twintails`
+  - 髪型: `low_twintails`
   - アホ毛: `ahoge`
   - 耳: `animal_ears`
   - 髪飾り: `hair_ribbon`

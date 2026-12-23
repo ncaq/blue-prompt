@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Black Halo ]
                 HairColor = [ Orange ]
                 HairLength = Some LongHair
-                Hairstyle = [ Braid; SingleBraid ]
+                Hairstyle = [ SingleBraid ]
                 Ahoge = Some PlainAhoge }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
@@ -28,7 +28,7 @@ let appearance: Appearance =
                 Bottoms = [ wear Skirt ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] }
+                Moles = [ MoleUnderEye ] }
         Pending =
             { empty.Pending with
                 States = [ ClothesAroundWaist ] } }

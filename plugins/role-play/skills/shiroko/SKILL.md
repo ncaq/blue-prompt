@@ -157,9 +157,9 @@ knowledge: costume-shiroko, costume-shiroko-riding, costume-shiroko-swimsuit, ap
   - ヘイロー: `blue_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, wolf_ears`
+  - 耳: `wolf_ears`
   - 耳の特徴: `animal_ear_fluff`
-  - 髪飾り: `hair_ornament, cross_hair_ornament`
+  - 髪飾り: `cross_hair_ornament`
 - 顔
   - 瞳の色: `blue_eyes`
 - 首
@@ -396,9 +396,9 @@ Beretta M9A1
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `medium_hair`
-  - 耳: `animal_ears, wolf_ears`
+  - 耳: `wolf_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`
-  - 髪飾り: `hair_ornament, cross_hair_ornament`
+  - 髪飾り: `cross_hair_ornament`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
@@ -564,14 +564,14 @@ Beretta M9A1
   - 髪色: `grey_hair`
   - 髪の長さ: `medium_hair`
   - 髪型: `ponytail`
-  - 耳: `animal_ears, wolf_ears`
+  - 耳: `wolf_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`
-  - 髪飾り: `hair_ornament, cross_hair_ornament`
+  - 髪飾り: `cross_hair_ornament`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
   - 胸の大きさ: `medium_breasts`
-  - 上衣: `black_one-piece_swimsuit, competition_swimsuit`
+  - 上衣: `black_competition_swimsuit`
 - 腹
   - 腹の露出: `covered_navel`
 - 特殊

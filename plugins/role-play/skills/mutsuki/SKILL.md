@@ -492,7 +492,7 @@ MG5はドイツ連邦軍における制式名称で、メーカー呼称はHK121
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`
-  - 髪飾り: `pink_hair_flower, hair_ornament`
+  - 髪飾り: `pink_hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
@@ -500,7 +500,7 @@ MG5はドイツ連邦軍における制式名称で、メーカー呼称はHK121
 - 腕
   - 袖: `wide_sleeves, long_sleeves`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 
 ## ボイス
 

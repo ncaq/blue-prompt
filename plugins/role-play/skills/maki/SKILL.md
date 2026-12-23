@@ -161,7 +161,7 @@ knowledge: costume-maki, costume-maki-camp, appellation
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `hair_bun, double_bun`
+  - 髪型: `double_bun`
   - アホ毛: `ahoge`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -360,9 +360,9 @@ LWMMG
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `braid, twin_braids`
+  - 髪型: `twin_braids`
   - 前髪: `hair_between_eyes`
-  - かぶり物: `hat, beanie`
+  - かぶり物: `beanie`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸

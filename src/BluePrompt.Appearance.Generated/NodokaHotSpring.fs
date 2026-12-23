@@ -21,13 +21,13 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Kimono |> withColor Grey |> withDetails [ Striped; VerticalStriped ] ] }
+                Tops = [ wear Kimono |> withColor Grey |> withDetails [ VerticalStriped ] ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] }
+                WaistAccessories = [ wear Obi ] }
         Pending =
             { empty.Pending with
-                Details = [ Striped; VerticalStriped ] } }
+                Details = [ VerticalStriped ] } }

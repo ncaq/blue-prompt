@@ -17,9 +17,9 @@ let appearance: Appearance =
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                Ears = [ AnimalEars; DogEars ]
+                Ears = [ DogEars ]
                 EyewearOnHead = [ wear Goggles |> withWearing [ OnHead ] ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DogTail ] } }
+                Tail = [ untinted DogTail ] } }

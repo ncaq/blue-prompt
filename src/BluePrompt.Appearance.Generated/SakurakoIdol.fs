@@ -15,8 +15,7 @@ let appearance: Appearance =
                 HairColor = [ Grey ]
                 HairLength = Some LongHair
                 Bangs = [ CrossedBangs ]
-                Headwear =
-                    [ wear Hat |> withColor Black; wear TopHat; wear MiniHat; wear MiniTopHat ]
+                Headwear = [ wear MiniTopHat |> withColor Black ]
                 HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with

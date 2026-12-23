@@ -325,13 +325,13 @@ TsKIB SOOが2000年頃モシン・ナガン小銃をベースに狩猟・スポ�
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪型: `hair_bun, double_bun`
+  - 髪型: `double_bun`
   - 髪飾り: `bun_cover`
 - 顔
   - 瞳の色: `pink_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_dress, qipao`
+  - 上衣: `white_qipao`
 
 ## ボイス
 

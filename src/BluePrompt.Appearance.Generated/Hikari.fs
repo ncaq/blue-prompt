@@ -29,7 +29,7 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves |> withColor White ] }
         Waist =
             { empty.Waist with
-                Tail = [ tinted Black Tail; untinted DemonTail ]
+                Tail = [ tinted Black DemonTail ]
                 Bottoms = [ wear Skirt ] }
         Legs =
             { empty.Legs with

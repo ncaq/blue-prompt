@@ -20,7 +20,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
                 Ears = [ PointyEars ]
-                Horns = [ tinted Black Horns; untinted DemonHorns ] }
+                Horns = [ tinted Black DemonHorns ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
@@ -33,5 +33,5 @@ let appearance: Appearance =
                 Sleeves = [ wear WideSleeves; wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                Bottoms = [ wear Hakama; wear Skirt; wear HakamaSkirt ] }
+                Bottoms = [ wear HakamaSkirt ] }
         Belongings = [ untinted Food ] }

@@ -27,9 +27,9 @@ let appearance: Appearance =
             { empty.Chest with
                 BreastSize = Some HugeBreasts
                 Tops = [ wear Bikini |> withColor Black ]
-                ChestExposure = [ Cleavage; FullCleavage ] }
+                ChestExposure = [ FullCleavage ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ]
+                Wings = [ tinted Black FeatheredWings ]
                 WingTraits = [ LowWings ] }
         Belly = { BellyExposure = [ Navel ] } }
