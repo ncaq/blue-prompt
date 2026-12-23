@@ -164,6 +164,10 @@ let unrelated<'T when 'T: comparison> : HypernymGraph<'T> =
 let uppers (graph: HypernymGraph<'T>) (value: 'T) : Set<'T> =
     Map.tryFind value graph.Upper |> Option.defaultValue Set.empty
 
+/// 上位の値を持つ値を全て返す。
+let lowers (graph: HypernymGraph<'T>) : Set<'T> =
+    graph.Upper |> Map.toSeq |> Seq.map fst |> Set.ofSeq
+
 /// 語彙1つの上位グラフの組。
 /// 辺の由来と、上位の値と下位の値が一緒に観測された時の決め方が違うので、
 /// 1つに混ぜずに3つを別々に持つ。

@@ -9,6 +9,9 @@
 /// 1つの枠に上位の値と下位の値が一緒に観測された時は、語彙の上位グラフで下位の値へ寄せる。
 /// `hair_bun, double_bun`は`double_bun`だけで足りる。
 /// 寄せるかどうかに頻度が要る辺があるので、枠ごとに値と頻度を集めてから、まとめて決める。
+///
+/// 読むのは頻度が閾値以上のタグだが、曖昧グラフの下位の値だけは、上位の値に対する頻度の割合で決める。
+/// `long_hair`が読めている対象の`very_long_hair`は、閾値に届かなくても、割合が足りれば採る。
 module BluePrompt.Appearance.Reader
 
 open BluePrompt.Appearance.Type
@@ -29,7 +32,9 @@ type Reading =
         /// 読めたタグを入れた見た目。
         Appearance: Appearance
         /// 枠へ入れたタグと、入れた枠の名前。頻度の高い順。
-        /// 上位グラフで下位の値へ寄せたタグと、頻度で負けて採らなかったタグも、枠の語彙で読めたものとして含む。
+        /// 閾値以上で枠の語彙で読めたタグは、上位グラフで下位の値へ寄せたものも、
+        /// 上位の値に対する割合が足りずに採らなかったものも含む。
+        /// 閾値に届かなかったタグは、曖昧グラフの下位の値として採ったものだけを含む。
         Placed: (Observation * string) list
         /// 複数の枠の語彙で読めて、どの枠か決められなかったタグと、読めた枠の名前。
         Ambiguous: (Observation * string list) list
@@ -132,48 +137,76 @@ let private asKind<'K when 'K: equality> : Shape<'K, 'K> =
       Merge = List.distinct }
 
 /// 曖昧グラフで、下位の値を採るのに要る割合。
-/// 下位の値の頻度が、上位の値の頻度のこの割合に届かなければ、上位の値の方を採る。
+/// 下位の値の頻度が、すぐ上の段の値の頻度のこの割合以上なら、下位の値を採る。
 ///
 /// 曖昧グラフの辺はdanbooruの含意でもあるので、上位のタグの頻度は下位のタグの投稿を含んでいる。
-/// 上位のタグが付いた投稿の半分以上に下位のタグも付いていれば、
-/// 「下位の値ほどではない」と言う投稿より、「下位の値だ」と言う投稿の方が多い。
+/// 頻度の比は、上位のタグが付いた投稿のうち、下位のタグも付いた投稿の割合になる。
+/// 下位のタグは付け忘れられやすく、腰より長い髪でも`very_long_hair`まで付くのは投稿の一部なので、
+/// 半分のような意味付けからではなく、実際の分布から線を決めている。
 ///
-/// 閾値とは別に線を置くのは、閾値を下げて読む時にも、下位の値を誤って採らないようにするため。
-/// 取りこぼしても上位の値は誤りにならないので、取りこぼす側へ寄せている。
-///
-/// 2026-12-24時点のスナップショットでは、`long_hair`と`very_long_hair`が両方とも0.4以上の対象が48件ある。
-/// 手で書いた見た目の文章から髪の届く位置が分かる45件と突き合わせると、
-/// 半分以上の30件は全て腰より長い髪だった。
-/// 半分に届かない15件も14件は腰より長い髪で、この線はその14件を`long_hair`のままにしている。
+/// 2026-12-24時点のスナップショットを、手で書いた見た目の文章の髪の届く位置と突き合わせた。
+/// `long_hair`が0.4以上で届く位置の分かる205件のうち、
+/// `very_long_hair`の比が0.3以上の対象は111件で、107件は腰より下まで届く髪だった。
+/// 残りは腰のあたりまでの髪が3件と、`medium_hair`の方が頻度の高い1件。
+/// 腰より下まで届く髪の133件の8割を拾えて、0.3より下げると胸までの髪や腰までの髪が混ざり始める。
 [<Literal>]
-let private majority = 0.5
+let private ambiguousShare = 0.3
 
-/// 曖昧グラフで繋がった値の、どちらを採るのかを頻度で決める。
-/// 一緒に観測された上位の値のどれかに対して、頻度が要る割合に届かない下位の値を消す。
-/// 残った下位の値は、他のグラフの下位の値と同じく、後で上位の値を寄せる先になる。
+/// 曖昧グラフで繋がった値の、どの段を採るのかを頻度で決める。
+/// strongは閾値以上の観測、faintは閾値に届かなかった観測で、どちらも読んだ値を添える。
+/// 採るstrongと、採るfaintを分けて返す。
 ///
+/// 上位の段を持たない値は、他の値と同じく閾値で決まる。
+/// 下位の値は閾値を見ずに、すぐ上の段の値が採られていて、頻度がその値の要る割合以上なら採る。
+/// 閾値は一緒に描かれる他の生徒の特徴を拾わないための線で、
+/// 上位の値が閾値を超えて読めているなら、それがどの段なのかは段どうしの比で決まるため。
+/// `long_hair`が0.84で`very_long_hair`が0.28のマコトは、足元まで届く髪をしている。
+///
+/// 段を2つ跨ぐ時も、1段ずつ比べる。
+/// `absurdly_long_hair`は`long_hair`ではなく`very_long_hair`と比べる。
+/// 付け忘れは段ごとに起きるので、離れた段と比べると、付け忘れを重ねて数えることになる。
+///
+/// 残った下位の値は、他のグラフの下位の値と同じく、後で上位の値を寄せる先になる。
 /// 頻度は種類ごとに見る。同じ種類を表すタグが複数あれば、最も高い頻度を採る。
 let private settle
     (ambiguous: HypernymGraph<'K>)
     (kindOf: 'V -> 'K)
-    (entries: ('V * float) list)
-    : 'V list =
+    (strong: (Observation * 'V) list)
+    (faint: (Observation * 'V) list)
+    : (Observation * 'V) list * (Observation * 'V) list =
     let frequencies =
-        entries
-        |> List.groupBy (fun (value, _) -> kindOf value)
-        |> List.map (fun (kind, group) -> kind, group |> List.map snd |> List.max)
+        strong @ faint
+        |> List.groupBy (fun (_, value) -> kindOf value)
+        |> List.map (fun (kind, group) ->
+            kind, group |> List.map (fun (observation, _) -> observation.Frequency) |> List.max)
         |> Map.ofList
 
-    /// 一緒に観測された上位の値に、頻度で負けた種類かどうか。
-    let outvoted (kind: 'K) : bool =
-        uppers ambiguous kind
-        |> Set.exists (fun upper ->
-            match Map.tryFind upper frequencies with
-            | Some upperFrequency -> frequencies[kind] < upperFrequency * majority
-            | None -> false)
+    let overThreshold =
+        strong |> List.map (fun (_, value) -> kindOf value) |> Set.ofList
 
-    entries
-    |> List.choose (fun (value, _) -> if outvoted (kindOf value) then None else Some value)
+    /// 観測された上位の値のうち、間に別の観測された値を挟まない、すぐ上の段の値。
+    let nearest (kind: 'K) : Set<'K> =
+        let observed = uppers ambiguous kind |> Set.filter frequencies.ContainsKey
+
+        observed
+        |> Set.filter (fun upper ->
+            not (observed |> Set.exists (fun other -> (uppers ambiguous other).Contains upper)))
+
+    /// 種類を採るかどうか。上位グラフは循環しないので、上の段へ辿れば必ず終わる。
+    let rec holds (kind: 'K) : bool =
+        let above = nearest kind
+
+        if above.IsEmpty then
+            overThreshold.Contains kind
+        else
+            above
+            |> Set.forall (fun upper ->
+                holds upper && frequencies[kind] >= frequencies[upper] * ambiguousShare)
+
+    let held (entries: (Observation * 'V) list) : (Observation * 'V) list =
+        entries |> List.filter (fun (_, value) -> holds (kindOf value))
+
+    held strong, held faint
 
 /// 一緒に観測された下位の値がある値を、下位の値として読み替える。
 /// `hair_bun, double_bun`の`hair_bun`は`double_bun`を言い直しているだけなので、`double_bun`にする。
@@ -242,6 +275,15 @@ let private asGarment<'K when 'K: equality> : Shape<Garment<'K>, 'K> =
       TintOf = _.Color
       Merge = mergeWorn }
 
+/// 枠が観測を読んだ結果。
+type private Placement =
+    {
+        /// 読んだ値を見た目へ入れる。
+        Fill: Appearance -> Appearance
+        /// 閾値に届かなかった観測のうち、曖昧グラフの下位の値として採ったもの。
+        Adopted: Observation list
+    }
+
 /// 枠1つの読み方。
 type private Slot =
     {
@@ -249,8 +291,12 @@ type private Slot =
         Label: string
         /// タグをこの枠の語彙で読めるかどうか。
         Reads: string -> bool
-        /// この枠の語彙で読めた観測を、頻度の高い順に受け取って、見た目へ値を入れる。
-        Place: Observation list -> Appearance -> Appearance
+        /// タグがこの枠の曖昧グラフの下位の値かどうか。
+        /// 閾値に届かなかった観測のうち、この枠へ渡すものを選ぶのに使う。
+        Weighs: string -> bool
+        /// この枠の語彙で読めた閾値以上の観測と、閾値に届かなかった曖昧グラフの下位の値の観測を、
+        /// どちらも頻度の高い順に受け取って読む。
+        Place: Observation list -> Observation list -> Placement
     }
 
 /// 枠の読み方を作る。
@@ -265,18 +311,30 @@ let private slotWith
     (set: 'V list -> Appearance -> Appearance)
     : Slot =
     let graph = combined hypernymy
+    let ambiguousLowers = lowers hypernymy.Ambiguous
+
+    let parse (observations: Observation list) : (Observation * 'V) list =
+        observations
+        |> List.choose (fun observation ->
+            vocabulary.TryParse observation.Tag
+            |> Option.map (fun value -> observation, value))
 
     { Label = label
       Reads = fun tag -> (vocabulary.TryParse tag).IsSome
+      // 曖昧グラフを持たない枠が大半なので、語彙で読む前に確かめる。
+      // 閾値に届かなかった観測は多く、全ての枠の語彙で読むと時間がかかる。
+      Weighs =
+        fun tag ->
+            not ambiguousLowers.IsEmpty
+            && vocabulary.TryParse tag
+               |> Option.exists (fun value -> ambiguousLowers.Contains(shape.KindOf value))
       Place =
-        fun observations ->
-            observations
-            |> List.choose (fun observation ->
-                vocabulary.TryParse observation.Tag
-                |> Option.map (fun value -> value, observation.Frequency))
-            |> settle hypernymy.Ambiguous shape.KindOf
-            |> narrow graph shape
-            |> set }
+        fun strong faint ->
+            let held, adopted =
+                settle hypernymy.Ambiguous shape.KindOf (parse strong) (parse faint)
+
+            { Fill = held @ adopted |> List.map snd |> narrow graph shape |> set
+              Adopted = adopted |> List.map fst } }
 
 /// 値を並べて持つ枠。同じ種類の値を畳んでから入れる。
 /// `halo`と`blue_halo`、`shirt`と`white_shirt`のように、
@@ -624,39 +682,63 @@ let private route (tag: string) : Route =
 /// 頻度が閾値以上のタグを読んで見た目にする。
 /// タグごとに行き先を決めてから、枠ごとに、その枠へ入るタグをまとめて読む。
 /// 上位グラフで寄せるのに、同じ枠の他の値と頻度が要るため。
+///
+/// 閾値に届かなかったタグは、曖昧グラフの下位の値として読める枠にだけ渡す。
+/// 採るかどうかは、その枠が上位の値との頻度の比で決める。
 let read (threshold: float) (observations: Observation list) : Reading =
-    let routed =
+    let strong, faint =
         observations
-        |> List.filter (fun observation -> observation.Frequency >= threshold)
         |> List.sortByDescending _.Frequency
-        |> List.map (fun observation -> observation, route observation.Tag)
+        |> List.partition (fun observation -> observation.Frequency >= threshold)
+
+    let routed =
+        strong |> List.map (fun observation -> observation, route observation.Tag)
+
+    /// 行き先が、その位置の枠かどうか。
+    let goesTo (index: int) (destination: Route) : bool =
+        match destination with
+        | Slotted(index = target) -> target = index
+        | Undecided _
+        | Excluded _
+        | Unknown -> false
+
+    let placements =
+        indexedSlots @ indexedPendingSlots
+        |> List.map (fun (index, slot) ->
+            let own =
+                routed
+                |> List.choose (fun (observation, destination) ->
+                    if goesTo index destination then Some observation else None)
+
+            // 行き先も確かめて、複数の枠の語彙で読めるタグを、閾値に届かない時だけ入れてしまわないようにする。
+            let weighed =
+                faint
+                |> List.filter (fun observation ->
+                    slot.Weighs observation.Tag && goesTo index (route observation.Tag))
+
+            slot.Label, slot.Place own weighed)
 
     let appearance =
-        indexedSlots @ indexedPendingSlots
-        |> List.fold
-            (fun appearance (index, slot) ->
-                let own =
-                    routed
-                    |> List.choose (fun (observation, destination) ->
-                        match destination with
-                        | Slotted(index = target) when target = index -> Some observation
-                        | Slotted _
-                        | Undecided _
-                        | Excluded _
-                        | Unknown -> None)
+        placements
+        |> List.fold (fun appearance (_, placement) -> placement.Fill appearance) empty
 
-                slot.Place own appearance)
-            empty
+    let adopted =
+        placements
+        |> List.collect (fun (label, placement) ->
+            placement.Adopted |> List.map (fun observation -> observation, label))
+        |> List.sortByDescending (fun (observation, _) -> observation.Frequency)
 
     { Appearance = appearance |> moveFakeEars |> moveEyewearOnHead
+      // 採った閾値未満の観測は、どれも閾値以上の観測より頻度が低いので、後ろへ繋げば頻度の高い順になる。
       Placed =
-        routed
-        |> List.choose (fun (observation, destination) ->
-            match destination with
-            | Slotted(label = label) -> Some(observation, label)
-            | Undecided _
-            | Excluded _
-            | Unknown -> None)
+        (routed
+         |> List.choose (fun (observation, destination) ->
+             match destination with
+             | Slotted(label = label) -> Some(observation, label)
+             | Undecided _
+             | Excluded _
+             | Unknown -> None))
+        @ adopted
       Ambiguous =
         routed
         |> List.choose (fun (observation, destination) ->

@@ -227,7 +227,8 @@ role-playスキルの本文の衣装ごとの節へ載せます。
 `hair_bun`と`double_bun`なら`double_bun`だけが残り、
 `black_horns`と`demon_horns`なら`black_demon_horns`になります。
 `long_hair`と`very_long_hair`のように同じ尺度の別々の段を表す組は、
-頻度でどちらか1つに決めます。
+上位の値に対する頻度の割合で、どの段なのかを決めます。
+この組の下位の値だけは、閾値に届かなくても、割合が足りれば読みます。
 上位グラフは`src/BluePrompt.Appearance/Type.fs`の語彙ごとに、
 danbooruの含意に由来する辺と、それを補う辺と、頻度で決める辺を分けて置いています。
 

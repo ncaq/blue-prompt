@@ -129,38 +129,26 @@ let ``値が1つに決まる枠でも上位の値を下位の値へ寄せる`` (
     )
 
 [<Fact>]
-let ``曖昧グラフで繋がった値は頻度でどちらを採るかを分ける`` () =
-    // `long_hair`が付いた投稿の半分以上に`very_long_hair`も付いていれば、長い方を採る。
+let ``曖昧グラフで繋がった値は上位の値に対する頻度の割合で段を決める`` () =
+    // `long_hair`が付いた投稿の3割以上に`very_long_hair`も付いていれば、長い方を採る。
     Assert.Equal(
         String.concat "\n" [ "- 頭"; "  - 髪の長さ: `very_long_hair`" ],
         rendered 0.4 [ "very_long_hair", 0.49; "long_hair", 0.89 ]
     )
 
-    Assert.Equal(
-        String.concat "\n" [ "- 頭"; "  - 髪の長さ: `very_long_hair`" ],
-        rendered 0.4 [ "very_long_hair", 0.45; "long_hair", 0.9 ]
-    )
-
-    // 半分に届かなければ、閾値以上でも短い方を採る。
+    // 3割に届かなければ、閾値以上でも短い方を採る。
     Assert.Equal(
         String.concat "\n" [ "- 頭"; "  - 髪の長さ: `long_hair`" ],
-        rendered 0.4 [ "very_long_hair", 0.44; "long_hair", 0.9 ]
+        rendered 0.2 [ "very_long_hair", 0.25; "long_hair", 0.9 ]
     )
 
-    // 辺を辿った先の上位の値とも比べる。
-    // `absurdly_long_hair`は`very_long_hair`の半分以上だが、`long_hair`の半分には届かない。
-    Assert.Equal(
-        String.concat "\n" [ "- 頭"; "  - 髪の長さ: `very_long_hair`" ],
-        rendered 0.4 [ "long_hair", 0.98; "very_long_hair", 0.6; "absurdly_long_hair", 0.45 ]
-    )
-
-    // 値を並べて持つ枠でも同じように分けて、負けた下位の値は残さない。
+    // 値を並べて持つ枠でも同じように決めて、採らなかった下位の値は残さない。
     Assert.Equal(
         String.concat "\n" [ "- 腕"; "  - 袖: `sleeves_past_wrists`" ],
-        rendered 0.4 [ "sleeves_past_wrists", 0.9; "sleeves_past_fingers", 0.42 ]
+        rendered 0.2 [ "sleeves_past_wrists", 0.9; "sleeves_past_fingers", 0.25 ]
     )
 
-    // 勝った下位の値は、一般グラフで繋がったさらに上位の値も寄せる。
+    // 採った下位の値は、一般グラフで繋がったさらに上位の値も寄せる。
     Assert.Equal(
         String.concat "\n" [ "- 腕"; "  - 袖: `sleeves_past_fingers`" ],
         rendered
@@ -168,6 +156,52 @@ let ``曖昧グラフで繋がった値は頻度でどちらを採るかを分�
             [ "long_sleeves", 0.48
               "sleeves_past_wrists", 0.44
               "sleeves_past_fingers", 0.4 ]
+    )
+
+[<Fact>]
+let ``曖昧グラフの下位の値は閾値に届かなくても割合が足りれば採る`` () =
+    // マコトのように、足元まで届く髪でも`very_long_hair`まで付くのは投稿の一部になる。
+    let reading =
+        read 0.4 (observe [ "long_hair", 0.84; "halo", 0.8; "very_long_hair", 0.28 ])
+
+    Assert.Equal(Some VeryLongHair, reading.Appearance.Head.HairLength)
+
+    // 採った閾値未満のタグも、枠へ入れたタグとして結果へ残す。
+    Assert.Equal<(string * string) list>(
+        [ "long_hair", "髪の長さ"; "halo", "ヘイロー"; "very_long_hair", "髪の長さ" ],
+        reading.Placed |> List.map (fun (observation, label) -> observation.Tag, label)
+    )
+
+    // ヒマリのように、割合が足りなければ採らない。採らなかった閾値未満のタグは結果へ残さない。
+    let waist = read 0.4 (observe [ "long_hair", 0.86; "very_long_hair", 0.23 ])
+    Assert.Equal(Some LongHair, waist.Appearance.Head.HairLength)
+
+    Assert.Equal<string list>(
+        [ "long_hair" ],
+        waist.Placed |> List.map (fun (observation, _) -> observation.Tag)
+    )
+
+    // 上位の値が閾値に届いていなければ、割合が足りていても採らない。
+    Assert.Equal("", rendered 0.4 [ "long_hair", 0.3; "very_long_hair", 0.25 ])
+
+    // 割合で採るのは曖昧グラフの下位の値だけで、他のグラフの下位の値は閾値で決まる。
+    Assert.Equal(
+        String.concat "\n" [ "- 頭"; "  - 髪型: `hair_bun`" ],
+        rendered 0.4 [ "hair_bun", 0.5; "double_bun", 0.39 ]
+    )
+
+[<Fact>]
+let ``曖昧グラフの段を2つ跨ぐ時は1段ずつ比べる`` () =
+    // `absurdly_long_hair`は`long_hair`の3割に届かないが、すぐ上の段の`very_long_hair`の3割には届く。
+    Assert.Equal(
+        String.concat "\n" [ "- 頭"; "  - 髪の長さ: `absurdly_long_hair`" ],
+        rendered 0.4 [ "long_hair", 0.9; "very_long_hair", 0.6; "absurdly_long_hair", 0.2 ]
+    )
+
+    // 間の段を採らなければ、その下の段も採らない。
+    Assert.Equal(
+        String.concat "\n" [ "- 頭"; "  - 髪の長さ: `long_hair`" ],
+        rendered 0.4 [ "long_hair", 0.9; "very_long_hair", 0.2; "absurdly_long_hair", 0.15 ]
     )
 
 [<Fact>]
