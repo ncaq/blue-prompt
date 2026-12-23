@@ -154,7 +154,7 @@ knowledge: costume-rumi, appellation
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `brown_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes, crossed_bangs`
   - 耳: `fox_ears`
 - 顔

@@ -155,7 +155,7 @@ knowledge: costume-tomoe, costume-tomoe-qipao, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
 - 顔
   - 瞳の色: `pink_eyes`

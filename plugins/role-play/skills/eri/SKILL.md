@@ -155,7 +155,7 @@ knowledge: costume-eri, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - 前髪: `hair_between_eyes`
   - かぶり物: `black_witch_hat`

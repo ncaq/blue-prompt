@@ -161,7 +161,7 @@ knowledge: costume-suzumi, costume-suzumi-magical, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
 - 顔
   - 瞳の色: `red_eyes`
@@ -380,7 +380,7 @@ M84スタングレネード
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪飾り: `crescent_hair_ornament`
 - 顔
   - 瞳の色: `red_eyes`

@@ -164,7 +164,7 @@ knowledge: costume-hanae, costume-hanae-christmas, appellation
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `purple_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - かぶり物: `nurse_cap`
   - 髪飾り: `pill_hair_ornament, bandaid_hair_ornament`
@@ -332,7 +332,7 @@ Key(鍵)の名の通り取付用の穴が創作等でよく見られる前方後
 - 頭
   - ヘイロー: `halo`
   - 髪色: `purple_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - かぶり物: `hat`
   - 髪飾り: `heart_hair_ornament, hairclip`

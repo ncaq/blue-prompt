@@ -152,7 +152,7 @@ knowledge: costume-tsurugi, costume-tsurugi-swimsuit, appellation
 - 頭
   - ヘイロー: `red_melting_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - アホ毛: `antenna_hair`
 - 顔
   - 瞳の色: `red_eyes`

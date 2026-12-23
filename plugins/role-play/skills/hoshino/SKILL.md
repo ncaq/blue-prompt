@@ -157,7 +157,7 @@ knowledge: costume-hoshino, costume-hoshino-battle, costume-hoshino-swimsuit, ap
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - アホ毛: `ahoge`
   - 前髪: `hair_between_eyes`
 - 顔
@@ -425,7 +425,7 @@ knowledge: costume-hoshino, costume-hoshino-battle, costume-hoshino-swimsuit, ap
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - アホ毛: `ahoge`
   - 前髪: `hair_between_eyes`
@@ -662,7 +662,7 @@ Vol.1第3章「夢が残した足跡」で登場したホシノの姿。
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `low_twintails`
   - アホ毛: `ahoge`
   - 髪飾り: `hair_bobbles`

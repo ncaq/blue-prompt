@@ -180,7 +180,7 @@ knowledge: costume-hina, costume-hina-dress, costume-hina-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - アホ毛: `ahoge`
   - 角: `demon_horns`
 - 顔

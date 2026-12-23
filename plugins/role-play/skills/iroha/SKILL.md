@@ -154,7 +154,7 @@ knowledge: costume-iroha, costume-iroha-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
   - かぶり物: `peaked_cap`
 - 顔
@@ -425,7 +425,7 @@ VI号戦車ティーガーにはこのティーガーIと発展型のティー�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪質: `fluffy_hair`
   - かぶり物: `straw_hat, sun_hat`
   - かぶり物の飾り: `hat_flower`

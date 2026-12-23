@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Yellow ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Headwear = [ wear Hat |> withColor Black ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =

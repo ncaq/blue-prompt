@@ -159,7 +159,7 @@ knowledge: costume-makoto, costume-makoto-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_over_one_eye`
   - 耳: `pointy_ears`
   - 角: `black_demon_horns`
@@ -414,7 +414,7 @@ FlaK 18/36/37はそれぞれ互換性があったので旧型砲架に新型砲�
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 前髪: `hair_over_one_eye`
   - 耳: `pointy_ears`

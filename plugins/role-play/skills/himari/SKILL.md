@@ -481,7 +481,7 @@ M40は1952年に発売した内臓ハンマー式ダブルアクションオン�
 - 頭
   - ヘイロー: `white_two-tone_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `pointy_ears`
 - 顔
   - 瞳の色: `purple_eyes`

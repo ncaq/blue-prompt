@@ -341,7 +341,7 @@ CS/LS06式9mmサブマシンガン
 - 頭
   - ヘイロー: `grey_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `side_braid`
   - 髪飾り: `butterfly_hair_ornament`
 - 顔

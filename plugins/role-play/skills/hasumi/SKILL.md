@@ -185,7 +185,7 @@ knowledge: costume-hasumi, costume-hasumi-swimsuit, costume-hasumi-track, appell
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
 - 顔
   - 瞳の色: `red_eyes`
@@ -383,7 +383,7 @@ M1917エンフィールド
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `hair_bun`
   - 前髪: `hair_between_eyes`
 - 顔
@@ -558,7 +558,7 @@ M1917エンフィールド
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 前髪: `hair_between_eyes`
 - 顔

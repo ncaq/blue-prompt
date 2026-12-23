@@ -333,7 +333,7 @@ EXスキルでは鍛え上げられた筋肉と軽いフットワークを活か
 - 頭
   - ヘイロー: `purple_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `low_twintails`
   - かぶり物: `baseball_cap`
   - 髪飾り: `hair_flower`

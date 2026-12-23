@@ -160,7 +160,7 @@ knowledge: costume-hinata, costume-hinata-swimsuit, appellation
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_over_one_eye`
 - 顔
   - 瞳の色: `red_eyes`
@@ -355,7 +355,7 @@ Mk.19 自動擲弾銃
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - 前髪: `hair_over_one_eye`
   - かぶり物: `sun_hat`

@@ -370,7 +370,7 @@ RABBIT小隊の小隊長を務める少女。「RABBIT1」のコールサイン�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
 - 顔
   - 瞳の色: `purple_eyes`

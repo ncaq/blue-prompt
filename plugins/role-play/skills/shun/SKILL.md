@@ -161,7 +161,7 @@ knowledge: costume-shun, costume-shun-small, costume-shun-swimsuit, appellation
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `tiger_ears`
 - 顔
   - 瞳の色: `green_eyes`

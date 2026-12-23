@@ -168,7 +168,7 @@ knowledge: costume-hanako, costume-hanako-swimsuit, appellation
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - アホ毛: `ahoge`
 - 顔
@@ -382,7 +382,7 @@ L123A2はH＆K社により開発されたグレネードランチャーで、元
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - アホ毛: `ahoge`
   - 髪飾り: `hair_bow`

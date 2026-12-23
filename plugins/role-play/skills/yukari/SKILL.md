@@ -160,7 +160,7 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 - 頭
   - ヘイロー: `purple_halo`
   - 髪色: `purple_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`

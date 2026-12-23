@@ -149,7 +149,7 @@ knowledge: costume-chise, costume-chise-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blue_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - 角: `skin-covered_horns`
   - 髪飾り: `hair_flower`

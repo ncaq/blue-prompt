@@ -156,7 +156,7 @@ knowledge: costume-junko, costume-junko-new-year, appellation
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 角: `demon_horns`
 - 胸
@@ -346,7 +346,7 @@ StG44/Sturmgewehr[^1] 44
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 耳: `pointy_ears`
   - 角: `black_demon_horns`

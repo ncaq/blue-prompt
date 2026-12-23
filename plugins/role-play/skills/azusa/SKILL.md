@@ -391,7 +391,7 @@ MWSとは、M4カービンのバリエーションの一つでハンドガード
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 顔
@@ -557,7 +557,7 @@ PU募集タイトルの『**夢幻**の機動は奇謀なりや？』は、ア�
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
   - 髪飾り: `purple_hair_flower`
 - 顔

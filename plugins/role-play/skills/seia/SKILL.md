@@ -210,7 +210,7 @@ knowledge: costume-seia, costume-seia-swimsuit, appellation
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `forehead`
   - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`

@@ -150,7 +150,7 @@ knowledge: costume-chiaki, costume-chiaki-swimsuit, appellation
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `pointy_ears`
   - 角: `black_demon_horns`
   - かぶり物: `hat`

@@ -159,7 +159,7 @@ knowledge: costume-noa, costume-noa-pajama, appellation
 - 頭
   - ヘイロー: `mechanical_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
@@ -365,7 +365,7 @@ M1911は長らくアメリカ軍で制式拳銃として使用されていた事
 - 頭
   - ヘイロー: `white_mechanical_halo`
   - 髪色: `white_hair, grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
 - 顔
   - 瞳の色: `purple_eyes`

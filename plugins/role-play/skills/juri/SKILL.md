@@ -155,7 +155,7 @@ knowledge: costume-juri, costume-juri-part-timer, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `pink_hair, black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `hair_on_horn`
   - 前髪: `hair_between_eyes`
   - 耳: `pointy_ears`

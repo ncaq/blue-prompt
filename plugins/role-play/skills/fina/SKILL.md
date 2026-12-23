@@ -345,7 +345,7 @@ knowledge: costume-fina, costume-fina-guide, appellation
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - かぶり物: `black_hat`
 - 顔
   - 瞳の色: `blue_eyes`

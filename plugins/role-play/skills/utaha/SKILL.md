@@ -157,7 +157,7 @@ PMCの戦闘用オートマタ数百台に匹敵するほどの、
 - 頭
   - ヘイロー: `halo`
   - 髪色: `purple_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 頭の装着物: `headgear`
 - 顔
   - 瞳の色: `purple_eyes`
@@ -333,7 +333,7 @@ PMCの戦闘用オートマタ数百台に匹敵するほどの、
 - 頭
   - ヘイロー: `halo`
   - 髪色: `purple_hair, black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 耳: `dog_ears`
 - 顔

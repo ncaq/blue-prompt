@@ -166,7 +166,7 @@ knowledge: costume-ui, costume-ui-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
   - 髪飾り: `hairband`
 - 胸

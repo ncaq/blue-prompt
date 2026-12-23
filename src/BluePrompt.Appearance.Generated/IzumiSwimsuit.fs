@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Horns = [ untinted Horns ]
                 Headwear = [ wear StrawHat ]
                 HairOrnaments = [ wear Hairclip; wear HairFlower ] }

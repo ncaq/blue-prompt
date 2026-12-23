@@ -150,7 +150,7 @@ knowledge: costume-nodoka, costume-nodoka-hot-spring, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - 耳: `animal_ears`
   - かぶり物: `hat`

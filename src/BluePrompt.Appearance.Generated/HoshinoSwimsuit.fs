@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ LowTwintails ]
                 Ahoge = Some PlainAhoge
                 HairOrnaments = [ wear HairBobbles ]

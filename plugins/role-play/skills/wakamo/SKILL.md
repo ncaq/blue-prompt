@@ -149,7 +149,7 @@ knowledge: costume-wakamo, costume-wakamo-swimsuit, appellation
   - ヘイロー: `red_halo`
   - 髪色: `black_hair, red_hair`
   - 髪の配色: `colored_inner_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
@@ -393,7 +393,7 @@ EXスキルの花びらは何故か障害物にも付与されるという挙動
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `fox_ears`
   - 耳の特徴: `animal_ear_fluff`
   - 髪飾り: `hair_flower`

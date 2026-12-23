@@ -151,7 +151,7 @@ knowledge: costume-akari, costume-akari-new-year, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - アホ毛: `ahoge`
   - 角: `demon_horns`

@@ -160,7 +160,7 @@ knowledge: costume-saya, costume-saya-casual, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `mouse_ears`
 - 顔
   - 瞳の色: `red_eyes`
@@ -330,7 +330,7 @@ knowledge: costume-saya, costume-saya-casual, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `mouse_ears`
   - 頭の装着物: `ear_tag`
 - 顔

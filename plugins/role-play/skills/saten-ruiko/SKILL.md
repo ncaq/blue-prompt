@@ -149,7 +149,7 @@ knowledge: costume-saten-ruiko, appellation
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪飾り: `white_hair_flower`
 - 顔
   - 瞳の色: `blue_eyes`

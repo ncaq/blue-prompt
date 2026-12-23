@@ -160,7 +160,7 @@ knowledge: costume-serika, costume-serika-new-year, costume-serika-swimsuit, app
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff`
@@ -349,7 +349,7 @@ AR70/223
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff`
@@ -506,7 +506,7 @@ EXスキルのカットインでは掃除を終えた傍から不良生徒に散
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`

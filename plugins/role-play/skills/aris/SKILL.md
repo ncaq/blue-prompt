@@ -177,7 +177,7 @@ knowledge: costume-aris, costume-aris-battle, costume-aris-maid, appellation
 - 頭
   - ヘイロー: `rectangular_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `very_long_hair`
+  - 髪の長さ: `absurdly_long_hair`
   - 髪型: `one_side_up`
   - 前髪: `hair_between_eyes`
   - 髪飾り: `hairband`
@@ -672,7 +672,7 @@ EXスキルムービーや装甲の翼の見た目から「あまりにもフリ
 - 頭
   - ヘイロー: `rectangular_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `very_long_hair`
+  - 髪の長さ: `absurdly_long_hair`
   - 髪型: `ponytail`
   - 前髪: `parted_bangs`
   - かぶり物: `maid_headdress`

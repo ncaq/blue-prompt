@@ -168,7 +168,7 @@ knowledge: costume-mika, costume-mika-swimsuit, appellation
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `single_side_bun`
   - 髪飾り: `hair_flower`
 - 顔
@@ -426,7 +426,7 @@ PU募集タイトルの「君は無邪気な夜の希望」は、1965〜66年に
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸

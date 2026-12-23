@@ -415,7 +415,7 @@ L85A1とL85A2の外観上の大きな相違点はチャージングハンドル�
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪飾り: `black_hairband`
 - 胸
   - 胸の大きさ: `small_breasts`

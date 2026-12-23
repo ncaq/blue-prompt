@@ -166,7 +166,7 @@ knowledge: costume-michiru, costume-michiru-dress, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 耳: `raccoon_ears`
   - 耳の特徴: `animal_ear_fluff`
@@ -377,7 +377,7 @@ M870マスターキー（KAC Masterkey）
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `raccoon_ears`
   - かぶり物: `hat`
   - 髪飾り: `hair_bell`

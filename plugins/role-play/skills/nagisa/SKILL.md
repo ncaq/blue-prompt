@@ -180,7 +180,7 @@ knowledge: costume-nagisa, costume-nagisa-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `brown_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `yellow_eyes`
