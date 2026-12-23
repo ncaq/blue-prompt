@@ -11,16 +11,16 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear SchoolUniform; wear SailorUniform ] }
+                OutfitStyle = [ wear SailorUniform ] }
         Head =
             { empty.Head with
-                Halo = [ tinted Pink Halo; untinted StarHalo ]
+                Halo = [ tinted Pink StarHalo ]
                 HairColor = [ Pink; Blue ]
-                HairColoring = [ MulticoloredHair; TwoToneHair ]
+                HairColoring = [ TwoToneHair ]
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
                 Ahoge = Some PlainAhoge
-                HairOrnaments = [ wear HairOrnament; wear StarHairOrnament ] }
+                HairOrnaments = [ wear StarHairOrnament ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

@@ -150,7 +150,7 @@ knowledge: costume-anna, appellation
   - ヘイロー: `purple_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `fur_hat, papakha`
+  - かぶり物: `fur_papakha`
 - 首
   - 首元: `black_necktie`
 - 胸

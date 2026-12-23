@@ -13,7 +13,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Green Halo ]
                 HairColor = [ Green ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
                 Ears = [ PointyEars ]
                 Headwear = [ wear Hat ] }
@@ -29,7 +29,7 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves |> withColor White ] }
         Waist =
             { empty.Waist with
-                Tail = [ tinted Black Tail; untinted DemonTail ]
+                Tail = [ tinted Black DemonTail ]
                 Bottoms = [ wear Skirt ] }
         Legs =
             { empty.Legs with

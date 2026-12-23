@@ -155,12 +155,12 @@ knowledge: costume-kokona, appellation
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `grey_hair, black_hair`
-  - 髪の配色: `multicolored_hair, streaked_hair`
-  - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, tiger_ears`
+  - 髪の配色: `streaked_hair`
+  - 髪の長さ: `very_long_hair`
+  - 耳: `tiger_ears`
 - 胸
   - 胸の大きさ: `small_breasts`
-  - 上衣: `dress, qipao`
+  - 上衣: `qipao`
 
 ## ボイス
 

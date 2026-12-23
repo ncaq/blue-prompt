@@ -16,9 +16,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Red ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 HairTexture = [ FluffyHair ]
-                Headwear = [ wear Hat; wear StrawHat; wear SunHat ]
+                Headwear = [ wear StrawHat; wear SunHat ]
                 HatOrnaments = [ wear HatFlower ]
                 HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Grey ] }
@@ -30,4 +30,4 @@ let appearance: Appearance =
                 LegAccessories = [ wear ThighStrap |> withDetails [ Frilled ] ] }
         Pending =
             { empty.Pending with
-                Details = [ Frilled; Cutout; SideCutout ] } }
+                Details = [ Frilled; SideCutout ] } }

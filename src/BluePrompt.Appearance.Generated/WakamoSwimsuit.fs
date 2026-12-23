@@ -17,10 +17,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
-                Ears = [ AnimalEars; FoxEars ]
+                HairLength = Some VeryLongHair
+                Ears = [ FoxEars ]
                 EarTraits = [ AnimalEarFluff ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -32,4 +32,4 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted FoxTail ] } }
+                Tail = [ untinted FoxTail ] } }

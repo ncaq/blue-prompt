@@ -17,7 +17,7 @@ let appearance: Appearance =
                 HairOrnaments = [ wear HairOrnament ] }
         Face =
             { empty.Face with
-                FaceWear = [ wear Glasses; wear SemiRimlessGlasses ] }
+                FaceWear = [ wear SemiRimlessGlasses ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Necktie ] }

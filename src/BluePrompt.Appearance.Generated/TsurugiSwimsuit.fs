@@ -14,10 +14,10 @@ let appearance: Appearance =
                 OutfitStyle = [ wear SwimsuitOutfit ] }
         Head =
             { empty.Head with
-                Halo = [ tinted Red Halo; untinted MeltingHalo ]
+                Halo = [ tinted Red MeltingHalo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairLength = Some VeryLongHair
+                HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

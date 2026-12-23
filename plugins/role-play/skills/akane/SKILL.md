@@ -156,7 +156,7 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
 - 頭
   - ヘイロー: `halo`
   - 髪色: `brown_hair, blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
 - 顔
   - 顔の装着物: `glasses`
@@ -325,10 +325,10 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
 - 頭
   - ヘイロー: `halo`
   - 髪色: `brown_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
   - 瞳の色: `brown_eyes`
   - 顔の装着物: `glasses`
@@ -340,7 +340,7 @@ knowledge: costume-akane, costume-akane-bunny-girl, costume-akane-uniform, appel
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `white_strapless_leotard`
-  - 胸の露出: `cleavage, low_neckline, full_cleavage`
+  - 胸の露出: `full_cleavage, low_neckline`
 - 腕
   - 手袋: `white_gloves`
 - 脚

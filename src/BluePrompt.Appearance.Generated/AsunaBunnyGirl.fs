@@ -16,10 +16,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Yellow ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Bangs = [ HairOverOneEye ]
                 HeadGear = [ wear FakeAnimalEars ]
-                FakeEars = [ AnimalEars; RabbitEars ] }
+                FakeEars = [ RabbitEars ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
             { Collar = [ wear DetachedCollar ]
@@ -31,16 +31,16 @@ let appearance: Appearance =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
                 Tops = [ wear Leotard |> withColor Blue |> withDetails [ Strapless ] ]
-                ChestExposure = [ Cleavage; FullCleavage; LowNeckline ] }
+                ChestExposure = [ FullCleavage; LowNeckline ] }
         Arms =
             { empty.Arms with
                 Gloves = [ wear Gloves |> withColor White ] }
         Legs =
             { empty.Legs with
-                Legwear = [ wear Pantyhose; wear ThighbandPantyhose ] }
+                Legwear = [ wear ThighbandPantyhose ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleOnBreast ] }
+                Moles = [ MoleOnBreast ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow |> withColor Blue ]

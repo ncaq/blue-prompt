@@ -162,7 +162,7 @@ knowledge: costume-kotori, costume-kotori-cheer-squad, appellation
   - 耳: `animal_ears`
 - 顔
   - 瞳の色: `red_eyes`
-  - 顔の装着物: `black_glasses, teardrop-framed_glasses, semi-rimless_eyewear, under-rim_eyewear`
+  - 顔の装着物: `black_teardrop-framed_glasses, black_under-rim_eyewear`
 - 首
   - 首元: `necktie`
 - 胸
@@ -339,11 +339,11 @@ M134に関する基本的な事柄はノノミの項目を参照。
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `millennium_cheerleader_outfit_(blue_archive), cheerleader`
+  - 衣装の系統: `millennium_cheerleader_outfit_(blue_archive)`
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
-  - 髪型: `twintails, braid, short_twintails`
+  - 髪型: `short_twintails, braid`
   - アホ毛: `ahoge`
 - 顔
   - 瞳の色: `red_eyes`

@@ -51,7 +51,8 @@ let report (top: int) (readings: (DanbooruSnapshot.Target * Reading) list) : str
 
     let summary =
         [ $"対象: %d{readings.Length}件"
-          $"閾値以上のタグ: 延べ%d{total}件"
+          // 枠へ入れたタグには、閾値に届かなかったが曖昧グラフの下位の値として採ったタグも入る。
+          $"閾値以上のタグと、上位の値との割合で採ったタグ: 延べ%d{total}件"
           $"- 枠へ入れた: %d{placed.Length}件"
           $"- 枠を決められなかった: %d{ambiguous.Length}件"
           $"- 見た目ではないので読まなかった: %d{ignored.Length}件"

@@ -13,7 +13,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Braid ]
                 Ahoge = Some PlainAhoge }
         Face = { empty.Face with EyeColor = [ Green ] }

@@ -13,7 +13,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ TwoSideUp ]
                 Bangs = [ HairOverOneEye ] }
         Face = { empty.Face with EyeColor = [ Brown ] }
@@ -21,8 +21,7 @@ let appearance: Appearance =
             { empty.Chest with
                 Tops =
                     [ wear Shirt |> withColor White
-                      wear Dress |> withDetails [ Sleeveless ]
-                      wear PinaforeDress ] }
+                      wear PinaforeDress |> withDetails [ Sleeveless ] ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves; wear NoSleeves ] } }

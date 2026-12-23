@@ -162,17 +162,17 @@ knowledge: costume-ichika, costume-ichika-swimsuit, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `school_uniform, black_serafuku`
+  - 衣装の系統: `black_serafuku`
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 髪飾り: `hair_ornament, hairclip`
+  - 髪飾り: `hairclip`
 - 首
   - 襟: `sailor_collar`
   - 首元: `black_choker, red_neckerchief`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
   - 翼の特徴: `low_wings`
 - 腕
   - 袖: `long_sleeves`
@@ -390,7 +390,7 @@ EM-1とEM-2の外観は非常に似通っており、弾倉を銃把よりも後
 - 胸
   - 上衣: `black_bikini, black_jacket`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
   - 翼の特徴: `low_wings`
 - 腹
   - 腹の露出: `navel, midriff`

@@ -17,7 +17,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
                 Bangs = [ HairOverOneEye ]
                 Ears = [ PointyEars ]
@@ -35,7 +35,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ tinted Black Tail; untinted DemonTail; untinted SharpTail ]
+                Tail = [ tinted Black DemonTail; tinted Black SharpTail ]
                 Bottoms = [ wear BikiniBottom |> withDetails [ MultiStrapped ] ] }
         Legs =
             { empty.Legs with

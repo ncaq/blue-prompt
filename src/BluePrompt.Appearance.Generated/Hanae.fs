@@ -13,11 +13,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Purple ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
-                Headwear = [ wear Hat; wear NurseCap ]
-                HairOrnaments =
-                    [ wear HairOrnament; wear PillHairOrnament; wear BandaidHairOrnament ] }
+                Headwear = [ wear NurseCap ]
+                HairOrnaments = [ wear PillHairOrnament; wear BandaidHairOrnament ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with
@@ -27,7 +26,7 @@ let appearance: Appearance =
                 Legwear = [ wear Thighhighs ] }
         Special =
             { empty.Special with
-                Fangs = [ SingleFang; SkinFang ]
+                Fangs = [ SkinFang ]
                 Injuries = [ Bandaid ] }
         Pending =
             { empty.Pending with

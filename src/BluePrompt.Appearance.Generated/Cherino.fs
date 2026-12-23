@@ -21,4 +21,4 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves ] }
         Special =
             { empty.Special with
-                SignatureProps = [ FakeFacialHair; FakeMustache ] } }
+                SignatureProps = [ FakeMustache ] } }

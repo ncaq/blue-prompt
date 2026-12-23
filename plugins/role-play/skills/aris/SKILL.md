@@ -175,9 +175,9 @@ knowledge: costume-aris, costume-aris-battle, costume-aris-maid, appellation
 ### danbooruのタグ
 
 - 頭
-  - ヘイロー: `halo, rectangular_halo`
+  - ヘイロー: `rectangular_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `absurdly_long_hair`
   - 髪型: `one_side_up`
   - 前髪: `hair_between_eyes`
   - 髪飾り: `hairband`
@@ -450,9 +450,9 @@ AL-1Sという型番から考えてもALICEを意識していることはまず�
 - 全体
   - 衣装の系統: `mecha_musume`
 - 頭
-  - ヘイロー: `halo, rectangular_halo`
+  - ヘイロー: `rectangular_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 前髪: `hair_between_eyes, double-parted_bangs`
 - 顔
@@ -670,18 +670,18 @@ EXスキルムービーや装甲の翼の見た目から「あまりにもフリ
 - 全体
   - 衣装の系統: `maid`
 - 頭
-  - ヘイロー: `halo, rectangular_halo`
+  - ヘイロー: `rectangular_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `absurdly_long_hair`
   - 髪型: `ponytail`
   - 前髪: `parted_bangs`
   - かぶり物: `maid_headdress`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
-  - 上衣: `white_frilled_apron, maid_apron, black_dress`
+  - 上衣: `white_frilled_maid_apron, black_dress`
 - 腕
-  - 袖: `short_sleeves, puffy_sleeves, puffy_short_sleeves`
+  - 袖: `puffy_short_sleeves`
 - 置き場所の保留
   - 細部: `frilled`
 

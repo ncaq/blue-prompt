@@ -19,12 +19,12 @@ let appearance: Appearance =
                 HairColor = [ Black ]
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
-                Ears = [ AnimalEars; TigerEars ]
+                Ears = [ TigerEars ]
                 EarTraits = [ AnimalEarFluff ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Dress |> withColor Black; wear Qipao ] }
+                Tops = [ wear Qipao |> withColor Black ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear ShortSleeves ] }

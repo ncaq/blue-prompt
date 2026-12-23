@@ -12,14 +12,14 @@ let appearance: Appearance =
         Whole =
             { empty.Whole with
                 Species = [ CatGirl ]
-                OutfitStyle = [ wear JapaneseClothes; wear MikoOutfit ] }
+                OutfitStyle = [ wear MikoOutfit ] }
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail ]
-                Ears = [ AnimalEars; CatEars ]
+                Ears = [ CatEars ]
                 EarTraits = [ AnimalEarFluff ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
@@ -30,4 +30,4 @@ let appearance: Appearance =
                 Sleeves = [ wear WideSleeves ] }
         Waist =
             { empty.Waist with
-                Bottoms = [ wear Hakama |> withColor Red; wear Skirt; wear HakamaSkirt ] } }
+                Bottoms = [ wear HakamaSkirt |> withColor Red ] } }

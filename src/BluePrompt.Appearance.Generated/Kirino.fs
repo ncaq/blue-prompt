@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ White ]
                 HairLength = Some LongHair
-                Hairstyle = [ Braid; TwinBraids ]
+                Hairstyle = [ TwinBraids ]
                 Ahoge = Some PlainAhoge
                 Headwear = [ wear Hat ] }
         Face = { empty.Face with EyeColor = [ Blue ] }

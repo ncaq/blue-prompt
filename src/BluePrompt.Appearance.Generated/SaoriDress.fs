@@ -13,7 +13,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Black; Blue ]
-                HairColoring = [ MulticoloredHair; ColoredInnerHair ]
+                HairColoring = [ ColoredInnerHair ]
                 HairLength = Some LongHair }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
@@ -29,7 +29,7 @@ let appearance: Appearance =
                 ChestExposure = [ Cleavage ] }
         Arms =
             { empty.Arms with
-                Gloves = [ wear Gloves |> withColor White; wear ElbowGloves ] }
+                Gloves = [ wear ElbowGloves |> withColor White ] }
         Pending =
             { empty.Pending with
                 Details = [ Strapless ] } }

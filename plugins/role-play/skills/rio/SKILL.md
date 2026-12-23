@@ -169,9 +169,9 @@ knowledge: costume-rio, costume-rio-battle, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `hair_behind_ear`
-  - 髪飾り: `hair_ornament, hairclip`
+  - 髪飾り: `hairclip`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
@@ -434,7 +434,7 @@ FBIが.40S&W弾を採用していた時期に行った実験においては9mm�
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
 - 顔
   - 瞳の色: `red_eyes`

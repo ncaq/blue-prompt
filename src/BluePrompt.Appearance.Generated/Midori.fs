@@ -15,9 +15,8 @@ let appearance: Appearance =
                 HairColor = [ Yellow ]
                 HairLength = Some ShortHair
                 HairOrnaments = [ wear HairBow ]
-                HeadGear =
-                    [ wear FakeAnimalEars; wear Headphones |> withDetails [ AnimalEar; CatEar ] ]
-                FakeEars = [ AnimalEars; CatEars ] }
+                HeadGear = [ wear FakeAnimalEars; wear Headphones |> withDetails [ CatEar ] ]
+                FakeEars = [ CatEars ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Neck =
             { empty.Neck with

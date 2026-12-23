@@ -155,7 +155,7 @@ knowledge: costume-rena, appellation
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `brown_hair, blonde_hair`
-  - 髪の配色: `multicolored_hair, streaked_hair`
+  - 髪の配色: `streaked_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
   - 髪飾り: `hair_ornament, hair_bow`

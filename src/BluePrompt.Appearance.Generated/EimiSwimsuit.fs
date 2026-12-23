@@ -16,11 +16,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail ]
-                EyewearOnHead =
-                    [ wear Goggles |> withWearing [ OnHead ]
-                      wear SkiGoggles |> withWearing [ OnHead ] ] }
+                EyewearOnHead = [ wear SkiGoggles |> withWearing [ OnHead ] ] }
         Face = { empty.Face with EyeColor = [ Pink ] }
         Neck =
             { empty.Neck with

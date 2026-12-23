@@ -16,8 +16,8 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Pink ]
-                Hairstyle = [ HairBun; SingleSideBun ]
-                Headwear = [ wear Hat |> withColor Red; wear Beret ] }
+                Hairstyle = [ SingleSideBun ]
+                Headwear = [ wear Beret |> withColor Red ] }
         Face = { empty.Face with EyeColor = [ Pink ] }
         Chest =
             { empty.Chest with

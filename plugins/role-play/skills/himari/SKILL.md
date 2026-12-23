@@ -174,13 +174,13 @@ knowledge: costume-himari, costume-himari-battle, appellation
   - 髪色: `white_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
-  - 髪飾り: `hairband, hair_ornament, hair_flower`
+  - 髪飾り: `hairband, hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`
 - 腕
   - 手袋: `gloves`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 
 ## ボイス
 
@@ -479,9 +479,9 @@ M40は1952年に発売した内臓ハンマー式ダブルアクションオン�
 ### danbooruのタグ
 
 - 頭
-  - ヘイロー: `white_halo, multicolored_halo, two-tone_halo`
+  - ヘイロー: `white_two-tone_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `pointy_ears`
 - 顔
   - 瞳の色: `purple_eyes`
@@ -489,7 +489,7 @@ M40は1952年に発売した内臓ハンマー式ダブルアクションオン�
 - 胸
   - 上衣: `white_bodysuit, jacket`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 
 ## ボイス
 

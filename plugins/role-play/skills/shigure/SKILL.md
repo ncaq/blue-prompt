@@ -152,12 +152,12 @@ knowledge: costume-shigure, costume-shigure-hot-spring, appellation
   - ヘイロー: `halo`
   - 髪の長さ: `short_hair`
   - 前髪: `hair_between_eyes`
-  - 耳: `animal_ears, weasel_ears`
+  - 耳: `weasel_ears`
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `purple_eyes`
 - 腰
-  - 尾: `tail, weasel_tail`
+  - 尾: `weasel_tail`
 
 ## ボイス
 
@@ -336,13 +336,13 @@ RG-6
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `green_hair`
-  - 耳: `animal_ears, weasel_ears`
+  - 耳: `weasel_ears`
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
-  - 上衣: `kimono, yukata`
+  - 上衣: `yukata`
 - 腰
-  - 尾: `tail, weasel_tail`
+  - 尾: `weasel_tail`
 - 置き場所の保留
   - 細部: `yagasuri`
 

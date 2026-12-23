@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ White ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail ] }
         Face =
             { empty.Face with
@@ -27,10 +27,9 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 Tops =
-                    [ wear OnePieceSwimsuit
+                    [ wear CasualOnePieceSwimsuit
                       |> withColor Blue
-                      |> withDetails [ Frilled; OffShoulder ]
-                      wear CasualOnePieceSwimsuit ] }
+                      |> withDetails [ Frilled; OffShoulder ] ] }
         Belly = { BellyExposure = [ CoveredNavel ] }
         Pending =
             { empty.Pending with

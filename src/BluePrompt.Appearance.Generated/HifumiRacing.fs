@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Brown ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 HairOrnaments = [ wear Hairband |> withColor Black ] }
         Chest =
             { empty.Chest with
@@ -25,10 +25,8 @@ let appearance: Appearance =
         Arms =
             { empty.Arms with
                 Gloves =
-                    [ wear Gloves |> withColor Black
-                      wear ElbowGloves
-                      wear AsymmetricalGloves
-                      wear SingleElbowGlove ] }
+                    [ wear AsymmetricalGloves |> withColor Black
+                      wear SingleElbowGlove |> withColor Black ] }
         Legs =
             { empty.Legs with
-                Legwear = [ wear Thighhighs; wear AsymmetricalLegwear; wear MismatchedLegwear ] } }
+                Legwear = [ wear Thighhighs; wear MismatchedLegwear ] } }

@@ -12,19 +12,19 @@ let appearance: Appearance =
         Whole =
             { empty.Whole with
                 Species = [ CatGirl ]
-                OutfitStyle = [ wear SchoolUniform; wear SailorUniform ] }
+                OutfitStyle = [ wear SailorUniform ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Black ]
                 HairLength = Some ShortHair
-                Ears = [ AnimalEars; CatEars ] }
+                Ears = [ CatEars ] }
         Face = { empty.Face with EyeColor = [ Black ] }
         Neck =
             { Collar = [ wear SailorCollar ]
               Neckwear = [ wear Neckerchief ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted CatTail ]
-                TailCount = Some MultipleTails
+                Tail = [ untinted CatTail ]
+                TailCount = Some TwoTails
                 Bottoms = [ wear Skirt ] } }

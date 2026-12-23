@@ -13,9 +13,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Brown ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Bangs = [ HairBetweenEyes; CrossedBangs ]
-                Ears = [ AnimalEars; FoxEars ] }
+                Ears = [ FoxEars ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

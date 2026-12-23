@@ -16,10 +16,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
-                HairLength = Some LongHair
-                Hairstyle = [ Twintails; LowTwintails ]
+                HairLength = Some VeryLongHair
+                Hairstyle = [ LowTwintails ]
                 Ahoge = Some PlainAhoge
-                HairOrnaments = [ wear HairOrnament; wear HairBobbles ]
+                HairOrnaments = [ wear HairBobbles ]
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
         Face =
             { empty.Face with

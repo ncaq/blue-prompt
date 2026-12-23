@@ -163,7 +163,7 @@ knowledge: costume-serina, costume-serina-christmas, appellation
   - ヘイロー: `yellow_halo`
   - 髪色: `pink_hair`
   - 髪型: `one_side_up`
-  - かぶり物: `hat, nurse_cap`
+  - かぶり物: `nurse_cap`
 - 顔
   - 瞳の色: `pink_eyes`
 
@@ -317,8 +317,8 @@ SA80（L85）
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `pink_hair`
-  - 髪型: `hair_bun, single_side_bun`
-  - かぶり物: `red_hat, beret`
+  - 髪型: `single_side_bun`
+  - かぶり物: `red_beret`
 - 顔
   - 瞳の色: `pink_eyes`
 - 胸

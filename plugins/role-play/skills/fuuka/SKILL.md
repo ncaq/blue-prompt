@@ -153,7 +153,7 @@ knowledge: costume-fuuka, costume-fuuka-new-year, appellation
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_on_horn, twintails`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
   - かぶり物: `head_scarf`
 - 顔
   - 瞳の色: `red_eyes`
@@ -372,8 +372,8 @@ PDW（パーソナル・ディフェンス・ウェポン：個人防衛火器�
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_on_horn, hair_bun`
-  - 角: `horns, demon_horns`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 角: `demon_horns`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
@@ -381,7 +381,7 @@ PDW（パーソナル・ディフェンス・ウェポン：個人防衛火器�
 - 腕
   - 袖: `long_sleeves, wide_sleeves`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 
 ## ボイス
 

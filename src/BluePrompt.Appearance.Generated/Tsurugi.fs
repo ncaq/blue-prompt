@@ -14,9 +14,9 @@ let appearance: Appearance =
                 OutfitStyle = [ wear SchoolUniform ] }
         Head =
             { empty.Head with
-                Halo = [ tinted Red Halo; untinted MeltingHalo ]
+                Halo = [ tinted Red MeltingHalo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Ahoge = Some AntennaHair }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =

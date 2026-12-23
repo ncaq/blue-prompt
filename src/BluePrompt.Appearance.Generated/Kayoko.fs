@@ -13,10 +13,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Black; White ]
-                HairColoring = [ MulticoloredHair; TwoToneHair ]
+                HairColoring = [ TwoToneHair ]
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ]
                 Bangs = [ HairBetweenEyes ]
-                Horns = [ tinted Black Horns; untinted DemonHorns ]
+                Horns = [ tinted Black DemonHorns ]
                 Headwear = [ wear Hood ] }
         Face = { empty.Face with EyeColor = [ Red ] } }

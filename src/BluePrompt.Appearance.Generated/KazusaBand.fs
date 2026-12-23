@@ -16,14 +16,14 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Black; Pink ]
-                HairColoring = [ MulticoloredHair; ColoredInnerHair; TwoToneHair ]
+                HairColoring = [ ColoredInnerHair; TwoToneHair ]
                 HairLength = Some ShortHair
-                Ears = [ AnimalEars; CatEars ]
+                Ears = [ CatEars ]
                 EarTraits = [ ExtraEars; ColoredInnerAnimalEars ] }
         Face =
             { empty.Face with
                 EyeColor = [ Red ]
-                FaceWear = [ wear Mask; wear MouthMask ] }
+                FaceWear = [ wear MouthMask ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Choker |> withColor Black ] }

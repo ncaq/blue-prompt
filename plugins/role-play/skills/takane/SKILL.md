@@ -154,7 +154,7 @@ knowledge: costume-takane, appellation
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪飾り: `black_hairband`
 - 顔
   - 瞳の色: `yellow_eyes`

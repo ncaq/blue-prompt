@@ -400,7 +400,7 @@ X26の有効射程は35フィート(10.67メートル)であり、圧縮窒素�
   - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `white_hat, sun_hat`
+  - かぶり物: `white_sun_hat`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸

@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
-                Hairstyle = [ Twintails; LowTwintails ]
+                Hairstyle = [ LowTwintails ]
                 HairOrnaments = [ wear HairBow ] }
         Face = { empty.Face with EyeColor = [ Pink ] }
         Chest =
@@ -26,7 +26,7 @@ let appearance: Appearance =
                 Tops = [ wear Bikini |> withColor Black |> withDetails [ Print ] ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ]
+                Wings = [ tinted Black FeatheredWings ]
                 WingTraits = [ LowWings ] }
         Belly = { BellyExposure = [ Navel ] }
         Special =

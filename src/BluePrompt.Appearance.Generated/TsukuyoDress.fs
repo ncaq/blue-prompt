@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ Purple ]
                 Hairstyle = [ FlowerShapedHair ]
                 Bangs = [ HairOverOneEye ]
-                Ears = [ AnimalEars; RabbitEars; LopRabbitEars ]
+                Ears = [ LopRabbitEars ]
                 EarTraits = [ FloppyEars ] }
         Face =
             { empty.Face with

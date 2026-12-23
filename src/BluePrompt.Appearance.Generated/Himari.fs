@@ -15,7 +15,7 @@ let appearance: Appearance =
                 HairColor = [ White ]
                 HairLength = Some LongHair
                 Ears = [ PointyEars ]
-                HairOrnaments = [ wear Hairband; wear HairOrnament; wear HairFlower ] }
+                HairOrnaments = [ wear Hairband; wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
@@ -24,4 +24,4 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] } }
+                Moles = [ MoleUnderEye ] } }

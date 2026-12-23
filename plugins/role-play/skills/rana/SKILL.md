@@ -157,12 +157,12 @@ knowledge: costume-rana, appellation
 - 首
   - 首元: `red_bowtie`
 - 胸
-  - 上衣: `lab_coat, white_coat, shirt`
+  - 上衣: `white_lab_coat, shirt`
 - 腕
-  - 袖: `sleeves_past_wrists, sleeves_past_fingers`
+  - 袖: `sleeves_past_fingers`
 - 脚
   - レッグウェア: `white_pantyhose`
-- 持ち物: `bag, backpack, randoseru`
+- 持ち物: `randoseru`
 - 置き場所の保留
   - 小物: `red_bow`
 

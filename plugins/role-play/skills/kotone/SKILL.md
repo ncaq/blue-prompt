@@ -149,7 +149,7 @@ knowledge: costume-kotone, appellation
   - 髪の長さ: `short_hair`
   - 頭の装着物: `headphones`
 - 顔
-  - 顔の装着物: `round_eyewear, glasses`
+  - 顔の装着物: `round_eyewear`
 - 首
   - 首元: `black_choker`
 - 胸
@@ -157,7 +157,7 @@ knowledge: costume-kotone, appellation
   - 上衣: `white_one-piece_swimsuit, white_hooded_shrug_(clothing)`
   - 胸の露出: `cleavage`
 - 腰
-  - 尾: `tail, fish_tail, cetacean_tail`
+  - 尾: `cetacean_tail`
 - 特殊
   - 人外の部位: `fins`
 

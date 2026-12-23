@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ tinted Orange Halo ]
                 HairColor = [ Orange ]
                 HairLength = Some LongHair
-                Headwear = [ wear Hat |> withColor Blue; wear BaseballCap; wear Hood ]
+                Headwear = [ wear BaseballCap |> withColor Blue; wear Hood ]
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
         Face =
             { empty.Face with
@@ -27,4 +27,4 @@ let appearance: Appearance =
                 Sleeves = [ wear LongSleeves ] }
         Special =
             { empty.Special with
-                Injuries = [ Bandaid; BandaidOnFace; BandaidOnNose ] } }
+                Injuries = [ BandaidOnNose ] } }

@@ -16,7 +16,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ]
                 Ears = [ PointyEars ]
-                Horns = [ tinted Red Horns; untinted DemonHorns ]
+                Horns = [ tinted Red DemonHorns ]
                 HairOrnaments = [ wear HairOrnament ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
@@ -26,4 +26,4 @@ let appearance: Appearance =
                 ChestExposure = [ Cleavage ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DemonTail ] } }
+                Tail = [ untinted DemonTail ] } }

@@ -158,9 +158,9 @@ knowledge: costume-kaho, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_over_one_eye`
-  - 耳: `animal_ears, fox_ears`
+  - 耳: `fox_ears`
   - 耳の特徴: `extra_ears`
   - 髪飾り: `hairband`
 - 顔
@@ -173,7 +173,7 @@ knowledge: costume-kaho, appellation
 - 腕
   - 袖: `detached_sleeves`
 - 特殊
-  - ほくろ: `mole, mole_under_mouth`
+  - ほくろ: `mole_under_mouth`
 
 ## ボイス
 

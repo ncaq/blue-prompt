@@ -153,7 +153,7 @@ knowledge: costume-airi, costume-airi-band, appellation
   - ヘイロー: `halo`
   - 髪色: `black_hair, brown_hair, pink_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, cat_ears`
+  - 耳: `cat_ears`
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `green_eyes`

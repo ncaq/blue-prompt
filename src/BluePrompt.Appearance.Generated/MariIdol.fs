@@ -18,10 +18,10 @@ let appearance: Appearance =
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Orange ]
                 HairLength = Some LongHair
-                Hairstyle = [ Twintails; LowTwintails ]
-                Ears = [ AnimalEars; CatEars ]
+                Hairstyle = [ LowTwintails ]
+                Ears = [ CatEars ]
                 EarTraits = [ AnimalEarFluff ]
-                Headwear = [ wear Hat |> withColor Black; wear TopHat ]
+                Headwear = [ wear TopHat |> withColor Black ]
                 HatOrnaments = [ wear HatFlower ]
                 HairOrnaments = [ wear Hairband |> withColor Black; wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Blue ] }

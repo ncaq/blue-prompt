@@ -14,8 +14,8 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Green ]
                 Ears = [ AnimalEars ]
-                Headwear = [ wear Hat |> withColor Brown; wear NewsboyCap ]
-                HairOrnaments = [ wear HairOrnament; wear HairBobbles ] }
+                Headwear = [ wear NewsboyCap |> withColor Brown ]
+                HairOrnaments = [ wear HairBobbles ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with

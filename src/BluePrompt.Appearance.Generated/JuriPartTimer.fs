@@ -19,7 +19,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Bangs = [ HairBetweenEyes ]
                 Ears = [ PointyEars ]
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with

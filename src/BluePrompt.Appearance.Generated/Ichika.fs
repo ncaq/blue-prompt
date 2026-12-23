@@ -11,19 +11,19 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear SchoolUniform; wear SailorUniform |> withColor Black ] }
+                OutfitStyle = [ wear SailorUniform |> withColor Black ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                HairOrnaments = [ wear HairOrnament; wear Hairclip ] }
+                HairOrnaments = [ wear Hairclip ] }
         Neck =
             { Collar = [ wear SailorCollar ]
               Neckwear = [ wear Choker |> withColor Black; wear Neckerchief |> withColor Red ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ]
+                Wings = [ tinted Black FeatheredWings ]
                 WingTraits = [ LowWings ] }
         Arms =
             { empty.Arms with

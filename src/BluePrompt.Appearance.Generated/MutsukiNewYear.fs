@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ White ]
                 HairLength = Some LongHair
                 Hairstyle = [ HairBun ]
-                HairOrnaments = [ wear HairFlower |> withColor Pink; wear HairOrnament ] }
+                HairOrnaments = [ wear HairFlower |> withColor Pink ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
@@ -30,4 +30,4 @@ let appearance: Appearance =
                 Sleeves = [ wear WideSleeves; wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] } }
+                WaistAccessories = [ wear Obi ] } }

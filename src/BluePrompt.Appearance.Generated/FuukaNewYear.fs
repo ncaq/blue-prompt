@@ -18,8 +18,8 @@ let appearance: Appearance =
                 HairColor = [ Black ]
                 HairLength = Some LongHair
                 Hairstyle = [ HairOnHorn; HairBun ]
-                Horns = [ untinted Horns; untinted DemonHorns ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                Horns = [ untinted DemonHorns ]
+                HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
@@ -29,4 +29,4 @@ let appearance: Appearance =
                 Sleeves = [ wear LongSleeves; wear WideSleeves ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] } }
+                WaistAccessories = [ wear Obi ] } }

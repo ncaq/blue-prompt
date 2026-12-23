@@ -162,13 +162,13 @@ knowledge: costume-koharu, costume-koharu-swimsuit, appellation
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
-  - かぶり物: `black_hat, beret`
+  - かぶり物: `black_beret`
 - 顔
   - 瞳の色: `pink_eyes`
 - 胸
   - 上衣: `shirt`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
 - 腕
   - 袖: `long_sleeves`
 - 腰
@@ -376,7 +376,7 @@ knowledge: costume-koharu, costume-koharu-swimsuit, appellation
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails, low_twintails`
+  - 髪型: `low_twintails`
   - 髪飾り: `hair_bow`
 - 顔
   - 瞳の色: `pink_eyes`
@@ -384,7 +384,7 @@ knowledge: costume-koharu, costume-koharu-swimsuit, appellation
   - 胸の大きさ: `small_breasts`
   - 上衣: `black_print_bikini`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
   - 翼の特徴: `low_wings`
 - 腹
   - 腹の露出: `navel`

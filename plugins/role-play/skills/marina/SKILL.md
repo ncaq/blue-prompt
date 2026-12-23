@@ -348,14 +348,14 @@ PPSh-41の欠点としては比較的重く取り回しがし辛いことで、�
   - ヘイロー: `red_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_sleeveless_dress, qipao`
+  - 上衣: `white_sleeveless_qipao`
 - 腕
   - 袖: `sleeveless`
   - 手袋: `white_gloves`

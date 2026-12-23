@@ -16,9 +16,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Yellow ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Bangs = [ HairOverOneEye ]
-                Ears = [ AnimalEars; FoxEars ]
+                Ears = [ FoxEars ]
                 EarTraits = [ ExtraEars ]
                 HairOrnaments = [ wear Hairband ] }
         Face =
@@ -35,4 +35,4 @@ let appearance: Appearance =
                 Sleeves = [ wear DetachedSleeves ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderMouth ] } }
+                Moles = [ MoleUnderMouth ] } }

@@ -13,9 +13,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Blue ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Ahoge = Some PlainAhoge
-                Headwear = [ wear Hat |> withColor Green; wear Beret ] }
+                Headwear = [ wear Beret |> withColor Green ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Capelet |> withColor Green; wear Shirt ] }

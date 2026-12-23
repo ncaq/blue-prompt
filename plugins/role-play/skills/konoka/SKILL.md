@@ -162,11 +162,11 @@ knowledge: costume-konoka, appellation
   - 髪の長さ: `long_hair`
 - 顔
   - 瞳の色: `grey_eyes`
-  - 顔の装着物: `white_mask_pull, mouth_mask`
+  - 顔の装着物: `white_mouth_mask_pull`
 - 首
   - 首元: `necktie`
 - 胸
-  - 上衣: `blue_shirt, jacket, hawaiian_shirt`
+  - 上衣: `blue_hawaiian_shirt, jacket`
 - 腰
   - 下衣: `skirt`
 

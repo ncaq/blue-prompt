@@ -16,9 +16,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Ears = [ PointyEars ]
-                Horns = [ tinted Black Horns; untinted DemonHorns ]
+                Horns = [ tinted Black DemonHorns ]
                 Headwear = [ wear Hat ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Neck =

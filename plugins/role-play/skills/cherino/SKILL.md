@@ -166,7 +166,7 @@ knowledge: costume-cherino, costume-cherino-hot-spring, appellation
 - 腕
   - 手袋: `gloves`
 - 特殊
-  - 固有の小道具: `fake_facial_hair, fake_mustache`
+  - 固有の小道具: `fake_mustache`
 
 ## ボイス
 
@@ -360,10 +360,10 @@ knowledge: costume-cherino, costume-cherino-hot-spring, appellation
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
-  - 上衣: `white_one-piece_swimsuit, school_swimsuit`
+  - 上衣: `white_school_swimsuit`
   - 胸の小物: `name_tag`
 - 特殊
-  - 固有の小道具: `fake_facial_hair, fake_mustache`
+  - 固有の小道具: `fake_mustache`
 
 ## ボイス
 

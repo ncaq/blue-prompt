@@ -166,16 +166,16 @@ knowledge: costume-michiru, costume-michiru-dress, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
-  - 耳: `animal_ears, raccoon_ears`
+  - 耳: `raccoon_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 首
   - 首元: `scarf`
 - 腰
-  - 尾: `tail, raccoon_tail`
+  - 尾: `raccoon_tail`
 
 ## ボイス
 
@@ -377,8 +377,8 @@ M870マスターキー（KAC Masterkey）
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, raccoon_ears`
+  - 髪の長さ: `very_long_hair`
+  - 耳: `raccoon_ears`
   - かぶり物: `hat`
   - 髪飾り: `hair_bell`
 - 顔
@@ -388,9 +388,9 @@ M870マスターキー（KAC Masterkey）
 - 胸
   - 上衣: `white_dress`
 - 腕
-  - 手袋: `white_gloves, elbow_gloves`
+  - 手袋: `white_elbow_gloves`
 - 腰
-  - 尾: `tail, raccoon_tail`
+  - 尾: `raccoon_tail`
 
 ## ボイス
 

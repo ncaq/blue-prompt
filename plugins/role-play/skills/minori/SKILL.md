@@ -155,7 +155,7 @@ knowledge: costume-minori, appellation
   - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `white_helmet, hard_hat`
+  - かぶり物: `white_hard_hat`
 - 首
   - 首元: `scarf`
 - 胸

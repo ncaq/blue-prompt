@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Face =
             { empty.Face with
                 Earrings = [ wear PlainEarrings ] }

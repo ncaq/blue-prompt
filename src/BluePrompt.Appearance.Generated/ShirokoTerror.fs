@@ -16,12 +16,12 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Ahoge = Some PlainAhoge
                 Bangs = [ HairBetweenEyes ]
-                Ears = [ AnimalEars; WolfEars ]
+                Ears = [ WolfEars ]
                 EarTraits = [ AnimalEarFluff; ExtraEars ]
-                HairOrnaments = [ wear HairOrnament; wear CrossHairOrnament ] }
+                HairOrnaments = [ wear CrossHairOrnament ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
             { empty.Neck with

@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Yellow ]
                 HairLength = Some ShortHair
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -27,7 +27,7 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Dress |> withColor White |> withDetails [ Sleeveless ]; wear Qipao ] }
+                Tops = [ wear Qipao |> withColor White |> withDetails [ Sleeveless ] ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear NoSleeves ]

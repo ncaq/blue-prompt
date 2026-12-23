@@ -158,7 +158,7 @@ knowledge: costume-mimori, costume-mimori-swimsuit, appellation
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `hair_bun, single_side_bun`
+  - 髪型: `single_side_bun`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
@@ -328,7 +328,7 @@ knowledge: costume-mimori, costume-mimori-swimsuit, appellation
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `hair_bun, single_side_bun`
+  - 髪型: `single_side_bun`
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `blue_eyes`

@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
-                Headwear = [ wear Helmet |> withColor White; wear HardHat ] }
+                Headwear = [ wear HardHat |> withColor White ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Scarf ] }

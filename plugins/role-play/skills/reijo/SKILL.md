@@ -158,7 +158,7 @@ knowledge: costume-reijo, appellation
   - ヘイロー: `halo`
   - 髪色: `red_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `hair_bun, single_side_bun`
+  - 髪型: `single_side_bun`
   - 前髪: `hair_between_eyes`
 - 顔
   - 瞳の色: `red_eyes`
@@ -166,11 +166,11 @@ knowledge: costume-reijo, appellation
   - 首元: `choker`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `red_dress, qipao, jacket`
+  - 上衣: `red_qipao, jacket`
 - 脚
   - 脚の小物: `thigh_strap`
 - 特殊
-  - ほくろ: `mole, mole_under_eye, mole_on_thigh`
+  - ほくろ: `mole_under_eye, mole_on_thigh`
 
 ## ボイス
 

@@ -154,15 +154,15 @@ knowledge: costume-reisa, costume-reisa-magical, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `school_uniform, serafuku`
+  - 衣装の系統: `serafuku`
 - 頭
-  - ヘイロー: `pink_halo, star_halo`
+  - ヘイロー: `pink_star_halo`
   - 髪色: `pink_hair, blue_hair`
-  - 髪の配色: `multicolored_hair, two-tone_hair`
+  - 髪の配色: `two-tone_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
   - アホ毛: `ahoge`
-  - 髪飾り: `hair_ornament, star_hair_ornament`
+  - 髪飾り: `star_hair_ornament`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首
@@ -373,17 +373,17 @@ DP-12
 - 全体
   - 衣装の系統: `magical_girl`
 - 頭
-  - ヘイロー: `pink_halo, star_halo`
+  - ヘイロー: `pink_star_halo`
   - 髪色: `pink_hair, purple_hair`
-  - 髪の配色: `multicolored_hair, two-tone_hair`
+  - 髪の配色: `two-tone_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `drill_hair, twintails, twin_drills`
+  - 髪型: `twin_drills, twintails`
   - アホ毛: `ahoge`
-  - 髪飾り: `hair_ornament, star_hair_ornament, wing_hair_ornament`
+  - 髪飾り: `star_hair_ornament, wing_hair_ornament`
 - 顔
   - 瞳の色: `purple_eyes`
 - 腕
-  - 袖: `short_sleeves, puffy_sleeves, puffy_short_sleeves`
+  - 袖: `puffy_short_sleeves`
   - 手袋: `white_gloves`
 - 脚
   - レッグウェア: `striped_pantyhose`

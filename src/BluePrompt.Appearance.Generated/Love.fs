@@ -13,9 +13,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Red ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Bangs = [ HairBetweenEyes ]
-                Headwear = [ wear Helmet; wear CombatHelmet; wear AltynHelmet ] }
+                Headwear = [ wear AltynHelmet ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

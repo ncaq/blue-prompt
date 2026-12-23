@@ -23,7 +23,7 @@ let appearance: Appearance =
                 Tops = [ wear Shirt ] }
         Back =
             { empty.Back with
-                Wings = [ untinted Wings; untinted DemonWings ]
+                Wings = [ untinted DemonWings ]
                 WingTraits = [ SingleWing ] }
         Waist =
             { empty.Waist with

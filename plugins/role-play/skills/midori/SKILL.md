@@ -167,8 +167,8 @@ knowledge: costume-midori, costume-midori-maid, appellation
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - 髪飾り: `hair_bow`
-  - 頭の装着物: `fake_animal_ears, animal_ear_cat_ear_headphones`
-  - 付け耳の種類: `animal_ears, cat_ears`
+  - 頭の装着物: `fake_animal_ears, cat_ear_headphones`
+  - 付け耳の種類: `cat_ears`
 - 顔
   - 瞳の色: `green_eyes`
 - 首
@@ -371,16 +371,16 @@ G3についてはモモイの項目を参照。
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
   - かぶり物: `maid_headdress`
-  - 頭の装着物: `fake_animal_ears, animal_ear_cat_ear_headphones`
-  - 付け耳の種類: `animal_ears, cat_ears`
+  - 頭の装着物: `fake_animal_ears, cat_ear_headphones`
+  - 付け耳の種類: `cat_ears`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸
-  - 上衣: `white_apron, black_dress, maid_apron`
+  - 上衣: `white_maid_apron, black_dress`
 - 腕
   - 袖: `long_sleeves`
 - 腰
-  - 尾: `tail, cat_tail`
+  - 尾: `cat_tail`
 - 置き場所の保留
   - 小物: `bow`
   - 細部: `frilled`

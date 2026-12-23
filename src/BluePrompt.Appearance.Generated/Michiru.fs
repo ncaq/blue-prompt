@@ -17,9 +17,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
-                Ears = [ AnimalEars; RaccoonEars ]
+                Ears = [ RaccoonEars ]
                 EarTraits = [ AnimalEarFluff ] }
         Face =
             { empty.Face with
@@ -29,4 +29,4 @@ let appearance: Appearance =
                 Neckwear = [ wear Scarf ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted RaccoonTail ] } }
+                Tail = [ untinted RaccoonTail ] } }

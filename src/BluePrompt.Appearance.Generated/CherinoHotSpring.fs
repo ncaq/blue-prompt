@@ -20,8 +20,8 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear OnePieceSwimsuit |> withColor White; wear SchoolSwimsuit ]
+                Tops = [ wear SchoolSwimsuit |> withColor White ]
                 ChestAccessories = [ wear NameTag ] }
         Special =
             { empty.Special with
-                SignatureProps = [ FakeFacialHair; FakeMustache ] } }
+                SignatureProps = [ FakeMustache ] } }

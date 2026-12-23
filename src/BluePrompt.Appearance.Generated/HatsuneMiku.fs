@@ -13,7 +13,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Aqua; Blue ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
                 Bangs = [ HairBetweenEyes ]
                 HairOrnaments = [ wear HairOrnament ] }
@@ -33,4 +33,4 @@ let appearance: Appearance =
         Pending =
             { empty.Pending with
                 Items = [ wear Bow ]
-                Details = [ Frilled; CenterFrills ] } }
+                Details = [ CenterFrills ] } }

@@ -168,15 +168,15 @@ knowledge: costume-mika, costume-mika-swimsuit, appellation
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
-  - 髪型: `hair_bun, single_side_bun`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪の長さ: `very_long_hair`
+  - 髪型: `single_side_bun`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
   - 上衣: `white_dress`
 - 背中
-  - 翼: `white_wings, feathered_wings, angel_wings`
+  - 翼: `white_angel_wings`
   - 翼の特徴: `low_wings`
   - 背中の小物: `wing_ornament`
 
@@ -426,7 +426,7 @@ PU募集タイトルの「君は無邪気な夜の希望」は、1965〜66年に
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
@@ -434,7 +434,7 @@ PU募集タイトルの「君は無邪気な夜の希望」は、1965〜66年に
   - 上衣: `white_frilled_bikini`
   - 胸の露出: `cleavage`
 - 背中
-  - 翼: `white_wings, feathered_wings`
+  - 翼: `white_feathered_wings`
   - 翼の特徴: `low_wings`
   - 背中の小物: `wing_ornament`
 - 腹

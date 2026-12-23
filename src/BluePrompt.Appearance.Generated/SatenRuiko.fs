@@ -11,17 +11,13 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle =
-                    [ wear SchoolUniform
-                      wear SummerUniform
-                      wear SakugawaSchoolUniform
-                      wear SailorUniform ] }
+                OutfitStyle = [ wear SummerUniform; wear SakugawaSchoolUniform; wear SailorUniform ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
-                HairOrnaments = [ wear HairOrnament; wear HairFlower |> withColor White ] }
+                HairLength = Some VeryLongHair
+                HairOrnaments = [ wear HairFlower |> withColor White ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
             { Collar = [ wear SailorCollar |> withColor Blue ]
@@ -38,4 +34,4 @@ let appearance: Appearance =
         Legs =
             { empty.Legs with
                 Legwear = [ wear Socks ] }
-        Feet = { Shoes = [ wear Shoes; wear Loafers ] } }
+        Feet = { Shoes = [ wear Loafers ] } }

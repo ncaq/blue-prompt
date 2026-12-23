@@ -152,13 +152,13 @@ knowledge: costume-kanoe, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `two_side_up`
   - 前髪: `hair_over_one_eye`
 - 顔
   - 瞳の色: `brown_eyes`
 - 胸
-  - 上衣: `white_shirt, sleeveless_dress, pinafore_dress`
+  - 上衣: `white_shirt, sleeveless_pinafore_dress`
 - 腕
   - 袖: `long_sleeves, sleeveless`
 

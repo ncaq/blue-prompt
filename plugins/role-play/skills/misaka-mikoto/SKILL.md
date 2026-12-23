@@ -144,7 +144,7 @@ knowledge: costume-misaka-mikoto, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `school_uniform, tokiwadai_school_uniform, summer_uniform`
+  - 衣装の系統: `tokiwadai_school_uniform, summer_uniform`
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `brown_hair`
@@ -159,7 +159,7 @@ knowledge: costume-misaka-mikoto, appellation
 - 腰
   - 下衣: `pleated_skirt`
 - 置き場所の保留
-  - 小物: `school_emblem, emblem, lightning_bolt_symbol`
+  - 小物: `school_emblem, lightning_bolt_symbol`
 
 ## ボイス
 

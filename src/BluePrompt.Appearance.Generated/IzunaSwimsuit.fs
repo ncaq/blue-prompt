@@ -18,7 +18,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Brown ]
                 HairLength = Some ShortHair
-                Ears = [ AnimalEars; FoxEars ]
+                Ears = [ FoxEars ]
                 EarTraits = [ AnimalEarFluff; ColoredInnerAnimalEars ]
                 Headwear = [ wear VisorCap ]
                 HairOrnaments = [ wear HairOrnament ] }
@@ -35,7 +35,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted FoxTail ]
+                Tail = [ untinted FoxTail ]
                 Bottoms = [ wear Shorts |> withDetails [ Denim ] ] }
         Special =
             { empty.Special with

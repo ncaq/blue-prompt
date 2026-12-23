@@ -153,7 +153,7 @@ knowledge: costume-momiji, appellation
   - ヘイロー: `blue_halo`
   - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `hood, animal_hood`
+  - かぶり物: `animal_hood`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸

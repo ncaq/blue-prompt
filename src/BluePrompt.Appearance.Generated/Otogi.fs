@@ -17,10 +17,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Green Halo ]
                 HairColor = [ Brown ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Braid ]
                 Ahoge = Some PlainAhoge
-                Ears = [ AnimalEars; FoxEars ] }
+                Ears = [ FoxEars ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Neck =
             { empty.Neck with

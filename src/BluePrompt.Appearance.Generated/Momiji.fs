@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Green ]
                 HairLength = Some LongHair
-                Headwear = [ wear Hood; wear AnimalHood ] }
+                Headwear = [ wear AnimalHood ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with

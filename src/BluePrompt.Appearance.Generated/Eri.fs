@@ -13,10 +13,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ White ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Braid ]
                 Bangs = [ HairBetweenEyes ]
-                Headwear = [ wear Hat |> withColor Black; wear WitchHat ] }
+                Headwear = [ wear WitchHat |> withColor Black ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Bowtie ] }

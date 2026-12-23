@@ -151,10 +151,10 @@ knowledge: costume-akari, costume-akari-new-year, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - アホ毛: `ahoge`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
@@ -385,8 +385,8 @@ H＆K社で開発されアメリカ軍で採用されている、アンダーバ
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
-  - 角: `black_horns, demon_horns`
-  - 髪飾り: `hair_flower, hair_ornament`
+  - 角: `black_demon_horns`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸

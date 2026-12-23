@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ White ]
                 HairLength = Some ShortHair
-                Horns = [ tinted Black Horns; untinted DemonHorns ] }
+                Horns = [ tinted Black DemonHorns ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
             { empty.Neck with
@@ -27,5 +27,5 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves |> withColor Black ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DemonTail ]
+                Tail = [ untinted DemonTail ]
                 Bottoms = [ wear Skirt |> withColor Black ] } }

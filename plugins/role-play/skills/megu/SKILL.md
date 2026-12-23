@@ -160,7 +160,7 @@ knowledge: costume-megu, appellation
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
   - 耳: `pointy_ears`
-  - 角: `red_horns, demon_horns`
+  - 角: `red_demon_horns`
   - 髪飾り: `hair_ornament`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -169,7 +169,7 @@ knowledge: costume-megu, appellation
   - 上衣: `shirt`
   - 胸の露出: `cleavage`
 - 腰
-  - 尾: `tail, demon_tail`
+  - 尾: `demon_tail`
 
 ## ボイス
 

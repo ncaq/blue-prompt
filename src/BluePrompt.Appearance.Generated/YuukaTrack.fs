@@ -14,7 +14,7 @@ let appearance: Appearance =
                 OutfitStyle = [ wear GymUniform ] }
         Head =
             { empty.Head with
-                Halo = [ untinted Halo; untinted MechanicalHalo ]
+                Halo = [ untinted MechanicalHalo ]
                 HairColor = [ Purple ]
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ] }
@@ -25,8 +25,7 @@ let appearance: Appearance =
             { empty.Chest with
                 Tops =
                     [ wear Shirt |> withColor Black
-                      wear Jacket |> withColor Blue |> withWearing [ PartiallyRemoved ]
-                      wear TrackJacket ] }
+                      wear TrackJacket |> withColor Blue |> withWearing [ PartiallyRemoved ] ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear ShortSleeves ] }

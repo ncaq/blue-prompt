@@ -157,7 +157,7 @@ knowledge: costume-yuzu, costume-yuzu-battle, costume-yuzu-maid, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `forehead`
   - 耳: `animal_ears`
   - 髪飾り: `hair_bow`
@@ -374,7 +374,7 @@ M320の様なサイドアウト式のランチャーは装填可能な弾薬の�
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 前髪: `forehead`
 - 胸
@@ -537,16 +537,16 @@ M320の様なサイドアウト式のランチャーは装填可能な弾薬の�
 - 頭
   - ヘイロー: `halo`
   - 髪色: `red_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail, hair_pulled_back`
   - 前髪: `forehead`
   - かぶり物: `maid_headdress`
 - 顔
   - 瞳の色: `purple_eyes`
 - 胸
-  - 上衣: `white_frilled_apron, black_dress, maid_apron`
+  - 上衣: `white_frilled_maid_apron, black_dress`
 - 腕
-  - 袖: `short_sleeves, puffy_sleeves, puffy_short_sleeves`
+  - 袖: `puffy_short_sleeves`
 - 置き場所の保留
   - 小物: `bow`
   - 細部: `frilled`

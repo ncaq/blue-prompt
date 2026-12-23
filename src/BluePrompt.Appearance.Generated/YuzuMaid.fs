@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Red ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail; HairPulledBack ]
                 Bangs = [ Forehead ]
                 Headwear = [ wear MaidHeaddress ] }
@@ -26,12 +26,11 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 Tops =
-                    [ wear Apron |> withColor White |> withDetails [ Frilled ]
-                      wear Dress |> withColor Black
-                      wear MaidApron ] }
+                    [ wear MaidApron |> withColor White |> withDetails [ Frilled ]
+                      wear Dress |> withColor Black ] }
         Arms =
             { empty.Arms with
-                Sleeves = [ wear ShortSleeves; wear PuffySleeves; wear PuffyShortSleeves ] }
+                Sleeves = [ wear PuffyShortSleeves ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow ]

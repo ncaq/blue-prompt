@@ -16,11 +16,11 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
                 Ahoge = Some PlainAhoge
                 Bangs = [ HairIntakes ]
-                Horns = [ untinted Horns; untinted DemonHorns ]
+                Horns = [ untinted DemonHorns ]
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
         Face =
             { empty.Face with
@@ -32,7 +32,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DemonTail ] }
+                Tail = [ untinted DemonTail ] }
         Pending =
             { empty.Pending with
                 Details = [ Striped ] } }

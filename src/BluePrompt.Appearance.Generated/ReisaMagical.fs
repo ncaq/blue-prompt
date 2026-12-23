@@ -14,19 +14,19 @@ let appearance: Appearance =
                 OutfitStyle = [ wear MagicalGirl ] }
         Head =
             { empty.Head with
-                Halo = [ tinted Pink Halo; untinted StarHalo ]
+                Halo = [ tinted Pink StarHalo ]
                 HairColor = [ Pink; Purple ]
-                HairColoring = [ MulticoloredHair; TwoToneHair ]
+                HairColoring = [ TwoToneHair ]
                 HairLength = Some LongHair
-                Hairstyle = [ DrillHair; Twintails; TwinDrills ]
+                Hairstyle = [ TwinDrills; Twintails ]
                 Ahoge = Some PlainAhoge
-                HairOrnaments = [ wear HairOrnament; wear StarHairOrnament; wear WingHairOrnament ] }
+                HairOrnaments = [ wear StarHairOrnament; wear WingHairOrnament ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
         Arms =
             { empty.Arms with
-                Sleeves = [ wear ShortSleeves; wear PuffySleeves; wear PuffyShortSleeves ]
+                Sleeves = [ wear PuffyShortSleeves ]
                 Gloves = [ wear Gloves |> withColor White ] }
         Legs =
             { empty.Legs with

@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ HairBun ]
                 Bangs = [ HairBetweenEyes ] }
         Face = { empty.Face with EyeColor = [ Red ] }
@@ -27,9 +27,9 @@ let appearance: Appearance =
             { empty.Chest with
                 BreastSize = Some HugeBreasts
                 Tops = [ wear Bikini |> withColor Black ]
-                ChestExposure = [ Cleavage; FullCleavage ] }
+                ChestExposure = [ FullCleavage ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted FeatheredWings ]
+                Wings = [ tinted Black FeatheredWings ]
                 WingTraits = [ LowWings ] }
         Belly = { BellyExposure = [ Navel ] } }

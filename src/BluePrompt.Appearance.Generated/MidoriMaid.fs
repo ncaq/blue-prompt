@@ -18,20 +18,18 @@ let appearance: Appearance =
                 HairColor = [ Yellow ]
                 HairLength = Some ShortHair
                 Headwear = [ wear MaidHeaddress ]
-                HeadGear =
-                    [ wear FakeAnimalEars; wear Headphones |> withDetails [ AnimalEar; CatEar ] ]
-                FakeEars = [ AnimalEars; CatEars ] }
+                HeadGear = [ wear FakeAnimalEars; wear Headphones |> withDetails [ CatEar ] ]
+                FakeEars = [ CatEars ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with
-                Tops =
-                    [ wear Apron |> withColor White; wear Dress |> withColor Black; wear MaidApron ] }
+                Tops = [ wear MaidApron |> withColor White; wear Dress |> withColor Black ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted CatTail ] }
+                Tail = [ untinted CatTail ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow ]

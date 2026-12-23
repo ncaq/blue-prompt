@@ -18,7 +18,7 @@ let appearance: Appearance =
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Black ]
                 HairLength = Some ShortHair
-                Ears = [ AnimalEars; CatEars ] }
+                Ears = [ CatEars ] }
         Face = { empty.Face with EyeColor = [ Black ] }
         Chest =
             { empty.Chest with
@@ -27,5 +27,5 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted CatTail ]
-                TailCount = Some MultipleTails } }
+                Tail = [ untinted CatTail ]
+                TailCount = Some TwoTails } }

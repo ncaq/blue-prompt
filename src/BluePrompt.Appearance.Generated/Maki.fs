@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Red ]
                 HairLength = Some LongHair
-                Hairstyle = [ HairBun; DoubleBun ]
+                Hairstyle = [ DoubleBun ]
                 Ahoge = Some PlainAhoge }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =

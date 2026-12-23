@@ -24,14 +24,14 @@ let appearance: Appearance =
                 Neckwear = [ wear Bowtie |> withColor Red ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear LabCoat; wear Coat |> withColor White; wear Shirt ] }
+                Tops = [ wear LabCoat |> withColor White; wear Shirt ] }
         Arms =
             { empty.Arms with
-                Sleeves = [ wear SleevesPastWrists; wear SleevesPastFingers ] }
+                Sleeves = [ wear SleevesPastFingers ] }
         Legs =
             { empty.Legs with
                 Legwear = [ wear Pantyhose |> withColor White ] }
-        Belongings = [ untinted Bag; untinted Backpack; untinted Randoseru ]
+        Belongings = [ untinted Randoseru ]
         Pending =
             { empty.Pending with
                 Items = [ wear Bow |> withColor Red ] } }

@@ -17,10 +17,10 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Black ]
                 HairLength = Some ShortHair
-                Horns = [ untinted Horns; untinted BrokenHorn ] }
+                Horns = [ untinted BrokenHorn ] }
         Face =
             { empty.Face with
-                Earrings = [ wear PlainEarrings; wear HoopEarrings ] }
+                Earrings = [ wear HoopEarrings ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
@@ -31,7 +31,7 @@ let appearance: Appearance =
                 Sleeves = [ wear DetachedSleeves ] }
         Special =
             { empty.Special with
-                Moles = [ PlainMole; MoleUnderEye ] }
+                Moles = [ MoleUnderEye ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Jewelry ] } }

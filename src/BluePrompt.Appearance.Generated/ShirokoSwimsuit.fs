@@ -18,14 +18,14 @@ let appearance: Appearance =
                 HairColor = [ Grey ]
                 HairLength = Some MediumHair
                 Hairstyle = [ Ponytail ]
-                Ears = [ AnimalEars; WolfEars ]
+                Ears = [ WolfEars ]
                 EarTraits = [ AnimalEarFluff; ExtraEars ]
-                HairOrnaments = [ wear HairOrnament; wear CrossHairOrnament ] }
+                HairOrnaments = [ wear CrossHairOrnament ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some MediumBreasts
-                Tops = [ wear OnePieceSwimsuit |> withColor Black; wear CompetitionSwimsuit ] }
+                Tops = [ wear CompetitionSwimsuit |> withColor Black ] }
         Belly = { BellyExposure = [ CoveredNavel ] }
         Special =
             { empty.Special with

@@ -167,7 +167,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 ### danbooruのタグ
 
 - 全体
-  - 衣装の系統: `school_uniform, black_serafuku`
+  - 衣装の系統: `black_serafuku`
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
@@ -179,7 +179,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 - 胸
   - 上衣: `shirt`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
 - 腰
   - 下衣: `skirt`
 
@@ -321,7 +321,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 - 全体
   - 衣装の系統: `swimsuit`
 - 頭
-  - ヘイロー: `red_halo, winged_halo`
+  - ヘイロー: `red_winged_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
   - 髪飾り: `white_hairband`
@@ -333,7 +333,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
   - 翼: `black_wings`
 - 腹
   - 腹の露出: `navel`
-- 持ち物: `food, popsicle`
+- 持ち物: `popsicle`
 - 置き場所の保留
   - 細部: `frilled`
 

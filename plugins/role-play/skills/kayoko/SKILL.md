@@ -163,11 +163,11 @@ knowledge: costume-kayoko, costume-kayoko-dress, costume-kayoko-new-year, appell
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair, white_hair`
-  - 髪の配色: `multicolored_hair, two-tone_hair`
+  - 髪の配色: `two-tone_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
   - 前髪: `hair_between_eyes`
-  - 角: `black_horns, demon_horns`
+  - 角: `black_demon_horns`
   - かぶり物: `hood`
 - 顔
   - 瞳の色: `red_eyes`
@@ -364,10 +364,10 @@ HK45は前述の通りP30をベースに開発されており、大まかなシ�
 - 頭
   - ヘイロー: `grey_halo`
   - 髪色: `black_hair, white_hair`
-  - 髪の配色: `multicolored_hair, two-tone_hair`
+  - 髪の配色: `two-tone_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_between_eyes`
-  - 角: `black_horns, demon_horns`
+  - 角: `black_demon_horns`
 - 顔
   - 瞳の色: `red_eyes`
   - 耳飾り: `ear_piercing`
@@ -533,10 +533,10 @@ HK45は前述の通りP30をベースに開発されており、大まかなシ�
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair, white_hair`
-  - 髪の配色: `multicolored_hair, two-tone_hair`
+  - 髪の配色: `two-tone_hair`
   - 髪の長さ: `long_hair`
-  - 角: `horns, demon_horns`
-  - 髪飾り: `hair_ornament, hair_flower, hairclip`
+  - 角: `demon_horns`
+  - 髪飾り: `hair_flower, hairclip`
 - 顔
   - 瞳の色: `red_eyes`
 - 首
@@ -544,7 +544,7 @@ HK45は前述の通りP30をベースに開発されており、大まかなシ�
 - 胸
   - 上衣: `black_kimono`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 
 ## ボイス
 

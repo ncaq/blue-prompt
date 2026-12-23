@@ -17,16 +17,14 @@ let appearance: Appearance =
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Orange ]
                 HairLength = Some LongHair
-                Ears = [ AnimalEars; CatEars ]
+                Ears = [ CatEars ]
                 EarTraits = [ AnimalEarFluff ]
                 HairOrnaments =
-                    [ wear HairFlower |> withColor White
-                      wear HairOrnament
-                      wear Hairband |> withColor White ] }
+                    [ wear HairFlower |> withColor White; wear Hairband |> withColor White ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Jacket; wear TrackJacket; wear Shirt ] }
+                Tops = [ wear TrackJacket; wear Shirt ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Shorts ] } }

@@ -17,10 +17,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail ]
                 HeadGear = [ wear FakeAnimalEars ]
-                FakeEars = [ AnimalEars; RabbitEars ] }
+                FakeEars = [ RabbitEars ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -40,7 +40,7 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves |> withColor White ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted RabbitTail ] }
+                Tail = [ untinted RabbitTail ] }
         Legs =
             { empty.Legs with
                 Legwear = [ wear Pantyhose |> withDetails [ Fishnet ] ] }

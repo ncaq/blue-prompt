@@ -17,11 +17,11 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ White ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Ahoge = Some PlainAhoge
                 Bangs = [ PartedBangs ]
-                Horns = [ untinted Horns; untinted DemonHorns ]
-                HairOrnaments = [ wear HairOrnament; wear Hairclip ] }
+                Horns = [ untinted DemonHorns ]
+                HairOrnaments = [ wear Hairclip ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
@@ -31,8 +31,8 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                Tops = [ wear SchoolSwimsuit; wear OnePieceSwimsuit ]
+                Tops = [ wear SchoolSwimsuit ]
                 ChestAccessories = [ wear NameTag ] }
         Back =
             { empty.Back with
-                Wings = [ untinted Wings; untinted DemonWings ] } }
+                Wings = [ untinted DemonWings ] } }

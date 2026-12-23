@@ -12,14 +12,14 @@ let appearance: Appearance =
         Whole =
             { empty.Whole with
                 Species = [ DogGirl ]
-                OutfitStyle = [ wear MillenniumCheerleaderOutfit; wear Cheerleader ] }
+                OutfitStyle = [ wear MillenniumCheerleaderOutfit ] }
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Purple; Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail ]
-                Ears = [ AnimalEars; DogEars ] }
+                Ears = [ DogEars ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

@@ -165,7 +165,7 @@ knowledge: costume-tsukuyo, costume-tsukuyo-dress, appellation
   - 髪の配色: `multicolored_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`
-  - 耳: `animal_ears, rabbit_ears, lop_rabbit_ears`
+  - 耳: `lop_rabbit_ears`
   - 耳の特徴: `floppy_ears`
 - 顔
   - 瞳の色: `purple_eyes`
@@ -372,7 +372,7 @@ Orita Model1941（オリタM1941）
   - 髪色: `purple_hair`
   - 髪型: `flower-shaped_hair`
   - 前髪: `hair_over_one_eye`
-  - 耳: `animal_ears, rabbit_ears, lop_rabbit_ears`
+  - 耳: `lop_rabbit_ears`
   - 耳の特徴: `floppy_ears`
 - 顔
   - 瞳の色: `purple_eyes`

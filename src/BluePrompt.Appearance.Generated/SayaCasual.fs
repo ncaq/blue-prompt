@@ -16,20 +16,20 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
-                HairLength = Some LongHair
-                Ears = [ AnimalEars; MouseEars ]
+                HairLength = Some VeryLongHair
+                Ears = [ MouseEars ]
                 HeadGear = [ wear EarTag ] }
         Face =
             { empty.Face with
                 EyeColor = [ Red ]
-                FaceWear = [ wear Mask; wear MouthMask ] }
+                FaceWear = [ wear MouthMask ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Jacket |> withColor Purple; wear CropTop ] }
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted MouseTail ]
+                Tail = [ untinted MouseTail ]
                 Bottoms = [ wear Shorts ] }
         Legs =
             { empty.Legs with

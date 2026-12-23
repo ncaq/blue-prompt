@@ -156,7 +156,7 @@ knowledge: costume-sakurako, costume-sakurako-idol, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
   - かぶり物: `nun_headdress`
 - 顔
@@ -362,7 +362,7 @@ IMI タボール CTAR-21
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `crossed_bangs`
-  - かぶり物: `black_hat, top_hat, mini_hat, mini_top_hat`
+  - かぶり物: `black_mini_top_hat`
   - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`

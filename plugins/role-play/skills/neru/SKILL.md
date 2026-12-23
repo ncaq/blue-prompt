@@ -162,14 +162,14 @@ knowledge: costume-neru, costume-neru-bunny-girl, costume-neru-uniform, appellat
   - ヘイロー: `halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `short_hair`
-  - 髪型: `braid, single_braid`
+  - 髪型: `single_braid`
   - アホ毛: `ahoge`
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
   - 上衣: `jacket`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 
 ## ボイス
 
@@ -337,10 +337,10 @@ MPX
 - 頭
   - ヘイロー: `halo`
   - 髪の長さ: `short_hair`
-  - 髪型: `braid, single_braid`
+  - 髪型: `single_braid`
   - アホ毛: `ahoge`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
   - 瞳の色: `red_eyes`
 - 首
@@ -352,7 +352,7 @@ MPX
   - 胸の大きさ: `small_breasts`
   - 上衣: `red_strapless_leotard, jacket`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 - 置き場所の保留
   - 小物: `red_bow`
   - 細部: `strapless`
@@ -538,7 +538,7 @@ EXスキルのモーションが非常に凝ったものになっていて、わ
   - ヘイロー: `black_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `braid, single_braid`
+  - 髪型: `single_braid`
   - アホ毛: `ahoge`
 - 顔
   - 瞳の色: `red_eyes`
@@ -547,7 +547,7 @@ EXスキルのモーションが非常に凝ったものになっていて、わ
 - 腰
   - 下衣: `skirt`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 - 置き場所の保留
   - 服の状態: `clothes_around_waist`
 

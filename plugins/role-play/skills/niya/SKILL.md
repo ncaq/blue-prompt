@@ -167,9 +167,9 @@ knowledge: costume-niya, appellation
   - ヘイロー: `halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
-  - 角: `horns, broken_horn`
+  - 角: `broken_horn`
 - 顔
-  - 耳飾り: `earrings, hoop_earrings`
+  - 耳飾り: `hoop_earrings`
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `white_kimono`
@@ -177,7 +177,7 @@ knowledge: costume-niya, appellation
 - 腕
   - 袖: `detached_sleeves`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 - 置き場所の保留
   - 小物: `jewelry`
 

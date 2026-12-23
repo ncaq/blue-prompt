@@ -155,13 +155,13 @@ knowledge: costume-kasumi, costume-kasumi-swimsuit, appellation
   - 髪の長さ: `long_hair`
   - アホ毛: `ahoge`
   - 前髪: `hair_intakes`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
-  - 上衣: `red_collared_shirt, lab_coat, white_coat`
+  - 上衣: `red_collared_shirt, white_lab_coat`
 - 腕
-  - 袖: `long_sleeves, sleeves_past_wrists, sleeves_past_fingers`
+  - 袖: `sleeves_past_fingers`
 - 腰
   - 尾: `tail`
   - 下衣: `shorts`
@@ -429,11 +429,11 @@ Walther Volkspistole
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - アホ毛: `ahoge`
   - 前髪: `hair_intakes`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 顔
   - 瞳の色: `yellow_eyes`
@@ -443,7 +443,7 @@ Walther Volkspistole
 - 腹
   - 腹の露出: `navel`
 - 腰
-  - 尾: `tail, demon_tail`
+  - 尾: `demon_tail`
 - 置き場所の保留
   - 細部: `striped`
 

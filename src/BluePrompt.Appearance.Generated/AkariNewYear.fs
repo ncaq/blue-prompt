@@ -18,8 +18,8 @@ let appearance: Appearance =
                 HairColor = [ Yellow ]
                 HairLength = Some LongHair
                 Ahoge = Some PlainAhoge
-                Horns = [ tinted Black Horns; untinted DemonHorns ]
-                HairOrnaments = [ wear HairFlower; wear HairOrnament ] }
+                Horns = [ tinted Black DemonHorns ]
+                HairOrnaments = [ wear HairFlower ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with

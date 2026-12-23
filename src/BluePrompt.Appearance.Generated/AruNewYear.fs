@@ -18,8 +18,8 @@ let appearance: Appearance =
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
                 Hairstyle = [ HairBun ]
-                Horns = [ untinted Horns; untinted DemonHorns ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                Horns = [ untinted DemonHorns ]
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -32,7 +32,7 @@ let appearance: Appearance =
                 Gloves = [ wear Gloves ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] }
+                WaistAccessories = [ wear Obi ] }
         Pending =
             { empty.Pending with
                 Details = [ FloralPrint; FurTrimmed ] } }

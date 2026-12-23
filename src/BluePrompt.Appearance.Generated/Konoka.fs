@@ -17,14 +17,13 @@ let appearance: Appearance =
         Face =
             { empty.Face with
                 EyeColor = [ Grey ]
-                FaceWear =
-                    [ wear Mask |> withColor White |> withWearing [ PulledDown ]; wear MouthMask ] }
+                FaceWear = [ wear MouthMask |> withColor White |> withWearing [ PulledDown ] ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Necktie ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Shirt |> withColor Blue; wear Jacket; wear HawaiianShirt ] }
+                Tops = [ wear HawaiianShirt |> withColor Blue; wear Jacket ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Skirt ] } }

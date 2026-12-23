@@ -368,7 +368,7 @@ FOX小隊のオトギもパッと見ショートヘアの同族。
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
 - 顔
   - 瞳の色: `pink_eyes`
   - 顔の装着物: `head-mounted_display`
@@ -547,9 +547,9 @@ EXスキルで狙撃体制をとり、4発撃った後に特大の一撃をお�
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
-  - 頭に上げた眼鏡: `goggles_on_head, ski_goggles_on_head`
+  - 頭に上げた眼鏡: `ski_goggles_on_head`
 - 顔
   - 瞳の色: `pink_eyes`
 - 首

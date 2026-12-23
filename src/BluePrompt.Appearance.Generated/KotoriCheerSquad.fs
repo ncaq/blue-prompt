@@ -11,12 +11,12 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear MillenniumCheerleaderOutfit; wear Cheerleader ] }
+                OutfitStyle = [ wear MillenniumCheerleaderOutfit ] }
         Head =
             { empty.Head with
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Yellow ]
-                Hairstyle = [ Twintails; Braid; ShortTwintails ]
+                Hairstyle = [ ShortTwintails; Braid ]
                 Ahoge = Some PlainAhoge }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =

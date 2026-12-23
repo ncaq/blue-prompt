@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
-                Hairstyle = [ HairBun; SingleSideBun ]
+                Hairstyle = [ SingleSideBun ]
                 HairOrnaments = [ wear HairOrnament ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =

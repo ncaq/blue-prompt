@@ -160,9 +160,9 @@ SRT特殊学園所属、RABBIT小隊のオペレーター。コールサイン�
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
-  - 顔の装着物: `glasses, round_eyewear`
+  - 顔の装着物: `round_eyewear`
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `sweater`

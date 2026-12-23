@@ -149,7 +149,7 @@ CCC(中央管制センター)の幹部です。
 - 頭
   - ヘイロー: `green_halo`
   - 髪色: `green_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 耳: `pointy_ears`
   - かぶり物: `hat`
@@ -159,7 +159,7 @@ CCC(中央管制センター)の幹部です。
   - 袖: `long_sleeves`
   - 手袋: `white_gloves`
 - 腰
-  - 尾: `black_tail, demon_tail`
+  - 尾: `black_demon_tail`
 - 脚
   - レッグウェア: `white_pantyhose`
 - 特殊

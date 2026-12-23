@@ -25,4 +25,4 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Kimono; wear Yukata ] } }
+                Tops = [ wear Yukata ] } }

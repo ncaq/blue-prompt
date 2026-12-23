@@ -16,7 +16,7 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Bangs = [ HairBetweenEyes ]
                 Headwear = [ wear Hat ]
-                HairOrnaments = [ wear HairOrnament; wear Hairclip ] }
+                HairOrnaments = [ wear Hairclip ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

@@ -16,6 +16,6 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ Twintails ]
                 Ahoge = Some PlainAhoge
-                Horns = [ untinted Horns; untinted DemonHorns ]
+                Horns = [ untinted DemonHorns ]
                 HairOrnaments = [ wear HairOrnament ] }
         Belongings = [ untinted Food ] }

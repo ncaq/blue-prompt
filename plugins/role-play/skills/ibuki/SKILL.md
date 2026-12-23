@@ -165,13 +165,13 @@ knowledge: costume-ibuki, costume-ibuki-swimsuit, appellation
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
-  - 角: `black_horns, demon_horns`
+  - 角: `black_demon_horns`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 背中
-  - 翼: `wings, demon_wings`
+  - 翼: `demon_wings`
 - 腰
-  - 尾: `black_tail, demon_tail`
+  - 尾: `black_demon_tail`
 - 置き場所の保留
   - 小物: `ribbon`
 
@@ -369,18 +369,18 @@ HK416 D10RS
   - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `braid, twin_braids, low_twin_braids`
+  - 髪型: `low_twin_braids`
   - 耳: `pointy_ears`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
   - 上衣: `pink_one-piece_swimsuit`
 - 背中
-  - 翼: `wings, demon_wings`
+  - 翼: `demon_wings`
   - 翼の特徴: `low_wings`
 - 腰
-  - 尾: `tail, demon_tail`
+  - 尾: `demon_tail`
 - 置き場所の保留
   - 小物: `polka_dot_bow`
   - 細部: `polka_dot`

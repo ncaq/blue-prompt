@@ -157,8 +157,8 @@ knowledge: costume-yakumo, appellation
   - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 耳: `animal_ears`
-  - かぶり物: `brown_hat, newsboy_cap`
-  - 髪飾り: `hair_ornament, hair_bobbles`
+  - かぶり物: `brown_newsboy_cap`
+  - 髪飾り: `hair_bobbles`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸

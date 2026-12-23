@@ -23,10 +23,10 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Shirt |> withColor White; wear GymShirt; wear Jacket ] }
+                Tops = [ wear GymShirt |> withColor White; wear Jacket ] }
         Back =
             { empty.Back with
-                Wings = [ tinted Black Wings; untinted DemonWings ]
+                Wings = [ tinted Black DemonWings ]
                 WingTraits = [ SingleWing ] }
         Arms =
             { empty.Arms with

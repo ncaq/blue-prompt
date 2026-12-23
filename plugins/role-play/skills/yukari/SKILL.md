@@ -160,8 +160,8 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 - 頭
   - ヘイロー: `purple_halo`
   - 髪色: `purple_hair`
-  - 髪の長さ: `long_hair`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪の長さ: `very_long_hair`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首
@@ -380,9 +380,9 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `purple_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪飾り: `hair_flower`
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 顔
   - 瞳の色: `purple_eyes`
@@ -393,7 +393,7 @@ knowledge: costume-yukari, costume-yukari-swimsuit, appellation
 - 腹
   - 腹の露出: `navel`
 - 特殊
-  - 牙: `fang, skin_fang`
+  - 牙: `skin_fang`
 - 置き場所の保留
   - 細部: `o-ring`
 

@@ -167,7 +167,7 @@ knowledge: costume-shimiko, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `orange_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 髪飾り: `hair_bow`
 - 顔
@@ -313,8 +313,8 @@ SCAR-H
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `orange_hair`
-  - 髪の長さ: `long_hair`
-  - 髪型: `braid, twin_braids`
+  - 髪の長さ: `very_long_hair`
+  - 髪型: `twin_braids`
   - アホ毛: `ahoge`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -325,7 +325,7 @@ SCAR-H
   - 胸の大きさ: `large_breasts`
   - 上衣: `black_leotard, blue_shrug_(clothing)`
 - 腕
-  - 手袋: `black_gloves, half_gloves`
+  - 手袋: `black_half_gloves`
 
 ## ボイス
 

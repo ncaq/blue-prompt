@@ -156,8 +156,8 @@ knowledge: costume-kirara, appellation
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
-  - 髪型: `hair_bun, double_bun`
+  - 髪の長さ: `very_long_hair`
+  - 髪型: `double_bun`
   - 角: `horns`
 - 顔
   - 瞳の色: `pink_eyes`

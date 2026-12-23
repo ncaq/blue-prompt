@@ -13,10 +13,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Blue; Black ]
-                HairColoring = [ MulticoloredHair; ColoredInnerHair ]
+                HairColoring = [ ColoredInnerHair ]
                 HairLength = Some LongHair
                 Hairstyle = [ Ponytail ]
-                Headwear = [ wear Hat |> withColor White; wear BaseballCap ] }
+                Headwear = [ wear BaseballCap |> withColor White ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with

@@ -13,11 +13,11 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Pink; Black ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ HairOnHorn ]
                 Bangs = [ HairBetweenEyes ]
                 Ears = [ PointyEars ]
-                Horns = [ untinted Horns; untinted DemonHorns ] }
+                Horns = [ untinted DemonHorns ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Apron ] }

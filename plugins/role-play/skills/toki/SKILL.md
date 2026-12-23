@@ -165,7 +165,7 @@ knowledge: costume-toki, costume-toki-battle, costume-toki-bunny-girl, appellati
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - かぶり物: `maid_headdress`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -409,7 +409,7 @@ M17はM18と共通化から「キャリー」のフレームに120 mm (4.7 in)�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -581,11 +581,11 @@ Ex. デカグラマトン編「第3章 不離一体の空」において浸食�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - 髪飾り: `hairband`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
   - 瞳の色: `blue_eyes`
 - 首
@@ -599,7 +599,7 @@ Ex. デカグラマトン編「第3章 不離一体の空」において浸食�
 - 腕
   - 腕の装身具: `wrist_cuffs`
 - 腰
-  - 尾: `tail, rabbit_tail`
+  - 尾: `rabbit_tail`
 - 脚
   - レッグウェア: `white_thighhighs`
 - 置き場所の保留

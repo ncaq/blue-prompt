@@ -168,8 +168,8 @@ knowledge: costume-sena, costume-sena-casual, appellation
   - 髪色: `white_hair`
   - 髪の長さ: `short_hair`
   - 髪型: `braid`
-  - 角: `horns, demon_horns`
-  - かぶり物: `hat, nurse_cap`
+  - 角: `demon_horns`
+  - かぶり物: `nurse_cap`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
@@ -368,15 +368,15 @@ M79グレネードランチャー
   - ヘイロー: `grey_halo`
   - 髪色: `white_hair`
   - 髪の長さ: `short_hair`
-  - 角: `black_horns, demon_horns`
-  - かぶり物: `white_hat, sun_hat`
+  - 角: `black_demon_horns`
+  - かぶり物: `white_sun_hat`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 肩
   - 肩の露出: `bare_shoulders`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_dress, sundress`
+  - 上衣: `white_sundress`
 
 ## ボイス
 

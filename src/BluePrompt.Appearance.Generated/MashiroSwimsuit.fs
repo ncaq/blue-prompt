@@ -14,7 +14,7 @@ let appearance: Appearance =
                 OutfitStyle = [ wear SwimsuitOutfit ] }
         Head =
             { empty.Head with
-                Halo = [ tinted Red Halo; untinted WingedHalo ]
+                Halo = [ tinted Red WingedHalo ]
                 HairColor = [ Black ]
                 HairLength = Some ShortHair
                 HairOrnaments = [ wear Hairband |> withColor White ] }
@@ -28,7 +28,7 @@ let appearance: Appearance =
             { empty.Back with
                 Wings = [ tinted Black Wings ] }
         Belly = { BellyExposure = [ Navel ] }
-        Belongings = [ untinted Food; untinted Popsicle ]
+        Belongings = [ untinted Popsicle ]
         Pending =
             { empty.Pending with
                 Details = [ Frilled ] } }

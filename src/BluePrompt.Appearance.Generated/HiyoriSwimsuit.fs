@@ -19,12 +19,12 @@ let appearance: Appearance =
                 HairLength = Some LongHair
                 Hairstyle = [ SidePonytail ]
                 Bangs = [ HairOverOneEye ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ]
+                HairOrnaments = [ wear HairFlower ]
                 EyewearOnHead = [ wear Sunglasses |> withWearing [ OnHead ] ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Bikini |> withColor Orange |> withDetails [ Print; FloralPrint ] ]
+                Tops = [ wear Bikini |> withColor Orange |> withDetails [ FloralPrint ] ]
                 ChestExposure = [ Cleavage ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =

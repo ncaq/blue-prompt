@@ -17,11 +17,11 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairLength = Some ShortHair
                 Bangs = [ HairBetweenEyes ]
-                Ears = [ AnimalEars; WeaselEars ]
+                Ears = [ WeaselEars ]
                 HairOrnaments = [ wear HairOrnament ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted WeaselTail ] } }
+                Tail = [ untinted WeaselTail ] } }

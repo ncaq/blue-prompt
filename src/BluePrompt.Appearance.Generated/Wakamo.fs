@@ -16,9 +16,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Black; Red ]
-                HairColoring = [ MulticoloredHair; ColoredInnerHair ]
-                HairLength = Some LongHair
-                Ears = [ AnimalEars; FoxEars ]
+                HairColoring = [ ColoredInnerHair ]
+                HairLength = Some VeryLongHair
+                Ears = [ FoxEars ]
                 EarTraits = [ AnimalEarFluff ] }
         Face =
             { empty.Face with
@@ -28,4 +28,4 @@ let appearance: Appearance =
                 BreastSize = Some LargeBreasts }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted FoxTail ] } }
+                Tail = [ untinted FoxTail ] } }

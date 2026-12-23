@@ -18,7 +18,7 @@ let appearance: Appearance =
                 Halo = [ tinted Red Halo ]
                 HairColor = [ Red ]
                 HairLength = Some LongHair
-                Horns = [ untinted Horns; untinted SingleHorn ] }
+                Horns = [ untinted SingleHorn ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with
@@ -26,7 +26,7 @@ let appearance: Appearance =
         Belly = { BellyExposure = [ Navel ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail; untinted DragonTail ]
+                Tail = [ untinted DragonTail ]
                 Bottoms = [ wear Shorts |> withDetails [ Denim ] ] }
         Pending =
             { empty.Pending with

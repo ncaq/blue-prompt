@@ -169,16 +169,16 @@ knowledge: costume-mine, costume-mine-idol, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blue_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - 耳: `pointy_ears`
-  - かぶり物: `hat, nurse_cap`
+  - かぶり物: `nurse_cap`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
 - 背中
-  - 翼: `blue_wings, feathered_wings`
+  - 翼: `blue_feathered_wings`
 
 ## ボイス
 
@@ -382,7 +382,7 @@ knowledge: costume-mine, costume-mine-idol, appellation
   - 髪色: `blue_hair`
   - 髪の長さ: `long_hair`
   - 耳: `pointy_ears`
-  - かぶり物: `black_hat, top_hat, mini_hat, mini_top_hat`
+  - かぶり物: `black_mini_top_hat`
   - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `green_eyes`

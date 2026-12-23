@@ -11,13 +11,12 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle =
-                    [ wear SchoolUniform; wear TokiwadaiSchoolUniform; wear SummerUniform ] }
+                OutfitStyle = [ wear TokiwadaiSchoolUniform; wear SummerUniform ] }
         Head =
             { empty.Head with
-                Halo = [ tinted Pink Halo; untinted StarHalo ]
+                Halo = [ tinted Pink StarHalo ]
                 HairColor = [ Yellow ]
-                HairLength = Some LongHair }
+                HairLength = Some VeryLongHair }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow; Brown ] }
@@ -30,18 +29,17 @@ let appearance: Appearance =
         Arms =
             { empty.Arms with
                 Sleeves = [ wear ShortSleeves ]
-                Gloves = [ wear Gloves |> withColor White; wear UnderElbowGloves ] }
+                Gloves = [ wear UnderElbowGloves |> withColor White ] }
         Waist =
             { empty.Waist with
-                Bottoms =
-                    [ wear Skirt |> withColor Grey |> withDetails [ Pleated ]; wear Miniskirt ] }
+                Bottoms = [ wear Miniskirt |> withColor Grey |> withDetails [ Pleated ] ] }
         Legs =
             { empty.Legs with
                 Legwear = [ wear Thighhighs |> withColor White ] }
         Special =
             { empty.Special with
-                Pupils = [ untinted SymbolShapedPupils; untinted StarShapedPupils ]
+                Pupils = [ untinted StarShapedPupils ]
                 Markings = [ StarStickerOnFace ] }
         Pending =
             { empty.Pending with
-                Items = [ wear SchoolEmblem; wear Emblem ] } }
+                Items = [ wear SchoolEmblem ] } }

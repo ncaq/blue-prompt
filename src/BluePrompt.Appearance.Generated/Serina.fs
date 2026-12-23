@@ -14,5 +14,5 @@ let appearance: Appearance =
                 Halo = [ tinted Yellow Halo ]
                 HairColor = [ Pink ]
                 Hairstyle = [ OneSideUp ]
-                Headwear = [ wear Hat; wear NurseCap ] }
+                Headwear = [ wear NurseCap ] }
         Face = { empty.Face with EyeColor = [ Pink ] } }

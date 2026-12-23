@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ White ]
                 HairLength = Some LongHair
-                Horns = [ tinted Black Horns; untinted DemonHorns; untinted MultipleHorns ] }
+                Horns = [ tinted Black DemonHorns; tinted Black MultipleHorns ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ]
@@ -30,10 +30,10 @@ let appearance: Appearance =
                 Tops = [ wear Dress |> withColor Purple |> withDetails [ Strapless ] ] }
         Back =
             { empty.Back with
-                Wings = [ untinted Wings; untinted DemonWings ] }
+                Wings = [ untinted DemonWings ] }
         Arms =
             { empty.Arms with
-                Gloves = [ wear Gloves |> withColor Purple; wear ElbowGloves ] }
+                Gloves = [ wear ElbowGloves |> withColor Purple ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Jewelry ]

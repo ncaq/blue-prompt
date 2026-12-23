@@ -17,7 +17,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Purple ]
                 Bangs = [ HairBetweenEyes ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower; wear Hairband ] }
+                HairOrnaments = [ wear HairFlower; wear Hairband ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
@@ -29,7 +29,7 @@ let appearance: Appearance =
                 Sleeves = [ wear WideSleeves; wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                WaistAccessories = [ wear Sash; wear Obi ] }
+                WaistAccessories = [ wear Obi ] }
         Pending =
             { empty.Pending with
                 Details = [ FloralPrint ] } }

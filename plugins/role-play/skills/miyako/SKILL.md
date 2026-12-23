@@ -166,7 +166,7 @@ SRT特殊学園所属、RABBIT小隊の小隊長。先輩たちの活躍に憧�
   - 髪の長さ: `long_hair`
   - 髪型: `one_side_up`
   - 頭の装着物: `fake_animal_ears`
-  - 付け耳の種類: `animal_ears, rabbit_ears`
+  - 付け耳の種類: `rabbit_ears`
 - 顔
   - 瞳の色: `purple_eyes`
 
@@ -370,14 +370,14 @@ RABBIT小隊の小隊長を務める少女。「RABBIT1」のコールサイン�
 - 頭
   - ヘイロー: `blue_halo`
   - 髪色: `white_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
 - 顔
   - 瞳の色: `purple_eyes`
 - 肩
   - 肩の露出: `off_shoulder`
 - 胸
-  - 上衣: `blue_frilled_off-shoulder_one-piece_swimsuit, casual_one-piece_swimsuit`
+  - 上衣: `blue_frilled_off-shoulder_casual_one-piece_swimsuit`
 - 腹
   - 腹の露出: `covered_navel`
 - 置き場所の保留

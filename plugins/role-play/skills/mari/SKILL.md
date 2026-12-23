@@ -322,10 +322,10 @@ knowledge: costume-mari, costume-mari-idol, costume-mari-track, appellation
   - ヘイロー: `yellow_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails, low_twintails`
-  - 耳: `animal_ears, cat_ears`
+  - 髪型: `low_twintails`
+  - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff`
-  - かぶり物: `black_hat, top_hat`
+  - かぶり物: `black_top_hat`
   - かぶり物の飾り: `hat_flower`
   - 髪飾り: `black_hairband, hair_flower`
 - 顔
@@ -491,13 +491,13 @@ Serenade Promenadeで「アンティーク・セラフィム」のリーダー�
   - ヘイロー: `yellow_halo`
   - 髪色: `orange_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, cat_ears`
+  - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff`
-  - 髪飾り: `white_hair_flower, hair_ornament, white_hairband`
+  - 髪飾り: `white_hair_flower, white_hairband`
 - 顔
   - 瞳の色: `blue_eyes`
 - 胸
-  - 上衣: `jacket, track_jacket, shirt`
+  - 上衣: `track_jacket, shirt`
 - 腰
   - 下衣: `shorts`
 

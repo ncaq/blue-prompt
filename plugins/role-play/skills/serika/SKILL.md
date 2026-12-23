@@ -160,9 +160,9 @@ knowledge: costume-serika, costume-serika-new-year, costume-serika-swimsuit, app
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
-  - 耳: `animal_ears, cat_ears`
+  - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
   - 瞳の色: `red_eyes`
@@ -345,13 +345,13 @@ AR70/223
 
 - 全体
   - 種族: `cat_girl`
-  - 衣装の系統: `japanese_clothes, miko`
+  - 衣装の系統: `miko`
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
-  - 耳: `animal_ears, cat_ears`
+  - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
   - 瞳の色: `red_eyes`
@@ -360,7 +360,7 @@ AR70/223
 - 腕
   - 袖: `wide_sleeves`
 - 腰
-  - 下衣: `red_hakama, skirt, hakama_skirt`
+  - 下衣: `red_hakama_skirt`
 
 ## ボイス
 
@@ -506,9 +506,9 @@ EXスキルのカットインでは掃除を終えた傍から不良生徒に散
 - 頭
   - ヘイロー: `halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
-  - 耳: `animal_ears, cat_ears`
+  - 耳: `cat_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`
 - 顔
   - 瞳の色: `red_eyes`

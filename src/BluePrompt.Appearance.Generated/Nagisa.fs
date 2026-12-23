@@ -13,8 +13,8 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Brown ]
-                HairLength = Some LongHair
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairLength = Some VeryLongHair
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -23,4 +23,4 @@ let appearance: Appearance =
                 Tops = [ wear Dress ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings ] } }
+                Wings = [ tinted White FeatheredWings ] } }

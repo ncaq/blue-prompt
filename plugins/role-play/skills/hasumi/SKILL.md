@@ -185,7 +185,7 @@ knowledge: costume-hasumi, costume-hasumi-swimsuit, costume-hasumi-track, appell
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 前髪: `hair_between_eyes`
 - 顔
   - 瞳の色: `red_eyes`
@@ -194,9 +194,9 @@ knowledge: costume-hasumi, costume-hasumi-swimsuit, costume-hasumi-track, appell
 - 胸
   - 胸の大きさ: `large_breasts`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 
 ## ボイス
 
@@ -383,7 +383,7 @@ M1917エンフィールド
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `hair_bun`
   - 前髪: `hair_between_eyes`
 - 顔
@@ -393,9 +393,9 @@ M1917エンフィールド
 - 胸
   - 胸の大きさ: `huge_breasts`
   - 上衣: `black_bikini`
-  - 胸の露出: `cleavage, full_cleavage`
+  - 胸の露出: `full_cleavage`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
   - 翼の特徴: `low_wings`
 - 腹
   - 腹の露出: `navel`
@@ -558,7 +558,7 @@ M1917エンフィールド
 - 頭
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
   - 前髪: `hair_between_eyes`
 - 顔
@@ -567,13 +567,13 @@ M1917エンフィールド
   - 首元: `black_choker`
 - 胸
   - 胸の大きさ: `huge_breasts`
-  - 上衣: `jacket, white_shirt, track_jacket`
+  - 上衣: `track_jacket, white_shirt`
 - 背中
-  - 翼: `black_wings, feathered_wings`
+  - 翼: `black_feathered_wings`
 - 腰
   - 下衣: `shorts`
 - 特殊
-  - ほくろ: `mole, mole_under_eye`
+  - ほくろ: `mole_under_eye`
 
 ## ボイス
 

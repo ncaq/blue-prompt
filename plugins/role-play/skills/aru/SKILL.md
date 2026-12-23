@@ -165,7 +165,7 @@ knowledge: costume-aru, costume-aru-dress, costume-aru-new-year, appellation
   - ヘイロー: `halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 胸
   - 上衣: `white_shirt`
 - 腰
@@ -363,7 +363,7 @@ PSG-1とはドイツ語で「**P**räzisions**S**chützen**G**ewehr 1」(1号精
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
-  - 角: `horns, demon_horns`
+  - 角: `demon_horns`
 - 顔
   - 耳飾り: `earrings`
 - 首
@@ -535,8 +535,8 @@ PSG-1とはドイツ語で「**P**räzisions**S**chützen**G**ewehr 1」(1号精
   - 髪色: `pink_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`
-  - 角: `horns, demon_horns`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 角: `demon_horns`
+  - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
@@ -545,7 +545,7 @@ PSG-1とはドイツ語で「**P**räzisions**S**chützen**G**ewehr 1」(1号精
   - 袖: `wide_sleeves, long_sleeves`
   - 手袋: `gloves`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 - 置き場所の保留
   - 細部: `floral_print, fur-trimmed`
 

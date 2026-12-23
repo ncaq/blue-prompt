@@ -18,7 +18,7 @@ let appearance: Appearance =
                 HairColor = [ Blue ]
                 HairColoring = [ MulticoloredHair ]
                 HairLength = Some ShortHair
-                Hairstyle = [ HairBun; DoubleBun ]
+                Hairstyle = [ DoubleBun ]
                 Ahoge = Some AntennaHair
                 Headwear = [ wear VisorCap ] }
         Face = { empty.Face with EyeColor = [ Red ] }
@@ -29,8 +29,7 @@ let appearance: Appearance =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
                 Tops =
-                    [ wear OnePieceSwimsuit |> withColor White
-                      wear SchoolSwimsuit
+                    [ wear SchoolSwimsuit |> withColor White
                       wear Jacket |> withColor White |> withDetails [ Open ] ] }
         Belongings = [ untinted SwimRing ]
         Pending =

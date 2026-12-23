@@ -17,9 +17,9 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Grey ]
                 HairLength = Some MediumHair
-                Ears = [ AnimalEars; WolfEars ]
+                Ears = [ WolfEars ]
                 EarTraits = [ AnimalEarFluff; ExtraEars ]
-                HairOrnaments = [ wear HairOrnament; wear CrossHairOrnament ] }
+                HairOrnaments = [ wear CrossHairOrnament ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Chest =
             { empty.Chest with

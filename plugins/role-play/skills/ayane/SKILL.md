@@ -167,7 +167,7 @@ knowledge: costume-ayane, costume-ayane-swimsuit, appellation
   - ヘイロー: `red_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `short_hair`
-  - 耳: `pointy_ears, animal_ears, cat_ears`
+  - 耳: `pointy_ears, cat_ears`
   - 耳の特徴: `animal_ear_fluff`
   - 髪飾り: `hair_ornament`
 - 顔

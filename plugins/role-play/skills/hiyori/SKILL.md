@@ -330,11 +330,11 @@ knowledge: costume-hiyori, costume-hiyori-swimsuit, appellation
   - 髪の長さ: `long_hair`
   - 髪型: `side_ponytail`
   - 前髪: `hair_over_one_eye`
-  - 髪飾り: `hair_ornament, hair_flower`
+  - 髪飾り: `hair_flower`
   - 頭に上げた眼鏡: `sunglasses_on_head`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `orange_print_floral_print_bikini`
+  - 上衣: `orange_floral_print_bikini`
   - 胸の露出: `cleavage`
 - 腹
   - 腹の露出: `navel`

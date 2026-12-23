@@ -16,10 +16,10 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Blue Halo ]
                 HairColor = [ Grey; Black ]
-                HairColoring = [ MulticoloredHair; StreakedHair ]
-                HairLength = Some LongHair
-                Ears = [ AnimalEars; TigerEars ] }
+                HairColoring = [ StreakedHair ]
+                HairLength = Some VeryLongHair
+                Ears = [ TigerEars ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some SmallBreasts
-                Tops = [ wear Dress; wear Qipao ] } }
+                Tops = [ wear Qipao ] } }

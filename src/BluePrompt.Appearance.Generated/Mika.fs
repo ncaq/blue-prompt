@@ -13,9 +13,9 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
-                HairLength = Some LongHair
-                Hairstyle = [ HairBun; SingleSideBun ]
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairLength = Some VeryLongHair
+                Hairstyle = [ SingleSideBun ]
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -24,6 +24,6 @@ let appearance: Appearance =
                 Tops = [ wear Dress |> withColor White ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings; untinted AngelWings ]
+                Wings = [ tinted White AngelWings ]
                 WingTraits = [ LowWings ]
                 BackAccessories = [ wear WingOrnament ] } }

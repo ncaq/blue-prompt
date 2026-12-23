@@ -14,7 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Green ]
                 HairLength = Some LongHair
-                HairOrnaments = [ wear HairOrnament; wear Hairclip ] }
+                HairOrnaments = [ wear Hairclip ] }
         Face =
             { empty.Face with
                 EyeColor = [ Blue ]

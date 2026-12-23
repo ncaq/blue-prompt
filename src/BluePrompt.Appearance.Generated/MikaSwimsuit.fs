@@ -16,7 +16,7 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
-                HairLength = Some LongHair }
+                HairLength = Some VeryLongHair }
         Face =
             { empty.Face with
                 EyeColor = [ Yellow ] }
@@ -27,7 +27,7 @@ let appearance: Appearance =
                 ChestExposure = [ Cleavage ] }
         Back =
             { empty.Back with
-                Wings = [ tinted White Wings; untinted FeatheredWings ]
+                Wings = [ tinted White FeatheredWings ]
                 WingTraits = [ LowWings ]
                 BackAccessories = [ wear WingOrnament ] }
         Belly = { BellyExposure = [ Navel ] }

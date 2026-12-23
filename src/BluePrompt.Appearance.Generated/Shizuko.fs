@@ -11,12 +11,12 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear JapaneseClothes; wear MaidOutfit; wear WaMaid ] }
+                OutfitStyle = [ wear WaMaid ] }
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Brown ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Hairstyle = [ TwoSideUp ]
                 Ears = [ AnimalEars ]
                 Headwear = [ wear MaidHeaddress ]

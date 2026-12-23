@@ -11,14 +11,14 @@ let appearance: Appearance =
     { empty with
         Whole =
             { empty.Whole with
-                OutfitStyle = [ wear SchoolUniform; wear SailorUniform ] }
+                OutfitStyle = [ wear SailorUniform ] }
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
                 HairColor = [ Black ]
                 HairLength = Some LongHair
                 HeadGear = [ wear FakeAnimalEars ]
-                FakeEars = [ AnimalEars; RabbitEars ] }
+                FakeEars = [ RabbitEars ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
             { empty.Chest with

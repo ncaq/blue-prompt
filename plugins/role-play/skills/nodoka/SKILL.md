@@ -150,7 +150,7 @@ knowledge: costume-nodoka, costume-nodoka-hot-spring, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `blonde_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - 耳: `animal_ears`
   - かぶり物: `hat`
@@ -297,13 +297,13 @@ PP-2000
 - 顔
   - 瞳の色: `red_eyes`
 - 胸
-  - 上衣: `grey_striped_vertical-striped_kimono`
+  - 上衣: `grey_vertical-striped_kimono`
 - 腕
   - 袖: `long_sleeves`
 - 腰
-  - 腰の小物: `sash, obi`
+  - 腰の小物: `obi`
 - 置き場所の保留
-  - 細部: `striped, vertical-striped`
+  - 細部: `vertical-striped`
 
 ## ボイス
 

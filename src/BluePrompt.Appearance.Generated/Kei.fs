@@ -11,9 +11,9 @@ let appearance: Appearance =
     { empty with
         Head =
             { empty.Head with
-                Halo = [ tinted Pink Halo; untinted RectangularHalo ]
+                Halo = [ tinted Pink RectangularHalo ]
                 HairColor = [ White ]
-                HairLength = Some LongHair
+                HairLength = Some VeryLongHair
                 Bangs = [ HairBetweenEyes; DoublePartedBangs ]
                 HairOrnaments = [ wear Hairband |> withColor Black ] }
         Face = { empty.Face with EyeColor = [ Pink ] }

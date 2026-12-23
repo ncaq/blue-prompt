@@ -161,7 +161,7 @@ knowledge: costume-kanna, costume-kanna-swimsuit, appellation
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 前髪: `hair_over_one_eye`
-  - 耳: `animal_ears, dog_ears`
+  - 耳: `dog_ears`
   - 耳の特徴: `animal_ear_fluff`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -346,7 +346,7 @@ Glock17
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
   - 前髪: `hair_over_one_eye`
-  - 耳: `animal_ears, dog_ears`
+  - 耳: `dog_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -354,7 +354,7 @@ Glock17
   - 首元: `whistle_around_neck`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_highleg_one-piece_swimsuit, competition_swimsuit, jacket`
+  - 上衣: `white_highleg_competition_swimsuit, jacket`
 - 腹
   - 腹の露出: `covered_navel`
 - 特殊

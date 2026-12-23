@@ -16,8 +16,8 @@ let appearance: Appearance =
             { empty.Head with
                 Halo = [ tinted Purple Halo ]
                 HairColor = [ Purple ]
-                HairLength = Some LongHair
-                HairOrnaments = [ wear HairOrnament; wear HairFlower ] }
+                HairLength = Some VeryLongHair
+                HairOrnaments = [ wear HairFlower ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }

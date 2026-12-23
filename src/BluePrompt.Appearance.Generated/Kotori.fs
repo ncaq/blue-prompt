@@ -20,10 +20,8 @@ let appearance: Appearance =
             { empty.Face with
                 EyeColor = [ Red ]
                 FaceWear =
-                    [ wear Glasses |> withColor Black
-                      wear TeardropFramedGlasses
-                      wear SemiRimlessGlasses
-                      wear UnderRimEyewear ] }
+                    [ wear TeardropFramedGlasses |> withColor Black
+                      wear UnderRimEyewear |> withColor Black ] }
         Neck =
             { empty.Neck with
                 Neckwear = [ wear Necktie ] }

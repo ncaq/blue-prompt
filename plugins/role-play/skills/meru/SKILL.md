@@ -159,7 +159,7 @@ knowledge: costume-meru, appellation
   - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
-  - 髪飾り: `hair_ornament, hairclip`
+  - 髪飾り: `hairclip`
 - 顔
   - 瞳の色: `blue_eyes`
   - 顔の装着物: `glasses`

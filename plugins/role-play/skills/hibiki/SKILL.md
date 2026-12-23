@@ -156,12 +156,12 @@ knowledge: costume-hibiki, costume-hibiki-cheer-squad, appellation
   - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, dog_ears`
+  - 耳: `dog_ears`
   - 頭に上げた眼鏡: `goggles_on_head`
 - 顔
   - 瞳の色: `blue_eyes`
 - 腰
-  - 尾: `tail, dog_tail`
+  - 尾: `dog_tail`
 
 ## ボイス
 
@@ -309,12 +309,12 @@ LRM vz. 99 ANTOS
 
 - 全体
   - 種族: `dog_girl`
-  - 衣装の系統: `cheerleader, millennium_cheerleader_outfit_(blue_archive)`
+  - 衣装の系統: `millennium_cheerleader_outfit_(blue_archive)`
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `black_hair`
   - 髪の長さ: `long_hair`
-  - 耳: `animal_ears, dog_ears`
+  - 耳: `dog_ears`
   - 頭に上げた眼鏡: `goggles_on_head`
 - 顔
   - 瞳の色: `blue_eyes`
@@ -325,7 +325,7 @@ LRM vz. 99 ANTOS
 - 腹
   - 腹の露出: `navel`
 - 腰
-  - 尾: `tail, dog_tail`
+  - 尾: `dog_tail`
   - 下衣: `white_skirt`
 - 特殊
   - 模様: `star_sticker_on_face`

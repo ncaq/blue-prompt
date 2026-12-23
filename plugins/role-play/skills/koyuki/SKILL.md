@@ -152,7 +152,7 @@ knowledge: costume-koyuki, costume-koyuki-pajama, appellation
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 前髪: `hair_between_eyes`
 - 顔
@@ -347,7 +347,7 @@ M60機関銃
 - 頭
   - ヘイロー: `pink_halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 前髪: `hair_between_eyes`
   - かぶり物: `hood`

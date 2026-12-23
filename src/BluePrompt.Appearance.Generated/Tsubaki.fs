@@ -15,7 +15,7 @@ let appearance: Appearance =
                 HairColor = [ Black ]
                 HairLength = Some ShortHair
                 Bangs = [ HairBetweenEyes ]
-                Ears = [ AnimalEars; RaccoonEars ] }
+                Ears = [ RaccoonEars ] }
         Neck =
             { empty.Neck with
                 Collar = [ wear SailorCollar ] }
@@ -24,7 +24,7 @@ let appearance: Appearance =
                 BreastSize = Some LargeBreasts }
         Arms =
             { empty.Arms with
-                Gloves = [ wear Gloves |> withColor Red; wear ElbowGloves ] }
+                Gloves = [ wear ElbowGloves |> withColor Red ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Skirt ] } }

@@ -155,12 +155,12 @@ knowledge: costume-shiroko-terror, appellation
 - 頭
   - ヘイロー: `halo`
   - 髪色: `grey_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - アホ毛: `ahoge`
   - 前髪: `hair_between_eyes`
-  - 耳: `animal_ears, wolf_ears`
+  - 耳: `wolf_ears`
   - 耳の特徴: `animal_ear_fluff, extra_ears`
-  - 髪飾り: `hair_ornament, cross_hair_ornament`
+  - 髪飾り: `cross_hair_ornament`
 - 顔
   - 瞳の色: `blue_eyes`
 - 首
