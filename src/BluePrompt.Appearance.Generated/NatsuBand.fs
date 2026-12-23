@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     natsu_(band)_(blue_archive)
+///     natsu_(band)_(blue_archive) -kazusa_(blue_archive) -yoshimi_(blue_archive)
 module BluePrompt.Appearance.Generated.NatsuBand
 
 open BluePrompt.Appearance.Type
@@ -14,6 +14,7 @@ let appearance: Appearance =
                 Halo = [ tinted Pink Halo ]
                 HairColor = [ Pink ]
                 HairLength = Some LongHair
+                Hairstyle = [ HairBun ]
                 Ahoge = Some PlainAhoge }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =
@@ -26,7 +27,7 @@ let appearance: Appearance =
                 Sleeves = [ wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                Bottoms = [ wear Skirt |> withDetails [ Pleated ] ] }
+                Bottoms = [ wear Skirt |> withColor Black |> withDetails [ Pleated ] ] }
         Pending =
             { empty.Pending with
                 States = [ OpenClothes ] } }

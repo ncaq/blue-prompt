@@ -70,16 +70,90 @@ let term (student: Roster.Student) : string =
         | None -> $"%s{character}_(%s{series})"
         | Some costume -> $"%s{character}_(%s{tagWord costumeOverrides costume})_(%s{series})"
 
-/// 一緒に描かれることが多すぎて、相手の特徴が自分の頻度へ混ざる生徒の組。
-/// キーが混ざる側の生徒のスラッグで、値が検索から除外する相手の生徒のスラッグ。
+/// 一緒に描かれることが多すぎて、相手の特徴が自分の頻度へ混ざる対象と、その相手。
+/// キーが混ざる側の対象の名前(Roster.slug)で、値が検索から除外する相手の生徒のスラッグ。
+/// 一緒に描かれる相手も、検索に使えるタグの残りも衣装ごとに違うので、生徒ではなく対象ごとに決める。
 ///
-/// 投稿の少ない生徒が、決まった相手と一緒に描かれてばかりいると、
-/// 相手の見た目のタグが閾値を超える頻度で付いてしまう。
+/// 決まった相手と一緒に描かれてばかりいると、相手の見た目のタグが閾値を超える頻度で付いてしまう。
 /// 頻度の閾値では落とせないので、相手が写っている投稿を検索から外す。
+/// アイリの投稿の半分以上にはカズサが写っていて、カズサの猫耳と黒とピンクの髪がアイリの見た目へ混ざっていた。
+/// トモエにはチェリノの付け髭が0.4ほど混ざっていた。
 ///
-/// トモエはチェリノと一緒に描かれることが多く、チェリノの付け髭がトモエの頻度へ0.4ほど混ざっていた。
-let private companionExclusions: Map<string, string list> =
-    Map [ "tomoe", [ "cherino" ] ]
+/// 相手は、danbooruの関連タグをキャラクターの種類で引いて、一緒に付く頻度が0.3以上の生徒から選んだ。
+/// 0.3以上では、耳や髪の色や角のような相手の特徴がはっきり混ざっていた。
+/// 0.25から0.3では、除外しても色や細部が揺れるだけで、投稿が減って本人の特徴を落とすこともあった。
+/// 除外しても見た目が変わらなかった組は載せていない。
+///
+/// 検索に使えるタグの残りに収まる分だけ、頻度の高い相手から載せる。
+/// 衣装違いを2つ持つ生徒の素の衣装には残りが無いので、アカネやユズのように混ざっていても除外できない。
+let companionExclusions: Map<string, string list> =
+    Map
+        [ "airi", [ "kazusa" ]
+          "airi-band", [ "kazusa"; "yoshimi" ]
+          "akari", [ "haruna" ]
+          "anna", [ "erina" ]
+          "aris-battle", [ "kei" ]
+          "aru-new-year", [ "mutsuki" ]
+          "atsuko", [ "saori" ]
+          "ayane", [ "serika" ]
+          "ayane-swimsuit", [ "serika"; "shiroko" ]
+          "chinatsu", [ "iori" ]
+          "erika", [ "kirara" ]
+          "erina", [ "anna"; "rana" ]
+          "fina", [ "shizuko" ]
+          "fuyu", [ "miyo" ]
+          "hanako", [ "koharu" ]
+          "haruka-dress", [ "mutsuki" ]
+          "haruka-new-year", [ "kayoko" ]
+          "hikari", [ "nozomi" ]
+          "hiyori", [ "misaki" ]
+          "izumi-new-year", [ "haruna" ]
+          "juri", [ "fuuka" ]
+          "karin-bunny-girl", [ "asuna" ]
+          "karin-uniform", [ "asuna" ]
+          "kirino", [ "fubuki" ]
+          "kotama", [ "hare" ]
+          "kotama-camp", [ "hare"; "maki" ]
+          "kotori", [ "hibiki" ]
+          "koyuki", [ "yuuka" ]
+          "kurumi", [ "otogi" ]
+          "makoto", [ "ibuki" ]
+          "makoto-swimsuit", [ "satsuki" ]
+          "mashiro", [ "hasumi" ]
+          "mashiro-swimsuit", [ "tsurugi" ]
+          "michiru", [ "izuna" ]
+          "midori", [ "momoi" ]
+          "mina", [ "kisaki" ]
+          "mine-idol", [ "sakurako"; "mari" ]
+          "moe", [ "saki" ]
+          "momoi", [ "midori" ]
+          "momoi-maid", [ "midori" ]
+          "nagisa", [ "mika" ]
+          "nagisa-swimsuit", [ "mika" ]
+          "natsu-band", [ "kazusa"; "yoshimi" ]
+          "noa", [ "yuuka" ]
+          "nodoka", [ "shigure" ]
+          "nodoka-hot-spring", [ "shigure" ]
+          "nonomi", [ "hoshino" ]
+          "nozomi", [ "hikari" ]
+          "reisa", [ "kazusa" ]
+          "renge", [ "kikyou" ]
+          "renge-swimsuit", [ "kikyou"; "yukari" ]
+          "ritsu", [ "miyo"; "fuyu" ]
+          "saki", [ "miyako" ]
+          "sakurako-idol", [ "mari" ]
+          "suzumi-magical", [ "reisa" ]
+          "toki-battle", [ "rio" ]
+          "tomoe", [ "cherino" ]
+          "tomoe-qipao", [ "cherino" ]
+          "tsukuyo", [ "izuna" ]
+          "tsumugi", [ "eri"; "rena" ]
+          "utaha", [ "hibiki" ]
+          "utaha-cheer-squad", [ "hibiki"; "kotori" ]
+          "yoshimi", [ "natsu" ]
+          "yoshimi-band", [ "kazusa"; "natsu" ]
+          "yukari-swimsuit", [ "kikyou" ]
+          "yuzu-maid", [ "aris" ] ]
 
 /// 生徒のスラッグから、その生徒の全ての衣装の投稿に付くキャラクターのタグを導く。
 let private characterTag (slug: string) : string =
@@ -90,7 +164,7 @@ let private characterTag (slug: string) : string =
 /// 素の衣装はキャラクターのタグから全ての衣装違いを除外したものになる。
 /// 衣装違いからは素の衣装を除外できない。素の衣装だけを表すタグが無いため。
 ///
-/// 一緒に描かれることが多すぎる相手が決まっている生徒は、相手の写っている投稿も除外する。
+/// 一緒に描かれることが多すぎる相手が決まっている対象は、相手の写っている投稿も除外する。
 /// 相手はキャラクターのタグで除外するので、相手のどの衣装の投稿も外れる。
 ///
 /// 除外するタグも検索に使えるタグの数に数えられる。
@@ -106,7 +180,7 @@ let query (students: Roster.Student list) (student: Roster.Student) : string =
                 None)
 
     let companions =
-        Map.tryFind student.Base companionExclusions
+        Map.tryFind (Roster.slug student) companionExclusions
         |> Option.defaultValue []
         |> List.map (fun slug -> $"-%s{characterTag slug}")
 

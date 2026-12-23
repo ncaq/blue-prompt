@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     koyuki_(blue_archive) -koyuki_(pajamas)_(blue_archive)
+///     koyuki_(blue_archive) -koyuki_(pajamas)_(blue_archive) -yuuka_(blue_archive)
 module BluePrompt.Appearance.Generated.Koyuki
 
 open BluePrompt.Appearance.Type
@@ -19,7 +19,14 @@ let appearance: Appearance =
         Face = { empty.Face with EyeColor = [ Pink ] }
         Neck =
             { empty.Neck with
-                Neckwear = [ wear Necktie ] }
+                Neckwear = [ wear Necktie |> withColor Blue ] }
         Chest =
             { empty.Chest with
-                Tops = [ wear Jacket; wear Shirt ] } }
+                Tops = [ wear Jacket; wear Shirt ] }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear LongSleeves ]
+                Gloves = [ wear Gloves ] }
+        Special =
+            { empty.Special with
+                Fangs = [ SingleFang ] } }

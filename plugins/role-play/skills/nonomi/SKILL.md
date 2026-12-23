@@ -161,8 +161,6 @@ knowledge: costume-nonomi, costume-nonomi-swimsuit, appellation
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `white_shirt`
-- 腰
-  - 下衣: `skirt`
 
 ## ボイス
 

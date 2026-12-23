@@ -533,17 +533,16 @@ PSG-1とはドイツ語で「**P**räzisions**S**chützen**G**ewehr 1」(1号精
 - 頭
   - ヘイロー: `halo`
   - 髪色: `pink_hair`
-  - 髪の長さ: `long_hair`
   - 髪型: `hair_bun`
   - 角: `demon_horns`
   - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 胸
-  - 上衣: `red_fur-trimmed_kimono`
+  - 上衣: `red_fur-trimmed_print_kimono`
 - 腕
   - 袖: `wide_sleeves, long_sleeves`
-  - 手袋: `gloves`
+  - 手袋: `black_gloves`
 - 腰
   - 腰の小物: `obi`
 - 置き場所の保留

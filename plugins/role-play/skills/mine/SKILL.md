@@ -380,9 +380,10 @@ knowledge: costume-mine, costume-mine-idol, appellation
 - 頭
   - ヘイロー: `yellow_halo`
   - 髪色: `blue_hair`
-  - 髪の長さ: `long_hair`
+  - 髪の長さ: `very_long_hair`
   - 耳: `pointy_ears`
   - かぶり物: `black_mini_top_hat`
+  - かぶり物の飾り: `hat_flower`
   - 髪飾り: `hair_flower`
 - 顔
   - 瞳の色: `green_eyes`
@@ -390,9 +391,9 @@ knowledge: costume-mine, costume-mine-idol, appellation
   - 胸の大きさ: `large_breasts`
   - 上衣: `dress`
 - 背中
-  - 翼: `blue_wings`
+  - 翼: `blue_feathered_wings`
 - 腕
-  - 手袋: `black_gloves`
+  - 手袋: `black_elbow_gloves, black_fingerless_gloves`
 
 ## ボイス
 

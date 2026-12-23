@@ -150,14 +150,18 @@ knowledge: costume-anna, appellation
   - ヘイロー: `purple_halo`
   - 髪色: `grey_hair`
   - 髪の長さ: `long_hair`
-  - かぶり物: `fur_papakha`
+  - かぶり物: `hat`
+- 顔
+  - 瞳の色: `blue_eyes`
 - 首
   - 首元: `black_necktie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_shirt, jacket`
+  - 上衣: `white_shirt, jacket, red_sweater`
 - 腕
-  - 手袋: `gloves`
+  - 手袋: `black_gloves`
+- 腰
+  - 下衣: `shorts`
 - 脚
   - レッグウェア: `pantyhose`
 

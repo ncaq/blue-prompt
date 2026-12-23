@@ -146,11 +146,13 @@ knowledge: costume-yoshimi, costume-yoshimi-band, appellation
 ### danbooruのタグ
 
 - 頭
-  - ヘイロー: `halo`
+  - ヘイロー: `yellow_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `twintails`
   - アホ毛: `ahoge`
+- 顔
+  - 瞳の色: `brown_eyes`
 - 胸
   - 上衣: `jacket`
 
@@ -300,18 +302,17 @@ Tシャツの胸には、黒い猫の顔の絵と「SUGAR RUSH」のロゴが入
 
 - 頭
   - ヘイロー: `yellow_halo`
-  - 髪色: `blonde_hair, pink_hair`
+  - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `low_twintails`
   - アホ毛: `ahoge`
-  - 耳: `animal_ears`
   - 髪飾り: `hair_ribbon`
 - 胸
   - 上衣: `white_shirt, red_jacket`
 - 腰
   - 下衣: `pink_pleated_skirt`
 - 置き場所の保留
-  - 小物: `ribbon`
+  - 小物: `red_ribbon`
   - 服の状態: `open_clothes`
 
 ## ボイス

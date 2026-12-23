@@ -2,28 +2,30 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     utaha_(cheer_squad)_(blue_archive)
+///     utaha_(cheer_squad)_(blue_archive) -hibiki_(blue_archive) -kotori_(blue_archive)
 module BluePrompt.Appearance.Generated.UtahaCheerSquad
 
 open BluePrompt.Appearance.Type
 
 let appearance: Appearance =
     { empty with
-        Whole =
-            { empty.Whole with
-                Species = [ DogGirl ]
-                OutfitStyle = [ wear MillenniumCheerleaderOutfit ] }
         Head =
             { empty.Head with
                 Halo = [ untinted Halo ]
-                HairColor = [ Purple; Black ]
+                HairColor = [ Purple ]
                 HairLength = Some VeryLongHair
                 Hairstyle = [ Ponytail ]
-                Ears = [ DogEars ] }
+                Sidelocks = Some PlainSidelocks
+                HairOrnaments = [ wear Hairband |> withColor Blue ]
+                HeadGear = [ wear FloatingHeadgear ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ] }
         Arms =
             { empty.Arms with
                 Sleeves = [ wear LongSleeves ]
-                Gloves = [ wear Gloves |> withColor White ] } }
+                ArmAccessories = [ wear Armband ]
+                Gloves = [ wear Gloves |> withColor White ] }
+        Waist =
+            { empty.Waist with
+                Bottoms = [ wear Pants |> withColor White ] } }

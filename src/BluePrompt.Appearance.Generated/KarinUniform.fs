@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     karin_(school_uniform)_(blue_archive) -karin_(bunny)_(blue_archive)
+///     karin_(school_uniform)_(blue_archive) -karin_(bunny)_(blue_archive) -asuna_(blue_archive)
 module BluePrompt.Appearance.Generated.KarinUniform
 
 open BluePrompt.Appearance.Type
@@ -27,7 +27,9 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Shirt |> withColor White; wear Cardigan |> withColor Blue ] }
+                Tops =
+                    [ wear Shirt |> withColor White |> withDetails [ Collared ]
+                      wear Cardigan |> withColor Blue ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Skirt |> withDetails [ Pleated ] ] }

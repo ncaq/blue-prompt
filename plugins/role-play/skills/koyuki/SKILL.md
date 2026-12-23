@@ -158,9 +158,14 @@ knowledge: costume-koyuki, costume-koyuki-pajama, appellation
 - 顔
   - 瞳の色: `pink_eyes`
 - 首
-  - 首元: `necktie`
+  - 首元: `blue_necktie`
 - 胸
   - 上衣: `jacket, shirt`
+- 腕
+  - 袖: `long_sleeves`
+  - 手袋: `gloves`
+- 特殊
+  - 牙: `fang`
 
 ## ボイス
 

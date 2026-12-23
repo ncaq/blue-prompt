@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     airi_(band)_(blue_archive)
+///     airi_(band)_(blue_archive) -kazusa_(blue_archive) -yoshimi_(blue_archive)
 module BluePrompt.Appearance.Generated.AiriBand
 
 open BluePrompt.Appearance.Type
@@ -12,9 +12,8 @@ let appearance: Appearance =
         Head =
             { empty.Head with
                 Halo = [ tinted Green Halo ]
-                HairColor = [ Black; Brown; Pink ]
-                HairLength = Some LongHair
-                Ears = [ AnimalEars ] }
+                HairColor = [ Brown ]
+                HairLength = Some LongHair }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with

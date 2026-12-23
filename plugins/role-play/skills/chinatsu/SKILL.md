@@ -162,14 +162,14 @@ knowledge: costume-chinatsu, costume-chinatsu-hot-spring, appellation
   - ヘイロー: `red_halo`
   - 髪色: `brown_hair`
   - 髪の長さ: `long_hair`
-  - 髪型: `twintails`
   - 耳: `pointy_ears`
-  - 角: `horns`
+  - 髪飾り: `hairband`
 - 顔
+  - 瞳の色: `yellow_eyes`
   - 顔の装着物: `glasses`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `shirt`
+  - 上衣: `white_shirt`
 - 腕
   - 手袋: `gloves`
 

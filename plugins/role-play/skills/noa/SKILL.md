@@ -164,7 +164,7 @@ knowledge: costume-noa, costume-noa-pajama, appellation
   - 瞳の色: `purple_eyes`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `jacket, shirt`
+  - 上衣: `shirt, jacket`
 
 ## ボイス
 

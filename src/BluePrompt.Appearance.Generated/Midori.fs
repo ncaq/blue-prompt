@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     midori_(blue_archive) -midori_(maid)_(blue_archive)
+///     midori_(blue_archive) -midori_(maid)_(blue_archive) -momoi_(blue_archive)
 module BluePrompt.Appearance.Generated.Midori
 
 open BluePrompt.Appearance.Type
@@ -14,6 +14,7 @@ let appearance: Appearance =
                 Halo = [ tinted Green Halo ]
                 HairColor = [ Yellow ]
                 HairLength = Some ShortHair
+                Sidelocks = Some PlainSidelocks
                 HairOrnaments = [ wear HairBow ]
                 HeadGear = [ wear FakeAnimalEars; wear Headphones |> withDetails [ CatEar ] ]
                 FakeEars = [ CatEars ] }
@@ -29,7 +30,7 @@ let appearance: Appearance =
                 Sleeves = [ wear LongSleeves ] }
         Waist =
             { empty.Waist with
-                Tail = [ untinted Tail ] }
+                Tail = [ untinted CatTail ] }
         Pending =
             { empty.Pending with
                 Items = [ wear Bow ] } }

@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     kotama_(blue_archive) -kotama_(camp)_(blue_archive)
+///     kotama_(blue_archive) -kotama_(camp)_(blue_archive) -hare_(blue_archive)
 module BluePrompt.Appearance.Generated.Kotama
 
 open BluePrompt.Appearance.Type
@@ -11,12 +11,13 @@ let appearance: Appearance =
     { empty with
         Head =
             { empty.Head with
-                Halo = [ untinted Halo ]
+                Halo = [ tinted Purple Halo ]
                 HairColor = [ Yellow ]
                 HairLength = Some LongHair
                 Hairstyle = [ Braid ]
                 Ahoge = Some PlainAhoge
-                HairOrnaments = [ wear HairOrnament ] }
+                HairOrnaments = [ wear HairOrnament ]
+                HeadGear = [ wear Headphones ] }
         Face =
             { empty.Face with
                 EyeColor = [ Purple ]

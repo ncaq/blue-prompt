@@ -455,6 +455,7 @@ AL-1Sという型番から考えてもALICEを意識していることはまず�
   - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 前髪: `hair_between_eyes, double-parted_bangs`
+  - 頭の装着物: `headgear`
 - 顔
   - 瞳の色: `blue_eyes`
 - 首
@@ -463,6 +464,8 @@ AL-1Sという型番から考えてもALICEを意識していることはまず�
   - 肩の露出: `bare_shoulders`
 - 胸
   - 上衣: `leotard`
+- 背中
+  - 翼: `mechanical_wings`
 - 腕
   - 手袋: `gloves`
 - 腰

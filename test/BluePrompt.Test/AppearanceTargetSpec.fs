@@ -22,8 +22,8 @@ let private queries (students: Roster.Student list) : (string * string) list =
 [<Fact>]
 let ``衣装違いの無い生徒はキャラクターのタグだけで引く`` () =
     Assert.Equal<(string * string) list>(
-        [ "airi", "airi_(blue_archive)" ],
-        queries (student "airi" [])
+        [ "aoba", "aoba_(blue_archive)" ],
+        queries (student "aoba" [])
     )
 
 [<Fact>]
@@ -53,14 +53,15 @@ let ``別の生徒の衣装違いは除外しない`` () =
 let ``danbooruと呼び方の違う生徒と衣装はdanbooruの名前で引く`` () =
     // 語の区切りは、生徒の一覧の`-`からdanbooruの`_`へ機械的に置き換える。
     Assert.Equal<(string * string) list>(
-        [ "kotori", "kotori_(blue_archive) -kotori_(cheer_squad)_(blue_archive)"
-          "kotori-cheer-squad", "kotori_(cheer_squad)_(blue_archive)" ],
-        queries (student "kotori" [ "cheer-squad" ])
+        [ "hibiki", "hibiki_(blue_archive) -hibiki_(cheer_squad)_(blue_archive)"
+          "hibiki-cheer-squad", "hibiki_(cheer_squad)_(blue_archive)" ],
+        queries (student "hibiki" [ "cheer-squad" ])
     )
 
     // 生徒のローマ字の綴りと衣装の呼び方は、上書きの表で読み替える。
+    // 素のフィナはシズコと一緒に描かれることが多いので、シズコも除外する。
     Assert.Equal<(string * string) list>(
-        [ "fina", "pina_(blue_archive) -pina_(guide)_(blue_archive)"
+        [ "fina", "pina_(blue_archive) -pina_(guide)_(blue_archive) -shizuko_(blue_archive)"
           "fina-guide", "pina_(guide)_(blue_archive)" ],
         queries (student "fina" [ "guide" ])
     )
@@ -104,6 +105,41 @@ let ``一緒に描かれることが多すぎる相手の写った投稿を除�
           "tomoe-qipao", "tomoe_(qipao)_(blue_archive) -cherino_(blue_archive)" ],
         queries (student "tomoe" [ "qipao" ])
     )
+
+[<Fact>]
+let ``一緒に描かれる相手は衣装ごとに除外する`` () =
+    // アイリは素の衣装でも衣装違いでもカズサと描かれ、バンドの衣装ではヨシミとも描かれる。
+    // 素の衣装はバンドの衣装を除外する分だけタグの残りが少なく、ヨシミまでは除外できない。
+    let band =
+        "airi_(band)_(blue_archive) -kazusa_(blue_archive) -yoshimi_(blue_archive)"
+
+    Assert.Equal<(string * string) list>(
+        [ "airi", "airi_(blue_archive) -airi_(band)_(blue_archive) -kazusa_(blue_archive)"
+          "airi-band", band ],
+        queries (student "airi" [ "band" ])
+    )
+
+[<Fact>]
+let ``除外表のキーは対象の名前で値は生徒のスラッグ`` () =
+    // 表は文字列で引くので、書き間違いや衣装の改名があると除外が黙って外れる。
+    let slugs = Roster.students |> List.map Roster.slug |> Set.ofList
+    let bases = Roster.students |> List.map _.Base |> Set.ofList
+    Assert.NotEmpty companionExclusions
+
+    let unknownTargets =
+        companionExclusions
+        |> Map.keys
+        |> Seq.filter (fun key -> not (slugs.Contains key))
+
+    Assert.Empty unknownTargets
+
+    let unknownCompanions =
+        companionExclusions
+        |> Map.values
+        |> Seq.concat
+        |> Seq.filter (fun companion -> not (bases.Contains companion))
+
+    Assert.Empty unknownCompanions
 
 [<Fact>]
 let ``生徒の一覧の全ての対象が3タグに収まる`` () =

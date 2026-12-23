@@ -160,11 +160,16 @@ knowledge: costume-hiyori, costume-hiyori-swimsuit, appellation
 
 - 頭
   - ヘイロー: `halo`
+  - 髪色: `aqua_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `side_ponytail`
   - 前髪: `hair_over_one_eye`
   - かぶり物: `hat`
-  - 髪飾り: `hair_ornament`
+  - 髪飾り: `hairclip`
+- 胸
+  - 胸の大きさ: `large_breasts`
+- 腕
+  - 袖: `long_sleeves`
 
 ## ボイス
 

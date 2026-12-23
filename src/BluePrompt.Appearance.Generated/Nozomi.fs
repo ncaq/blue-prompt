@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     nozomi_(blue_archive)
+///     nozomi_(blue_archive) -hikari_(blue_archive)
 module BluePrompt.Appearance.Generated.Nozomi
 
 open BluePrompt.Appearance.Type
@@ -22,14 +22,13 @@ let appearance: Appearance =
                 EyeColor = [ Yellow ] }
         Arms =
             { empty.Arms with
-                Sleeves = [ wear LongSleeves ]
                 Gloves = [ wear Gloves |> withColor White ] }
         Waist =
             { empty.Waist with
                 Tail = [ tinted Black DemonTail ] }
         Legs =
             { empty.Legs with
-                Legwear = [ wear Pantyhose |> withColor White ] }
+                Legwear = [ wear Pantyhose ] }
         Special =
             { empty.Special with
                 Fangs = [ SingleFang ] } }

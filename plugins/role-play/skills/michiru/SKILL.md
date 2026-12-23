@@ -169,13 +169,13 @@ knowledge: costume-michiru, costume-michiru-dress, appellation
   - 髪の長さ: `very_long_hair`
   - 髪型: `twintails`
   - 耳: `raccoon_ears`
-  - 耳の特徴: `animal_ear_fluff`
 - 顔
   - 瞳の色: `yellow_eyes`
 - 首
-  - 首元: `scarf`
+  - 首元: `black_scarf`
 - 腰
   - 尾: `raccoon_tail`
+  - 下衣: `skirt`
 
 ## ボイス
 

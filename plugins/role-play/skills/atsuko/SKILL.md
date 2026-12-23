@@ -166,6 +166,7 @@ knowledge: costume-atsuko, costume-atsuko-swimsuit, appellation
   - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `long_hair`
+  - 髪型: `braid`
   - かぶり物: `hood`
 - 顔
   - 瞳の色: `red_eyes`

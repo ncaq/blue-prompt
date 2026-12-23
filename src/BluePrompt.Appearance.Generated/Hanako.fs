@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     hanako_(blue_archive) -hanako_(swimsuit)_(blue_archive)
+///     hanako_(blue_archive) -hanako_(swimsuit)_(blue_archive) -koharu_(blue_archive)
 module BluePrompt.Appearance.Generated.Hanako
 
 open BluePrompt.Appearance.Type
@@ -15,7 +15,8 @@ let appearance: Appearance =
                 HairColor = [ Pink ]
                 HairLength = Some VeryLongHair
                 Hairstyle = [ Braid ]
-                Ahoge = Some PlainAhoge }
+                Ahoge = Some PlainAhoge
+                HairOrnaments = [ wear HairBow ] }
         Face = { empty.Face with EyeColor = [ Green ] }
         Chest =
             { empty.Chest with

@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     makoto_(swimsuit)_(blue_archive)
+///     makoto_(swimsuit)_(blue_archive) -satsuki_(blue_archive)
 module BluePrompt.Appearance.Generated.MakotoSwimsuit
 
 open BluePrompt.Appearance.Type
@@ -20,12 +20,15 @@ let appearance: Appearance =
                 Hairstyle = [ Ponytail ]
                 Bangs = [ HairOverOneEye ]
                 Ears = [ PointyEars ]
-                Horns = [ tinted Black DemonHorns ] }
+                Horns =
+                    [ tinted Black DemonHorns
+                      tinted Black MultipleHorns
+                      tinted Black CurvedHorns ] }
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Bikini |> withColor White ] }
+                Tops = [ wear Bikini |> withColor White |> withDetails [ ORing ] ] }
         Belly = { BellyExposure = [ Navel ] }
         Pending =
             { empty.Pending with
-                Items = [ wear Jewelry ] } }
+                Details = [ ORing ] } }

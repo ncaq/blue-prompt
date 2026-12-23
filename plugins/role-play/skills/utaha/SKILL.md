@@ -158,13 +158,13 @@ PMCの戦闘用オートマタ数百台に匹敵するほどの、
   - ヘイロー: `halo`
   - 髪色: `purple_hair`
   - 髪の長さ: `very_long_hair`
-  - 頭の装着物: `headgear`
+  - 頭の装着物: `floating_headgear`
 - 顔
   - 瞳の色: `purple_eyes`
 - 首
   - 首元: `necktie`
 - 胸
-  - 上衣: `shirt, jacket`
+  - 上衣: `shirt`
 - 腕
   - 袖: `long_sleeves`
 
@@ -327,20 +327,22 @@ PMCの戦闘用オートマタ数百台に匹敵するほどの、
 
 ### danbooruのタグ
 
-- 全体
-  - 種族: `dog_girl`
-  - 衣装の系統: `millennium_cheerleader_outfit_(blue_archive)`
 - 頭
   - ヘイロー: `halo`
-  - 髪色: `purple_hair, black_hair`
+  - 髪色: `purple_hair`
   - 髪の長さ: `very_long_hair`
   - 髪型: `ponytail`
-  - 耳: `dog_ears`
+  - 横髪: `sidelocks`
+  - 髪飾り: `blue_hairband`
+  - 頭の装着物: `floating_headgear`
 - 顔
   - 瞳の色: `purple_eyes`
 - 腕
   - 袖: `long_sleeves`
+  - 腕の装身具: `armband`
   - 手袋: `white_gloves`
+- 腰
+  - 下衣: `white_pants`
 
 ## ボイス
 

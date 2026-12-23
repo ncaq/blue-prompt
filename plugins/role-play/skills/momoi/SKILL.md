@@ -182,7 +182,7 @@ knowledge: costume-momoi, costume-momoi-maid, appellation
 - 腰
   - 尾: `tail`
 - 置き場所の保留
-  - 小物: `bow`
+  - 小物: `red_bow`
 
 ## ボイス
 
@@ -384,13 +384,12 @@ H&K G3(3号軍用小銃)
   - ヘイロー: `pink_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `short_hair`
+  - 髪型: `twintails`
   - かぶり物: `maid_headdress`
   - 頭の装着物: `fake_animal_ears, cat_ear_headphones`
   - 付け耳の種類: `cat_ears`
-- 顔
-  - 瞳の色: `green_eyes`
 - 胸
-  - 上衣: `white_frilled_maid_apron, black_dress`
+  - 上衣: `black_dress, white_frilled_maid_apron`
 - 腕
   - 袖: `long_sleeves`
 - 腰

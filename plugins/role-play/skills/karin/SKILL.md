@@ -324,8 +324,9 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `black_strapless_leotard`
-  - 胸の露出: `cleavage, low_neckline`
+  - 胸の露出: `cleavage`
 - 腕
+  - 腕の装身具: `wrist_cuffs`
   - 手袋: `white_gloves`
 - 腰
   - 尾: `rabbit_tail`
@@ -493,7 +494,7 @@ knowledge: costume-karin, costume-karin-bunny-girl, costume-karin-uniform, appel
   - 首元: `bowtie`
 - 胸
   - 胸の大きさ: `large_breasts`
-  - 上衣: `white_shirt, blue_cardigan`
+  - 上衣: `white_collared_shirt, blue_cardigan`
 - 腰
   - 下衣: `pleated_skirt`
 - 置き場所の保留

@@ -156,12 +156,15 @@ knowledge: costume-mina, appellation
   - ヘイロー: `halo`
   - 髪色: `green_hair`
   - 髪の長さ: `long_hair`
+  - 髪型: `braid`
   - 前髪: `hair_over_one_eye`
   - 頭に上げた眼鏡: `sunglasses_on_head`
+- 顔
+  - 瞳の色: `red_eyes`
 - 首
-  - 首元: `necktie`
+  - 首元: `black_necktie`
 - 胸
-  - 上衣: `white_shirt, dress`
+  - 上衣: `white_shirt, coat`
 - 腕
   - 手袋: `black_gloves`
 - 腰

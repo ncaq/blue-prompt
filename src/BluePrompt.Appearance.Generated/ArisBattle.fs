@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     aris_(armed)_(blue_archive) -aris_(maid)_(blue_archive)
+///     aris_(armed)_(blue_archive) -aris_(maid)_(blue_archive) -kei_(blue_archive)
 module BluePrompt.Appearance.Generated.ArisBattle
 
 open BluePrompt.Appearance.Type
@@ -18,7 +18,8 @@ let appearance: Appearance =
                 HairColor = [ Black ]
                 HairLength = Some VeryLongHair
                 Hairstyle = [ Twintails ]
-                Bangs = [ HairBetweenEyes; DoublePartedBangs ] }
+                Bangs = [ HairBetweenEyes; DoublePartedBangs ]
+                HeadGear = [ wear MechanicalHeadgear ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
         Neck =
             { empty.Neck with
@@ -29,6 +30,9 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 Tops = [ wear Leotard ] }
+        Back =
+            { empty.Back with
+                Wings = [ untinted MechanicalWings ] }
         Arms =
             { empty.Arms with
                 Gloves = [ wear Gloves ] }

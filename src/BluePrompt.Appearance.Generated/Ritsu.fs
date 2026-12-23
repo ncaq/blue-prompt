@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     ritsu_(blue_archive)
+///     ritsu_(blue_archive) -miyo_(blue_archive) -fuyu_(blue_archive)
 module BluePrompt.Appearance.Generated.Ritsu
 
 open BluePrompt.Appearance.Type
@@ -15,9 +15,10 @@ let appearance: Appearance =
                 HairColor = [ Green ]
                 HairLength = Some ShortHair
                 Ahoge = Some PlainAhoge }
+        Face = { empty.Face with EyeColor = [ Green ] }
         Neck =
             { empty.Neck with
-                Neckwear = [ wear Necktie |> withDetails [ Striped ] ] }
+                Neckwear = [ wear Necktie |> withColor Black |> withDetails [ Striped ] ] }
         Chest =
             { empty.Chest with
                 Tops = [ wear Shirt |> withColor White |> withDetails [ Collared ]; wear Jacket ] }

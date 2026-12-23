@@ -171,6 +171,7 @@ knowledge: costume-hanako, costume-hanako-swimsuit, appellation
   - 髪の長さ: `very_long_hair`
   - 髪型: `braid`
   - アホ毛: `ahoge`
+  - 髪飾り: `hair_bow`
 - 顔
   - 瞳の色: `green_eyes`
 - 胸

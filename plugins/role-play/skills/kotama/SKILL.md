@@ -153,12 +153,13 @@ knowledge: costume-kotama, costume-kotama-camp, appellation
 ### danbooruのタグ
 
 - 頭
-  - ヘイロー: `halo`
+  - ヘイロー: `purple_halo`
   - 髪色: `blonde_hair`
   - 髪の長さ: `long_hair`
   - 髪型: `braid`
   - アホ毛: `ahoge`
   - 髪飾り: `hair_ornament`
+  - 頭の装着物: `headphones`
 - 顔
   - 瞳の色: `purple_eyes`
   - 顔の装着物: `black_semi-rimless_eyewear`
@@ -336,17 +337,19 @@ M22の名の通り.22LR弾を使用し、グロック18のセレクターの様�
   - 髪の長さ: `long_hair`
   - 髪型: `ponytail`
   - アホ毛: `ahoge`
-  - かぶり物: `hat`
+  - 頭の装着物: `earmuffs`
 - 顔
   - 瞳の色: `purple_eyes`
-  - 顔の装着物: `glasses`
+  - 顔の装着物: `black_semi-rimless_eyewear`
 - 首
   - 首元: `white_scarf`
 - 胸
   - 上衣: `yellow_open_jacket`
 - 腕
   - 袖: `long_sleeves`
-  - 手袋: `gloves`
+  - 手袋: `white_gloves`
+- 腰
+  - 下衣: `skirt`
 - 脚
   - レッグウェア: `black_pantyhose`
 - 置き場所の保留

@@ -167,13 +167,13 @@ knowledge: costume-reisa, costume-reisa-magical, appellation
   - 瞳の色: `purple_eyes`
 - 首
   - 襟: `white_sailor_collar`
-  - 首元: `neckerchief`
+  - 首元: `black_neckerchief`
 - 胸
-  - 上衣: `jacket`
+  - 上衣: `jacket, shirt`
 - 腕
   - 袖: `long_sleeves`
 - 腰
-  - 下衣: `pleated_skirt`
+  - 下衣: `grey_pleated_skirt`
 - 特殊
   - 模様: `star_sticker_on_face`
 

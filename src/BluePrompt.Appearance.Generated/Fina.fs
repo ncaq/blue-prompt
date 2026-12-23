@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     pina_(blue_archive) -pina_(guide)_(blue_archive)
+///     pina_(blue_archive) -pina_(guide)_(blue_archive) -shizuko_(blue_archive)
 module BluePrompt.Appearance.Generated.Fina
 
 open BluePrompt.Appearance.Type
@@ -22,4 +22,5 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 BreastSize = Some LargeBreasts
-                Tops = [ wear Kimono ] } }
+                Tops = [ wear Kimono ]
+                ChestExposure = [ Cleavage ] } }

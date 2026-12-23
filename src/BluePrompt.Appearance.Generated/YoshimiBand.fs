@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     yoshimi_(band)_(blue_archive)
+///     yoshimi_(band)_(blue_archive) -kazusa_(blue_archive) -natsu_(blue_archive)
 module BluePrompt.Appearance.Generated.YoshimiBand
 
 open BluePrompt.Appearance.Type
@@ -12,11 +12,10 @@ let appearance: Appearance =
         Head =
             { empty.Head with
                 Halo = [ tinted Yellow Halo ]
-                HairColor = [ Yellow; Pink ]
+                HairColor = [ Yellow ]
                 HairLength = Some LongHair
                 Hairstyle = [ LowTwintails ]
                 Ahoge = Some PlainAhoge
-                Ears = [ AnimalEars ]
                 HairOrnaments = [ wear HairRibbon ] }
         Chest =
             { empty.Chest with
@@ -26,5 +25,5 @@ let appearance: Appearance =
                 Bottoms = [ wear Skirt |> withColor Pink |> withDetails [ Pleated ] ] }
         Pending =
             { empty.Pending with
-                Items = [ wear Ribbon ]
+                Items = [ wear Ribbon |> withColor Red ]
                 States = [ OpenClothes ] } }

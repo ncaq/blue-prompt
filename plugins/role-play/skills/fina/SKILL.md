@@ -160,6 +160,7 @@ knowledge: costume-fina, costume-fina-guide, appellation
 - 胸
   - 胸の大きさ: `large_breasts`
   - 上衣: `kimono`
+  - 胸の露出: `cleavage`
 
 ## ボイス
 

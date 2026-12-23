@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     nodoka_(blue_archive) -nodoka_(hot_spring)_(blue_archive)
+///     nodoka_(blue_archive) -nodoka_(hot_spring)_(blue_archive) -shigure_(blue_archive)
 module BluePrompt.Appearance.Generated.Nodoka
 
 open BluePrompt.Appearance.Type
@@ -15,6 +15,5 @@ let appearance: Appearance =
                 HairColor = [ Yellow ]
                 HairLength = Some VeryLongHair
                 Hairstyle = [ Braid ]
-                Ears = [ AnimalEars ]
                 Headwear = [ wear Hat ] }
         Face = { empty.Face with EyeColor = [ Red ] } }

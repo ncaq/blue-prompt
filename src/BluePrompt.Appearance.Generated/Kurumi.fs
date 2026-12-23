@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     kurumi_(blue_archive)
+///     kurumi_(blue_archive) -otogi_(blue_archive)
 module BluePrompt.Appearance.Generated.Kurumi
 
 open BluePrompt.Appearance.Type
@@ -19,6 +19,7 @@ let appearance: Appearance =
                 HairColor = [ Yellow ]
                 HairLength = Some VeryLongHair
                 Hairstyle = [ TwoSideUp ]
+                Bangs = [ HairBetweenEyes ]
                 Ears = [ FoxEars ]
                 EarTraits = [ AnimalEarFluff ] }
         Face = { empty.Face with EyeColor = [ Green ] }
@@ -28,6 +29,9 @@ let appearance: Appearance =
         Chest =
             { empty.Chest with
                 Tops = [ wear Shirt |> withColor White ] }
+        Arms =
+            { empty.Arms with
+                Sleeves = [ wear LongSleeves ] }
         Waist =
             { empty.Waist with
                 Bottoms = [ wear Skirt ] } }

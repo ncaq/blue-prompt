@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     atsuko_(blue_archive) -atsuko_(swimsuit)_(blue_archive)
+///     atsuko_(blue_archive) -atsuko_(swimsuit)_(blue_archive) -saori_(blue_archive)
 module BluePrompt.Appearance.Generated.Atsuko
 
 open BluePrompt.Appearance.Type
@@ -14,6 +14,7 @@ let appearance: Appearance =
                 Halo = [ untinted Halo ]
                 HairColor = [ Purple ]
                 HairLength = Some LongHair
+                Hairstyle = [ Braid ]
                 Headwear = [ wear Hood ] }
         Face = { empty.Face with EyeColor = [ Red ] }
         Chest =

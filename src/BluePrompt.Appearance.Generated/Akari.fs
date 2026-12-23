@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     akari_(blue_archive) -akari_(new_year)_(blue_archive)
+///     akari_(blue_archive) -akari_(new_year)_(blue_archive) -haruna_(blue_archive)
 module BluePrompt.Appearance.Generated.Akari
 
 open BluePrompt.Appearance.Type
@@ -11,10 +11,9 @@ let appearance: Appearance =
     { empty with
         Head =
             { empty.Head with
-                Halo = [ untinted Halo ]
+                Halo = [ tinted Blue Halo ]
                 HairColor = [ Yellow ]
                 HairLength = Some VeryLongHair
-                Hairstyle = [ Braid ]
                 Ahoge = Some PlainAhoge
                 Horns = [ untinted DemonHorns ] }
         Face = { empty.Face with EyeColor = [ Blue ] }
