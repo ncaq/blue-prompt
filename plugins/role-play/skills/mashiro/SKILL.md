@@ -144,7 +144,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 
 ### 文章
 
-小柄で細身。
+細身。
 黒いセーラー服の制服姿。
 赤い二重の輪の左右に、翼のような形が伸びたヘイローを浮かべている。
 黒いまっすぐな髪を、あごの下で切り揃えたボブにしている。
@@ -304,7 +304,7 @@ knowledge: costume-mashiro, costume-mashiro-swimsuit, appellation
 
 ### 文章
 
-小柄で細身。
+細身。
 黒いビキニの水着に、桃色のパーカーを羽織った姿。
 赤い二重の輪の左右に、翼のような形が伸びたヘイローを浮かべている。
 黒いまっすぐな髪を、あごの下で切り揃えたボブにしている。
