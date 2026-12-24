@@ -60,7 +60,7 @@
 
 - その衣装を着た時の姿だけを書きます。
 - 書く順番は、danbooruのタグの記述体系の、部位と枠の並びに沿わせます。
-  見た目の型(`src/BluePrompt.Appearance/Type.fs`の`Appearance`)が定めていて、
+  見た目の型(`src/BluePrompt.Appearance/Type/Appearance.fs`の`Appearance`)が定めていて、
   タグの資料のF#のソースも、role-playの本文のタグの一覧も、この順に並んでいます。
   文章とタグの一覧を同じ順に読めるようにするためです。
   - 全体: 種族、体格、肌の色、衣装の系統、重ね着

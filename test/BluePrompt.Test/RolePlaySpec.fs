@@ -4,6 +4,7 @@ open System.Threading.Tasks
 open Singulink.IO
 open Xunit
 open BluePrompt
+open BluePrompt.Appearance.Type
 open BluePrompt.Article
 open BluePrompt.Costume
 open BluePrompt.RolePlay
@@ -49,12 +50,11 @@ let ``基本情報の無い衣装は、中身の後へ出どころごとに分�
     let appearances =
         Map
             [ "ユウカ",
-              { Appearance.Type.empty with
+              { empty with
                   Head =
-                      { Appearance.Type.empty.Head with
-                          Halo =
-                              [ Appearance.Type.tinted Appearance.Type.Black Appearance.Type.Halo ]
-                          HairLength = Some Appearance.Type.VeryLongHair } } ]
+                      { empty.Head with
+                          Halo = [ tinted Black Halo ]
+                          HairLength = Some VeryLongHair } } ]
 
     let url = (Wikiru.pageUri "ユウカ").AbsoluteUri
 
@@ -78,8 +78,8 @@ let ``見た目の文章は、danbooruのタグの手前へ書いたまま入る
     let appearances =
         Map
             [ "ユウカ",
-              { Appearance.Type.empty with
-                  Feet = { Shoes = [ Appearance.Type.wear Appearance.Type.Sneakers ] } } ]
+              { empty with
+                  Feet = { Shoes = [ wear Sneakers ] } } ]
 
     let descriptions = Map [ "ユウカ", "細身で色白。\n「モード2」になる。" ]
 
@@ -162,8 +162,8 @@ let ``見た目の節は、立ち絵の画像を持つ基本情報の節の直�
     let appearances =
         Map
             [ "ユウカ",
-              { Appearance.Type.empty with
-                  Feet = { Shoes = [ Appearance.Type.wear Appearance.Type.Sneakers ] } } ]
+              { empty with
+                  Feet = { Shoes = [ wear Sneakers ] } } ]
 
     let withProfile =
         { costume "ユウカ" "おはよう" "注" with
@@ -186,7 +186,7 @@ let ``見た目の節は、立ち絵の画像を持つ基本情報の節の直�
 [<Fact>]
 let ``見た目が無い衣装と、値が1つも無い見た目の衣装は、見た目の節を持たない`` () =
     // ページ名が表に無い衣装と、表にあっても値を1つも持たない衣装。
-    let appearances = Map [ "ユウカ（体操服）", Appearance.Type.empty ]
+    let appearances = Map [ "ユウカ（体操服）", empty ]
 
     let markdown =
         costumesMarkdown
