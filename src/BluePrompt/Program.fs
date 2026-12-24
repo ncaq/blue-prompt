@@ -429,9 +429,9 @@ let main argv =
     // 一括更新の失敗は、どの対象で落ちたのかを理由に添えて表示する。
     | Manifest.GenerationFailed(name, error) -> fail $"%s{name}: %s{error.Message}"
     // 以下は既定のメッセージにページ名が乗らないので、どのページなのかを表示する。
-    | Wikiru.StudentSectionNotFound pageName -> fail $"%s{pageName}: ナレッジとして残す節が1つもありません"
-    | Wikiru.StudentFullNameNotFound pageName -> fail $"%s{pageName}: プロフィールにフルネームがありません"
-    | Wikiru.StudentFullNameMismatch(pageName, fullName) ->
+    | CostumeSkill.StudentSectionNotFound pageName -> fail $"%s{pageName}: ナレッジとして残す節が1つもありません"
+    | CostumeSkill.StudentFullNameNotFound pageName -> fail $"%s{pageName}: プロフィールにフルネームがありません"
+    | CostumeSkill.StudentFullNameMismatch(pageName, fullName) ->
         fail $"%s{pageName}: フルネーム「%s{fullName}」がページ名と名前で繋がりません"
     // ナレッジの検査の失敗も、どのcharacter.mdのどの名前が実在しないのかを並べて表示する。
     // 例外の既定のメッセージにはこれが乗らないため、ここで出さないと止まった理由が消える。

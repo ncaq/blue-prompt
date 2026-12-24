@@ -52,7 +52,7 @@ let ``スキルのディレクトリからinput/に置いた補足を読む`` ()
             )
 
         let! supplement =
-            Wikiru.readSupplement (
+            CostumeSkill.readSupplement (
                 root.Directory "plugins/jp-wikiru-bluearchive/skills/costume-akira"
             )
 
@@ -72,7 +72,7 @@ let ``補足を置いていないスキルは補足無しになる`` () : Task =
             )
 
         let! supplement =
-            Wikiru.readSupplement (
+            CostumeSkill.readSupplement (
                 root.Directory "plugins/jp-wikiru-bluearchive/skills/costume-yume"
             )
 

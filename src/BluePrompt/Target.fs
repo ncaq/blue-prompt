@@ -98,8 +98,8 @@ let writeWikiru (target: WikiruTarget<IAbsoluteFilePath>) : Task<IAbsoluteFilePa
     | Knowledge(page, output) -> Wikiru.writeKnowledge page output
     | School(page, markdownOutput, jsonOutput) -> Wikiru.writeSchool page markdownOutput jsonOutput
     | CharacterList(page, output) -> Wikiru.writeCharacterList page output
-    | StudentSkill(page, output) -> Wikiru.writeStudentSkill page output
-    | UnplayableSkill(page, output) -> Wikiru.writeUnplayableSkill page output
+    | StudentSkill(page, output) -> CostumeSkill.writeStudentSkill page output
+    | UnplayableSkill(page, output) -> CostumeSkill.writeUnplayableSkill page output
 
 /// スキルの本文を併置された生成物から書き出し、書いたパスを返す。整形は掛けない。
 let writeRolePlay
