@@ -6,6 +6,7 @@ module BluePrompt.Appearance.Generator.Survey
 open System.Threading.Tasks
 open Singulink.IO
 open BluePrompt.Appearance.Reader
+open BluePrompt.Appearance.Slot
 
 /// スナップショットの関連タグを、読み取りへ渡す観測にする。
 let observations (snapshot: DanbooruSnapshot.Snapshot) : Observation list =

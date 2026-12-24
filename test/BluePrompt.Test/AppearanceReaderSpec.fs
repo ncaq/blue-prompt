@@ -3,6 +3,7 @@ module BluePrompt.Test.AppearanceReaderSpec
 open Xunit
 open BluePrompt.Appearance.Type
 open BluePrompt.Appearance.Reader
+open BluePrompt.Appearance.Slot
 
 /// タグと頻度の組を観測にする。
 let private observe (pairs: (string * float) list) : Observation list =

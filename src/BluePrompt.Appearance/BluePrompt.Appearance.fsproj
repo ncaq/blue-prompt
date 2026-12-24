@@ -15,8 +15,38 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Vocabulary.fs" />
-    <Compile Include="Type.fs" />
+    <!--
+      見た目の型は、名前空間BluePrompt.Appearance.Typeへ部位ごとのモジュールに分けて置く。
+      型の全体の決まりはType/Appearance.fsの説明にある。
+      どのモジュールもAutoOpenにして、名前空間を開くだけで全ての型と語彙を修飾せずに使えるようにしている。
+      生成した見た目のソースは、`open BluePrompt.Appearance.Type`の1行だけで、どの部位の値も書くため。
+      並びは、どの部位にも使う色と身に着けるものを先に、続けて部位を頭から足へ読む順にする。
+      頭の型が使う髪と頭に身に着けるものは、頭より前に置く。
+    -->
+    <Compile Include="Type/Color.fs" />
+    <Compile Include="Type/Garment.fs" />
+    <Compile Include="Type/Whole.fs" />
+    <Compile Include="Type/Hair.fs" />
+    <Compile Include="Type/Headwear.fs" />
+    <Compile Include="Type/Head.fs" />
+    <Compile Include="Type/Face.fs" />
+    <Compile Include="Type/Neck.fs" />
+    <Compile Include="Type/Shoulders.fs" />
+    <Compile Include="Type/Chest.fs" />
+    <Compile Include="Type/Back.fs" />
+    <Compile Include="Type/Arms.fs" />
+    <Compile Include="Type/Belly.fs" />
+    <Compile Include="Type/Waist.fs" />
+    <Compile Include="Type/Legs.fs" />
+    <Compile Include="Type/Feet.fs" />
+    <Compile Include="Type/Special.fs" />
+    <Compile Include="Type/Belonging.fs" />
+    <Compile Include="Type/Pending.fs" />
+    <Compile Include="Type/Appearance.fs" />
     <Compile Include="Writer.fs" />
+    <Compile Include="Narrowing.fs" />
+    <Compile Include="Slot.fs" />
+    <Compile Include="Slots.fs" />
     <Compile Include="Reader.fs" />
   </ItemGroup>
 </Project>

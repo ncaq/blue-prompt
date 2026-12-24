@@ -8,6 +8,7 @@
     <Compile Include="TestPaths.fs" />
     <Compile Include="Expect.fs" />
     <Compile Include="HtmlFixture.fs" />
+    <Compile Include="WikiruFixture.fs" />
     <Compile Include="MockServer.fs" />
     <Compile Include="ParseSpec.fs" />
     <Compile Include="PathsSpec.fs" />
@@ -22,7 +23,9 @@
     <Compile Include="SchoolSpec.fs" />
     <Compile Include="CharacterListSpec.fs" />
     <Compile Include="PageSpec.fs" />
+    <Compile Include="WikiruArticleSpec.fs" />
     <Compile Include="WikiruSpec.fs" />
+    <Compile Include="CostumeSkillSpec.fs" />
     <Compile Include="SkillFileSpec.fs" />
     <Compile Include="CostumeSpec.fs" />
     <Compile Include="AppearanceSpec.fs" />
