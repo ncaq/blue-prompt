@@ -28,6 +28,8 @@
     <Compile Include="OpenWebuiJson.fs" />
     <Compile Include="OpenWebui.fs" />
     <Compile Include="OpenWebuiKnowledge.fs" />
+    <Compile Include="OpenWebuiApi.fs" />
+    <Compile Include="OpenWebuiKnowledgeSync.fs" />
     <Compile Include="OpenWebuiSync.fs" />
     <Compile Include="Muse.fs" />
     <Compile Include="RolePlay.fs" />

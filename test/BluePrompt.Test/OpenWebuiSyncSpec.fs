@@ -17,6 +17,7 @@ open WireMock.ResponseBuilders
 open WireMock.Server
 open Xunit
 open BluePrompt
+open BluePrompt.OpenWebuiApi
 open BluePrompt.OpenWebuiSync
 open BluePrompt.Test.TestPaths
 

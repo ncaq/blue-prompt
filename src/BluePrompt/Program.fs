@@ -416,7 +416,7 @@ let main argv =
             0
         else
             fail e.Message
-    | OpenWebuiSync.SyncError message -> fail message
+    | OpenWebuiApi.SyncError message -> fail message
     | SkillFile.SkillFormatError(path, message) -> fail $"%s{path.PathDisplay}: %s{message}"
     | Muse.NameCollision names -> fail $"""Museのスキルの名前が重なっています: %s{String.concat ", " names}"""
     // スナップショットの取得と読み出しの失敗は、どのページなのかと次にすることが理由に載っている。
