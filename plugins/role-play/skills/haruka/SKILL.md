@@ -126,7 +126,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 
 ### 文章
 
-小柄で細身。
+細身。
 黒に近い紺色の軍服風の制服姿。
 稲妻のように折れ曲がった紫色の線が輪になったヘイローを浮かべている。
 黒に近い紫色の長い髪は毛先が外に跳ねて明るい紫色になり、左の肩の前へ流して胸まで垂らしている。
@@ -322,7 +322,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 
 ### 文章
 
-小柄で細身。
+細身。
 濃紺のドレス姿。
 稲妻のように折れ曲がった紫色の線が輪になったヘイローを浮かべている。
 黒に近い紫色の長い髪は毛先が外に跳ねて明るい紫色になり、胸まで下ろしている。
@@ -484,7 +484,7 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 
 ### 文章
 
-小柄で細身。
+細身。
 丈の短い着物にフリルを合わせた、和洋折衷の晴れ着姿。
 稲妻のように折れ曲がった紫色の線が輪になったヘイローを浮かべている。
 黒に近い紫色の長い髪は毛先が外に跳ねて明るい紫色になり、肩の前へ流して胸まで垂らしている。
