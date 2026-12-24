@@ -44,6 +44,9 @@
     <Compile Include="Type/Pending.fs" />
     <Compile Include="Type/Appearance.fs" />
     <Compile Include="Writer.fs" />
+    <Compile Include="Narrowing.fs" />
+    <Compile Include="Slot.fs" />
+    <Compile Include="Slots.fs" />
     <Compile Include="Reader.fs" />
   </ItemGroup>
 </Project>
