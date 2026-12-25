@@ -5,6 +5,17 @@
   ],
   "extends": ["github>ncaq/renovate-config"],
   "gitIgnoredAuthors": ["320042325+blue-prompt-update-deps[bot]@users.noreply.github.com"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "flake.nixでパッケージにしているagnixの版をGitHubのリリースから上げる。nixpkgsに無くflakeのinputでもないため、Renovateの既存のmanagerからは見えない。書き換えるのはversionだけで、ソースとCargoの依存のhashはupdate-depsが揃える。",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": ["pname = \"agnix\";\\s+version = \"(?<currentValue>[^\"]+)\";"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "agent-sh/agnix",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
   "packageRules": [
     {
       "description": "F#アナライザーの一式は互いのFSharp.Analyzers.SDKの版で結び付いていて、個別に上げると読み込めないアナライザーが出るため、まとめて1つのPRで上げる。",
