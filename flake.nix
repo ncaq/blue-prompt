@@ -627,6 +627,43 @@
                   failed=1
                 fi
               '';
+              # わざと違反させたスキル。
+              # `name`がディレクトリ名と食い違い、知らないフロントマターのキーを持つ。
+              canarySkill = pkgs.writeText "skills-lint-canary-SKILL.md" ''
+                ---
+                name: canary-mismatch
+                description: Canary that must be rejected by skills-lint.
+                canary-unknown-key: true
+                ---
+
+                # Canary
+              '';
+              # その形で働いているはずの規則が、わざと違反させたスキルを実際に拾うことを確かめる。
+              # agnixがスキルの置き場所からクライアントを決める方法は内部の挙動で、
+              # 版が上がって変わると、規則が適用されなくなったまま違反が0件で成功してしまう。
+              # 設定で規則を誤って無効にした時も同じなので、本物と同じ.agnix.tomlで掛ける。
+              canary =
+                {
+                  form,
+                  manifest,
+                  rule,
+                }:
+                ''
+                  mkdir -p ${form}-canary/plugins/canary/skills/canary
+                  cp ${./.agnix.toml} ${form}-canary/.agnix.toml
+                  cp ${canarySkill} ${form}-canary/plugins/canary/skills/canary/SKILL.md
+                  ${lib.optionalString manifest ''
+                    mkdir ${form}-canary/plugins/canary/.claude-plugin
+                    echo '{ "name": "canary" }' >${form}-canary/plugins/canary/.claude-plugin/plugin.json
+                  ''}
+                  # 違反を拾えば終了コードは0にならないので、終了コードではなく拾った規則を見る。
+                  (cd ${form}-canary && agnix --strict --format json plugins) >${form}-canary.json || true
+                  if ! jq --exit-status --arg rule ${rule} 'any(.diagnostics[]; .rule == $rule)' ${form}-canary.json >/dev/null; then
+                    echo "${form}: わざと違反させたスキルを${rule}が拾いませんでした。agnixの挙動か.agnix.tomlが変わって、この形の検査が働いていません" >&2
+                    jq --raw-output --from-file ${report} ${form}-canary.json >&2
+                    exit 1
+                  fi
+                '';
             in
             pkgs.runCommand "skills-lint"
               {
@@ -644,6 +681,11 @@
                 mkdir claude-code-plugin
                 cp -r ${./plugins} claude-code-plugin/plugins
                 ${lint "claude-code-plugin"}
+                ${canary {
+                  form = "claude-code-plugin";
+                  manifest = true;
+                  rule = "CC-SK-017";
+                }}
 
                 # マニフェストを除いた、どのクライアントのものとも決まらないAgent Skillsとしての形。
                 mkdir agent-skills
@@ -653,6 +695,11 @@
                   rm -r agent-skills/plugins/${pluginName}/.claude-plugin
                 '') pluginNames}
                 ${lint "agent-skills"}
+                ${canary {
+                  form = "agent-skills";
+                  manifest = false;
+                  rule = "AS-017";
+                }}
 
                 if [ "$failed" -ne 0 ]; then
                   exit 1
