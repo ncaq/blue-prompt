@@ -308,6 +308,38 @@ let ``スタイルで姿の変わらない衣装は、スタイルに分かれ�
     )
 
 [<Fact>]
+let ``基本情報を専用の型で読めなくても、タブのラベルのスタイルの見た目を載せる`` () =
+    // タブの中に知らない小見出しが1つ増えただけで、基本情報は汎用の木のままになる。
+    // 読めなかったことは生成の時に警告が出るので、見た目まで落として生成を止めることはしない。
+    let panel (name: string) : Inline list * Block list =
+        [ Text $"%s{name}（水着）" ], [ Paragraph [ Text $"%s{name}のプロフィール" ] ]
+
+    let unreadable =
+        { styledCostume with
+            Sections =
+                { Title = [ Text "基本情報" ]
+                  Content =
+                    Other(
+                        [ Tabs [ panel "シュン"; panel "シュエリン" ] ],
+                        Some "知らない小見出しがあります: 隠しステータス"
+                    ) }
+                :: List.tail styledCostume.Sections }
+
+    let markdown =
+        costumesMarkdown
+            (Map
+                [ { Page = "シュン（水着）"
+                    Style = Some "シュエリン（水着）" },
+                  "子供の姿。" ])
+            Map.empty
+            [ unreadable ]
+
+    Assert.Contains(
+        "シュエリンのプロフィール\n\n## 見た目\n\n### シュエリン（水着）\n\n#### 文章\n\n子供の姿。\n\n## ボイス",
+        markdown
+    )
+
+[<Fact>]
 let ``基本情報のスタイルに無いスタイルの見た目はStyleUnknownになる`` () =
     // wikiruのタブのラベルが変わると、その姿の見た目が本文へ黙って載らない。
     let key =
