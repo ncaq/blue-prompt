@@ -282,6 +282,15 @@ let ``スタイルごとに分かれた基本情報はスタイルごとに入�
     )
 
 [<Fact>]
+let ``スタイルごとに分かれた基本情報はタブの後ろからも入手方法から先が落ちる`` () =
+    // 全てのスタイルに共通する入手方法がタブの後ろに置かれたページ。
+    let markdown =
+        rolePlayMarkdown (styledBasicSection @ [ caption "入手方法"; paragraph "通常募集の後ろ" ])
+
+    Assert.DoesNotContain("通常募集の後ろ", markdown)
+    Assert.EndsWith("**基本情報**\n\n紹介文\n", markdown)
+
+[<Fact>]
 let ``読めずに汎用の木のまま持つタブの基本情報もタブごとに入手方法から先が落ちる`` () =
     // 専用の型で読めない節は、汎用の木の上で専用の型と同じ所を落とす。
     let unreadable = basicBody @ [ caption "隠しステータス"; paragraph "不明" ]
