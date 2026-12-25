@@ -319,10 +319,7 @@ let ``基本情報を専用の型で読めなくても、タブのラベルの�
             Sections =
                 { Title = [ Text "基本情報" ]
                   Content =
-                    Other(
-                        [ Tabs [ panel "シュン"; panel "シュエリン" ] ],
-                        Some "知らない小見出しがあります: 隠しステータス"
-                    ) }
+                    Other([ Tabs [ panel "シュン"; panel "シュエリン" ] ], Some "知らない小見出しがあります: 隠しステータス") }
                 :: List.tail styledCostume.Sections }
 
     let markdown =
