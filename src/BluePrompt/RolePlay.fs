@@ -178,12 +178,22 @@ exception CostumeHeadingError of pageName: string
 exception StyleUnknown of pageName: string * style: string
 
 /// 衣装の基本情報のスタイルの名前。基本情報がスタイルに分かれていなければ空。
+/// タブの中を専用の型で読めずに汎用の木のまま持つ基本情報では、タブのラベルを名前にする。
+/// 読めなかったことは生成の時に警告が出るので、
+/// それとは別の理由のStyleUnknownで、見た目ごと生成を止めないようにする。
 let private styleNames (costume: Costume.Costume) : string list =
     costume.Sections
     |> List.tryPick (fun section ->
         match section.Content with
-        | Costume.Styled(_, styles, _) when trimmedText section.Title = profileHeading ->
+        | _ when trimmedText section.Title <> profileHeading -> None
+        | Costume.Styled(_, styles, _) ->
             Some(styles |> List.map (fun style -> trimmedText style.Name))
+        | Costume.Other(blocks, _) ->
+            blocks
+            |> List.tryPick (fun block ->
+                match block with
+                | Tabs panels -> Some(panels |> List.map (fst >> trimmedText))
+                | _ -> None)
         | _ -> None)
     |> Option.defaultValue []
 
