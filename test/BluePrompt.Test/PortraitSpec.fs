@@ -111,6 +111,27 @@ let ``生徒の一覧のスタイルが基本情報のスタイルに無けれ�
     Expect.raises (Portrait.StyleNotFound("ユウカ（体操服）", "シュエリン")) (fun () ->
         Portrait.url (Some "シュエリン") (costume None))
 
+    // 専用の型で読めずに汎用の木のまま持つ基本情報でも、タブが無ければ同じく決められない。
+    // 黙って最初の立ち絵を取ると、全てのスタイルの姿が同じ立ち絵になる。
+    let untabbed =
+        costumeOf (
+            Costume.Other(
+                [ Items
+                      [ { Title = None
+                          Items =
+                            [ [ Value(
+                                    "画像",
+                                    { Inlines =
+                                        [ Image("立ち絵.png", Uri "https://example.com/a.png") ]
+                                      Blocks = [] }
+                                ) ] ] } ] ],
+                Some "読めなかった理由"
+            )
+        )
+
+    Expect.raises (Portrait.StyleNotFound("ユウカ（体操服）", "シュエリン")) (fun () ->
+        Portrait.url (Some "シュエリン") untabbed)
+
 [<Fact>]
 let ``スタイルのタブを汎用の木のまま持つ基本情報からも、スタイルのラベルのタブの立ち絵を取る`` () =
     // 基本情報を専用の型で読めなかったページは、汎用の木のまま持つ。
