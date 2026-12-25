@@ -7,6 +7,13 @@
 # 資料
 
 対象の名前を`<対象>`とします。素の衣装は`yuuka`、衣装違いは`yuuka-track`のような名前です。
+シュン（水着）のように編成画面でスタイルを切り替えると姿の変わる衣装は、
+`src/BluePrompt.Shared/Roster.fs`がスタイルごとに決めた`shun-swimsuit`と`shun-small-swimsuit`のような名前で、
+スタイル1つが対象1つです。
+
+生徒のスラッグを`<生徒>`とします。
+`Roster.fs`の生徒の一覧で、その対象の生徒の行の2つ目に書いたスラッグで、
+`yuuka-track`なら`yuuka`、`shun-small-swimsuit`なら`shun`です。
 
 - 立ち絵: `$XDG_CACHE_HOME/blue-prompt/appearance/<対象>/portrait.png`
   - 拡張子は画像の形式で変わり、`.jpg`、`.gif`、`.webp`のこともあります。
@@ -27,6 +34,10 @@
     `yuuka`なら`Yuuka.fs`、`airi-band`なら`AiriBand.fs`です。
   - その衣装を描いた多くの絵に共通して付いているタグです。立ち絵そのもののタグではありません。
 - ナレッジ: `plugins/jp-wikiru-bluearchive/skills/costume-<対象>/SKILL.md`
+  - スタイルの対象には、そのスタイルだけのナレッジはありません。
+    スタイルを切り替える衣装のナレッジ(`shun-small-swimsuit`なら`costume-shun-swimsuit`)を読みます。
+    基本情報はスタイルの名前の小節に分かれているので、その対象のスタイルの小節を読んでください。
+    小ネタとボイスはスタイルで共通です。
   - プロフィールと小ネタに、髪型や服についての記述があることがあります。
   - プロフィールと愛用品の説明に、いつも持ち歩いている物や、いつも連れている相手が書かれていることがあります。
   - 衣装違いの時は、素の衣装のナレッジ(`costume-<生徒>`)も読んでください。
@@ -117,4 +128,3 @@
 
 `input/role-play/skills/<生徒>/appearance/<対象>.md`へ、文章だけを書いてください。
 見出しも前置きも要りません。
-`<生徒>`は、対象の名前から衣装の部分を除いた、生徒のスラッグです。
