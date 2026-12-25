@@ -95,6 +95,10 @@ knowledge: costume-mari, costume-mari-idol, costume-mari-track, appellation
 書かれていない特徴が無いとは限りません。
 「置き場所の保留」は、どの部位のものかを決めていないタグです。
 
+編成画面でスタイルを切り替えられる衣装は、
+基本情報をスタイルの名前の小節に分けています。
+スタイルで姿まで変わる衣装は、見た目も同じ名前の小節に分けています。
+
 # 衣装: マリー
 
 出典: [マリー - ブルーアーカイブ(ブルアカ)攻略有志Wiki](https://bluearchive.wikiru.jp/?%E3%83%9E%E3%83%AA%E3%83%BC)
