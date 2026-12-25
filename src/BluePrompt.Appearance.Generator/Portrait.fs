@@ -152,6 +152,18 @@ let private fromBasicSection
                 (fun (candidate: Costume.Style) -> candidate.Name)
                 styles
             |> Option.bind (fun selected -> fromContent None selected.Content)
+        // 汎用の木のまま持つ基本情報も、スタイルを選ぶにはタブが要る。
+        // タブが無いのに最初の画像の行を取ると、全てのスタイルの姿が同じ立ち絵になる。
+        | Costume.Other(blocks, _), Some label when
+            not (
+                blocks
+                |> List.exists (fun block ->
+                    match block with
+                    | Tabs _ -> true
+                    | _ -> false)
+            )
+            ->
+            raise (StyleNotFound(costume.PageName, label))
         | Costume.Other(blocks, _), _ ->
             pickRow (selectStyle costume.PageName style fst) fromRow blocks
         | _ -> None
