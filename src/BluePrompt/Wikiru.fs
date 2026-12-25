@@ -92,7 +92,8 @@ let rolePlayCostume (costume: Costume.Costume) : Costume.Costume =
                 |> List.map (fun style ->
                     { style with
                         Content = trim style.Content }),
-                trail
+                // タブの後ろには、全てのスタイルに共通する入手方法が置かれることがある。
+                trimGameplayBlocks trail
             )
         | Costume.Other(blocks, reason) -> Costume.Other(trimGameplayBlocks blocks, reason)
         | _ -> content
