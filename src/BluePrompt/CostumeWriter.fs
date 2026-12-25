@@ -105,6 +105,20 @@ let private deepen (blocks: Block list) : Block list =
         | Heading(level, content) -> [ Heading(level + 1, content) ]
         | _ -> [ block ])
 
+/// スタイルごとのタブの後ろの中身の手前に置く見出し。
+[<Literal>]
+let private sharedHeading = "全てのスタイルに共通"
+
+/// タブの後ろの中身を、最後のスタイルの小節から切り離す。
+/// 節の直下の深さまでの見出しから始まらない中身は、そのままでは最後のスタイルの続きに読めるので、
+/// 全てのスタイルに共通だと分かる見出しを手前に挟む。
+/// 能力解放の必要素材のように自分の見出しから始まる中身には挟まない。
+let private sharedTrail (trail: Block list) : Block list =
+    match trail with
+    | [] -> []
+    | Heading(level, _) :: _ when level <= subsectionLevel -> trail
+    | _ -> Heading(subsectionLevel, [ Text sharedHeading ]) :: trail
+
 /// 節の中身をブロックの並びへ戻す。
 /// スタイルごとのタブに分かれた節は、スタイルの名前を節の直下の見出しにして、その下へスタイルの中身を収める。
 /// Markdownには切り替えが無いので、全てのスタイルの中身を順に並べる。
@@ -124,7 +138,7 @@ let rec contentBlocks (content: Content) : Block list =
         @ (styles
            |> List.collect (fun style ->
                Heading(subsectionLevel, style.Name) :: deepen (contentBlocks style.Content)))
-        @ trail
+        @ sharedTrail trail
     | Trivia blocks
     | Other(blocks, _) -> blocks
 
