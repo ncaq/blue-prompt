@@ -256,6 +256,42 @@
               '';
             };
 
+          # Agent Skillsのリンター。
+          # nixpkgsに存在しないためソースからパッケージ化する。
+          #
+          # 版はrenovate.jsonのcustomManagersがGitHubのリリースを見て上げる。
+          # Renovateが書き換えるのはversionだけなので、
+          # 2つのhashはupdate-depsがその版のものへ揃える。
+          # 版だけを上げてhashを古いまま残すと、
+          # 古いソースがストアやキャッシュに残っている環境では、
+          # hashの不一致にならずに古い版が新しい版の名前でビルドされてしまう。
+          agnix = pkgs.rustPlatform.buildRustPackage (finalAttrs: {
+            pname = "agnix";
+            version = "0.66.2";
+            src = pkgs.fetchFromGitHub {
+              owner = "agent-sh";
+              repo = "agnix";
+              tag = "v${finalAttrs.version}";
+              hash = "sha256-RQ8R8KeSduwkt/GhjsNaPLxe9Kv6LOaierbl0xLuYew=";
+            };
+            cargoHash = "sha256-n51QOdoV1/sjrZpN45NHX3P2Aao2SkM2ORMzZpRH9kQ=";
+            # ワークスペースにはLSPやMCPのサーバもあるが、使うのはCLIだけ。
+            cargoBuildFlags = [ "--package=agnix-cli" ];
+            # 上流のテストは一時的なGitリポジトリやHOMEを前提にしたものを含み、
+            # サンドボックスで通すための調整を版ごとに追い続けることになる。
+            # リンターとして動くことは、このリポジトリのスキルへ掛けるskills-lintが確かめる。
+            doCheck = false;
+            meta = {
+              description = "Linter for AI agent configurations such as Agent Skills";
+              homepage = "https://github.com/agent-sh/agnix";
+              license = with lib.licenses; [
+                asl20
+                mit
+              ];
+              mainProgram = "agnix";
+            };
+          });
+
           blue-prompt = pkgs.buildDotnetModule {
             pname = "blue-prompt";
             # 外部に配布しないプログラムなのでバージョン番号に意味が無い。
@@ -318,6 +354,7 @@
           # NuGet依存のロックファイルの再生成と整形を一回の実行で済ませる。
           # FSharp.Coreの固定版とF#アナライザーのCLIのhashのように、
           # SDKの版から決まるのにRenovateが追従しないものもここで揃える。
+          # agnixのhashも、版から決まるのにRenovateが追従しないものとして同じくここで揃える。
           # コミットは他の変更とコミット単位を揃えたいため行わない。
           # fetch-depsはネットワークを使うためNixサンドボックス外で実行する必要があり、
           # nix runで起動するスクリプトとして提供する。
@@ -329,6 +366,7 @@
               pkgs.gnused
               pkgs.jq
               pkgs.nix
+              pkgs.nix-update
               pkgs.xmlstarlet
             ];
             text = ''
@@ -371,6 +409,11 @@
                 '{ version: $version, hash: $hash }' >fsharp-analyzers.json
               # 生成されたJSONをリポジトリのフォーマット規約(prettier)に揃える。
               nix fmt deps.json fsharp-analyzers.json
+              # agnixのソースとCargoの依存のhashを、flake.nixに書かれた版のものへ書き換える。
+              # 版はRenovateか人が既に上げているので、nix-updateには版を探させない。
+              # nix-updateはhashを空にして取得し直すため、
+              # 古いhashのソースがストアに残っていても、それを新しい版のものとして受け入れない。
+              nix-update --flake --version=skip agnix
             '';
           };
 
@@ -543,6 +586,80 @@
                 touch $out
               '';
 
+          # SKILL.mdがAgent Skillsの仕様に沿っているかをagnixで確かめる。
+          # スキルの大半は生成物で、`name:`の行をまとめて書き換えるような一括の変更もあるため、
+          # 配った先で読み込まれないことでしか気付けなかった食い違いをここで止める。
+          # 無効にしている規則とその理由は.agnix.tomlにある。
+          #
+          # 同じスキルを2通りの形で検査する。
+          # agnixはプラグインのマニフェストの下にあるスキルをClaude Codeのスキルとして扱い、
+          # その時は未知のフロントマターのキーを検出する代わりに、
+          # `name`とディレクトリ名の一致を見ない。
+          # Claude Codeはプラグインのスキルの`name`をディレクトリ名と別に付けられるため。
+          # しかしClaude.aiのweb版のZIPはルートのディレクトリ名と`name`の一致を求め、
+          # claude-ai-skillはディレクトリ名をそのままZIPのルートにしているので、
+          # 食い違ったスキルはClaude.aiへ取り込めない。
+          # そこでマニフェストを除いた形でも掛けて、
+          # どのクライアントのものとも決まらないスキルへ適用される仕様の基準で`name`を検査する。
+          skills-lint =
+            let
+              # 違反をファイルと行と規則のIDの付いた1行ずつへ直して表示する。
+              # agnixの人間向けの出力には規則のIDが無く、
+              # 無効にするかどうかを判断する時に何の規則なのかを引けない。
+              report = pkgs.writeText "skills-lint-report.jq" ''
+                .diagnostics[] | "\(.file):\(.line):\(.column): \(.level): \(.rule): \(.message)"
+              '';
+              lint = form: ''
+                cp ${./.agnix.toml} ${form}/.agnix.toml
+                status=0
+                (cd ${form} && agnix --strict --format json plugins) >${form}.json || status=$?
+                jq --raw-output --from-file ${report} ${form}.json >&2
+                # 検査の対象が見つからなくなると、agnixは何も確かめずに成功する。
+                # 置き場所の形を変えた時などに黙って素通りしないように、全てのスキルを読んだことを確かめる。
+                checked=$(jq .files_checked ${form}.json)
+                if [ "$checked" -lt ${toString (lib.length skills)} ]; then
+                  echo "${form}: agnixが検査したファイルが$checked件で、スキルの数の${toString (lib.length skills)}件に足りません" >&2
+                  exit 1
+                fi
+                # 片方の形でしか出ない違反があるので、ここでは止めずに両方の形の結果を出し切る。
+                if [ "$status" -ne 0 ]; then
+                  echo "${form}: agnixが違反を検出しました" >&2
+                  failed=1
+                fi
+              '';
+            in
+            pkgs.runCommand "skills-lint"
+              {
+                nativeBuildInputs = [
+                  agnix
+                  pkgs.jq
+                ];
+              }
+              ''
+                # agnixがユーザの設定を探しに行くので、サンドボックス内でも読めるHOMEを用意する。
+                export HOME="$TMPDIR"
+                failed=0
+
+                # Claude Codeのプラグインとしての形。
+                mkdir claude-code-plugin
+                cp -r ${./plugins} claude-code-plugin/plugins
+                ${lint "claude-code-plugin"}
+
+                # マニフェストを除いた、どのクライアントのものとも決まらないAgent Skillsとしての形。
+                mkdir agent-skills
+                cp -r ${./plugins} agent-skills/plugins
+                chmod -R u+w agent-skills/plugins
+                ${lib.concatMapStrings (pluginName: ''
+                  rm -r agent-skills/plugins/${pluginName}/.claude-plugin
+                '') pluginNames}
+                ${lint "agent-skills"}
+
+                if [ "$failed" -ne 0 ]; then
+                  exit 1
+                fi
+                touch $out
+              '';
+
           # 生成コマンドを手元のソースからReleaseで起動する。
           # dotnet runは構成を指定しないとDebugでビルドするが、
           # MSBuildにはdotnet runからの呼び出しを見分ける手掛かりが無く、
@@ -619,7 +736,7 @@
             package-muse-skills = muse-skills;
             package-open-webui-model = open-webui-model;
             package-open-webui-knowledge = open-webui-knowledge;
-            inherit roleplay-generated;
+            inherit roleplay-generated skills-lint;
 
             # 生徒の一覧とプレイアブルではない登場人物の一覧に、wikiruの一覧からの漏れが無いかを確かめる。
             # wikiruへ生徒や衣装違いが増えても一括更新は何も言わないため、ここで気付けるようにする。
@@ -799,6 +916,7 @@
               ;
 
             inherit
+              agnix
               blue-prompt
               claude-ai-skill
               muse-skills
@@ -829,6 +947,9 @@
 
               # GitHub関連ツール。
               gh
+
+              # Agent Skillsのリンター。
+              agnix
 
               # secrets/配下の暗号化と復号。
               sops

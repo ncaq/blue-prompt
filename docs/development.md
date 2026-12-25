@@ -22,6 +22,19 @@ MarkdownはmarkdownlintでGFMとして壊れていないかを検査します。
 有効にしている規則とその理由は`.markdownlint-cli2.yaml`にあります。
 生成物で引っかかった時は、生成物を手で直さずに生成するコードを直して生成し直してください。
 
+SKILL.mdがAgent Skillsの仕様に沿っているかは、
+統合チェックの`skills-lint`が[agnix](https://github.com/agent-sh/agnix)で検査します。
+`name`の文字種や長さ、ディレクトリ名との食い違い、知らないフロントマターのキーなどを見ます。
+同じスキルをClaude Codeのプラグインとしての形と、
+マニフェストを除いた形の2通りで検査していて、
+理由は`flake.nix`の`skills-lint`にあります。
+無効にしている規則とその理由は`.agnix.toml`にあります。
+これだけを実行したい時は以下を使います。
+
+```console
+nix build .#checks.x86_64-linux.skills-lint
+```
+
 統合チェックは以下で実行できます。
 
 ```console
@@ -72,6 +85,9 @@ deps.jsonとfsharp-analyzers.jsonとDirectory.Build.propsの`FSharpCoreVersion`�
 ```console
 nix run .#update-deps
 ```
+
+`flake.nix`でパッケージにしているagnixの版を上げた時も同じコマンドで、
+ソースとCargoの依存のhashがその版のものへ書き換わります。
 
 RenovateのPRでは、
 `.github/workflows/update-deps.yml`が同じ再生成をRenovateのブランチへコミットします。

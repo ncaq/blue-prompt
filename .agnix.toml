@@ -1,0 +1,50 @@
+# Agent Skillsのリンターのagnixの設定。
+# 統合チェックのskills-lintがplugins/以下へ掛ける。
+# 掛け方と、同じスキルを2通りの形で検査している理由はflake.nixのskills-lintにある。
+# 警告も失敗として扱うので、
+# このリポジトリの方針と衝突する規則はここで理由を添えて無効にする。
+#
+# `tools`は書かない。
+# agnixはスキルの置き場所からどのクライアントのスキルなのかを決めていて、
+# skills-lintが2通りの形を作り分けることで規則を切り替えている。
+# ここで固定すると片方の形の検査が働かなくなる。
+
+[rules]
+disabled_rules = [
+  # 本文が500行を超えるスキルへの警告。
+  # 超えるのはwikiruの記事やボイスの一覧から生成したスキルで、
+  # 事実と口調の資料として本文の全体を読ませるために1つのファイルへまとめている。
+  # Open WebUIはスキルの本文だけをModelやKnowledgeへ登録するので、
+  # references/へ分けると配る先によって読める量が変わってしまう。
+  "AS-012",
+  # 本文が5000トークンを超えるスキルへの警告。
+  # 上と同じ理由で、長さは生成元の資料の量で決まる。
+  "AS-021",
+  # descriptionに使う場面が書かれていないという指摘。
+  # 400を超えるスキルのdescriptionが常にコンテキストへ載るので、
+  # 引くかどうかの判断に足りる最小限だけを書いている。
+  # 方針は.github/copilot-instructions.mdの「スキルのdescription」の節にある。
+  "AS-020",
+  # 300行を超える参照ファイルに目次が無いという指摘。
+  # 該当するのは呼称の表をそのまま持つ生成物で、
+  # 目次にする節の構造を持たない。
+  "CC-SK-034",
+  # Agent Skillsの仕様に無いクライアント固有のキーを使っているという指摘。
+  # `user-invocable`はClaude Codeの拡張で、`knowledge`はこのリポジトリの独自のキー。
+  # どちらも意図して全てのスキルへ書いている。
+  # 意図していないキーが混ざることは、Claude Codeのプラグインとしての検査のCC-SK-017が拾う。
+  "XP-SK-001",
+  # ツールや仕様の版が固定されていないという指摘。
+  # 配る先はClaude CodeとOpenCodeとClaude.aiとOpen WebUIとMuseで、
+  # どれか1つの版へ規則の前提を合わせる意味が無い。
+  "VER-001",
+]
+
+# role-playのスキルの`knowledge:`は、
+# Open WebUIのKnowledgeとの紐付けのためにこのリポジトリが決めた独自のキー。
+# 未知のキーの検出そのものは残したいので、
+# 規則を全体で止めずにrole-playのスキルに限って外す。
+# jp-wikiru-bluearchiveのスキルに知らないキーが混ざれば引き続き検出される。
+[[overrides]]
+paths = ["plugins/role-play/skills/*/SKILL.md"]
+disabled_rules = ["CC-SK-017"]
