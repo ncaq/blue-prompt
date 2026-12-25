@@ -102,10 +102,16 @@ let ``生徒と衣装の組み合わせで表せない対象は決まった語�
             else
                 costume)
 
+    let small =
+        String.concat
+            " "
+            [ "shunling_(blue_archive)"
+              "-shun_(swimsuit)_(blue_archive)"
+              "-shunling_(swimsuit)_(blue_archive)" ]
+
     Assert.Equal<(string * string) list>(
         [ "shun", "shun_(blue_archive) -shunling_(blue_archive) -shun_(swimsuit)_(blue_archive)"
-          "shun-small",
-          "shunling_(blue_archive) -shun_(swimsuit)_(blue_archive) -shunling_(swimsuit)_(blue_archive)"
+          "shun-small", small
           "shun-swimsuit", "shun_(swimsuit)_(blue_archive) -shunling_(blue_archive)"
           "shun-small-swimsuit",
           "shunling_(swimsuit)_(blue_archive) -shun_(swimsuit)_(blue_archive)" ],

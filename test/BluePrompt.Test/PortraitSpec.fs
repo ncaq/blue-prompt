@@ -71,15 +71,20 @@ let ``立ち絵の欄が無い衣装からはURLを取れない`` () =
 
 /// スタイルごとのタブに分かれた基本情報の衣装。スタイルごとに立ち絵とちびキャラが違う。
 let private styled: Costume.Costume =
-    let style (name: string) (portrait: string) (chibi: string) : Costume.Style =
+    /// 立ち絵は`<file>.png`、ちびキャラは`<file>_SD.png`に置いたスタイル。
+    let style (name: string) (file: string) : Costume.Style =
         { Name = [ Text name ]
-          Content = Costume.Basic(basicWith (Some(Uri portrait)) (Some(Uri chibi))) }
+          Content =
+            Costume.Basic(
+                basicWith
+                    (Some(Uri $"https://example.com/%s{file}.png"))
+                    (Some(Uri $"https://example.com/%s{file}_SD.png"))
+            ) }
 
     costumeOf (
         Costume.Styled(
             [ Paragraph [ Text "前置き" ] ],
-            [ style "シュン（水着）" "https://example.com/first.png" "https://example.com/first_SD.png"
-              style "シュエリン（水着）" "https://example.com/second.png" "https://example.com/second_SD.png" ],
+            [ style "シュン（水着）" "first"; style "シュエリン（水着）" "second" ],
             []
         )
     )
