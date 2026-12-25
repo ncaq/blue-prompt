@@ -71,32 +71,41 @@ let rec private trimGameplayBlocks (blocks: Block list) : Block list =
 /// 節はrolePlaySectionTitlesに載っているものだけを残す。
 /// 基本情報はプロフィールと紹介文までを残し、入手方法以降の性能データを落とす。
 /// 専用の型で読めた基本情報は型の上で落とし、
-/// タブで切り替えるページのように汎用の木のまま持っている節は、木の上の規則で同じ所を落とす。
+/// スタイルごとのタブに分かれた基本情報では、それぞれのスタイルの中身で同じように落とす。
+/// 読めずに汎用の木のまま持っている節は、木の上の規則で同じ所を落とす。
 /// 生徒個別スキルと同じ読み方の型から作るので、
 /// role-playのためにページを読み直す必要は無い。
 let rolePlayCostume (costume: Costume.Costume) : Costume.Costume =
-    let trimSection (section: Costume.Section) : Costume.Section =
-        match section.Content with
+    let rec trim (content: Costume.Content) : Costume.Content =
+        match content with
         | Costume.Basic basic ->
-            { section with
-                Content =
-                    Costume.Basic
-                        { basic with
-                            Acquisition = []
-                            Status = []
-                            Equipment = []
-                            Supplement = [] } }
-        | Costume.Other(blocks, reason) ->
-            { section with
-                Content = Costume.Other(trimGameplayBlocks blocks, reason) }
-        | _ -> section
+            Costume.Basic
+                { basic with
+                    Acquisition = []
+                    Status = []
+                    Equipment = []
+                    Supplement = [] }
+        | Costume.Styled(lead, styles, trail) ->
+            Costume.Styled(
+                lead,
+                styles
+                |> List.map (fun style ->
+                    { style with
+                        Content = trim style.Content }),
+                // タブの後ろには、全てのスタイルに共通する入手方法が置かれることがある。
+                trimGameplayBlocks trail
+            )
+        | Costume.Other(blocks, reason) -> Costume.Other(trimGameplayBlocks blocks, reason)
+        | _ -> content
 
     { costume with
         Sections =
             costume.Sections
             |> List.choose (fun section ->
                 if List.contains (trimmedText section.Title) rolePlaySectionTitles then
-                    Some(trimSection section)
+                    Some
+                        { section with
+                            Content = trim section.Content }
                 else
                     None) }
 

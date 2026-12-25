@@ -2,7 +2,7 @@
 /// 手で編集せず、`blue-prompt-appearance generate`で生成し直す。
 /// タグを集めた検索クエリ:
 ///
-///     shunling_(blue_archive) -shun_(swimsuit)_(blue_archive)
+///     shunling_(blue_archive) -shun_(swimsuit)_(blue_archive) -shunling_(swimsuit)_(blue_archive)
 module BluePrompt.Appearance.Generated.ShunSmall
 
 open BluePrompt.Appearance.Type

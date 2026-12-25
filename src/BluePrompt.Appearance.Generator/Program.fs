@@ -12,7 +12,9 @@ open BluePrompt
 
 /// 対象の名前のオプションの説明。後ろへ省略した時の動作を足す。
 [<Literal>]
-let private nameUsage = "対象の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。繰り返せる。"
+let private nameUsage =
+    "姿の名前。生徒のスラッグか、衣装のスラッグを`-`で繋いだもの(yuuka、yuuka-track)。"
+    + "スタイルで姿の変わる衣装では、生徒の一覧がスタイルごとに決めた名前(shun-small-swimsuit)。繰り返せる。"
 
 /// 頻度の下限のオプションの説明。
 [<Literal>]
@@ -282,8 +284,8 @@ let private runDescribe (sub: ParseResults<DescribeArgs.Args>) : int =
         |> Option.defaultValue Ollama.defaultBaseUri
 
     let names =
-        Roster.students
-        |> List.map Roster.slug
+        Roster.figures Roster.students
+        |> List.map _.Name
         |> selectByName sub (sub.GetResults DescribeArgs.Name) id
 
     let directory = Portrait.defaultDirectory ()
@@ -389,6 +391,7 @@ let main argv =
     | Source.ModuleNameConflict _
     | Portrait.SkillJsonNotFound _
     | Portrait.PortraitNotFound _
+    | Portrait.StyleNotFound _
     | Portrait.PortraitFormatUnsupported _
     | Portrait.RequestError _
     | Describe.PortraitMissing _ as e -> reportMessage e

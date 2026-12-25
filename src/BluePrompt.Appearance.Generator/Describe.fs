@@ -54,7 +54,7 @@ let fileStem (model: string) : string =
         else
             '-')
 
-/// モデルごとの出力のファイル。nameは対象の名前(Roster.slug)。
+/// モデルごとの出力のファイル。nameは姿の名前(Roster.Figure.Name)。
 /// 文章は`.md`、それを作った時の記録は`.json`に置く。
 let private workFile
     (directory: IAbsoluteDirectoryPath)
@@ -112,7 +112,7 @@ let private readPortrait (directory: IAbsoluteDirectoryPath) (name: string) : Ta
 /// writeは、指示と立ち絵を受け取って、モデルが書いた文章と、その時にモデルへ渡したオプションを返す。
 /// modelは出力のファイルの名前と記録に使う、そのモデルの名前。
 /// promptは全ての見た目で共通の指示。
-/// namesは対象の名前(Roster.slug)。
+/// namesは姿の名前(Roster.Figure.Name)。
 ///
 /// 今の入力から作った出力が既にある見た目は書かせない。
 /// 途中で止まっても続きから再開できて、指示を直した時は全ての見た目が作り直される。

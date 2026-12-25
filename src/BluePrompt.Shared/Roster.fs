@@ -8,6 +8,17 @@
 /// 生成物がコンパイルできなくなった時に生成器もビルドできず、生成し直せなくなる。
 module BluePrompt.Roster
 
+/// スタイルで姿の変わる衣装の、スタイル1つ分の姿。
+/// スタイルはゲーム内の編成画面で切り替える同じ衣装の別の形で、
+/// wikiruは1つのページの中で、基本情報やスキルの節をスタイルごとのタブに分けて書く。
+type Style =
+    {
+        /// wikiruのページの、そのスタイルのタブのラベル。
+        Tab: string
+        /// 姿を見分ける名前。Figure.Nameになる。
+        Name: string
+    }
+
 /// 生徒1人の衣装1つ分のwikiruのページと、生成物の置き場所を決める名前。
 /// 生徒個別のナレッジのスキルと、role-playスキルが読む衣装は全てこの値から導出するので、
 /// 対応の食い違いが起きない。
@@ -20,15 +31,52 @@ type Student =
         Base: string
         /// 衣装を英語へ訳したスラッグ。素の衣装ならNone。
         Costume: string option
+        /// スタイルで姿の変わる衣装の、スタイルごとの姿。並びはページのタブの順。
+        /// スタイルを持たない衣装と、スタイルを切り替えても姿の変わらない衣装では空。
+        Styles: Style list
     }
 
 /// 生徒の衣装1つ分を見分ける名前。
 /// 素の衣装は生徒のスラッグそのままで、衣装違いは衣装のスラッグを`-`で繋ぐ(yuuka、yuuka-track)。
-/// danbooruのスナップショットのファイルの名前と、生成した見た目を引く索引のキーになる。
+/// ナレッジのスキル名の元になり、スタイルで姿の変わらない衣装では姿の名前にもなる。
 let slug (student: Student) : string =
     match student.Costume with
     | None -> student.Base
     | Some costume -> $"%s{student.Base}-%s{costume}"
+
+/// 見た目を持つ姿1つ。
+/// ふつうは衣装1つにあたり、スタイルで姿の変わる衣装ではスタイル1つにあたる。
+/// 見た目はwikiruのページではなく姿ごとに決まるので、
+/// danbooruの検索、立ち絵、生成した見た目、手で書く見た目の文章はこの単位で扱う。
+type Figure =
+    {
+        /// 姿を見せる衣装。
+        Student: Student
+        /// スタイルのタブのラベル。衣装がスタイルで姿を変えなければNone。
+        Style: string option
+        /// 姿を見分ける名前。
+        /// danbooruのスナップショットと、立ち絵を置く作業ディレクトリと、見た目の文章のファイルの名前になり、
+        /// 生成した見た目を引く索引のキーになる。
+        Name: string
+    }
+
+/// 衣装の並びを、見た目を持つ姿の並びにする。
+/// スタイルで姿の変わる衣装はスタイルごとの姿に、それ以外の衣装は衣装の名前の姿1つになる。
+/// 並びは衣装の並びのままで、スタイルはタブの順に続く。
+let figures (students: Student list) : Figure list =
+    students
+    |> List.collect (fun student ->
+        match student.Styles with
+        | [] ->
+            [ { Student = student
+                Style = None
+                Name = slug student } ]
+        | styles ->
+            styles
+            |> List.map (fun style ->
+                { Student = student
+                  Style = Some style.Tab
+                  Name = style.Name }))
 
 /// ナレッジのスキルを置くディレクトリ。パスはリポジトリのルートからの相対。
 let knowledgeSkillsDirectory: Singulink.IO.IRelativeDirectoryPath =
@@ -57,17 +105,43 @@ let private student
     : Student list =
     { Page = name
       Base = slug
-      Costume = None }
+      Costume = None
+      Styles = [] }
     :: (costumes
         |> List.map (fun (costumeName, costumeSlug) ->
             { Page = $"%s{name}（%s{costumeName}）"
               Base = slug
-              Costume = Some costumeSlug }))
+              Costume = Some costumeSlug
+              Styles = [] }))
+
+/// 生徒1人分の行のうち、スタイルで姿の変わる衣装違いへ、スタイルごとの姿を足す。
+/// スタイルは、wikiruのページのタブのラベルと、姿の名前の組で、タブの順に書く。
+/// 先頭のタブはページ名と同じ姿なので、姿の名前には衣装の名前をそのまま使う。
+/// 名前の衣装違いが行に無ければ、書き間違いなので止める。
+let private styled
+    (costume: string)
+    (styles: (string * string) list)
+    (students: Student list)
+    : Student list =
+    if not (students |> List.exists (fun student -> student.Costume = Some costume)) then
+        invalidArg (nameof costume) $"衣装違いがありません: %s{costume}"
+
+    students
+    |> List.map (fun student ->
+        if student.Costume = Some costume then
+            { student with
+                Styles = styles |> List.map (fun (tab, name) -> { Tab = tab; Name = name }) }
+        else
+            student)
 
 /// 実装済みの全生徒。ベースの生徒1人を1行で書く。
 /// 衣装違いもwikiruのページが分かれているため、展開した後は衣装ごとに1つの要素になる。
 /// 並びはベースの生徒の五十音順で、素の衣装を先頭に衣装違いが続く。
 /// 出典はwikiruのキャラクター一覧で、プレイアブルではない登場人物は含めずunplayablesへ置く。
+///
+/// スタイルで姿の変わる衣装だけは、行の後ろへスタイルごとの姿を足す。
+/// ホシノ（臨戦）もページを防御型と攻撃型のタブに分けるが、
+/// 立ち絵で違うのは盾を構えるか背負うかだけで、姿は変わらないので足さない。
 let students: Student list =
     List.concat
         [ student "アイリ" "airi" [ "バンド", "band" ]
@@ -127,7 +201,9 @@ let students: Student list =
           student "シグレ" "shigure" [ "温泉", "hot-spring" ]
           student "シズコ" "shizuko" [ "水着", "swimsuit" ]
           student "シミコ" "shimiko" [ "マジカル", "magical" ]
+          // 水着はシュンのままの姿と、シュン（幼女）と同じ子供の姿のシュエリンを切り替える。
           student "シュン" "shun" [ "幼女", "small"; "水着", "swimsuit" ]
+          |> styled "swimsuit" [ "シュン（水着）", "shun-swimsuit"; "シュエリン（水着）", "shun-small-swimsuit" ]
           student "シロコ" "shiroko" [ "ライディング", "riding"; "水着", "swimsuit" ]
           student "シロコ＊テラー" "shiroko-terror" []
           student "ジュリ" "juri" [ "アルバイト", "part-timer" ]

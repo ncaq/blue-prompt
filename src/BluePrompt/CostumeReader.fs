@@ -144,13 +144,17 @@ let rec private category (level: int) (section: Article.Section) : SkillCategory
       Skills = groups section.Body |> List.map chart
       Children = List.map (category (level + 1)) section.Children }
 
+/// 区分の見出しの深さは、先頭の区分に揃える。
+/// 普通のページの区分は節の直下の深さだが、スタイルごとのタブの中ではもう1段深い。
 let private skills (body: Block list) : SkillCategory list =
     let read = outline body
 
     if not (List.isEmpty read.Preamble) then
         fail "区分の見出しより前に中身があります"
 
-    List.map (category subsectionLevel) read.Sections
+    match read.Sections with
+    | [] -> []
+    | first :: _ -> List.map (category first.Level) read.Sections
 
 /// 名前の小見出しから始まる節を、名前と画像と、残りの小見出しへ分ける。
 let private named (body: Block list) : Inline list * Block list * (Inline list * Block list) list =
@@ -271,38 +275,57 @@ let private voice (body: Block list) : VoiceGroup list =
            { Title = Some title
              Lines = lines blocks }))
 
+/// 節の見出しから、その節の専用の型の読み方を決める。
+/// ボイス集やカイテンジャーのメンバーごとの節のように、専用の型を用意していない節ではNone。
+let private reader (title: string) : (Block list -> Content) option =
+    match title with
+    | "基本情報" -> Some(basic >> Basic)
+    | "スキル" -> Some(skills >> Skills)
+    | "固有武器" -> Some(weapon >> UniqueWeapon)
+    | "愛用品" -> Some(gear >> FavoriteItem)
+    | "能力解放" -> Some(potential >> Potential)
+    | "絆ランクボーナス" -> Some(bondBonus >> BondBonus)
+    | "絆ストーリー" -> Some(bondStory >> BondStory)
+    | "ボイス" -> Some(voice >> Voice)
+    | _ -> None
+
+/// スタイルごとのタブに分かれた節を、タブの手前と、スタイルごとの中身と、タブの後ろへ分ける。
+/// スタイルごとの中身は、それぞれのタブの中身をreadで読む。
+/// スタイルを切り替える生徒のページは、どのスタイルの中身も普通のページの節と同じ形に書く。
+/// タブが1つも無い節はNone。
+let private styled (read: Block list -> Content) (body: Block list) : Content option =
+    let isTabs (block: Block) : bool =
+        match block with
+        | Tabs _ -> true
+        | _ -> false
+
+    /// 最初のタブの切り替えより前を逆順に溜めながら、最初のタブの切り替えを探す。
+    let rec split (lead: Block list) (blocks: Block list) : Content option =
+        match blocks with
+        | [] -> None
+        | Tabs panels :: trail ->
+            // タブの切り替えが2つあると、どのタブの組がスタイルを分けているのかを決められない。
+            if List.exists isTabs trail then
+                fail "タブの切り替えが2つ以上あります"
+
+            let styles =
+                panels |> List.map (fun (name, panel) -> { Name = name; Content = read panel })
+
+            Some(Styled(List.rev lead, styles, trail))
+        | block :: rest -> split (block :: lead) rest
+
+    split [] body
+
 /// 節の中身を読む。
 let private content (title: string) (body: Block list) : Content =
-    let hasTabs =
-        body
-        |> List.exists (fun block ->
-            match block with
-            | Tabs _ -> true
-            | _ -> false)
-
-    let attempt (read: Block list -> Content) : Content =
+    match title, reader title with
+    | "小ネタ", _ -> Trivia body
+    | _, None -> Other(body, None)
+    | _, Some read ->
         try
-            read body
+            styled read body |> Option.defaultWith (fun () -> read body)
         with Unreadable reason ->
             Other(body, Some reason)
-
-    // タブで中身を切り替える節は、同じ形の中身を姿ごとに二重に持つ。
-    // 2ページしか無いので専用の型では読まず、汎用の木のまま持つ。
-    if hasTabs then
-        Other(body, None)
-    else
-        match title with
-        | "基本情報" -> attempt (basic >> Basic)
-        | "スキル" -> attempt (skills >> Skills)
-        | "固有武器" -> attempt (weapon >> UniqueWeapon)
-        | "愛用品" -> attempt (gear >> FavoriteItem)
-        | "能力解放" -> attempt (potential >> Potential)
-        | "絆ランクボーナス" -> attempt (bondBonus >> BondBonus)
-        | "絆ストーリー" -> attempt (bondStory >> BondStory)
-        | "ボイス" -> attempt (voice >> Voice)
-        | "小ネタ" -> Trivia body
-        // ボイス集やカイテンジャーのメンバーごとの節のように、専用の型を用意していない節。
-        | _ -> Other(body, None)
 
 /// 記事を生徒個別ページとして読む。
 /// ページ名と出典は記事の木からは分からないので、取得した側から受け取る。

@@ -89,6 +89,10 @@ knowledge: costume-haruka, costume-haruka-dress, costume-haruka-new-year, appell
 書かれていない特徴が無いとは限りません。
 「置き場所の保留」は、どの部位のものかを決めていないタグです。
 
+編成画面でスタイルを切り替えられる衣装は、
+基本情報をスタイルの名前の小節に分けています。
+スタイルで姿まで変わる衣装は、見た目も同じ名前の小節に分けています。
+
 # 衣装: ハルカ
 
 出典: [ハルカ - ブルーアーカイブ(ブルアカ)攻略有志Wiki](https://bluearchive.wikiru.jp/?%E3%83%8F%E3%83%AB%E3%82%AB)

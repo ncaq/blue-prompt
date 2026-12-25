@@ -116,6 +116,7 @@ let all: Map<string, Appearance> =
           "shun", Shun.appearance
           "shun-small", ShunSmall.appearance
           "shun-swimsuit", ShunSwimsuit.appearance
+          "shun-small-swimsuit", ShunSmallSwimsuit.appearance
           "shiroko", Shiroko.appearance
           "shiroko-riding", ShirokoRiding.appearance
           "shiroko-swimsuit", ShirokoSwimsuit.appearance

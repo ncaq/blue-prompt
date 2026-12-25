@@ -103,6 +103,10 @@ knowledge: costume-azusa, costume-azusa-racing, costume-azusa-swimsuit, appellat
 書かれていない特徴が無いとは限りません。
 「置き場所の保留」は、どの部位のものかを決めていないタグです。
 
+編成画面でスタイルを切り替えられる衣装は、
+基本情報をスタイルの名前の小節に分けています。
+スタイルで姿まで変わる衣装は、見た目も同じ名前の小節に分けています。
+
 # 衣装: アズサ
 
 出典: [アズサ - ブルーアーカイブ(ブルアカ)攻略有志Wiki](https://bluearchive.wikiru.jp/?%E3%82%A2%E3%82%BA%E3%82%B5)

@@ -98,6 +98,10 @@ knowledge: costume-hoshino, costume-hoshino-battle, costume-hoshino-swimsuit, ap
 書かれていない特徴が無いとは限りません。
 「置き場所の保留」は、どの部位のものかを決めていないタグです。
 
+編成画面でスタイルを切り替えられる衣装は、
+基本情報をスタイルの名前の小節に分けています。
+スタイルで姿まで変わる衣装は、見た目も同じ名前の小節に分けています。
+
 # 衣装: ホシノ
 
 出典: [ホシノ - ブルーアーカイブ(ブルアカ)攻略有志Wiki](https://bluearchive.wikiru.jp/?%E3%83%9B%E3%82%B7%E3%83%8E)
@@ -339,7 +343,7 @@ knowledge: costume-hoshino, costume-hoshino-battle, costume-hoshino-swimsuit, ap
 
 **「防御型」と「攻撃型」のタブ をクリックすることで情報の切り替えが可能。**
 
-**防御型**
+### 防御型
 
 - 画像: ![ホシノ（重装備）.png](https://bluearchive.wikiru.jp/attach2/E8A1A3E8A385E69BBFE38188_E3839BE382B7E3838EEFBC88E9878DE8A385E58299EFBC892E706E67.png)
 - 名前: ホシノ（臨戦）
@@ -368,7 +372,7 @@ knowledge: costume-hoshino, costume-hoshino-battle, costume-hoshino-swimsuit, ap
 
 アビドス高等学校所属、アビドス生徒会の元副会長[^4]であり、対策委員会の委員長を務める怠け者の少女。保管していた武装を装備し、より戦闘に適したスタイルになった。それ以外は普段のホシノと変わらないが、武装状態になったことで真剣な眼差しが垣間見える。
 
-**攻撃型**
+### 攻撃型
 
 - 画像: ![ホシノ（臨戦）_攻撃型.png](https://bluearchive.wikiru.jp/attach2/E3839BE382B7E3838EEFBC88E887A8E688A6EFBC89_E3839BE382B7E3838EEFBC88E887A8E688A6EFBC895FE694BBE69283E59E8B2E706E67.png)
 - 名前: ホシノ（臨戦）
