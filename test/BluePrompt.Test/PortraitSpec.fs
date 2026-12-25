@@ -12,34 +12,40 @@ open BluePrompt.Appearance.Generator
 open BluePrompt.Test
 open BluePrompt.Test.TestPaths
 
-/// 基本情報の節だけの衣装。
-/// 立ち絵がNoneなら基本情報に立ち絵の欄を持たず、ちびキャラがNoneならちびキャラの項目を持たない。
-let private costumeWith (portrait: Uri option) (chibi: Uri option) : Costume.Costume =
+/// 立ち絵とちびキャラを持つ基本情報。
+/// 立ち絵がNoneなら立ち絵の欄を持たず、ちびキャラがNoneならちびキャラの項目を持たない。
+let private basicWith (portrait: Uri option) (chibi: Uri option) : Costume.BasicInformation =
+    { Portrait = portrait |> Option.map (fun source -> [ Image("ユウカ（体操服）.png", source) ])
+      Profile =
+        { Key = [ Text "名前" ]
+          Value = [ Text "ユウカ（体操服）" ] }
+        :: (chibi
+            |> Option.map (fun source ->
+                ({ Key = [ Text "ちびキャラ" ]
+                   Value = [ Image("ユウカ_SD.png", source) ] }
+                : Costume.Entry))
+            |> Option.toList)
+      Introduction = []
+      Appearances = []
+      Acquisition = []
+      Status = []
+      Equipment = []
+      Supplement = [] }
+
+/// 基本情報の節だけを持ち、その中身がcontentの衣装。
+let private costumeOf (content: Costume.Content) : Costume.Costume =
     { PageName = "ユウカ（体操服）"
       Source = Uri "https://example.com/yuuka"
       Preamble = []
       Sections =
         [ { Title = [ Text "基本情報" ]
-            Content =
-              Costume.Basic
-                  { Portrait =
-                      portrait |> Option.map (fun source -> [ Image("ユウカ（体操服）.png", source) ])
-                    Profile =
-                      { Key = [ Text "名前" ]
-                        Value = [ Text "ユウカ（体操服）" ] }
-                      :: (chibi
-                          |> Option.map (fun source ->
-                              ({ Key = [ Text "ちびキャラ" ]
-                                 Value = [ Image("ユウカ_SD.png", source) ] }
-                              : Costume.Entry))
-                          |> Option.toList)
-                    Introduction = []
-                    Appearances = []
-                    Acquisition = []
-                    Status = []
-                    Equipment = []
-                    Supplement = [] } } ]
+            Content = content } ]
       Footnotes = [] }
+
+/// 基本情報の節だけの衣装。
+/// 立ち絵がNoneなら基本情報に立ち絵の欄を持たず、ちびキャラがNoneならちびキャラの項目を持たない。
+let private costumeWith (portrait: Uri option) (chibi: Uri option) : Costume.Costume =
+    costumeOf (Costume.Basic(basicWith portrait chibi))
 
 /// ちびキャラのURL。取りに行かないテストで使う。
 let private chibiSource = Uri "https://example.com/chibi.png"
@@ -51,22 +57,60 @@ let private costume (portrait: Uri option) : Costume.Costume =
 [<Fact>]
 let ``立ち絵のURLは基本情報の立ち絵の欄から取り、ちびキャラと取り違えない`` () =
     let source = Uri "https://example.com/portrait.png"
-    Assert.Equal(Some source, Portrait.url (costume (Some source)))
+    Assert.Equal(Some source, Portrait.url None (costume (Some source)))
 
 [<Fact>]
 let ``ちびキャラのURLはプロフィールのちびキャラの項目から取り、無ければ取れない`` () =
     let source = Uri "https://example.com/portrait.png"
-    Assert.Equal(Some chibiSource, Portrait.chibiUrl (costume (Some source)))
-    Assert.Equal(None, Portrait.chibiUrl (costumeWith (Some source) None))
+    Assert.Equal(Some chibiSource, Portrait.chibiUrl None (costume (Some source)))
+    Assert.Equal(None, Portrait.chibiUrl None (costumeWith (Some source) None))
 
 [<Fact>]
 let ``立ち絵の欄が無い衣装からはURLを取れない`` () =
-    Assert.Equal(None, Portrait.url (costume None))
+    Assert.Equal(None, Portrait.url None (costume None))
+
+/// スタイルごとのタブに分かれた基本情報の衣装。スタイルごとに立ち絵とちびキャラが違う。
+let private styled: Costume.Costume =
+    let style (name: string) (portrait: string) (chibi: string) : Costume.Style =
+        { Name = [ Text name ]
+          Content = Costume.Basic(basicWith (Some(Uri portrait)) (Some(Uri chibi))) }
+
+    costumeOf (
+        Costume.Styled(
+            [ Paragraph [ Text "前置き" ] ],
+            [ style "シュン（水着）" "https://example.com/first.png" "https://example.com/first_SD.png"
+              style "シュエリン（水着）" "https://example.com/second.png" "https://example.com/second_SD.png" ],
+            []
+        )
+    )
 
 [<Fact>]
-let ``姿をタブで切り替える基本情報からは、先頭のタブの立ち絵のURLを取る`` () =
-    // 姿を切り替える生徒のページは基本情報を専用の型で読めず、汎用の木のまま持つ。
+let ``スタイルごとに分かれた基本情報からは、スタイルのラベルのタブの立ち絵とちびキャラを取る`` () =
+    Assert.Equal(Some(Uri "https://example.com/second.png"), Portrait.url (Some "シュエリン（水着）") styled)
+
+    Assert.Equal(
+        Some(Uri "https://example.com/second_SD.png"),
+        Portrait.chibiUrl (Some "シュエリン（水着）") styled
+    )
+
+    // スタイルで姿の変わらない衣装は、先頭のスタイルの姿の画像を取る。
+    Assert.Equal(Some(Uri "https://example.com/first.png"), Portrait.url None styled)
+
+[<Fact>]
+let ``生徒の一覧のスタイルが基本情報のスタイルに無ければStyleNotFoundになる`` () =
+    // wikiruのタブのラベルが変わると、別のスタイルの立ち絵を黙って取ってしまう。
+    Expect.raises (Portrait.StyleNotFound("ユウカ（体操服）", "シュエリン")) (fun () ->
+        Portrait.url (Some "シュエリン") styled)
+
+    // 基本情報がスタイルに分かれていない時も、どのスタイルの立ち絵なのかを決められない。
+    Expect.raises (Portrait.StyleNotFound("ユウカ（体操服）", "シュエリン")) (fun () ->
+        Portrait.url (Some "シュエリン") (costume None))
+
+[<Fact>]
+let ``スタイルのタブを汎用の木のまま持つ基本情報からも、スタイルのラベルのタブの立ち絵を取る`` () =
+    // 基本情報を専用の型で読めなかったページは、汎用の木のまま持つ。
     let first = Uri "https://example.com/first.png"
+    let second = Uri "https://example.com/second.png"
 
     /// 立ち絵の行と、ちびキャラを含む行を持つ、姿1つ分のプロフィールの表。
     let profile (portrait: Uri) : Block =
@@ -79,23 +123,21 @@ let ``姿をタブで切り替える基本情報からは、先頭のタブの�
                     [ Key(cell [ Text "ちびキャラ" ])
                       Value("値", cell [ Image("SD.png", Uri "https://example.com/sd.png") ]) ] ] } ]
 
-    let tabbed: Costume.Costume =
-        { costume None with
-            Sections =
-                [ { Title = [ Text "基本情報" ]
-                    Content =
-                      Costume.Other(
-                          [ Paragraph [ Text "前置き" ]
-                            Tabs
-                                [ [ Text "シュン（水着）" ], [ profile first ]
-                                  [ Text "シュエリン（水着）" ],
-                                  [ profile (Uri "https://example.com/second.png") ] ] ],
-                          None
-                      ) } ] }
+    let tabbed =
+        costumeOf (
+            Costume.Other(
+                [ Paragraph [ Text "前置き" ]
+                  Tabs
+                      [ [ Text "シュン（水着）" ], [ profile first ]
+                        [ Text "シュエリン（水着）" ], [ profile second ] ] ],
+                Some "読めなかった理由"
+            )
+        )
 
-    Assert.Equal(Some first, Portrait.url tabbed)
+    Assert.Equal(Some first, Portrait.url None tabbed)
+    Assert.Equal(Some second, Portrait.url (Some "シュエリン（水着）") tabbed)
     // ちびキャラも、行の見出しが「ちびキャラ」の行から取れる。
-    Assert.Equal(Some(Uri "https://example.com/sd.png"), Portrait.chibiUrl tabbed)
+    Assert.Equal(Some(Uri "https://example.com/sd.png"), Portrait.chibiUrl None tabbed)
 
 /// ファイルの名前をクエリに持つ、パスが拡張子で終わらない形の立ち絵のURL。
 let private querySource =
@@ -143,9 +185,11 @@ let ``画像ではない中身は、画像のメディアタイプを申告し�
     Expect.raises (Portrait.PortraitFormatUnsupported(querySource, "image/png")) (fun () ->
         Portrait.fileName Portrait.Standing querySource "image/png" html)
 
-/// 対象の名前だけが違う、同じskill.jsonを指す対象。
+/// 対象の名前だけが違う、同じskill.jsonを指す、スタイルで姿の変わらない対象。
 let private target (name: string) (skillJson: Singulink.IO.IAbsoluteFilePath) : Portrait.Target =
-    { Name = name; SkillJson = skillJson }
+    { Name = name
+      SkillJson = skillJson
+      Style = None }
 
 /// 進み具合を捨てて立ち絵とちびキャラを取る。
 let private refresh
@@ -331,23 +375,33 @@ let ``取得に失敗した立ち絵はRequestErrorになり、取得済みと�
     }
 
 [<Fact>]
-let ``対象は生徒の一覧の順に、生徒個別スキルのskill.jsonを指す`` () =
+let ``対象は生徒の一覧の姿の順に、生徒個別スキルのskill.jsonを指す`` () =
     use directory = new TemporaryDirectory([])
 
+    // スタイルで姿の変わる衣装は、スタイルごとの姿が同じskill.jsonを指す。
     let students: Roster.Student list =
-        [ { Page = "ユウカ"
-            Base = "yuuka"
-            Costume = None }
-          { Page = "ユウカ（体操服）"
-            Base = "yuuka"
-            Costume = Some "track" } ]
+        [ { Page = "シュン"
+            Base = "shun"
+            Costume = None
+            Styles = [] }
+          { Page = "シュン（水着）"
+            Base = "shun"
+            Costume = Some "swimsuit"
+            Styles =
+              [ { Tab = "シュン（水着）"
+                  Name = "shun-swimsuit" }
+                { Tab = "シュエリン（水着）"
+                  Name = "shun-small-swimsuit" } ] } ]
 
     let skills = directory.Path + Roster.knowledgeSkillsDirectory
 
-    Assert.Equal<(string * string) list>(
-        [ "yuuka", (skills + Paths.parseRelativeFile "costume-yuuka/skill.json").PathExport
-          "yuuka-track",
-          (skills + Paths.parseRelativeFile "costume-yuuka-track/skill.json").PathExport ],
+    let swimsuit =
+        (skills + Paths.parseRelativeFile "costume-shun-swimsuit/skill.json").PathExport
+
+    Assert.Equal<(string * string * string option) list>(
+        [ "shun", (skills + Paths.parseRelativeFile "costume-shun/skill.json").PathExport, None
+          "shun-swimsuit", swimsuit, Some "シュン（水着）"
+          "shun-small-swimsuit", swimsuit, Some "シュエリン（水着）" ],
         Portrait.targets directory.Path students
-        |> List.map (fun target -> target.Name, target.SkillJson.PathExport)
+        |> List.map (fun target -> target.Name, target.SkillJson.PathExport, target.Style)
     )

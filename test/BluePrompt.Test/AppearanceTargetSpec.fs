@@ -8,12 +8,14 @@ open BluePrompt.Appearance.Generator.Target
 let private student (slug: string) (costumes: string list) : Roster.Student list =
     { Page = slug
       Base = slug
-      Costume = None }
+      Costume = None
+      Styles = [] }
     :: (costumes
         |> List.map (fun costume ->
             { Page = $"%s{slug}（%s{costume}）"
               Base = slug
-              Costume = Some costume }))
+              Costume = Some costume
+              Styles = [] }))
 
 /// 対象の名前と検索クエリの組にする。
 let private queries (students: Roster.Student list) : (string * string) list =
@@ -84,6 +86,32 @@ let ``生徒と衣装の組み合わせで表せない対象は決まった語�
         queries (student "shun" [ "small"; "swimsuit" ])
     )
 
+    // シュン（水着）のスタイルのうち、子供の姿のシュエリン（水着）はシュン（幼女）の衣装違いのタグで表す。
+    // そのタグはシュン（幼女）のタグを含意するので、シュエリン（水着）からシュン（幼女）は除外できない。
+    // 素のシュンはシュン（幼女）を除外すれば、その下のシュエリン（水着）も外れる。
+    let styledShun =
+        student "shun" [ "small"; "swimsuit" ]
+        |> List.map (fun costume ->
+            if costume.Costume = Some "swimsuit" then
+                { costume with
+                    Styles =
+                        [ { Tab = "シュン（水着）"
+                            Name = "shun-swimsuit" }
+                          { Tab = "シュエリン（水着）"
+                            Name = "shun-small-swimsuit" } ] }
+            else
+                costume)
+
+    Assert.Equal<(string * string) list>(
+        [ "shun", "shun_(blue_archive) -shunling_(blue_archive) -shun_(swimsuit)_(blue_archive)"
+          "shun-small",
+          "shunling_(blue_archive) -shun_(swimsuit)_(blue_archive) -shunling_(swimsuit)_(blue_archive)"
+          "shun-swimsuit", "shun_(swimsuit)_(blue_archive) -shunling_(blue_archive)"
+          "shun-small-swimsuit",
+          "shunling_(swimsuit)_(blue_archive) -shun_(swimsuit)_(blue_archive)" ],
+        queries styledShun
+    )
+
     // ケイはキャラクターのタグに実装前の姿が混ざるので、生徒としての姿のタグで引く。
     Assert.Equal<(string * string) list>(
         [ "kei", "kei_(student)_(blue_archive)" ],
@@ -120,9 +148,9 @@ let ``一緒に描かれる相手は衣装ごとに除外する`` () =
     )
 
 [<Fact>]
-let ``除外表のキーは対象の名前で値は生徒のスラッグ`` () =
+let ``除外表のキーは姿の名前で値は生徒のスラッグ`` () =
     // 表は文字列で引くので、書き間違いや衣装の改名があると除外が黙って外れる。
-    let slugs = Roster.students |> List.map Roster.slug |> Set.ofList
+    let slugs = Roster.figures Roster.students |> List.map _.Name |> Set.ofList
     let bases = Roster.students |> List.map _.Base |> Set.ofList
     Assert.NotEmpty companionExclusions
 
@@ -140,6 +168,16 @@ let ``除外表のキーは対象の名前で値は生徒のスラッグ`` () =
         |> Seq.filter (fun companion -> not (bases.Contains companion))
 
     Assert.Empty unknownCompanions
+
+[<Fact>]
+let ``生徒の一覧の全ての姿が互いに違う語で引く`` () =
+    // 先頭ではないスタイルの姿は、決まった語の表に書き忘れると、先頭のスタイルと同じ語で引いてしまう。
+    let duplicated =
+        Roster.figures Roster.students
+        |> List.countBy term
+        |> List.choose (fun (word, count) -> if count > 1 then Some word else None)
+
+    Assert.Equal<string list>([], duplicated)
 
 [<Fact>]
 let ``生徒の一覧の全ての対象が3タグに収まる`` () =

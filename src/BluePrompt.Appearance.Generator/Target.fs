@@ -1,9 +1,9 @@
 /// 見た目のタグをdanbooruから引く対象の導出。
-/// 生徒の一覧の生徒と衣装から、danbooruのタグと検索クエリを決める。
+/// 生徒の一覧の姿から、danbooruのタグと検索クエリを決める。
 ///
 /// danbooruはキャラクターを`yuuka_(blue_archive)`、
 /// 衣装違いを`yuuka_(track)_(blue_archive)`のタグで表す。
-/// 衣装違いのタグが付いた投稿にはキャラクターのタグも付くので、通常衣装だけを表すタグは無い。
+/// 衣装違いのタグはキャラクターのタグを含意するので、通常衣装だけを表すタグは無い。
 module BluePrompt.Appearance.Generator.Target
 
 open BluePrompt
@@ -37,9 +37,10 @@ let private costumeOverrides: Map<string, string> =
 let private tagWord (overrides: Map<string, string>) (slug: string) : string =
     Map.tryFind slug overrides |> Option.defaultValue (toTagWord slug)
 
-/// 生徒と衣装の組み合わせの形では表せない対象の、検索に使う語。キーは対象の名前(Roster.slug)。
+/// 生徒と衣装の組み合わせの形では表せない対象の、検索に使う語。キーは姿の名前(Roster.Figure.Name)。
 ///
 /// シュン(幼女)は同じ人物だが、衣装違いではなく別の名前のキャラクターのタグとして登録されている。
+/// シュン（水着）のスタイルのうち子供の姿のシュエリン（水着）も、その名前の衣装違いのタグで表す。
 ///
 /// ケイは生徒として実装される前に、アリスの体の中の人格、
 /// アリスが作ったオレンジ色のロボットの人形(メイドのアリスのモップに付いたキーホルダー)、
@@ -53,25 +54,45 @@ let private tagWord (overrides: Map<string, string>) (slug: string) : string =
 let private termOverrides: Map<string, string> =
     Map
         [ "shun-small", $"shunling_(%s{series})"
+          "shun-small-swimsuit", $"shunling_(swimsuit)_(%s{series})"
           "kei", $"kei_(student)_(%s{series})"
           "misaka-mikoto", $"misaka_mikoto %s{series}"
           "saten-ruiko", $"saten_ruiko %s{series}"
           "shokuhou-misaki", $"shokuhou_misaki %s{series}" ]
 
-/// 生徒の衣装1つ分を表す、検索に使う語。
+/// 姿1つを表す、検索に使う語。
 /// 衣装違いは衣装違いのタグで、素の衣装は全ての衣装の投稿に付くキャラクターのタグになる。
-let term (student: Roster.Student) : string =
-    match Map.tryFind (Roster.slug student) termOverrides with
+/// スタイルで姿の変わる衣装の先頭のスタイルは、ページ名と同じ姿なので、その衣装違いのタグになる。
+/// 先頭ではないスタイルの姿は、衣装違いの名前から導けないので、決まった語の表に書く。
+let term (figure: Roster.Figure) : string =
+    match Map.tryFind figure.Name termOverrides with
     | Some term -> term
     | None ->
-        let character = tagWord baseOverrides student.Base
+        let character = tagWord baseOverrides figure.Student.Base
 
-        match student.Costume with
+        match figure.Student.Costume with
         | None -> $"%s{character}_(%s{series})"
         | Some costume -> $"%s{character}_(%s{tagWord costumeOverrides costume})_(%s{series})"
 
+/// 検索に使う語のタグが、素の衣装のキャラクターのタグを直に含意しない姿と、直に含意されるタグの姿。
+/// キーと値は姿の名前(Roster.Figure.Name)。
+/// 表に無い姿は、素の衣装の姿なら上の姿を持たず、それ以外なら素の衣装の姿を上の姿に持つ。
+///
+/// danbooruの含意をそのまま写す。
+/// `shunling_(swimsuit)_(blue_archive)`は`shunling_(blue_archive)`を含意し、
+/// それが`shun_(blue_archive)`を含意する。
+let private parentOverrides: Map<string, string> =
+    Map [ "shun-small-swimsuit", "shun-small" ]
+
+/// 姿のタグが直に含意するタグの姿の名前。素の衣装の姿ではNone。
+let private parent (figure: Roster.Figure) : string option =
+    match Map.tryFind figure.Name parentOverrides, figure.Student.Costume with
+    | Some name, _ -> Some name
+    | None, None -> None
+    | None, Some _ -> Some figure.Student.Base
+
 /// 一緒に描かれることが多すぎて、相手の特徴が自分の頻度へ混ざる対象と、その相手。
-/// キーが混ざる側の対象の名前(Roster.slug)で、値が検索から除外する相手の生徒のスラッグ。
+/// キーが混ざる側の姿の名前(Roster.Figure.Name)で、値が検索から除外する相手の生徒のスラッグ。
 /// 一緒に描かれる相手も、検索に使えるタグの残りも衣装ごとに違うので、生徒ではなく対象ごとに決める。
 ///
 /// 決まった相手と一緒に描かれてばかりいると、相手の見た目のタグが閾値を超える頻度で付いてしまう。
@@ -159,10 +180,16 @@ let companionExclusions: Map<string, string list> =
 let private characterTag (slug: string) : string =
     $"%s{tagWord baseOverrides slug}_(%s{series})"
 
-/// 生徒の衣装1つ分の検索クエリ。
-/// 同じ生徒の他の衣装違いを除外して、他の衣装の特徴が頻度へ混ざるのを減らす。
-/// 素の衣装はキャラクターのタグから全ての衣装違いを除外したものになる。
-/// 衣装違いからは素の衣装を除外できない。素の衣装だけを表すタグが無いため。
+/// 姿1つの検索クエリ。
+/// 同じ生徒の他の姿を除外して、他の姿の特徴が頻度へ混ざるのを減らす。
+///
+/// 除外するのは、自分と自分の上の姿のどれかを直の上に持つ、自分でも自分の上でもない姿である。
+/// 素の衣装はキャラクターのタグから全ての衣装違いを除外し、衣装違いは他の衣装違いを除外する。
+/// 上の姿は除外できない。自分のタグが上の姿のタグを含意するので、自分の投稿まで消えるため。
+/// そのため衣装違いからは素の衣装を除外できず、素の衣装だけを表すタグも無い。
+/// 除外した姿の下の姿は、その姿の除外で一緒に外れるので、改めて除外しない。
+/// シュン（幼女）は自分の下のシュエリン（水着）を除外し、
+/// 素のシュンはシュン（幼女）を除外するだけで、その下のシュエリン（水着）も外れる。
 ///
 /// 一緒に描かれることが多すぎる相手が決まっている対象は、相手の写っている投稿も除外する。
 /// 相手はキャラクターのタグで除外するので、相手のどの衣装の投稿も外れる。
@@ -170,25 +197,39 @@ let private characterTag (slug: string) : string =
 /// 除外するタグも検索に使えるタグの数に数えられる。
 /// 衣装違いが2つまでで、相手の除外が無い生徒なら、どのクエリも3タグに収まる。
 /// 収まらない組み合わせを足すと、生徒の一覧の全ての対象を確かめるテストが落ちる。
-let query (students: Roster.Student list) (student: Roster.Student) : string =
+let query (figures: Roster.Figure list) (figure: Roster.Figure) : string =
+    let names = figures |> List.map (fun other -> other.Name, other) |> Map.ofList
+
+    /// 自分と、上の姿を順に辿った名前。
+    let rec lineage (current: Roster.Figure) : string list =
+        current.Name
+        :: (parent current
+            |> Option.bind (fun name -> Map.tryFind name names)
+            |> Option.map lineage
+            |> Option.defaultValue [])
+
+    let own = lineage figure
+
     let others =
-        students
+        figures
         |> List.choose (fun other ->
-            if other.Base = student.Base && other.Costume.IsSome && other <> student then
+            match parent other with
+            | Some name when List.contains name own && not (List.contains other.Name own) ->
                 Some $"-%s{term other}"
-            else
-                None)
+            | _ -> None)
 
     let companions =
-        Map.tryFind (Roster.slug student) companionExclusions
+        Map.tryFind figure.Name companionExclusions
         |> Option.defaultValue []
         |> List.map (fun slug -> $"-%s{characterTag slug}")
 
-    term student :: others @ companions |> String.concat " "
+    term figure :: others @ companions |> String.concat " "
 
-/// 生徒の一覧から、引く対象を導く。並びは生徒の一覧の順のまま。
+/// 生徒の一覧から、引く対象を導く。並びは生徒の一覧の姿の順のまま。
 let targets (students: Roster.Student list) : DanbooruSnapshot.Target list =
-    students
-    |> List.map (fun student ->
-        { Name = Roster.slug student
-          Query = query students student })
+    let figures = Roster.figures students
+
+    figures
+    |> List.map (fun figure ->
+        { Name = figure.Name
+          Query = query figures figure })

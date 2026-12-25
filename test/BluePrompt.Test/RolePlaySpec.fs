@@ -28,6 +28,9 @@ let private costume (pageName: string) (line: string) (note: string) : Costume =
                             Value = [ Text line; FootnoteReference "1" ] } ] } ] } ]
       Footnotes = [ { Label = "1"; Content = [ Text note ] } ] }
 
+/// スタイルで姿の変わらない衣装の姿の鍵。
+let private plain (page: string) : FigureKey = { Page = page; Style = None }
+
 [<Fact>]
 let ``衣装は出典のページ名の見出しと出典の行の下へ中身を収める`` () =
     // 参照データの見出しは二段目から始まるので、一段目の衣装の見出しの下へそのまま入る。
@@ -49,7 +52,7 @@ let ``基本情報の無い衣装は、中身の後へ出どころごとに分�
     // 脚注の定義は全ての衣装の後にまとまるので、見た目の節はその手前に入る。
     let appearances =
         Map
-            [ "ユウカ",
+            [ plain "ユウカ",
               { empty with
                   Head =
                       { empty.Head with
@@ -77,11 +80,11 @@ let ``見た目の文章は、danbooruのタグの手前へ書いたまま入る
     // 文章は手で書いたMarkdownなので、記事の木を通さずに差し込む。
     let appearances =
         Map
-            [ "ユウカ",
+            [ plain "ユウカ",
               { empty with
                   Feet = { Shoes = [ wear Sneakers ] } } ]
 
-    let descriptions = Map [ "ユウカ", "細身で色白。\n「モード2」になる。" ]
+    let descriptions = Map [ plain "ユウカ", "細身で色白。\n「モード2」になる。" ]
 
     Assert.Contains(
         "## 見た目\n\n"
@@ -94,7 +97,7 @@ let ``見た目の文章は、danbooruのタグの手前へ書いたまま入る
 [<Fact>]
 let ``タグの無い衣装でも、文章があれば見た目の節を持つ`` () =
     let markdown =
-        costumesMarkdown (Map [ "ユウカ", "細身で色白。" ]) Map.empty [ costume "ユウカ" "おはよう" "注" ]
+        costumesMarkdown (Map [ plain "ユウカ", "細身で色白。" ]) Map.empty [ costume "ユウカ" "おはよう" "注" ]
 
     Assert.Contains("## 見た目\n\n### 文章\n\n細身で色白。\n\n", markdown)
     Assert.DoesNotContain("danbooruのタグ", markdown)
@@ -115,7 +118,7 @@ let ``別の生徒の名前の見た目の文章はDescriptionTargetUnknownに�
     }
 
 [<Fact>]
-let ``readDescriptionsは対象の名前のファイルをページ名から引く表にする`` () : Task =
+let ``readDescriptionsは姿の名前のファイルを姿の鍵から引く表にする`` () : Task =
     task {
         use directory =
             new TemporaryDirectory(
@@ -124,7 +127,27 @@ let ``readDescriptionsは対象の名前のファイルをページ名から引�
 
         let! descriptions = readDescriptions yuukaPages directory.Path
 
-        Assert.Equal<Map<string, string>>(Map [ "ユウカ", "素の文章"; "ユウカ（体操服）", "体操服の文章" ], descriptions)
+        Assert.Equal<Map<FigureKey, string>>(
+            Map [ plain "ユウカ", "素の文章"; plain "ユウカ（体操服）", "体操服の文章" ],
+            descriptions
+        )
+    }
+
+[<Fact>]
+let ``readDescriptionsはスタイルの姿の名前のファイルをスタイルの鍵で引く表にする`` () : Task =
+    task {
+        use directory =
+            new TemporaryDirectory([ "appearance/shun-small-swimsuit.md", "シュエリンの文章\n" ])
+
+        let! descriptions = readDescriptions (Set [ "シュン（水着）" ]) directory.Path
+
+        Assert.Equal<Map<FigureKey, string>>(
+            Map
+                [ { Page = "シュン（水着）"
+                    Style = Some "シュエリン（水着）" },
+                  "シュエリンの文章" ],
+            descriptions
+        )
     }
 
 [<Fact>]
@@ -161,7 +184,7 @@ let ``空の見た目の文章はDescriptionEmptyになる`` () : Task =
 let ``見た目の節は、立ち絵の画像を持つ基本情報の節の直後に入る`` () =
     let appearances =
         Map
-            [ "ユウカ",
+            [ plain "ユウカ",
               { empty with
                   Feet = { Shoes = [ wear Sneakers ] } } ]
 
@@ -186,7 +209,7 @@ let ``見た目の節は、立ち絵の画像を持つ基本情報の節の直�
 [<Fact>]
 let ``見た目が無い衣装と、値が1つも無い見た目の衣装は、見た目の節を持たない`` () =
     // ページ名が表に無い衣装と、表にあっても値を1つも持たない衣装。
-    let appearances = Map [ "ユウカ（体操服）", empty ]
+    let appearances = Map [ plain "ユウカ（体操服）", empty ]
 
     let markdown =
         costumesMarkdown
@@ -197,17 +220,109 @@ let ``見た目が無い衣装と、値が1つも無い見た目の衣装は、�
     Assert.DoesNotContain("見た目", markdown)
 
 [<Fact>]
-let ``生徒の一覧の全ての衣装が、生成した見た目を持つ`` () =
-    // 生徒を足した後に見た目を生成し直していないと、その衣装だけ見た目の節が黙って付かない。
+let ``生徒の一覧の全ての姿が、生成した見た目を持つ`` () =
+    // 生徒を足した後に見た目を生成し直していないと、その姿だけ見た目の節が黙って付かない。
     let missing =
-        Roster.students
-        |> List.choose (fun student ->
-            if Map.containsKey student.Page generatedAppearances then
+        Roster.figures Roster.students
+        |> List.choose (fun figure ->
+            if Map.containsKey (figureKey figure) generatedAppearances then
                 None
             else
-                Some student.Page)
+                Some figure.Name)
 
     Assert.Equal<string list>([], missing)
+
+/// 基本情報をスタイルごとのタブに分けた衣装。
+let private styledCostume: Costume =
+    let style (name: string) : Style =
+        { Name = [ Text name ]
+          Content =
+            Basic
+                { Portrait = None
+                  Profile =
+                    [ { Key = [ Text "名前" ]
+                        Value = [ Text name ] } ]
+                  Introduction = []
+                  Appearances = []
+                  Acquisition = []
+                  Status = []
+                  Equipment = []
+                  Supplement = [] } }
+
+    { costume "シュン（水着）" "おはよう" "注" with
+        Preamble = []
+        Sections =
+            { Title = [ Text "基本情報" ]
+              Content = Styled([], [ style "シュン（水着）"; style "シュエリン（水着）" ], []) }
+            :: (costume "シュン（水着）" "おはよう" "注").Sections }
+
+[<Fact>]
+let ``スタイルで姿の変わる衣装は、見た目の節をスタイルの名前の小節に分ける`` () =
+    let key (style: string) : FigureKey =
+        { Page = "シュン（水着）"; Style = Some style }
+
+    let appearances =
+        Map
+            [ key "シュン（水着）",
+              { empty with
+                  Head =
+                      { empty.Head with
+                          HairLength = Some VeryLongHair } }
+              key "シュエリン（水着）",
+              { empty with
+                  Head =
+                      { empty.Head with
+                          Hairstyle = [ Twintails ] } } ]
+
+    let descriptions = Map [ key "シュエリン（水着）", "子供の姿。" ]
+
+    // 基本情報のスタイルの小節と同じ名前の小節を、基本情報の節の後へ並べる。
+    Assert.Contains(
+        "### シュエリン（水着）\n\n- 名前: シュエリン（水着）\n\n"
+        + "## 見た目\n\n"
+        + "### シュン（水着）\n\n#### danbooruのタグ\n\n- 頭\n  - 髪の長さ: `very_long_hair`\n\n"
+        + "### シュエリン（水着）\n\n#### 文章\n\n子供の姿。\n\n"
+        + "#### danbooruのタグ\n\n- 頭\n  - 髪型: `twintails`\n\n"
+        + "## ボイス\n\n",
+        costumesMarkdown descriptions appearances [ styledCostume ]
+    )
+
+[<Fact>]
+let ``スタイルで姿の変わらない衣装は、スタイルに分かれた基本情報の後へ見た目を1つ置く`` () =
+    let markdown =
+        costumesMarkdown
+            Map.empty
+            (Map
+                [ plain "シュン（水着）",
+                  { empty with
+                      Head =
+                          { empty.Head with
+                              Hairstyle = [ Twintails ] } } ])
+            [ styledCostume ]
+
+    Assert.Contains(
+        "- 名前: シュエリン（水着）\n\n"
+        + "## 見た目\n\n### danbooruのタグ\n\n- 頭\n  - 髪型: `twintails`\n\n"
+        + "## ボイス\n\n",
+        markdown
+    )
+
+[<Fact>]
+let ``基本情報のスタイルに無いスタイルの見た目はStyleUnknownになる`` () =
+    // wikiruのタブのラベルが変わると、その姿の見た目が本文へ黙って載らない。
+    let key =
+        { Page = "シュン（水着）"
+          Style = Some "シュエリン" }
+
+    Expect.raises (StyleUnknown("シュン（水着）", "シュエリン")) (fun () ->
+        costumesMarkdown (Map [ key, "子供の姿。" ]) Map.empty [ styledCostume ])
+
+    // 基本情報がスタイルに分かれていない衣装では、スタイルを持つ鍵はどれも当たらない。
+    Expect.raises (StyleUnknown("ユウカ", "シュエリン")) (fun () ->
+        costumesMarkdown
+            Map.empty
+            (Map [ { Page = "ユウカ"; Style = Some "シュエリン" }, empty ])
+            [ costume "ユウカ" "おはよう" "注" ])
 
 [<Fact>]
 let ``衣装を繋ぐと脚注のラベルが全体の通し番号になる`` () =

@@ -1,8 +1,9 @@
 /// 生徒個別ページの型から記事の木への書き戻し。
 /// Markdownの組み立てはMarkdownWriterに任せて、ここでは専用の型を小見出しと項目の並びへ戻すだけにする。
 /// 読んだ時と同じ形へ戻すので、専用の型を通しても書き出される文面はほぼ変わらない。
-/// 変わるのは基本情報の小見出しだけで、括弧の全角と半角の揺れがここに書いた表記へ揃い、
-/// 中身の無い小見出しは書かれなくなる。
+/// 変わるのは基本情報の小見出しと、スタイルごとのタブだけである。
+/// 小見出しは、括弧の全角と半角の揺れがここに書いた表記へ揃い、中身の無いものは書かれなくなる。
+/// タブは、ラベルの太字ではなく、スタイルの名前の見出しになる。
 module BluePrompt.CostumeWriter
 
 open BluePrompt.Article
@@ -96,8 +97,19 @@ let private voice (value: VoiceGroup list) : Block list =
         | Some title -> Caption title :: entries group.Lines
         | None -> entries group.Lines)
 
+/// 見出しを全て1段深くする。
+let private deepen (blocks: Block list) : Block list =
+    blocks
+    |> collectBlocks (fun block ->
+        match block with
+        | Heading(level, content) -> [ Heading(level + 1, content) ]
+        | _ -> [ block ])
+
 /// 節の中身をブロックの並びへ戻す。
-let contentBlocks (content: Content) : Block list =
+/// スタイルごとのタブに分かれた節は、スタイルの名前を節の直下の見出しにして、その下へスタイルの中身を収める。
+/// Markdownには切り替えが無いので、全てのスタイルの中身を順に並べる。
+/// 中身の見出しは1段深くして、スタイルの見出しの下に入れる。
+let rec contentBlocks (content: Content) : Block list =
     match content with
     | Basic value -> basic value
     | Skills value -> List.collect (category subsectionLevel) value
@@ -107,6 +119,12 @@ let contentBlocks (content: Content) : Block list =
     | BondBonus value -> bondBonus value
     | BondStory value -> bondStory value
     | Voice value -> voice value
+    | Styled(lead, styles, trail) ->
+        lead
+        @ (styles
+           |> List.collect (fun style ->
+               Heading(subsectionLevel, style.Name) :: deepen (contentBlocks style.Content)))
+        @ trail
     | Trivia blocks
     | Other(blocks, _) -> blocks
 

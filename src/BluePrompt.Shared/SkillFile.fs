@@ -72,7 +72,8 @@ let supplement: IRelativeFilePath = Paths.parseRelativeFile "supplement.md"
 let quote: IRelativeDirectoryPath = Paths.parseRelativeDirectory "quote"
 
 /// 衣装ごとの見た目の文章を、1つ1つのMarkdownとして置くディレクトリ。
-/// ファイルの名前は対象の名前(Roster.slug)で、素の衣装は`yuuka.md`、衣装違いは`yuuka-track.md`になる。
+/// ファイルの名前は姿の名前(Roster.Figure.Name)で、素の衣装は`yuuka.md`、衣装違いは`yuuka-track.md`になる。
+/// スタイルで姿の変わる衣装は、スタイルごとの姿の名前のファイルを持つ。
 /// 立ち絵などの資料を突き合わせて手で書く、本文を生成するための入力で、まだ書いていない衣装には無い。
 let appearance: IRelativeDirectoryPath = Paths.parseRelativeDirectory "appearance"
 

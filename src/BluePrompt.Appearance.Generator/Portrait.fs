@@ -26,26 +26,30 @@ let directoryVariable = "BLUE_PROMPT_APPEARANCE_WORK"
 let defaultDirectory () : IAbsoluteDirectoryPath =
     Cache.directory directoryVariable "appearance"
 
-/// 見た目1つ分の作業ディレクトリ。nameは対象の名前(Roster.slug)。
+/// 見た目1つ分の作業ディレクトリ。nameは姿の名前(Roster.Figure.Name)。
 let workDirectory (directory: IAbsoluteDirectoryPath) (name: string) : IAbsoluteDirectoryPath =
     directory + Paths.parseRelativeDirectory name
 
 /// 立ち絵を取る対象1つ。
 type Target =
     {
-        /// 作業ディレクトリの名前になる、対象を見分ける名前。`yuuka-track`
+        /// 作業ディレクトリの名前になる、姿を見分ける名前。`yuuka-track`
         Name: string
         /// 立ち絵のURLを持つ、生徒個別スキルのskill.json。
         SkillJson: IAbsoluteFilePath
+        /// スタイルで姿の変わる衣装の、立ち絵を取るスタイルのタブのラベル。
+        /// スタイルで姿の変わらない衣装ではNone。
+        Style: string option
     }
 
-/// 生徒の一覧から、立ち絵を取る対象を導く。並びは生徒の一覧の順のまま。
+/// 生徒の一覧から、立ち絵を取る対象を導く。並びは生徒の一覧の姿の順のまま。
 /// rootはリポジトリのルート。
 let targets (root: IAbsoluteDirectoryPath) (students: Roster.Student list) : Target list =
-    students
-    |> List.map (fun student ->
-        { Name = Roster.slug student
-          SkillJson = root + Roster.studentSkillDirectory student + SkillFile.skillJson })
+    Roster.figures students
+    |> List.map (fun figure ->
+        { Name = figure.Name
+          SkillJson = root + Roster.studentSkillDirectory figure.Student + SkillFile.skillJson
+          Style = figure.Style })
 
 /// 立ち絵のURLを読むskill.jsonが無かった時の、そのパス。
 exception SkillJsonNotFound of file: IAbsoluteFilePath with
@@ -56,6 +60,12 @@ exception SkillJsonNotFound of file: IAbsoluteFilePath with
 /// skill.jsonの基本情報に立ち絵が無かった時の、wikiruのページ名。
 exception PortraitNotFound of pageName: string with
     override this.Message = $"%s{this.pageName}: 基本情報に立ち絵の画像がありません。"
+
+/// 生徒の一覧が挙げたスタイルが、skill.jsonの基本情報のスタイルに無かった時の、wikiruのページ名とタブのラベル。
+exception StyleNotFound of pageName: string * style: string with
+    override this.Message =
+        $"%s{this.pageName}: 基本情報に「%s{this.style}」のスタイルがありません。"
+        + "wikiruのタブのラベルが変わったなら、生徒の一覧のスタイルを直してください。"
 
 /// 立ち絵として取ってきた中身が、画像として扱える形式ではなかった時の、URLと応答が申告したメディアタイプ。
 /// 応答がメディアタイプを持たなかった時は空文字になる。
@@ -85,42 +95,79 @@ let private basicTitle = "基本情報"
 [<Literal>]
 let private portraitLabel = "画像"
 
+/// スタイルの並びから、styleのラベルのスタイルを選ぶ。
+/// styleがNoneなら、先頭のスタイルを選ぶ。先頭のスタイルが、そのページの名前になっている姿である。
+/// スタイルで姿の変わらない衣装は、どのスタイルも同じ姿なので、ページの名前の姿の画像を取ればよい。
+let private selectStyle
+    (pageName: string)
+    (style: string option)
+    (labelOf: 'Style -> Inline list)
+    (styles: 'Style list)
+    : 'Style option =
+    match style with
+    | None -> List.tryHead styles
+    | Some label ->
+        match
+            styles
+            |> List.tryFind (fun candidate -> trimmedText (labelOf candidate) = label)
+        with
+        | Some found -> Some found
+        | None -> raise (StyleNotFound(pageName, label))
+
 /// 汎用の木のままの基本情報の、プロフィールの表の行から、pickが最初に見付けたものを返す。
-/// 姿を切り替える生徒のページは、基本情報を姿ごとのタブに分けているので、タブの中身まで降りる。
-/// 先頭のタブが、そのページの名前になっている姿である。
-///
-/// 2つ目以降のタブの姿の画像は取らない。
-/// 生徒の一覧が1つのページを1つの衣装として持っていて、姿ごとの対象の名前が無いための回避である。
-/// 姿ごとに扱うようにする作業は https://github.com/ncaq/blue-prompt/issues/324 にある。
-let rec private pickRow (pick: Part list -> Uri option) (blocks: Block list) : Uri option =
+/// スタイルごとのタブに分かれた基本情報を専用の型で読めなかったページのために、
+/// スタイルのタブの中身まで降りる。
+let rec private pickRow
+    (select: (Inline list * Block list) list -> (Inline list * Block list) option)
+    (pick: Part list -> Uri option)
+    (blocks: Block list)
+    : Uri option =
     blocks
     |> List.tryPick (fun block ->
         match block with
         | Items groups -> groups |> List.tryPick (fun group -> group.Items |> List.tryPick pick)
-        | Tabs panels -> panels |> List.tryPick (snd >> pickRow pick)
+        | Tabs panels -> select panels |> Option.bind (snd >> pickRow select pick)
         | _ -> None)
 
-/// 衣装の基本情報から画像を探す。
-/// 基本情報を専用の型で読めたページではfromBasicで、
-/// 姿を切り替える生徒のページのように読めなかったページでは汎用の木のまま行をfromRowで探す。
+/// 衣装の基本情報から、styleのスタイルの姿の画像を探す。
+/// 基本情報を専用の型で読めたページではfromBasicで探す。
+/// スタイルごとのタブに分かれた基本情報では、styleのスタイルの中身から探す。
+/// 読めなかったページでは汎用の木のまま行をfromRowで探す。
 let private fromBasicSection
     (fromBasic: Costume.BasicInformation -> Uri option)
     (fromRow: Part list -> Uri option)
+    (style: string option)
     (costume: Costume.Costume)
     : Uri option =
+    /// 節の中身から探す。styleは、まだ選んでいないスタイルのラベル。
+    let rec fromContent (style: string option) (content: Costume.Content) : Uri option =
+        match content, style with
+        | Costume.Basic basic, None -> fromBasic basic
+        // 生徒の一覧がスタイルを挙げているのに、ページの基本情報がスタイルに分かれていない。
+        | Costume.Basic _, Some label -> raise (StyleNotFound(costume.PageName, label))
+        | Costume.Styled(_, styles, _), _ ->
+            selectStyle
+                costume.PageName
+                style
+                (fun (candidate: Costume.Style) -> candidate.Name)
+                styles
+            |> Option.bind (fun selected -> fromContent None selected.Content)
+        | Costume.Other(blocks, _), _ ->
+            pickRow (selectStyle costume.PageName style fst) fromRow blocks
+        | _ -> None
+
     costume.Sections
     |> List.tryPick (fun section ->
-        match section.Content with
-        | Costume.Basic basic -> fromBasic basic
-        | Costume.Other(blocks, _) when trimmedText section.Title = basicTitle ->
-            pickRow fromRow blocks
-        | _ -> None)
+        if trimmedText section.Title = basicTitle then
+            fromContent style section.Content
+        else
+            None)
 
-/// 衣装から立ち絵のURLを取り出す。
+/// 衣装から、styleのスタイルの姿の立ち絵のURLを取り出す。
 /// 立ち絵は基本情報のプロフィールの表が専用の欄として持つ。
 /// 汎用の木では、列名が「画像」の値だけからなる行が立ち絵である。
 /// 同じ表にあるちびキャラや、他の節の武器のアイコンとは別の欄なので、取り違えない。
-let url: Costume.Costume -> Uri option =
+let url: string option -> Costume.Costume -> Uri option =
     fromBasicSection (fun basic -> basic.Portrait |> Option.bind firstImage) (fun row ->
         match row with
         | [ Value(label, content) ] when label = portraitLabel -> firstImage content.Inlines
@@ -130,10 +177,10 @@ let url: Costume.Costume -> Uri option =
 [<Literal>]
 let private chibiKey = "ちびキャラ"
 
-/// 衣装からちびキャラのURLを取り出す。ちびキャラを持たない衣装ではNone。
+/// 衣装から、styleのスタイルの姿のちびキャラのURLを取り出す。ちびキャラを持たない衣装ではNone。
 /// ちびキャラは、基本情報のプロフィールの表の「ちびキャラ」の項目が持つ。
 /// 立ち絵とは画風の違う、同じ衣装の公式の画像で、立ち絵の1枚では紛らわしい所を確かめる資料になる。
-let chibiUrl: Costume.Costume -> Uri option =
+let chibiUrl: string option -> Costume.Costume -> Uri option =
     fromBasicSection
         (fun basic ->
             basic.Profile
@@ -304,8 +351,8 @@ let refresh
         }
 
     /// 立ち絵のURL。立ち絵の無い衣装は、ページの読み方が合っていないので止める。
-    let portraitUrl (costume: Costume.Costume) : Uri option =
-        match url costume with
+    let portraitUrl (target: Target) (costume: Costume.Costume) : Uri option =
+        match url target.Style costume with
         | None -> raise (PortraitNotFound costume.PageName)
         | source -> source
 
@@ -321,8 +368,8 @@ let refresh
                     return { Portrait = Skipped; Chibi = Skipped }
                 else
                     let! costume = readCostume target
-                    let! portrait = fetch target Standing (portraitUrl costume)
-                    let! chibi = fetch target Chibi (chibiUrl costume)
+                    let! portrait = fetch target Standing (portraitUrl target costume)
+                    let! chibi = fetch target Chibi (chibiUrl target.Style costume)
                     return { Portrait = portrait; Chibi = chibi }
             })
         progress

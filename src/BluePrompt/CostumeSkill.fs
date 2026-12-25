@@ -39,8 +39,9 @@ let fullName (article: Article) : string option =
             | _ -> plainText [ inlineNode ])
         |> String.concat ""
 
-    /// 項目の並び。プロフィールをタブで切り替えるページのために、タブの中も表示の順に辿る。
-    /// 先頭のタブがページ名の姿なので、最初に見つかったフルネームを使えばよい。
+    /// 項目の並び。スタイルごとのタブに分かれた基本情報を専用の型で読めなかったページのために、
+    /// タブの中も表示の順に辿る。
+    /// タブでもスタイルの見出しでも先頭のスタイルがページ名の姿なので、最初に見つかったフルネームを使えばよい。
     let rec items (blocks: Block list) : Part list list =
         blocks
         |> List.collect (fun block ->

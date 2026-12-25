@@ -103,12 +103,93 @@ let ``知らない小見出しを持つ基本情報は理由を添えて汎用�
     Assert.Equal<(string * string) list>([ "基本情報", reason ], unreadSections (read blocks))
 
 [<Fact>]
-let ``タブを持つ節と専用の型の無い節は理由を持たずに汎用の木のまま持つ`` () =
-    let tabs = [ Tabs [ [ Text "防御型" ], basicBody ] ]
+let ``専用の型の無い節は理由を持たずに汎用の木のまま持つ`` () =
     let voices = [ table [ pair "挨拶" "おはよう" ] ]
-
-    Assert.Equal(Other(tabs, None), onlyContent (heading 2 "基本情報" :: tabs))
     Assert.Equal(Other(voices, None), onlyContent (heading 2 "ボイス集" :: voices))
+
+/// 基本情報の節の中身を読んだ値。
+let private basicContent: Content = onlyContent basicSection
+
+/// スタイルを切り替える生徒のページの、基本情報の節。
+/// タブの手前に切り替えの説明を置き、スタイルごとのタブに普通のページと同じ中身を置く。
+let private styledBasicSection: Block list =
+    [ heading 2 "基本情報"
+      paragraph "タブで切り替えられる。"
+      Tabs [ [ Text "防御型" ], basicBody; [ Text "攻撃型" ], basicBody ] ]
+
+[<Fact>]
+let ``スタイルごとのタブに分かれた節は、それぞれのタブの中身を節の専用の型で読む`` () =
+    Assert.Equal(
+        Styled(
+            [ paragraph "タブで切り替えられる。" ],
+            [ { Name = [ Text "防御型" ]
+                Content = basicContent }
+              { Name = [ Text "攻撃型" ]
+                Content = basicContent } ],
+            []
+        ),
+        onlyContent styledBasicSection
+    )
+
+    Assert.Empty(unreadSections (read styledBasicSection))
+
+[<Fact>]
+let ``スタイルの名前は節の直下の見出しになり、中身の見出しは1段深くなる`` () =
+    // タブの中のスキルの区分は、普通のページより1段深い見出しで書かれている。
+    // タブの後ろは全てのスタイルに共通する続きなので、スタイルの外に残る。
+    let chart (title: string) : Block =
+        Items
+            [ { Title = Some title
+                Items = [ [ Value("Lv", cell "1"); Value("効果", cell "攻撃") ] ] } ]
+
+    let blocks =
+        [ heading 2 "スキル"
+          Tabs
+              [ [ Text "防御型" ], [ heading 4 "EXスキル"; chart "守る" ]
+                [ Text "攻撃型" ], [ heading 4 "EXスキル"; chart "撃つ" ] ]
+          paragraph "共通の注記" ]
+
+    match onlyContent blocks with
+    | Styled([], [ defense; attack ], [ trail ]) ->
+        Assert.Equal(Paragraph [ Text "共通の注記" ], trail)
+
+        for style in [ defense; attack ] do
+            match style.Content with
+            | Skills [ category ] -> Assert.Equal<Inline list>([ Text "EXスキル" ], category.Title)
+            | content -> Assert.Fail $"区分1つのスキルとして読めていません: %A{content}"
+    | content -> Assert.Fail $"スタイルごとに読めていません: %A{content}"
+
+    Assert.Equal(
+        "## スキル\n\n"
+        + "### 防御型\n\n#### EXスキル\n\n##### 守る\n\n- Lv: 1, 効果: 攻撃\n\n"
+        + "### 攻撃型\n\n#### EXスキル\n\n##### 撃つ\n\n- Lv: 1, 効果: 攻撃\n\n"
+        + "共通の注記\n",
+        roundTrip blocks
+    )
+
+[<Fact>]
+let ``読めないタブを持つ節は理由を添えて汎用の木のまま持つ`` () =
+    let unreadable =
+        [ heading 2 "基本情報"
+          Tabs
+              [ [ Text "防御型" ], basicBody
+                [ Text "攻撃型" ], basicBody @ [ caption "隠しステータス"; paragraph "不明" ] ] ]
+
+    Assert.Equal<(string * string) list>(
+        [ "基本情報", "知らない小見出しがあります: 隠しステータス" ],
+        unreadSections (read unreadable)
+    )
+
+    // どのタブの組がスタイルを分けているのかを決められない。
+    let twice =
+        [ heading 2 "基本情報"
+          Tabs [ [ Text "防御型" ], basicBody ]
+          Tabs [ [ Text "攻撃型" ], basicBody ] ]
+
+    Assert.Equal<(string * string) list>(
+        [ "基本情報", "タブの切り替えが2つ以上あります" ],
+        unreadSections (read twice)
+    )
 
 [<Fact>]
 let ``スキルは区分の木と題名付きの表へ読まれる`` () =
@@ -171,11 +252,25 @@ let ``role-playの参照には基本情報のプロフィールと紹介文ま�
     )
 
 [<Fact>]
-let ``タブで切り替える基本情報はタブごとに入手方法から先が落ちる`` () =
-    // 専用の型で読まない節は、汎用の木の上で専用の型と同じ所を落とす。
+let ``スタイルごとに分かれた基本情報はスタイルごとに入手方法から先が落ちる`` () =
+    let profile =
+        "- 画像: ![立ち絵](https://example.com/a.png)\n- 名前: ユウカ\n- CV\n\n**基本情報**\n\n紹介文\n"
+
+    Assert.Equal(
+        "## 基本情報\n\nタブで切り替えられる。\n\n"
+        + $"### 防御型\n\n%s{profile}\n"
+        + $"### 攻撃型\n\n%s{profile}",
+        rolePlayMarkdown styledBasicSection
+    )
+
+[<Fact>]
+let ``読めずに汎用の木のまま持つタブの基本情報もタブごとに入手方法から先が落ちる`` () =
+    // 専用の型で読めない節は、汎用の木の上で専用の型と同じ所を落とす。
+    let unreadable = basicBody @ [ caption "隠しステータス"; paragraph "不明" ]
+
     Assert.Equal(
         "## 基本情報\n\n**防御型**\n\n"
         + "- 画像: ![立ち絵](https://example.com/a.png)\n- 名前: ユウカ\n- CV\n\n"
         + "**基本情報**\n\n紹介文\n",
-        rolePlayMarkdown [ heading 2 "基本情報"; Tabs [ [ Text "防御型" ], basicBody ] ]
+        rolePlayMarkdown [ heading 2 "基本情報"; Tabs [ [ Text "防御型" ], unreadable ] ]
     )

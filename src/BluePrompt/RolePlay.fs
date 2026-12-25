@@ -29,39 +29,53 @@ let readCostume (path: IAbsoluteFilePath) : Task<Costume.Costume> =
         return JsonCodec.deserialize<Costume.Costume> json
     }
 
-/// 生成した見た目を、wikiruのページ名から引く表。
-/// 生成物の索引は生徒と衣装のスラッグで引くので、生徒の一覧を通してページ名へ対応させる。
-/// 衣装はwikiruのページから読んだ値で、スラッグを持たないため。
-/// 見た目をまだ生成していない生徒は表に入らず、その衣装には見た目の節が付かない。
-let generatedAppearances: Map<string, Appearance> =
-    Roster.students
-    |> List.choose (fun student ->
-        Map.tryFind (Roster.slug student) Generated.Index.all
-        |> Option.map (fun appearance -> student.Page, appearance))
+/// 見た目を持つ姿を、衣装から見分ける鍵。
+/// 衣装はwikiruのページから読んだ値で、姿の名前を持たないので、ページ名とスタイルで見分ける。
+type FigureKey =
+    {
+        /// 衣装のwikiruのページ名。
+        Page: string
+        /// スタイルで姿の変わる衣装の、スタイルのタブのラベル。スタイルで姿の変わらない衣装ではNone。
+        Style: string option
+    }
+
+/// 生徒の一覧の姿の、衣装から見分ける鍵。
+let figureKey (figure: Roster.Figure) : FigureKey =
+    { Page = figure.Student.Page
+      Style = figure.Style }
+
+/// 生成した見た目を、姿の鍵から引く表。
+/// 生成物の索引は姿の名前で引くので、生徒の一覧の姿を通して鍵へ対応させる。
+/// 見た目をまだ生成していない姿は表に入らず、その姿には見た目の節が付かない。
+let generatedAppearances: Map<FigureKey, Appearance> =
+    Roster.figures Roster.students
+    |> List.choose (fun figure ->
+        Map.tryFind figure.Name Generated.Index.all
+        |> Option.map (fun appearance -> figureKey figure, appearance))
     |> Map.ofList
 
-/// 見た目の文章が、そのスキルの衣装ではない対象の名前のファイルだった時のパス。
+/// 見た目の文章が、そのスキルの衣装の姿ではない名前のファイルだった時のパス。
 exception DescriptionTargetUnknown of path: IAbsoluteFilePath
 
 /// 見た目の文章が空だった時のファイルのパス。
 exception DescriptionEmpty of path: IAbsoluteFilePath
 
-/// 生徒の入力のディレクトリから、衣装ごとの見た目の文章を読んで、wikiruのページ名から引く表にする。
-/// ファイルの名前は対象の名前(Roster.slug)なので、生徒の一覧を通してページ名へ対応させる。
+/// 生徒の入力のディレクトリから、姿ごとの見た目の文章を読んで、姿の鍵から引く表にする。
+/// ファイルの名前は姿の名前(Roster.Figure.Name)なので、生徒の一覧の姿を通して鍵へ対応させる。
 /// costumePagesは、そのスキルが持つ衣装のページ名。
-/// そのスキルの衣装ではない名前のファイルと空のファイルは、
+/// そのスキルの衣装の姿ではない名前のファイルと空のファイルは、
 /// 書いたはずの文章が本文へ黙って載らないことになるので止める。
 /// 生徒の一覧にある名前でも、別の生徒のスキルへ置き間違えたファイルは同じく載らないので、
 /// 一覧の全体ではなくそのスキルの衣装と照らす。
 let readDescriptions
     (costumePages: Set<string>)
     (directory: IAbsoluteDirectoryPath)
-    : Task<Map<string, string>> =
+    : Task<Map<FigureKey, string>> =
     let pages =
-        Roster.students
-        |> List.choose (fun student ->
-            if Set.contains student.Page costumePages then
-                Some(Roster.slug student, student.Page)
+        Roster.figures Roster.students
+        |> List.choose (fun figure ->
+            if Set.contains figure.Student.Page costumePages then
+                Some(figure.Name, figureKey figure)
             else
                 None)
         |> Map.ofList
@@ -79,32 +93,54 @@ let readDescriptions
             |> Map.ofList
     }
 
-/// 衣装の見た目の節。文章もタグも無ければ、節ごと書かない。
+/// 姿1つの見た目を、出どころごとの小節にする。levelは小節の見出しの深さ。
+/// 文章もタグも無ければ空。
 ///
-/// 見た目の節の下を、出どころごとの小節に分ける。
 /// 資料を突き合わせて書いた文章を先に、danbooruのタグを後に置く。
 /// 文章の方が姿をそのまま述べていて、タグはそれを補う一覧のため。
-/// 読み方の説明は全ての衣装で同じなので、ここへは書かずにテンプレートが持つ。
 ///
 /// 文章とタグの一覧は記事の木を通さずに、Markdownをそのまま差し込む。
 /// 記事の木はインラインコードを持たず、文字として書くと表記の`_`がエスケープされるため。
 /// 文章も手で書いたMarkdownなので、同じく書いたままを載せる。
-let private appearanceBlocks
+let private figureBlocks
+    (level: int)
     (description: string option)
     (appearance: Appearance option)
     : Block list =
     let descriptionBlocks =
         match description with
         | None -> []
-        | Some description -> [ Heading(3, [ Text "文章" ]); Verbatim description ]
+        | Some description -> [ Heading(level, [ Text "文章" ]); Verbatim description ]
 
     let tagBlocks =
         match appearance |> Option.map Writer.render with
         | None
         | Some Str.NullOrEmpty -> []
-        | Some(Str.NonEmpty tags) -> [ Heading(3, [ Text "danbooruのタグ" ]); Verbatim tags ]
+        | Some(Str.NonEmpty tags) -> [ Heading(level, [ Text "danbooruのタグ" ]); Verbatim tags ]
 
-    match descriptionBlocks @ tagBlocks with
+    descriptionBlocks @ tagBlocks
+
+/// 衣装の見た目の節。どの姿にも文章もタグも無ければ、節ごと書かない。
+/// figuresは、姿のスタイルのラベルと、その姿の文章とタグの並び。
+///
+/// スタイルで姿の変わらない衣装は、ラベルを持たない姿を1つだけ持ち、見た目の節の下を出どころごとの小節に分ける。
+/// スタイルで姿の変わる衣装は、見た目の節の下をスタイルの名前の小節に分けて、その下を出どころごとに分ける。
+/// 基本情報もスタイルの名前の小節に分かれているので、同じ名前の小節を突き合わせて読める。
+/// 読み方の説明は全ての衣装で同じなので、ここへは書かずにテンプレートが持つ。
+let private appearanceBlocks
+    (figures: (string option * string option * Appearance option) list)
+    : Block list =
+    let blocks =
+        figures
+        |> List.collect (fun (style, description, appearance) ->
+            match style with
+            | None -> figureBlocks 3 description appearance
+            | Some name ->
+                match figureBlocks 4 description appearance with
+                | [] -> []
+                | inner -> Heading(3, [ Text name ]) :: inner)
+
+    match blocks with
     | [] -> []
     | blocks -> Heading(2, [ Text "見た目" ]) :: blocks
 
@@ -137,6 +173,20 @@ let private insertAfterProfile (inserted: Block list) (blocks: Block list) : Blo
 /// 衣装の参照データが一段目の見出しを含んでいた時の、衣装のページ名。
 exception CostumeHeadingError of pageName: string
 
+/// 見た目のある姿のスタイルが、衣装の基本情報のスタイルに無かった時の、衣装のページ名とスタイルのラベル。
+/// wikiruのタブのラベルが変わったか、生徒の一覧のスタイルを書き間違えている。
+exception StyleUnknown of pageName: string * style: string
+
+/// 衣装の基本情報のスタイルの名前。基本情報がスタイルに分かれていなければ空。
+let private styleNames (costume: Costume.Costume) : string list =
+    costume.Sections
+    |> List.tryPick (fun section ->
+        match section.Content with
+        | Costume.Styled(_, styles, _) when trimmedText section.Title = profileHeading ->
+            Some(styles |> List.map (fun style -> trimmedText style.Name))
+        | _ -> None)
+    |> Option.defaultValue []
+
 /// 衣装の節の見出しの前置き。
 /// 参照データの見出しは基本情報から始まる二段目なので、
 /// 一段目のこの見出しを立てて、その下へ中身を収めると階層が揃う。
@@ -145,8 +195,12 @@ let private costumeHeadingPrefix: string = "衣装: "
 
 /// 衣装1つを、一段目の見出しを立てた記事の木にする。
 /// どの衣装なのかは出典のページ名がそのまま表す。
-/// descriptionsかappearancesにその衣装のページ名の見た目があれば、プロフィールの節の直後へ見た目の節を足す。
+/// descriptionsかappearancesにその衣装の姿の見た目があれば、プロフィールの節の直後へ見た目の節を足す。
 /// 見た目はwikiruではなく、手で書いた文章とdanbooruから作っているが、出どころは小節の見出しが表す。
+///
+/// 姿は、スタイルを持たない鍵と、基本情報のスタイルごとの鍵で引く。
+/// その衣装の姿の鍵なのに、基本情報のどのスタイルにも当たらない鍵があれば、
+/// その見た目が本文へ黙って載らないことになるので止める。
 ///
 /// 中身が一段目の見出しを持っていないことも確かめる。
 /// 中身に一段目の見出しが現れると衣装の節の切れ目が消えて、
@@ -154,8 +208,8 @@ let private costumeHeadingPrefix: string = "衣装: "
 /// ページの読み方を変えた時にしか起きないが、生成物を目で追わない限り気付けない壊れ方なので、
 /// 組み立てた時点で止める。
 let costumeArticle
-    (descriptions: Map<string, string>)
-    (appearances: Map<string, Appearance>)
+    (descriptions: Map<FigureKey, string>)
+    (appearances: Map<FigureKey, Appearance>)
     (costume: Costume.Costume)
     : Article =
     let body = Wikiru.rolePlayArticle costume
@@ -169,15 +223,28 @@ let costumeArticle
     then
         raise (CostumeHeadingError costume.PageName)
 
+    let styles = styleNames costume
+
+    for key in Seq.append (Map.keys descriptions) (Map.keys appearances) do
+        match key.Style with
+        | Some style when key.Page = costume.PageName && not (List.contains style styles) ->
+            raise (StyleUnknown(costume.PageName, style))
+        | _ -> ()
+
+    let figures =
+        None :: List.map Some styles
+        |> List.map (fun style ->
+            let key =
+                { Page = costume.PageName
+                  Style = style }
+
+            style, Map.tryFind key descriptions, Map.tryFind key appearances)
+
     { body with
         Blocks =
             Heading(1, [ Text(costumeHeadingPrefix + costume.PageName) ])
             :: Wikiru.sourceBlock costume.Source
-            :: insertAfterProfile
-                (appearanceBlocks
-                    (Map.tryFind costume.PageName descriptions)
-                    (Map.tryFind costume.PageName appearances))
-                body.Blocks }
+            :: insertAfterProfile (appearanceBlocks figures) body.Blocks }
 
 /// 衣装ごとの参照データを節として組み立てる。
 /// 衣装はそれぞれ別のページから読んだ記事なので、
@@ -189,8 +256,8 @@ let costumeArticle
 /// その前提なので、別ファイルとして開かせても読ませる量は変わらず、
 /// 開くかどうかの判断とファイルを開く往復だけが増えるため、中身は本文へ直接入れる。
 let costumesMarkdown
-    (descriptions: Map<string, string>)
-    (appearances: Map<string, Appearance>)
+    (descriptions: Map<FigureKey, string>)
+    (appearances: Map<FigureKey, Appearance>)
     (costumes: Costume.Costume list)
     : string =
     costumes
@@ -339,10 +406,10 @@ type RolePlay =
         Character: Frontmatter.Frontmatter
         /// 衣装。通常衣装を先頭に置く。
         Costumes: Costume.Costume list
-        /// 衣装のwikiruのページ名から引く、生成した見た目。見た目の無い衣装は持たない。
-        Appearances: Map<string, Appearance>
-        /// 衣装のwikiruのページ名から引く、手で書いた見た目の文章。まだ書いていない衣装は持たない。
-        Descriptions: Map<string, string>
+        /// 姿の鍵から引く、生成した見た目。見た目の無い姿は持たない。
+        Appearances: Map<FigureKey, Appearance>
+        /// 姿の鍵から引く、手で書いた見た目の文章。まだ書いていない姿は持たない。
+        Descriptions: Map<FigureKey, string>
         /// 代表的な発言。用意していない生徒では空になる。
         Quotes: string list
         /// キャラ呼称表。
@@ -403,7 +470,7 @@ let renderSkill (templatePath: IAbsoluteFilePath) (template: string) (rolePlay: 
 /// 生徒に固有の手書きの部分と代表的な発言と見た目の文章は入力のディレクトリから、
 /// 衣装は生徒個別スキルのディレクトリに置いた型のJSONから、与えられた順に読む。
 /// 入力は配布するplugins/から外してinput/に置くので、入力と出力のディレクトリは別に受け取る。
-/// 見た目のタグはファイルから読まず、衣装のページ名から引く表を受け取る。
+/// 見た目のタグはファイルから読まず、姿の鍵から引く表を受け取る。
 /// テンプレートも出力もファイル名が決まっているため、受け取るのはそれぞれのディレクトリになる。
 /// 整形は掛けず、書き出したパスを返す。
 /// 整形の呼び出しは一括生成で1回にまとめられるように書き出しと分けてTargetが持つ。
@@ -413,7 +480,7 @@ let writeSkill
     (inputDirectory: IAbsoluteDirectoryPath)
     (jsonPath: IAbsoluteFilePath)
     (costumePaths: IAbsoluteFilePath list)
-    (appearances: Map<string, Appearance>)
+    (appearances: Map<FigureKey, Appearance>)
     (skillDirectory: IAbsoluteDirectoryPath)
     : Task<IAbsoluteFilePath list> =
     task {
