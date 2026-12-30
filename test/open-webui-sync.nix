@@ -112,7 +112,8 @@ let
           ]
           ++ lib.mapAttrsToList (fileName: content: {
             name = "${collection}/files/${fileName}";
-            path = pkgs.writeText fileName content;
+            # storeパスの名前にはASCIIしか使えないため、登録するファイルの名前は渡さない。
+            path = pkgs.writeText "knowledge-file" content;
           }) files
         ) collections
       )
@@ -128,6 +129,14 @@ let
         value = "呼称${toString index}";
       }) count
     );
+
+  # 実際の生成物のファイル名は見出しから作るので日本語を含む。
+  # 名前が化けて登録されると、次の同期で生成物と対応付けられずに登録し直しが続くため、
+  # 非ASCIIの名前を持たせて、化けずに届くことを確かめる。
+  costumeFiles = {
+    "costume-yuuka-SKILL-ナレッジ-基本情報.md" = "ユウカA";
+    "costume-yuuka-SKILL-ナレッジ-絆ストーリー.md" = "ユウカB";
+  };
 
   # 最初に同期する内容。NixOSモジュールのサービスが同期する。
   initialModels = modelsDirectory "initial-models" [
@@ -152,10 +161,7 @@ let
     };
     costume-yuuka = {
       description = "ユウカ";
-      files = {
-        "a.md" = "ユウカA";
-        "b.md" = "ユウカB";
-      };
+      files = costumeFiles;
     };
   };
 
@@ -185,10 +191,7 @@ let
     };
     costume-yuuka = {
       description = "書き換えたユウカ";
-      files = {
-        "a.md" = "ユウカA";
-        "b.md" = "ユウカB";
-      };
+      files = costumeFiles;
     };
   };
 
