@@ -69,6 +69,25 @@ let readKnowledgeDirectory (directory: IAbsoluteDirectoryPath) : DesiredKnowledg
 let private sha256Hex (bytes: byte array) : string =
     Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
 
+/// アップロードするファイルのContent-Dispositionを、ファイル名を符号化せずに組み立てる。
+///
+/// MultipartFormDataContentへファイル名を渡すと、
+/// 非ASCIIの名前は`filename`へMIMEの`=?utf-8?B?...?=`の形で入り、
+/// 読める名前は`filename*`にだけ入る。
+/// RFC 7578の4.2節はmultipart/form-dataで`filename*`を使うことを禁じていて、
+/// Open WebUIが使うpython-multipartも`filename*`を読み捨てるため、
+/// 日本語の名前が符号化されたまま登録されてしまう。
+/// 登録済みの名前が生成物と食い違うと、同期のたびに取り除いて登録し直すことになり、
+/// 中身が変わっていなくても埋め込みの計算を要求し続ける。
+///
+/// 値の書き出しに使う文字コードは、受け取る側のMultipartFormDataContentで指定する。
+/// 引用符や改行を含む名前はFormatExceptionで止まる。
+let private fileDisposition (fileName: string) : ContentDispositionHeaderValue =
+    let disposition = ContentDispositionHeaderValue("form-data", Name = "file")
+    // FileNameプロパティは非ASCIIの値を符号化するので、パラメータとして直に足す。
+    disposition.Parameters.Add(NameValueHeaderValue("filename", $"\"%s{fileName}\""))
+    disposition
+
 /// ファイルをアップロードしてfile idを得る。
 /// 既定ではアップロードの後処理がバックグラウンドへ回されて、
 /// 続くコレクションへの追加が未処理のファイルとして弾かれるため、
@@ -80,10 +99,14 @@ let private uploadFile
     (content: byte array)
     : Task<string> =
     task {
-        use form = new MultipartFormDataContent()
+        // 既定のLatin-1ではファイル名の日本語を書き出せないので、ヘッダーもUTF-8にする。
+        use form =
+            new MultipartFormDataContent(HeaderEncodingSelector = fun _ _ -> Text.Encoding.UTF8)
+
         let file = new ByteArrayContent(content)
         file.Headers.ContentType <- MediaTypeHeaderValue "text/markdown"
-        form.Add(file, "file", fileName)
+        file.Headers.ContentDisposition <- fileDisposition fileName
+        form.Add file
 
         use! response = client.PostAsync($"%s{url}/api/v1/files/?process_in_background=false", form)
 
